@@ -1,0 +1,5 @@
+flowchart LR
+  TBL_whatsapp_group_contacts[("whatsapp_group_contacts | create (13 cols)")]
+  TBL_whatsapp_group_contacts[("whatsapp_group_contacts | dropIfExists (0 cols)")]
+  TBL_whatsapp_group_contacts -->|"matched_user_id -> users.id"| TBL_users
+  TBL_whatsapp_group_contacts -->|"matched_unit_id -> units.id"| TBL_units

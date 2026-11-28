@@ -1,0 +1,28 @@
+mindmap
+  root((0001_01_01_000000_create_users_table.php))
+    users create
+      columns
+        (id: id)
+        (name: string)
+        (email: string)
+        (email_verified_at: timestamp)
+        (password: string)
+        (created_at,updated_at: timestamps)
+    password_reset_tokens create
+      columns
+        (email: string)
+        (token: string)
+        (created_at: timestamp)
+    sessions create
+      columns
+        (id: string)
+        (user_id: foreignId)
+        (ip_address: string)
+        (user_agent: text)
+        (payload: longText)
+        (last_activity: integer)
+      foreign_keys
+        (user_id -> None)
+    users dropIfExists
+    password_reset_tokens dropIfExists
+    sessions dropIfExists

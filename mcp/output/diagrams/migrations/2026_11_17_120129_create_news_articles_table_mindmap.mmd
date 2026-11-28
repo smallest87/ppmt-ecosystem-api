@@ -1,0 +1,24 @@
+mindmap
+  root((2026_11_17_120129_create_news_articles_table.php))
+    news_articles create
+      columns
+        (id: id)
+        (user_id: foreignId)
+        (unit_id: foreignId)
+        (reviewed_by: foreignId)
+        (title: string)
+        (slug: string)
+        (category: string)
+        (layout: enum)
+        (excerpt: string)
+        (body: longText)
+        (thumbnail_path: string)
+        (status: enum)
+        (rejection_reason: string)
+        (published_at: timestamp)
+        (published_date: date)
+      foreign_keys
+        (user_id -> users)
+        (unit_id -> units)
+        (reviewed_by -> users)
+    news_articles dropIfExists

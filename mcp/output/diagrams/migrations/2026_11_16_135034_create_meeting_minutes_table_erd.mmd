@@ -1,0 +1,18 @@
+erDiagram
+  meeting_minutes {
+    int id
+    string title
+    datetime meeting_date
+    string location
+    string category
+    string decisions
+    string visibility
+    string created_by_user_id
+    datetime created_at
+    datetime updated_at
+  }
+  users {
+    string id
+  }
+
+  meeting_minutes }o--|| users : "created_by_user_id -> id"

@@ -1,0 +1,18 @@
+src: 2026_11_14_071704_create_verification_vouchers_table.php
+tables:
+- verification_vouchers
+operations:
+- op: create
+  table: verification_vouchers
+  columns:
+  - {name: id, type: id}
+  - {name: target_user_id, type: foreignId}
+  - {name: unit_id, type: foreignId}
+  - {name: voucher_user_id, type: foreignId}
+  - {name: method, type: enum}
+  - {name: created_at, type: timestamp}
+  foreign_keys:
+  - {column: target_user_id, references_table: users, references_column: id}
+  - {column: unit_id, references_table: units, references_column: id}
+  - {column: voucher_user_id, references_table: users, references_column: id}
+- {op: dropIfExists, table: verification_vouchers}

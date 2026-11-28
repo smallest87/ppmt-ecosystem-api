@@ -1,0 +1,18 @@
+erDiagram
+  user_governance_roles {
+    int id
+    string user_id
+    string role_code
+    string scope_type
+    string scope_value
+    string assigned_by_user_id
+    boolean is_active
+    datetime created_at
+    datetime updated_at
+  }
+  users {
+    string id
+  }
+
+  user_governance_roles }o--|| users : "user_id -> id"
+  user_governance_roles }o--|| users : "assigned_by_user_id -> id"

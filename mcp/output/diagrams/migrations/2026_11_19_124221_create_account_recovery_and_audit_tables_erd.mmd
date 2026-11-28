@@ -1,0 +1,30 @@
+erDiagram
+  password_recovery_tickets {
+    int id
+    string user_id
+    string unit_code
+    string code_plain
+    string requested_ip
+    string issued_by_user_id
+    datetime expires_at
+    datetime used_at
+    datetime created_at
+    datetime updated_at
+  }
+  users {
+    string id
+  }
+  account_audit_logs {
+    int id
+    string target_user_id
+    string actor_user_id
+    string action
+    string reason
+    string ip_address
+    datetime created_at
+  }
+
+  password_recovery_tickets }o--|| users : "user_id -> id"
+  password_recovery_tickets }o--|| users : "issued_by_user_id -> id"
+  account_audit_logs }o--|| users : "target_user_id -> id"
+  account_audit_logs }o--|| users : "actor_user_id -> id"

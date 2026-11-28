@@ -1,0 +1,12 @@
+mindmap
+  root((2026_11_19_221704_add_curation_fields_to_umkm_stores_table.php))
+    umkm_stores table
+      columns
+        (is_featured: boolean)
+        (featured_until: timestamp)
+        (is_suspended: boolean)
+        (moderation_note: string)
+        (curated_by_user_id: foreignId)
+      foreign_keys
+        (curated_by_user_id -> users)
+    umkm_stores table

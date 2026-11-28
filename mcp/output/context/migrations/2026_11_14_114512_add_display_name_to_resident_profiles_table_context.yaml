@@ -1,0 +1,12 @@
+src: 2026_11_14_114512_add_display_name_to_resident_profiles_table.php
+tables:
+- resident_profiles
+operations:
+- op: table
+  table: resident_profiles
+  columns:
+  - {name: display_name, type: string}
+- op: table
+  table: resident_profiles
+  drop_columns:
+  - display_name

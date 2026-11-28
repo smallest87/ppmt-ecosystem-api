@@ -1,0 +1,20 @@
+erDiagram
+  ownership_verifications {
+    int id
+    string unit_membership_id
+    string user_id
+    string role_code
+    string role_label
+    datetime verified_at
+    datetime created_at
+    datetime updated_at
+  }
+  unit_memberships {
+    string id
+  }
+  users {
+    string id
+  }
+
+  ownership_verifications }o--|| unit_memberships : "unit_membership_id -> id"
+  ownership_verifications }o--|| users : "user_id -> id"

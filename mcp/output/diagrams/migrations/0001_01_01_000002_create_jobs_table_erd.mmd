@@ -1,0 +1,30 @@
+erDiagram
+  jobs {
+    int id
+    string queue
+    string payload
+    int reserved_at
+    int available_at
+    int created_at
+  }
+  job_batches {
+    string id
+    string name
+    int total_jobs
+    int pending_jobs
+    int failed_jobs
+    string failed_job_ids
+    string options
+    int cancelled_at
+    int created_at
+    int finished_at
+  }
+  failed_jobs {
+    int id
+    string uuid
+    string connection
+    string queue
+    string payload
+    string exception
+    datetime failed_at
+  }

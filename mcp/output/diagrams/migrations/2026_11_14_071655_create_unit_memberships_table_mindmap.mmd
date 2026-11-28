@@ -1,0 +1,17 @@
+mindmap
+  root((2026_11_14_071655_create_unit_memberships_table.php))
+    unit_memberships create
+      columns
+        (id: id)
+        (unit_id: foreignId)
+        (user_id: foreignId)
+        (entity_type: enum)
+        (sub_role: enum)
+        (is_primary_contact: boolean)
+        (is_approved: boolean)
+        (valid_until: date)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (unit_id -> units)
+        (user_id -> users)
+    unit_memberships dropIfExists

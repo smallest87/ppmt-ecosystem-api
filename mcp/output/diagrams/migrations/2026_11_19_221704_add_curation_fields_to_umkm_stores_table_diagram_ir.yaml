@@ -1,0 +1,38 @@
+kind: migration
+source: 2026_11_19_221704_add_curation_fields_to_umkm_stores_table.php
+tables:
+- table: umkm_stores
+  op: table
+  columns:
+  - name: is_featured
+    type: boolean
+  - name: featured_until
+    type: timestamp
+  - name: is_suspended
+    type: boolean
+  - name: moderation_note
+    type: string
+  - name: curated_by_user_id
+    type: foreignId
+  foreign_keys:
+  - column: curated_by_user_id
+    references_table: users
+    references_column: id
+  indexes: []
+- table: umkm_stores
+  op: table
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_umkm_stores
+  type: table
+  label: umkm_stores
+- id: TBL_users
+  type: table
+  label: users
+edges:
+- from: TBL_umkm_stores
+  to: TBL_users
+  label: curated_by_user_id -> users.id
+  on_delete: null

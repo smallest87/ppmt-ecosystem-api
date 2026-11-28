@@ -1,0 +1,50 @@
+kind: migration
+source: 2026_11_14_071644_create_resident_profiles_table.php
+tables:
+- table: resident_profiles
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: user_id
+    type: foreignId
+  - name: phone
+    type: string
+  - name: global_role
+    type: enum
+  - name: is_verified
+    type: boolean
+  - name: nik_encrypted
+    type: text
+  - name: kk_encrypted
+    type: text
+  - name: is_ownership_doc_verified
+    type: boolean
+  - name: vehicles
+    type: json
+  - name: privacy_settings
+    type: json
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: user_id
+    references_table: users
+    references_column: id
+  indexes: []
+- table: resident_profiles
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_resident_profiles
+  type: table
+  label: resident_profiles
+- id: TBL_users
+  type: table
+  label: users
+edges:
+- from: TBL_resident_profiles
+  to: TBL_users
+  label: user_id -> users.id
+  on_delete: null

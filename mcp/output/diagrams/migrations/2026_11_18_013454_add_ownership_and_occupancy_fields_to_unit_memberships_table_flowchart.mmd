@@ -1,0 +1,4 @@
+flowchart LR
+  TBL_unit_memberships[("unit_memberships | table (8 cols)")]
+  TBL_unit_memberships[("unit_memberships | table (0 cols)")]
+  TBL_unit_memberships -->|"ownership_verified_by_user_id -> users.id"| TBL_users

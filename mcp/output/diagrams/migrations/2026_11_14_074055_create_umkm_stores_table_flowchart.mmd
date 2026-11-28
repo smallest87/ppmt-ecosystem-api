@@ -1,0 +1,5 @@
+flowchart LR
+  TBL_umkm_stores[("umkm_stores | create (10 cols)")]
+  TBL_umkm_stores[("umkm_stores | dropIfExists (0 cols)")]
+  TBL_umkm_stores -->|"unit_id -> units.id"| TBL_units
+  TBL_umkm_stores -->|"owner_user_id -> users.id"| TBL_users

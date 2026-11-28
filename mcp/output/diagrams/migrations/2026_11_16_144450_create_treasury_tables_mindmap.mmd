@@ -1,0 +1,37 @@
+mindmap
+  root((2026_11_16_144450_create_treasury_tables.php))
+    cash_ledger_entries create
+      columns
+        (id: id)
+        (entry_date: date)
+        (type: string)
+        (category: string)
+        (amount: unsignedBigInteger)
+        (payment_method: string)
+        (description: string)
+        (unit_id: foreignId)
+        (recorded_by_user_id: foreignId)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (unit_id -> units)
+        (recorded_by_user_id -> users)
+    dues_payments create
+      columns
+        (id: id)
+        (unit_id: foreignId)
+        (dues_type: string)
+        (period_month: string)
+        (amount: unsignedBigInteger)
+        (status: string)
+        (payment_method: string)
+        (paid_at: date)
+        (notes: string)
+        (cash_ledger_entry_id: foreignId)
+        (recorded_by_user_id: foreignId)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (unit_id -> units)
+        (cash_ledger_entry_id -> cash_ledger_entries)
+        (recorded_by_user_id -> users)
+    dues_payments dropIfExists
+    cash_ledger_entries dropIfExists

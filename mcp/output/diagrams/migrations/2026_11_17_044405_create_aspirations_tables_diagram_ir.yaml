@@ -1,0 +1,112 @@
+kind: migration
+source: 2026_11_17_044405_create_aspirations_tables.php
+tables:
+- table: aspirations
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: user_id
+    type: foreignId
+  - name: unit_id
+    type: foreignId
+  - name: category
+    type: string
+  - name: title
+    type: string
+  - name: description
+    type: text
+  - name: location_scope
+    type: string
+  - name: status
+    type: enum
+  - name: target_signatures
+    type: unsignedInteger
+  - name: developer_response
+    type: text
+  - name: reviewed_at
+    type: timestamp
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: user_id
+    references_table: users
+    references_column: id
+  - column: unit_id
+    references_table: units
+    references_column: id
+  indexes: []
+- table: aspiration_signatures
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: aspiration_id
+    type: foreignId
+  - name: unit_id
+    type: foreignId
+  - name: user_id
+    type: foreignId
+  - name: note
+    type: string
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: aspiration_id
+    references_table: aspirations
+    references_column: id
+  - column: unit_id
+    references_table: units
+    references_column: id
+  - column: user_id
+    references_table: users
+    references_column: id
+  indexes:
+  - type: unique
+    columns:
+    - aspiration_id
+    - unit_id
+- table: aspiration_signatures
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+- table: aspirations
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_aspirations
+  type: table
+  label: aspirations
+- id: TBL_users
+  type: table
+  label: users
+- id: TBL_units
+  type: table
+  label: units
+- id: TBL_aspiration_signatures
+  type: table
+  label: aspiration_signatures
+edges:
+- from: TBL_aspirations
+  to: TBL_users
+  label: user_id -> users.id
+  on_delete: null
+- from: TBL_aspirations
+  to: TBL_units
+  label: unit_id -> units.id
+  on_delete: null
+- from: TBL_aspiration_signatures
+  to: TBL_aspirations
+  label: aspiration_id -> aspirations.id
+  on_delete: null
+- from: TBL_aspiration_signatures
+  to: TBL_units
+  label: unit_id -> units.id
+  on_delete: null
+- from: TBL_aspiration_signatures
+  to: TBL_users
+  label: user_id -> users.id
+  on_delete: null

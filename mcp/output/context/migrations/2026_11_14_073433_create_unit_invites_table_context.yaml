@@ -1,0 +1,23 @@
+src: 2026_11_14_073433_create_unit_invites_table.php
+tables:
+- unit_invites
+operations:
+- op: create
+  table: unit_invites
+  columns:
+  - {name: id, type: id}
+  - {name: unit_id, type: foreignId}
+  - {name: created_by_user_id, type: foreignId}
+  - {name: token, type: string}
+  - {name: entity_type, type: enum}
+  - {name: sub_role, type: enum}
+  - {name: member_valid_until, type: date}
+  - {name: expires_at, type: timestamp}
+  - {name: used_by_user_id, type: foreignId}
+  - {name: used_at, type: timestamp}
+  - {name: 'created_at,updated_at', type: timestamps}
+  foreign_keys:
+  - {column: unit_id, references_table: units, references_column: id}
+  - {column: created_by_user_id, references_table: users, references_column: id}
+  - {column: used_by_user_id, references_table: users, references_column: id}
+- {op: dropIfExists, table: unit_invites}

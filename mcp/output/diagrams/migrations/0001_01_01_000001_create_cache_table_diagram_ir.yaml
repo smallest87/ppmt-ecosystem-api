@@ -1,0 +1,43 @@
+kind: migration
+source: 0001_01_01_000001_create_cache_table.php
+tables:
+- table: cache
+  op: create
+  columns:
+  - name: key
+    type: string
+  - name: value
+    type: mediumText
+  - name: expiration
+    type: bigInteger
+  foreign_keys: []
+  indexes: []
+- table: cache_locks
+  op: create
+  columns:
+  - name: key
+    type: string
+  - name: owner
+    type: string
+  - name: expiration
+    type: bigInteger
+  foreign_keys: []
+  indexes: []
+- table: cache
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+- table: cache_locks
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_cache
+  type: table
+  label: cache
+- id: TBL_cache_locks
+  type: table
+  label: cache_locks
+edges: []

@@ -1,0 +1,18 @@
+erDiagram
+  environment_agendas {
+    int id
+    string title
+    string category
+    datetime event_date
+    string time_label
+    string location
+    string notes
+    string created_by_user_id
+    datetime created_at
+    datetime updated_at
+  }
+  users {
+    string id
+  }
+
+  environment_agendas }o--|| users : "created_by_user_id -> id"

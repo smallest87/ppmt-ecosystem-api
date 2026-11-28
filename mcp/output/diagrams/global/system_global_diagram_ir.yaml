@@ -1,0 +1,3065 @@
+kind: global
+source: output/context
+routes: []
+controllers:
+- src: AccountRecoveryController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: AccountRecoveryController
+  models_touched:
+  - PasswordRecoveryTicket
+  - AccountAuditLog
+  - UnitMembership
+  methods:
+  - name: requestReset
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - login_id
+    - unit_code
+    models:
+    - PasswordRecoveryTicket
+    - AccountAuditLog
+  - name: confirmReset
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - login_id
+    - recovery_code
+    - password
+    - data
+    models:
+    - PasswordRecoveryTicket
+    - AccountAuditLog
+    fx:
+    - db_transaction
+    status:
+    - 422
+  - name: pendingTickets
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - hasAdminAccess
+    - isGlobalGovernor
+    - canVouchUnit
+    models:
+    - PasswordRecoveryTicket
+    with:
+    - user
+    - user.profile
+    - user.unitMemberships.unit
+    status:
+    - 403
+  - name: issueTicketForUser
+    params: Request $request, User $targetUser
+    ret: JsonResponse
+    guards:
+    - isGlobalGovernor
+    - canVouchUnit
+    input_fields:
+    - data
+    models:
+    - UnitMembership
+    - PasswordRecoveryTicket
+    - AccountAuditLog
+    status:
+    - 201
+    - 403
+  - name: startImpersonation
+    params: Request $request, User $targetUser
+    ret: JsonResponse
+    guards:
+    - currentAccessToken
+    - isPureSystemAdmin
+    - blocks_impersonation
+    input_fields:
+    - reason
+    - target_user
+    models:
+    - AccountAuditLog
+    status:
+    - 403
+    - 422
+  - name: stopImpersonation
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - blocks_impersonation
+    models:
+    - AccountAuditLog
+    status:
+    - 422
+  - name: mySecurityLogs
+    params: Request $request
+    ret: JsonResponse
+    models:
+    - AccountAuditLog
+  _rel: Api/V1/account_recovery_controller_context.yaml
+- src: AgendaController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: AgendaController
+  models_touched:
+  - EnvironmentAgenda
+  methods:
+  - name: index
+    params: Request $request
+    ret: JsonResponse
+    models:
+    - EnvironmentAgenda
+    with:
+    - author
+    - author.profile
+    - invitedUsers
+    - invitedUsers.profile
+  - name: store
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - title
+    - category
+    - event_date
+    - time_label
+    - location
+    - notes
+    - visibility
+    - target_blocks
+    - invited_user_ids
+    models:
+    - EnvironmentAgenda
+    status:
+    - 201
+    - 403
+  - name: update
+    params: Request $request, EnvironmentAgenda $agenda
+    ret: JsonResponse
+    input_fields:
+    - title
+    - category
+    - event_date
+    - time_label
+    - location
+    - notes
+    - visibility
+    - target_blocks
+    - invited_user_ids
+    status:
+    - 403
+  - name: destroy
+    params: Request $request, EnvironmentAgenda $agenda
+    ret: JsonResponse
+    status:
+    - 403
+  _rel: Api/V1/agenda_controller_context.yaml
+- src: AnnouncementController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: AnnouncementController
+  models_touched:
+  - Announcement
+  methods:
+  - name: index
+    params: Request $request
+    ret: JsonResponse
+    models:
+    - Announcement
+    with:
+    - author.profile
+    - author.governanceRoles
+  - name: store
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - canManageAnnouncements
+    input_fields:
+    - title
+    - category
+    - body
+    - is_pinned
+    - is_published
+    models:
+    - Announcement
+    status:
+    - 201
+    - 403
+  - name: update
+    params: Request $request, Announcement $announcement
+    ret: JsonResponse
+    guards:
+    - canManageAnnouncements
+    input_fields:
+    - title
+    - category
+    - body
+    - is_pinned
+    - is_published
+    status:
+    - 403
+  - name: destroy
+    params: Request $request, Announcement $announcement
+    ret: JsonResponse
+    guards:
+    - canManageAnnouncements
+    status:
+    - 403
+  _rel: Api/V1/announcement_controller_context.yaml
+- src: AspirationController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: AspirationController
+  models_touched:
+  - Aspiration
+  - AspirationSignature
+  methods:
+  - name: index
+    params: Request $request
+    ret: JsonResponse
+  - name: store
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - category
+    - title
+    - description
+    - location_scope
+    - unit_id
+    - target_signatures
+    models:
+    - Aspiration
+    status:
+    - 201
+  - name: sign
+    params: Request $request, Aspiration $aspiration
+    ret: JsonResponse
+    input_fields:
+    - unit_id
+    - note
+    models:
+    - AspirationSignature
+    status:
+    - 201
+    - 403
+    - 422
+  - name: updateStatus
+    params: Request $request, Aspiration $aspiration
+    ret: JsonResponse
+    input_fields:
+    - status
+    - target_signatures
+    - developer_response
+    status:
+    - 403
+  _rel: Api/V1/aspiration_controller_context.yaml
+- src: AuthClaimController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: AuthClaimController
+  models_touched:
+  - Unit
+  - UnitInvite
+  - User
+  - VerificationVoucher
+  methods:
+  - name: registerClaim
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - name
+    - gender
+    - phone
+    - username
+    - guarantor_identifier
+    - password
+    - unit_code
+    - entity_type
+    - sub_role
+    - invite_token
+    - privacy_settings
+    - data
+    models:
+    - Unit
+    - UnitInvite
+    - User
+    - VerificationVoucher
+    fx:
+    - db_transaction
+    status:
+    - 201
+    - 422
+  - name: login
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - login_id
+    - password
+    - data
+  _rel: Api/V1/auth_claim_controller_context.yaml
+- src: GovernanceController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: GovernanceController
+  models_touched:
+  - UnitMembership
+  - Announcement
+  - MeetingMinute
+  - UserGovernanceRole
+  - Unit
+  - User
+  - OwnershipVerification
+  - VerificationVoucher
+  - GovernanceRoleDefinition
+  methods:
+  - name: pendingOwnershipVerifications
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - hasAdminAccess
+    - canViewPlainNibShm
+    - canVouchUnit
+    input_fields:
+    - data
+    models:
+    - UnitMembership
+    with:
+    - unit
+    - user
+    - user.profile
+    - ownershipVerifications.verifier
+  - name: occupancyRegistry
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - canViewOccupancyRegistry
+    - accessibleUnitsQuery
+    - canViewPlainNibShm
+    - canVouchUnit
+    - hasCentralOccupancyAccess
+    input_fields:
+    - data
+    - stats
+    models:
+    - Announcement
+    - MeetingMinute
+    with:
+    - memberships
+    - is_approved
+    - is_primary_contact
+    - memberships.user
+    - memberships.user.profile
+    - memberships.ownershipVerifications.verifier
+    status:
+    - 403
+  - name: index
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - isGlobalGovernor
+    - canRevokeGovernanceRole
+    models:
+    - UserGovernanceRole
+    with:
+    - user
+    - user.unitMemberships.unit
+    - assignedBy
+    status:
+    - 403
+  - name: assign
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - currentAccessToken
+    - isGlobalGovernor
+    - canAssignGovernanceRole
+    - blocks_impersonation
+    input_fields:
+    - target_user_id
+    - role_code
+    - scope_type
+    - scope_value
+    models:
+    - UserGovernanceRole
+    fx:
+    - update_or_create
+    status:
+    - 201
+    - 403
+    - 422
+  - name: revoke
+    params: Request $request, UserGovernanceRole $role
+    ret: JsonResponse
+    guards:
+    - currentAccessToken
+    - isGlobalGovernor
+    - canRevokeGovernanceRole
+    - blocks_impersonation
+    models:
+    - UserGovernanceRole
+    status:
+    - 403
+    - 422
+  - name: assistedRegister
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - isGlobalGovernor
+    - resolveVerifierRoleForUnit
+    input_fields:
+    - unit_code
+    - name
+    - phone
+    - username
+    - password
+    - is_owner
+    - owner_role
+    - is_occupant
+    - resident_role
+    - nib_shm
+    - privacy_settings
+    - data
+    models:
+    - Unit
+    - User
+    - OwnershipVerification
+    - VerificationVoucher
+    fx:
+    - db_transaction
+    status:
+    - 201
+    - 403
+    - 422
+  - name: accessMatrix
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - isSystemAdmin
+    - canRevokeGovernanceRole
+    input_fields:
+    - data
+    models:
+    - UserGovernanceRole
+    with:
+    - user
+    - user.profile
+    - user.unitMemberships.unit
+    - assignedBy
+    status:
+    - 403
+  - name: storeRoleDefinition
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - isPureSystemAdmin
+    input_fields:
+    - role_code
+    - label
+    - domain
+    - domain_label
+    - scope
+    - appointed_by
+    - permissions
+    - restrictions
+    models:
+    - GovernanceRoleDefinition
+    fx:
+    - flush_cache
+    status:
+    - 201
+    - 403
+  - name: updateRoleDefinition
+    params: Request $request, \App\Models\GovernanceRoleDefinition $definition
+    ret: JsonResponse
+    guards:
+    - isPureSystemAdmin
+    input_fields:
+    - label
+    - domain_label
+    - scope
+    - appointed_by
+    - permissions
+    - restrictions
+    fx:
+    - flush_cache
+    status:
+    - 403
+  - name: destroyRoleDefinition
+    params: Request $request, \App\Models\GovernanceRoleDefinition $definition
+    ret: JsonResponse
+    guards:
+    - isPureSystemAdmin
+    models:
+    - UserGovernanceRole
+    fx:
+    - flush_cache
+    status:
+    - 403
+    - 422
+  _rel: Api/V1/governance_controller_context.yaml
+- src: MeetingMinuteController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: MeetingMinuteController
+  models_touched:
+  - MeetingMinute
+  methods:
+  - name: index
+    params: Request $request
+    ret: JsonResponse
+    models:
+    - MeetingMinute
+    with:
+    - author.profile
+    - author.governanceRoles
+  - name: store
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - canManageAnnouncements
+    input_fields:
+    - title
+    - meeting_date
+    - location
+    - category
+    - decisions
+    - visibility
+    models:
+    - MeetingMinute
+    status:
+    - 201
+    - 403
+  - name: update
+    params: Request $request, MeetingMinute $meetingMinute
+    ret: JsonResponse
+    guards:
+    - canManageAnnouncements
+    input_fields:
+    - title
+    - meeting_date
+    - location
+    - category
+    - decisions
+    - visibility
+    status:
+    - 403
+  - name: destroy
+    params: Request $request, MeetingMinute $meetingMinute
+    ret: JsonResponse
+    guards:
+    - canManageAnnouncements
+    status:
+    - 403
+  _rel: Api/V1/meeting_minute_controller_context.yaml
+- src: NewsController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: NewsController
+  models_touched:
+  - NewsArticle
+  methods:
+  - name: index
+    params: Request $request
+    status:
+    - 403
+  - name: show
+    params: Request $request, string $year, string $month, string $day, string $slug
+    input_fields:
+    - data
+    status:
+    - 403
+    - 404
+  - name: adminIndex
+    params: Request $request
+    status:
+    - 403
+  - name: store
+    params: Request $request
+    input_fields:
+    - title
+    - category
+    - layout
+    - body
+    - unit_id
+    - photo
+    models:
+    - NewsArticle
+    status:
+    - 201
+    - 403
+  - name: update
+    params: Request $request, NewsArticle $newsArticle
+    input_fields:
+    - title
+    - category
+    - layout
+    - body
+    models:
+    - NewsArticle
+    status:
+    - 403
+  - name: destroy
+    params: Request $request, NewsArticle $newsArticle
+    status:
+    - 403
+  _rel: Api/V1/news_controller_context.yaml
+- src: ProfileController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: ProfileController
+  models_touched:
+  - UnitMembership
+  - User
+  methods:
+  - name: updateProgressiveProfile
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - name
+    - display_name
+    - phone
+    - username
+    - current_password
+    - new_password
+    - nik
+    - kk
+    - vehicles
+    - privacy_settings
+    - errors
+    - data
+    status:
+    - 403
+    - 422
+  - name: updateMembershipRole
+    params: Request $request, UnitMembership $membership
+    ret: JsonResponse
+    guards:
+    - isGlobalGovernor
+    - unitMemberships
+    input_fields:
+    - is_owner
+    - owner_role
+    - is_occupant
+    - resident_role
+    - nib_shm
+    - clear_nib_shm
+    - valid_until
+    models:
+    - UnitMembership
+    fx:
+    - db_transaction
+    status:
+    - 403
+    - 422
+  - name: directory
+    params: Request $request
+    ret: AnonymousResourceCollection
+    models:
+    - User
+    with:
+    - profile
+    - unitMemberships
+    - is_approved
+    - unit
+  _rel: Api/V1/profile_controller_context.yaml
+- src: PublicUnitController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: PublicUnitController
+  models_touched:
+  - Unit
+  methods:
+  - name: index
+    ret: JsonResponse
+    models:
+    - Unit
+  _rel: Api/V1/public_unit_controller_context.yaml
+- src: SiteplanController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: SiteplanController
+  models_touched:
+  - Unit
+  methods:
+  - name: index
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - viewer_context
+    - stats
+    models:
+    - Unit
+    with:
+    - memberships
+    - is_approved
+    - is_primary_contact
+    - memberships.user
+    - memberships.user.profile
+    - memberships.ownershipVerifications.verifier
+    - umkmStores
+    - status
+    - open
+    - open_po
+    status:
+    - 403
+  _rel: Api/V1/siteplan_controller_context.yaml
+- src: TreasuryController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: TreasuryController
+  models_touched:
+  - CashLedgerEntry
+  - Unit
+  - DuesPayment
+  methods:
+  - name: publicReport
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - data
+    - summary
+    models:
+    - CashLedgerEntry
+    - Unit
+    - DuesPayment
+  - name: overview
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - canViewTreasury
+    input_fields:
+    - data
+    - summary
+    models:
+    - CashLedgerEntry
+    - Unit
+    - DuesPayment
+    with:
+    - memberships
+    - is_approved
+    - is_primary_contact
+    - memberships.user
+    - memberships.user.profile
+    - unit
+    - recorder
+    status:
+    - 403
+  - name: setDuesStatus
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - canManageTreasury
+    input_fields:
+    - unit_id
+    - period_month
+    - action
+    - payment_method
+    - notes
+    models:
+    - Unit
+    - DuesPayment
+    - CashLedgerEntry
+    fx:
+    - db_transaction
+    - update_or_create
+    status:
+    - 403
+  - name: storeLedger
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - canManageTreasury
+    input_fields:
+    - entry_date
+    - type
+    - category
+    - amount
+    - payment_method
+    - description
+    models:
+    - CashLedgerEntry
+    status:
+    - 201
+    - 403
+  - name: destroyLedger
+    params: Request $request, CashLedgerEntry $entry
+    ret: JsonResponse
+    guards:
+    - canManageTreasury
+    status:
+    - 403
+    - 422
+  _rel: Api/V1/treasury_controller_context.yaml
+- src: UmkmStoreController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: UmkmStoreController
+  models_touched:
+  - UmkmStore
+  - Unit
+  methods:
+  - name: myStore
+    params: Request $request
+    ret: JsonResponse
+    models:
+    - UmkmStore
+  - name: index
+    params: Request $request
+    ret: JsonResponse
+    models:
+    - UmkmStore
+    with:
+    - unit
+    - owner
+    - owner.profile
+  - name: governanceIndex
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - canManageMarketplace
+    models:
+    - UmkmStore
+    with:
+    - unit
+    - owner
+    - owner.profile
+    - curator
+    status:
+    - 403
+  - name: curate
+    params: Request $request, UmkmStore $store
+    ret: JsonResponse
+    guards:
+    - canManageMarketplace
+    input_fields:
+    - is_featured
+    - featured_days
+    - is_suspended
+    - moderation_note
+    models:
+    - UmkmStore
+    status:
+    - 403
+    - 422
+  - name: store
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - unit_code
+    - store_name
+    - category
+    - description
+    - operating_hours
+    - status
+    - whatsapp_number
+    - catalog_items
+    models:
+    - UmkmStore
+    - Unit
+    status:
+    - 201
+    - 403
+    - 422
+  - name: update
+    params: Request $request, UmkmStore $store
+    ret: JsonResponse
+    input_fields:
+    - store_name
+    - category
+    - description
+    - operating_hours
+    - status
+    - whatsapp_number
+    - catalog_items
+    status:
+    - 403
+  - name: uploadItemImage
+    params: Request $request, UmkmStore $store
+    ret: JsonResponse
+    input_fields:
+    - image
+    status:
+    - 201
+    - 403
+    - 422
+  - name: updateStatus
+    params: Request $request, UmkmStore $store
+    ret: JsonResponse
+    input_fields:
+    - status
+    status:
+    - 403
+  _rel: Api/V1/umkm_store_controller_context.yaml
+- src: UnitInviteController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: UnitInviteController
+  models_touched:
+  - Unit
+  - UnitInvite
+  methods:
+  - name: store
+    params: Request $request, string $unitCode
+    ret: JsonResponse
+    input_fields:
+    - entity_type
+    - sub_role
+    - member_valid_until
+    - data
+    models:
+    - Unit
+    - UnitInvite
+    status:
+    - 201
+  _rel: Api/V1/unit_invite_controller_context.yaml
+- src: VerificationController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: VerificationController
+  models_touched:
+  - Unit
+  - VerificationVoucher
+  - UnitMembership
+  - OwnershipVerification
+  methods:
+  - name: approve
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - target_user_id
+    - unit_code
+    models:
+    - Unit
+    - VerificationVoucher
+    fx:
+    - db_transaction
+  - name: pending
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - data
+    models:
+    - UnitMembership
+    with:
+    - user
+    - user.profile
+    - guarantor
+    - unit
+  - name: verifyOwnership
+    params: Request $request, UnitMembership $membership
+    ret: JsonResponse
+    guards:
+    - canViewPlainNibShm
+    - resolveVerifierRoleForUnit
+    input_fields:
+    - action
+    - nib_shm
+    models:
+    - OwnershipVerification
+    - UnitMembership
+    fx:
+    - db_transaction
+    - update_or_create
+    status:
+    - 422
+  _rel: Api/V1/verification_controller_context.yaml
+- src: WhatsappContactReconciliationController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: WhatsappContactReconciliationController
+  models_touched:
+  - WhatsappGroupContact
+  methods:
+  - name: index
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - data
+    status:
+    - 403
+  - name: importCsv
+    params: Request $request
+    ret: JsonResponse
+    input_fields:
+    - file
+    - group_name
+    models:
+    - WhatsappGroupContact
+    fx:
+    - db_transaction
+    status:
+    - 403
+    - 422
+  - name: reconcileAll
+    params: Request $request
+    ret: JsonResponse
+    status:
+    - 403
+  - name: update
+    params: Request $request, WhatsappGroupContact $contact
+    ret: JsonResponse
+    input_fields:
+    - wa_display_name
+    - manual_labels
+    - matched_user_id
+    - matched_unit_id
+    - reconciliation_status
+    - admin_notes
+    status:
+    - 403
+  _rel: Api/V1/whatsapp_contact_reconciliation_controller_context.yaml
+- src: Controller.php
+  namespace: App\Http\Controllers
+  class: Controller
+  models_touched: []
+  methods: []
+  _rel: controller_context.yaml
+- src: GovernanceController.php
+  namespace: App\Http\Controllers\Api\V1
+  class: GovernanceController
+  models_touched:
+  - UnitMembership
+  - Announcement
+  - MeetingMinute
+  - UserGovernanceRole
+  - Unit
+  - User
+  - OwnershipVerification
+  - VerificationVoucher
+  - GovernanceRoleDefinition
+  methods:
+  - name: pendingOwnershipVerifications
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - hasAdminAccess
+    - canViewPlainNibShm
+    - canVouchUnit
+    input_fields:
+    - data
+    models:
+    - UnitMembership
+    with:
+    - unit
+    - user
+    - user.profile
+    - ownershipVerifications.verifier
+  - name: occupancyRegistry
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - canViewOccupancyRegistry
+    - accessibleUnitsQuery
+    - canViewPlainNibShm
+    - canVouchUnit
+    - hasCentralOccupancyAccess
+    input_fields:
+    - data
+    - stats
+    models:
+    - Announcement
+    - MeetingMinute
+    with:
+    - memberships
+    - is_approved
+    - is_primary_contact
+    - memberships.user
+    - memberships.user.profile
+    - memberships.ownershipVerifications.verifier
+    status:
+    - 403
+  - name: index
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - isGlobalGovernor
+    - canRevokeGovernanceRole
+    models:
+    - UserGovernanceRole
+    with:
+    - user
+    - user.unitMemberships.unit
+    - assignedBy
+    status:
+    - 403
+  - name: assign
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - currentAccessToken
+    - isGlobalGovernor
+    - canAssignGovernanceRole
+    - blocks_impersonation
+    input_fields:
+    - target_user_id
+    - role_code
+    - scope_type
+    - scope_value
+    models:
+    - UserGovernanceRole
+    fx:
+    - update_or_create
+    status:
+    - 201
+    - 403
+    - 422
+  - name: revoke
+    params: Request $request, UserGovernanceRole $role
+    ret: JsonResponse
+    guards:
+    - currentAccessToken
+    - isGlobalGovernor
+    - canRevokeGovernanceRole
+    - blocks_impersonation
+    models:
+    - UserGovernanceRole
+    status:
+    - 403
+    - 422
+  - name: assistedRegister
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - isGlobalGovernor
+    - resolveVerifierRoleForUnit
+    input_fields:
+    - unit_code
+    - name
+    - phone
+    - username
+    - password
+    - is_owner
+    - owner_role
+    - is_occupant
+    - resident_role
+    - nib_shm
+    - privacy_settings
+    - data
+    models:
+    - Unit
+    - User
+    - OwnershipVerification
+    - VerificationVoucher
+    fx:
+    - db_transaction
+    status:
+    - 201
+    - 403
+    - 422
+  - name: accessMatrix
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - isSystemAdmin
+    - canRevokeGovernanceRole
+    input_fields:
+    - data
+    models:
+    - UserGovernanceRole
+    with:
+    - user
+    - user.profile
+    - user.unitMemberships.unit
+    - assignedBy
+    status:
+    - 403
+  - name: storeRoleDefinition
+    params: Request $request
+    ret: JsonResponse
+    guards:
+    - isPureSystemAdmin
+    input_fields:
+    - role_code
+    - label
+    - domain
+    - domain_label
+    - scope
+    - appointed_by
+    - permissions
+    - restrictions
+    models:
+    - GovernanceRoleDefinition
+    fx:
+    - flush_cache
+    status:
+    - 201
+    - 403
+  - name: updateRoleDefinition
+    params: Request $request, \App\Models\GovernanceRoleDefinition $definition
+    ret: JsonResponse
+    guards:
+    - isPureSystemAdmin
+    input_fields:
+    - label
+    - domain_label
+    - scope
+    - appointed_by
+    - permissions
+    - restrictions
+    fx:
+    - flush_cache
+    status:
+    - 403
+  - name: destroyRoleDefinition
+    params: Request $request, \App\Models\GovernanceRoleDefinition $definition
+    ret: JsonResponse
+    guards:
+    - isPureSystemAdmin
+    models:
+    - UserGovernanceRole
+    fx:
+    - flush_cache
+    status:
+    - 403
+    - 422
+  _rel: governance_controller_context.yaml
+models:
+- src: AccountAuditLog.php
+  namespace: App\Models
+  class: AccountAuditLog
+  extends: Model
+  props:
+    timestamps: false
+  fillable:
+  - target_user_id
+  - actor_user_id
+  - action
+  - reason
+  - ip_address
+  - created_at
+  casts:
+    created_at: datetime
+  relations:
+  - name: targetUser
+    type: belongsTo
+    target: User
+  - name: actor
+    type: belongsTo
+    target: User
+  _rel: account_audit_log_context.yaml
+- src: Announcement.php
+  namespace: App\Models
+  class: Announcement
+  extends: Model
+  fillable:
+  - title
+  - category
+  - body
+  - is_pinned
+  - is_published
+  - created_by_user_id
+  casts:
+    is_pinned: boolean
+    is_published: boolean
+  relations:
+  - name: author
+    type: belongsTo
+    target: User
+  accessors_mutators:
+  - getCategoryLabelAttribute
+  - getBadgeClassAttribute
+  _rel: announcement_context.yaml
+- src: Aspiration.php
+  namespace: App\Models
+  class: Aspiration
+  extends: Model
+  fillable:
+  - user_id
+  - unit_id
+  - category
+  - title
+  - description
+  - location_scope
+  - status
+  - target_signatures
+  - developer_response
+  - reviewed_at
+  casts:
+    reviewed_at: datetime
+    target_signatures: integer
+  relations:
+  - name: author
+    type: belongsTo
+    target: User
+  - name: unit
+    type: belongsTo
+    target: Unit
+  - name: signatures
+    type: hasMany
+    target: AspirationSignature
+  _rel: aspiration_context.yaml
+- src: AspirationSignature.php
+  namespace: App\Models
+  class: AspirationSignature
+  extends: Model
+  fillable:
+  - aspiration_id
+  - unit_id
+  - user_id
+  - note
+  relations:
+  - name: aspiration
+    type: belongsTo
+    target: Aspiration
+  - name: unit
+    type: belongsTo
+    target: Unit
+  - name: user
+    type: belongsTo
+    target: User
+  _rel: aspiration_signature_context.yaml
+- src: CashLedgerEntry.php
+  namespace: App\Models
+  class: CashLedgerEntry
+  extends: Model
+  fillable:
+  - entry_date
+  - type
+  - category
+  - amount
+  - payment_method
+  - description
+  - unit_id
+  - recorded_by_user_id
+  casts:
+    entry_date: date
+    amount: integer
+  relations:
+  - name: unit
+    type: belongsTo
+    target: Unit
+  - name: recorder
+    type: belongsTo
+    target: User
+  accessors_mutators:
+  - getCategoryLabelAttribute
+  _rel: cash_ledger_entry_context.yaml
+- src: DuesPayment.php
+  namespace: App\Models
+  class: DuesPayment
+  extends: Model
+  fillable:
+  - unit_id
+  - dues_type
+  - period_month
+  - amount
+  - status
+  - payment_method
+  - paid_at
+  - notes
+  - cash_ledger_entry_id
+  - recorded_by_user_id
+  casts:
+    amount: integer
+    paid_at: date
+  relations:
+  - name: unit
+    type: belongsTo
+    target: Unit
+  - name: ledgerEntry
+    type: belongsTo
+    target: CashLedgerEntry
+  - name: recorder
+    type: belongsTo
+    target: User
+  _rel: dues_payment_context.yaml
+- src: EnvironmentAgenda.php
+  namespace: App\Models
+  class: EnvironmentAgenda
+  extends: Model
+  fillable:
+  - title
+  - category
+  - event_date
+  - time_label
+  - location
+  - notes
+  - visibility
+  - target_blocks
+  - created_by_user_id
+  casts:
+    event_date: date
+    target_blocks: array
+  relations:
+  - name: author
+    type: belongsTo
+    target: User
+  - name: invitedUsers
+    type: belongsToMany
+    target: User
+  scopes:
+  - visible_to
+  accessors_mutators:
+  - getCategoryLabelAttribute
+  - getBadgeClassAttribute
+  - getVisibilityLabelAttribute
+  _rel: environment_agenda_context.yaml
+- src: GovernanceRoleDefinition.php
+  namespace: App\Models
+  class: GovernanceRoleDefinition
+  extends: Model
+  fillable:
+  - role_code
+  - label
+  - domain
+  - domain_label
+  - scope
+  - appointed_by
+  - permissions
+  - restrictions
+  - is_core
+  - is_active
+  casts:
+    permissions: array
+    restrictions: array
+    is_core: boolean
+    is_active: boolean
+  _rel: governance_role_definition_context.yaml
+- src: MeetingMinute.php
+  namespace: App\Models
+  class: MeetingMinute
+  extends: Model
+  fillable:
+  - title
+  - meeting_date
+  - location
+  - category
+  - decisions
+  - visibility
+  - created_by_user_id
+  casts:
+    meeting_date: date
+  relations:
+  - name: author
+    type: belongsTo
+    target: User
+  accessors_mutators:
+  - getCategoryLabelAttribute
+  - getBadgeClassAttribute
+  _rel: meeting_minute_context.yaml
+- src: NewsArticle.php
+  namespace: App\Models
+  class: NewsArticle
+  extends: Model
+  traits:
+  - HasFactory
+  fillable:
+  - user_id
+  - unit_id
+  - reviewed_by
+  - title
+  - slug
+  - category
+  - layout
+  - excerpt
+  - body
+  - thumbnail_path
+  - status
+  - rejection_reason
+  - published_at
+  - published_date
+  casts:
+    published_at: datetime
+    published_date: date
+  relations:
+  - name: author
+    type: belongsTo
+    target: User
+  - name: unit
+    type: belongsTo
+    target: Unit
+  - name: reviewer
+    type: belongsTo
+    target: User
+  accessors_mutators:
+  - getThumbnailUrlAttribute
+  - getDatePathAttribute
+  _rel: news_article_context.yaml
+- src: OwnershipVerification.php
+  namespace: App\Models
+  class: OwnershipVerification
+  extends: Model
+  fillable:
+  - unit_membership_id
+  - user_id
+  - role_code
+  - role_label
+  - verified_at
+  casts:
+    verified_at: datetime
+  relations:
+  - name: membership
+    type: belongsTo
+    target: UnitMembership
+  - name: verifier
+    type: belongsTo
+    target: User
+  _rel: ownership_verification_context.yaml
+- src: PasswordRecoveryTicket.php
+  namespace: App\Models
+  class: PasswordRecoveryTicket
+  extends: Model
+  fillable:
+  - user_id
+  - unit_code
+  - code_plain
+  - requested_ip
+  - issued_by_user_id
+  - expires_at
+  - used_at
+  casts:
+    expires_at: datetime
+    used_at: datetime
+  relations:
+  - name: user
+    type: belongsTo
+    target: User
+  - name: issuedBy
+    type: belongsTo
+    target: User
+  methods:
+  - isUsable
+  _rel: password_recovery_ticket_context.yaml
+- src: ResidentProfile.php
+  namespace: App\Models
+  class: ResidentProfile
+  extends: Model
+  fillable:
+  - user_id
+  - username
+  - gender
+  - display_name
+  - phone
+  - global_role
+  - is_verified
+  - nik_encrypted
+  - kk_encrypted
+  - is_ownership_doc_verified
+  - vehicles
+  - privacy_settings
+  casts:
+    is_verified: boolean
+    is_ownership_doc_verified: boolean
+    nik_encrypted: encrypted
+    kk_encrypted: encrypted
+    vehicles: array
+    privacy_settings: array
+  relations:
+  - name: user
+    type: belongsTo
+    target: User
+  accessors_mutators:
+  - getReputationBadgeAttribute
+  _rel: resident_profile_context.yaml
+- src: UmkmStore.php
+  namespace: App\Models
+  class: UmkmStore
+  extends: Model
+  fillable:
+  - unit_id
+  - owner_user_id
+  - store_name
+  - category
+  - description
+  - operating_hours
+  - status
+  - is_featured
+  - featured_until
+  - is_suspended
+  - moderation_note
+  - curated_by_user_id
+  - whatsapp_number
+  - catalog_items
+  appends:
+  - is_currently_featured
+  casts:
+    catalog_items: array
+    is_featured: boolean
+    featured_until: datetime
+    is_suspended: boolean
+  relations:
+  - name: unit
+    type: belongsTo
+    target: Unit
+  - name: owner
+    type: belongsTo
+    target: User
+  - name: curator
+    type: belongsTo
+    target: User
+  accessors_mutators:
+  - getIsCurrentlyFeaturedAttribute
+  _rel: umkm_store_context.yaml
+- src: Unit.php
+  namespace: App\Models
+  class: Unit
+  extends: Model
+  fillable:
+  - code
+  - block
+  - number
+  - sort_order
+  - unit_type
+  - carport_side
+  - zone
+  - occupancy_status
+  - map_coordinates
+  casts:
+    map_coordinates: array
+  relations:
+  - name: memberships
+    type: hasMany
+    target: UnitMembership
+  - name: umkmStores
+    type: hasMany
+    target: UmkmStore
+  _rel: unit_context.yaml
+- src: UnitInvite.php
+  namespace: App\Models
+  class: UnitInvite
+  extends: Model
+  fillable:
+  - unit_id
+  - created_by_user_id
+  - token
+  - entity_type
+  - sub_role
+  - member_valid_until
+  - expires_at
+  - used_by_user_id
+  - used_at
+  casts:
+    member_valid_until: date
+    expires_at: datetime
+    used_at: datetime
+  relations:
+  - name: unit
+    type: belongsTo
+    target: Unit
+  - name: creator
+    type: belongsTo
+    target: User
+  methods:
+  - isUsable
+  _rel: unit_invite_context.yaml
+- src: UnitMembership.php
+  namespace: App\Models
+  class: UnitMembership
+  extends: Model
+  fillable:
+  - unit_id
+  - user_id
+  - guarantor_user_id
+  - is_owner
+  - owner_role
+  - is_occupant
+  - resident_role
+  - ownership_verification_status
+  - nib_shm_encrypted
+  - ownership_verified_at
+  - ownership_verified_by_user_id
+  - entity_type
+  - sub_role
+  - is_primary_contact
+  - is_approved
+  - valid_until
+  hidden:
+  - nib_shm_encrypted
+  appends:
+  - has_nib_shm
+  - ownership_status_label
+  - endorsed_by_sentence
+  casts:
+    is_owner: boolean
+    is_occupant: boolean
+    nib_shm_encrypted: encrypted
+    ownership_verified_at: datetime
+    is_primary_contact: boolean
+    is_approved: boolean
+    valid_until: date
+  relations:
+  - name: unit
+    type: belongsTo
+    target: Unit
+  - name: user
+    type: belongsTo
+    target: User
+  - name: guarantor
+    type: belongsTo
+    target: User
+  - name: ownershipVerifiedBy
+    type: belongsTo
+    target: User
+  - name: ownershipVerifications
+    type: hasMany
+    target: OwnershipVerification
+  accessors_mutators:
+  - getHasNibShmAttribute
+  - getOwnershipStatusLabelAttribute
+  - getEndorsedBySentenceAttribute
+  _rel: unit_membership_context.yaml
+- src: User.php
+  namespace: App\Models
+  class: User
+  extends: Authenticatable
+  traits:
+  - HasApiTokens
+  - HasFactory
+  - Notifiable
+  fillable:
+  - name
+  - email
+  - password
+  hidden:
+  - password
+  - remember_token
+  casts:
+    email_verified_at: datetime
+    password: hashed
+  relations:
+  - name: profile
+    type: hasOne
+    target: ResidentProfile
+  - name: unitMemberships
+    type: hasMany
+    target: UnitMembership
+  - name: governanceRoles
+    type: hasMany
+    target: UserGovernanceRole
+  methods:
+  - hasGovernanceRole
+  - isSystemAdmin
+  - isKetuaPaguyuban
+  - isSekretarisPaguyuban
+  - isBendaharaPaguyuban
+  - isSeksiEkonomi
+  - canManageAnnouncements
+  - canManageTreasury
+  - canViewTreasury
+  - canManageMarketplace
+  - canViewPlainNibShm
+  - resolveVerifierRoleForUnit
+  - hasCentralOccupancyAccess
+  - canViewOccupancyRegistry
+  - accessibleUnitsQuery
+  - assignableGovernanceRoles
+  - canAssignGovernanceRole
+  - canRevokeGovernanceRole
+  - isGlobalGovernor
+  - hasAdminAccess
+  - canVouchUnit
+  - isPureSystemAdmin
+  _rel: user_context.yaml
+- src: UserGovernanceRole.php
+  namespace: App\Models
+  class: UserGovernanceRole
+  extends: Model
+  fillable:
+  - user_id
+  - role_code
+  - scope_type
+  - scope_value
+  - assigned_by_user_id
+  - is_active
+  casts:
+    is_active: boolean
+  relations:
+  - name: user
+    type: belongsTo
+    target: User
+  - name: assignedBy
+    type: belongsTo
+    target: User
+  accessors_mutators:
+  - getDisplayLabelAttribute
+  _rel: user_governance_role_context.yaml
+- src: VerificationVoucher.php
+  namespace: App\Models
+  class: VerificationVoucher
+  extends: Model
+  props:
+    timestamps: false
+  fillable:
+  - target_user_id
+  - unit_id
+  - voucher_user_id
+  - method
+  - created_at
+  casts:
+    created_at: datetime
+  relations:
+  - name: targetUser
+    type: belongsTo
+    target: User
+  - name: voucherUser
+    type: belongsTo
+    target: User
+  - name: unit
+    type: belongsTo
+    target: Unit
+  _rel: verification_voucher_context.yaml
+- src: WhatsappGroupContact.php
+  namespace: App\Models
+  class: WhatsappGroupContact
+  extends: Model
+  fillable:
+  - phone
+  - wa_display_name
+  - groups
+  - auto_labels
+  - manual_labels
+  - source_note
+  - detected_unit_code
+  - matched_user_id
+  - matched_unit_id
+  - reconciliation_status
+  - admin_notes
+  casts:
+    groups: array
+    auto_labels: array
+    manual_labels: array
+  relations:
+  - name: matchedUser
+    type: belongsTo
+    target: User
+  - name: matchedUnit
+    type: belongsTo
+    target: Unit
+  _rel: whatsapp_group_contact_context.yaml
+policies:
+- src: UnitPolicy.php
+  namespace: App\Policies
+  class: UnitPolicy
+  target_models:
+  - Unit
+  models_touched:
+  - Unit
+  abilities:
+  - ability: inviteMember
+    params: User $user, Unit $unit
+    ret: bool
+    checks:
+    - unitMemberships
+    target_attrs:
+    - id
+  _rel: unit_policy_context.yaml
+- src: VerificationPolicy.php
+  namespace: App\Policies
+  class: VerificationPolicy
+  target_models:
+  - Unit
+  models_touched:
+  - Unit
+  abilities:
+  - ability: vouchUser
+    params: User $voucher, Unit $unit
+    ret: bool
+  _rel: verification_policy_context.yaml
+middlewares:
+- src: EnsureActiveWargaPpmt.php
+  namespace: App\Http\Middleware
+  class: EnsureActiveWargaPpmt
+  methods:
+  - name: handle
+    params: Request $request, Closure $next
+    ret: Response
+    checks:
+    - unitMemberships
+    status:
+    - 403
+    passes_next: true
+  _rel: ensure_active_warga_ppmt_context.yaml
+resources:
+- src: ResidentDirectoryResource.php
+  namespace: App\Http\Resources
+  class: ResidentDirectoryResource
+  extends: JsonResource
+  methods:
+  - toArray
+  fields:
+  - is_central
+  - unit_ids
+  - primary_owner
+  - co_owner
+  - primary_resident
+  - family_member
+  - co_resident
+  - tenant
+  - caretaker
+  - id
+  - name
+  - display_name
+  - phone
+  - reputation_badge
+  - units
+  - unit_code
+  - zone
+  - is_owner
+  - is_occupant
+  - entity_type
+  - sub_role
+  _rel: resident_directory_resource_context.yaml
+migrations:
+- src: 0001_01_01_000000_create_users_table.php
+  tables:
+  - users
+  - password_reset_tokens
+  - sessions
+  operations:
+  - op: create
+    table: users
+    columns:
+    - name: id
+      type: id
+    - name: name
+      type: string
+    - name: email
+      type: string
+    - name: email_verified_at
+      type: timestamp
+    - name: password
+      type: string
+    - name: created_at,updated_at
+      type: timestamps
+  - op: create
+    table: password_reset_tokens
+    columns:
+    - name: email
+      type: string
+    - name: token
+      type: string
+    - name: created_at
+      type: timestamp
+  - op: create
+    table: sessions
+    columns:
+    - name: id
+      type: string
+    - name: user_id
+      type: foreignId
+    - name: ip_address
+      type: string
+    - name: user_agent
+      type: text
+    - name: payload
+      type: longText
+    - name: last_activity
+      type: integer
+    foreign_keys:
+    - column: user_id
+  - op: dropIfExists
+    table: users
+  - op: dropIfExists
+    table: password_reset_tokens
+  - op: dropIfExists
+    table: sessions
+  _rel: 0001_01_01_000000_create_users_table_context.yaml
+- src: 0001_01_01_000001_create_cache_table.php
+  tables:
+  - cache
+  - cache_locks
+  operations:
+  - op: create
+    table: cache
+    columns:
+    - name: key
+      type: string
+    - name: value
+      type: mediumText
+    - name: expiration
+      type: bigInteger
+  - op: create
+    table: cache_locks
+    columns:
+    - name: key
+      type: string
+    - name: owner
+      type: string
+    - name: expiration
+      type: bigInteger
+  - op: dropIfExists
+    table: cache
+  - op: dropIfExists
+    table: cache_locks
+  _rel: 0001_01_01_000001_create_cache_table_context.yaml
+- src: 0001_01_01_000002_create_jobs_table.php
+  tables:
+  - jobs
+  - job_batches
+  - failed_jobs
+  operations:
+  - op: create
+    table: jobs
+    columns:
+    - name: id
+      type: id
+    - name: queue
+      type: string
+    - name: payload
+      type: longText
+    - name: reserved_at
+      type: unsignedInteger
+    - name: available_at
+      type: unsignedInteger
+    - name: created_at
+      type: unsignedInteger
+  - op: create
+    table: job_batches
+    columns:
+    - name: id
+      type: string
+    - name: name
+      type: string
+    - name: total_jobs
+      type: integer
+    - name: pending_jobs
+      type: integer
+    - name: failed_jobs
+      type: integer
+    - name: failed_job_ids
+      type: longText
+    - name: options
+      type: mediumText
+    - name: cancelled_at
+      type: integer
+    - name: created_at
+      type: integer
+    - name: finished_at
+      type: integer
+  - op: create
+    table: failed_jobs
+    columns:
+    - name: id
+      type: id
+    - name: uuid
+      type: string
+    - name: connection
+      type: string
+    - name: queue
+      type: string
+    - name: payload
+      type: longText
+    - name: exception
+      type: longText
+    - name: failed_at
+      type: timestamp
+    indexes:
+    - type: index
+      columns:
+      - connection
+      - queue
+      - failed_at
+  - op: dropIfExists
+    table: jobs
+  - op: dropIfExists
+    table: job_batches
+  - op: dropIfExists
+    table: failed_jobs
+  _rel: 0001_01_01_000002_create_jobs_table_context.yaml
+- src: 2026_11_14_070558_create_personal_access_tokens_table.php
+  tables:
+  - personal_access_tokens
+  operations:
+  - op: create
+    table: personal_access_tokens
+    columns:
+    - name: id
+      type: id
+    - name: name
+      type: text
+    - name: token
+      type: string
+    - name: abilities
+      type: text
+    - name: last_used_at
+      type: timestamp
+    - name: expires_at
+      type: timestamp
+    - name: created_at,updated_at
+      type: timestamps
+  - op: dropIfExists
+    table: personal_access_tokens
+  _rel: 2026_11_14_070558_create_personal_access_tokens_table_context.yaml
+- src: 2026_11_14_071103_create_units_table.php
+  tables:
+  - units
+  operations:
+  - op: create
+    table: units
+    columns:
+    - name: id
+      type: id
+    - name: code
+      type: string
+    - name: block
+      type: string
+    - name: number
+      type: string
+    - name: unit_type
+      type: enum
+    - name: zone
+      type: string
+    - name: occupancy_status
+      type: enum
+    - name: map_coordinates
+      type: json
+    - name: created_at,updated_at
+      type: timestamps
+  - op: dropIfExists
+    table: units
+  _rel: 2026_11_14_071103_create_units_table_context.yaml
+- src: 2026_11_14_071644_create_resident_profiles_table.php
+  tables:
+  - resident_profiles
+  operations:
+  - op: create
+    table: resident_profiles
+    columns:
+    - name: id
+      type: id
+    - name: user_id
+      type: foreignId
+    - name: phone
+      type: string
+    - name: global_role
+      type: enum
+    - name: is_verified
+      type: boolean
+    - name: nik_encrypted
+      type: text
+    - name: kk_encrypted
+      type: text
+    - name: is_ownership_doc_verified
+      type: boolean
+    - name: vehicles
+      type: json
+    - name: privacy_settings
+      type: json
+    - name: created_at,updated_at
+      type: timestamps
+    foreign_keys:
+    - column: user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: resident_profiles
+  _rel: 2026_11_14_071644_create_resident_profiles_table_context.yaml
+- src: 2026_11_14_071655_create_unit_memberships_table.php
+  tables:
+  - unit_memberships
+  operations:
+  - op: create
+    table: unit_memberships
+    columns:
+    - name: id
+      type: id
+    - name: unit_id
+      type: foreignId
+    - name: user_id
+      type: foreignId
+    - name: entity_type
+      type: enum
+    - name: sub_role
+      type: enum
+    - name: is_primary_contact
+      type: boolean
+    - name: is_approved
+      type: boolean
+    - name: valid_until
+      type: date
+    - name: created_at,updated_at
+      type: timestamps
+    indexes:
+    - type: unique
+      columns:
+      - unit_id
+      - user_id
+      - entity_type
+    foreign_keys:
+    - column: unit_id
+      references_table: units
+      references_column: id
+    - column: user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: unit_memberships
+  _rel: 2026_11_14_071655_create_unit_memberships_table_context.yaml
+- src: 2026_11_14_071704_create_verification_vouchers_table.php
+  tables:
+  - verification_vouchers
+  operations:
+  - op: create
+    table: verification_vouchers
+    columns:
+    - name: id
+      type: id
+    - name: target_user_id
+      type: foreignId
+    - name: unit_id
+      type: foreignId
+    - name: voucher_user_id
+      type: foreignId
+    - name: method
+      type: enum
+    - name: created_at
+      type: timestamp
+    foreign_keys:
+    - column: target_user_id
+      references_table: users
+      references_column: id
+    - column: unit_id
+      references_table: units
+      references_column: id
+    - column: voucher_user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: verification_vouchers
+  _rel: 2026_11_14_071704_create_verification_vouchers_table_context.yaml
+- src: 2026_11_14_073433_create_unit_invites_table.php
+  tables:
+  - unit_invites
+  operations:
+  - op: create
+    table: unit_invites
+    columns:
+    - name: id
+      type: id
+    - name: unit_id
+      type: foreignId
+    - name: created_by_user_id
+      type: foreignId
+    - name: token
+      type: string
+    - name: entity_type
+      type: enum
+    - name: sub_role
+      type: enum
+    - name: member_valid_until
+      type: date
+    - name: expires_at
+      type: timestamp
+    - name: used_by_user_id
+      type: foreignId
+    - name: used_at
+      type: timestamp
+    - name: created_at,updated_at
+      type: timestamps
+    foreign_keys:
+    - column: unit_id
+      references_table: units
+      references_column: id
+    - column: created_by_user_id
+      references_table: users
+      references_column: id
+    - column: used_by_user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: unit_invites
+  _rel: 2026_11_14_073433_create_unit_invites_table_context.yaml
+- src: 2026_11_14_074055_create_umkm_stores_table.php
+  tables:
+  - umkm_stores
+  operations:
+  - op: create
+    table: umkm_stores
+    columns:
+    - name: id
+      type: id
+    - name: unit_id
+      type: foreignId
+    - name: owner_user_id
+      type: foreignId
+    - name: store_name
+      type: string
+    - name: category
+      type: enum
+    - name: description
+      type: text
+    - name: status
+      type: enum
+    - name: whatsapp_number
+      type: string
+    - name: catalog_items
+      type: json
+    - name: created_at,updated_at
+      type: timestamps
+    foreign_keys:
+    - column: unit_id
+      references_table: units
+      references_column: id
+    - column: owner_user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: umkm_stores
+  _rel: 2026_11_14_074055_create_umkm_stores_table_context.yaml
+- src: 2026_11_14_082529_create_user_governance_roles_table.php
+  tables:
+  - user_governance_roles
+  operations:
+  - op: create
+    table: user_governance_roles
+    columns:
+    - name: id
+      type: id
+    - name: user_id
+      type: foreignId
+    - name: role_code
+      type: string
+    - name: scope_type
+      type: enum
+    - name: scope_value
+      type: string
+    - name: assigned_by_user_id
+      type: foreignId
+    - name: is_active
+      type: boolean
+    - name: created_at,updated_at
+      type: timestamps
+    indexes:
+    - type: unique
+      columns:
+      - user_id
+      - role_code
+      - scope_type
+      - scope_value
+    foreign_keys:
+    - column: user_id
+      references_table: users
+      references_column: id
+    - column: assigned_by_user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: user_governance_roles
+  _rel: 2026_11_14_082529_create_user_governance_roles_table_context.yaml
+- src: 2026_11_14_114512_add_display_name_to_resident_profiles_table.php
+  tables:
+  - resident_profiles
+  operations:
+  - op: table
+    table: resident_profiles
+    columns:
+    - name: display_name
+      type: string
+  - op: table
+    table: resident_profiles
+    drop_columns:
+    - display_name
+  _rel: 2026_11_14_114512_add_display_name_to_resident_profiles_table_context.yaml
+- src: 2026_11_16_035345_add_in_person_vouch_to_verification_vouchers_table.php
+  tables:
+  - verification_vouchers
+  operations:
+  - op: table
+    table: verification_vouchers
+    columns:
+    - name: method
+      type: enum
+  - op: table
+    table: verification_vouchers
+    columns:
+    - name: method
+      type: enum
+  _rel: 2026_11_16_035345_add_in_person_vouch_to_verification_vouchers_table_context.yaml
+- src: 2026_11_16_073005_add_has_whatsapp_to_resident_profiles_table.php
+  tables:
+  - resident_profiles
+  operations:
+  - op: table
+    table: resident_profiles
+    columns:
+    - name: has_whatsapp
+      type: boolean
+  - op: table
+    table: resident_profiles
+    drop_columns:
+    - has_whatsapp
+  _rel: 2026_11_16_073005_add_has_whatsapp_to_resident_profiles_table_context.yaml
+- src: 2026_11_16_074240_add_username_and_nullable_phone_to_resident_profiles_table.php
+  tables:
+  - resident_profiles
+  operations:
+  - op: table
+    table: resident_profiles
+    columns:
+    - name: username
+      type: string
+    - name: phone
+      type: string
+  - op: table
+    table: resident_profiles
+    columns:
+    - name: phone
+      type: string
+    drop_columns:
+    - username
+  _rel: 2026_11_16_074240_add_username_and_nullable_phone_to_resident_profiles_table_context.yaml
+- src: 2026_11_16_133913_create_announcements_table.php
+  tables:
+  - announcements
+  operations:
+  - op: create
+    table: announcements
+    columns:
+    - name: id
+      type: id
+    - name: title
+      type: string
+    - name: category
+      type: string
+    - name: body
+      type: text
+    - name: is_pinned
+      type: boolean
+    - name: is_published
+      type: boolean
+    - name: created_by_user_id
+      type: foreignId
+    - name: created_at,updated_at
+      type: timestamps
+    indexes:
+    - type: index
+      columns:
+      - is_published
+      - is_pinned
+      - created_at
+    foreign_keys:
+    - column: created_by_user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: announcements
+  _rel: 2026_11_16_133913_create_announcements_table_context.yaml
+- src: 2026_11_16_135034_create_meeting_minutes_table.php
+  tables:
+  - meeting_minutes
+  operations:
+  - op: create
+    table: meeting_minutes
+    columns:
+    - name: id
+      type: id
+    - name: title
+      type: string
+    - name: meeting_date
+      type: date
+    - name: location
+      type: string
+    - name: category
+      type: string
+    - name: decisions
+      type: text
+    - name: visibility
+      type: string
+    - name: created_by_user_id
+      type: foreignId
+    - name: created_at,updated_at
+      type: timestamps
+    indexes:
+    - type: index
+      columns:
+      - visibility
+      - meeting_date
+    foreign_keys:
+    - column: created_by_user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: meeting_minutes
+  _rel: 2026_11_16_135034_create_meeting_minutes_table_context.yaml
+- src: 2026_11_16_144450_create_treasury_tables.php
+  tables:
+  - cash_ledger_entries
+  - dues_payments
+  operations:
+  - op: create
+    table: cash_ledger_entries
+    columns:
+    - name: id
+      type: id
+    - name: entry_date
+      type: date
+    - name: type
+      type: string
+    - name: category
+      type: string
+    - name: amount
+      type: unsignedBigInteger
+    - name: payment_method
+      type: string
+    - name: description
+      type: string
+    - name: unit_id
+      type: foreignId
+    - name: recorded_by_user_id
+      type: foreignId
+    - name: created_at,updated_at
+      type: timestamps
+    indexes:
+    - type: index
+      columns:
+      - entry_date
+      - type
+    - type: index
+      columns:
+      - category
+    foreign_keys:
+    - column: unit_id
+      references_table: units
+      references_column: id
+    - column: recorded_by_user_id
+      references_table: users
+      references_column: id
+  - op: create
+    table: dues_payments
+    columns:
+    - name: id
+      type: id
+    - name: unit_id
+      type: foreignId
+    - name: dues_type
+      type: string
+    - name: period_month
+      type: string
+    - name: amount
+      type: unsignedBigInteger
+    - name: status
+      type: string
+    - name: payment_method
+      type: string
+    - name: paid_at
+      type: date
+    - name: notes
+      type: string
+    - name: cash_ledger_entry_id
+      type: foreignId
+    - name: recorded_by_user_id
+      type: foreignId
+    - name: created_at,updated_at
+      type: timestamps
+    indexes:
+    - type: unique
+      columns:
+      - unit_id
+      - dues_type
+      - period_month
+    - type: index
+      columns:
+      - dues_type
+      - period_month
+    foreign_keys:
+    - column: unit_id
+      references_table: units
+      references_column: id
+    - column: cash_ledger_entry_id
+      references_table: cash_ledger_entries
+      references_column: id
+    - column: recorded_by_user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: dues_payments
+  - op: dropIfExists
+    table: cash_ledger_entries
+  _rel: 2026_11_16_144450_create_treasury_tables_context.yaml
+- src: 2026_11_16_153354_create_environment_agendas_table.php
+  tables:
+  - environment_agendas
+  operations:
+  - op: create
+    table: environment_agendas
+    columns:
+    - name: id
+      type: id
+    - name: title
+      type: string
+    - name: category
+      type: string
+    - name: event_date
+      type: date
+    - name: time_label
+      type: string
+    - name: location
+      type: string
+    - name: notes
+      type: text
+    - name: created_by_user_id
+      type: foreignId
+    - name: created_at,updated_at
+      type: timestamps
+    foreign_keys:
+    - column: created_by_user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: environment_agendas
+  _rel: 2026_11_16_153354_create_environment_agendas_table_context.yaml
+- src: 2026_11_17_044405_create_aspirations_tables.php
+  tables:
+  - aspirations
+  - aspiration_signatures
+  operations:
+  - op: create
+    table: aspirations
+    columns:
+    - name: id
+      type: id
+    - name: user_id
+      type: foreignId
+    - name: unit_id
+      type: foreignId
+    - name: category
+      type: string
+    - name: title
+      type: string
+    - name: description
+      type: text
+    - name: location_scope
+      type: string
+    - name: status
+      type: enum
+    - name: target_signatures
+      type: unsignedInteger
+    - name: developer_response
+      type: text
+    - name: reviewed_at
+      type: timestamp
+    - name: created_at,updated_at
+      type: timestamps
+    foreign_keys:
+    - column: user_id
+      references_table: users
+      references_column: id
+    - column: unit_id
+      references_table: units
+      references_column: id
+  - op: create
+    table: aspiration_signatures
+    columns:
+    - name: id
+      type: id
+    - name: aspiration_id
+      type: foreignId
+    - name: unit_id
+      type: foreignId
+    - name: user_id
+      type: foreignId
+    - name: note
+      type: string
+    - name: created_at,updated_at
+      type: timestamps
+    indexes:
+    - type: unique
+      columns:
+      - aspiration_id
+      - unit_id
+    foreign_keys:
+    - column: aspiration_id
+      references_table: aspirations
+      references_column: id
+    - column: unit_id
+      references_table: units
+      references_column: id
+    - column: user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: aspiration_signatures
+  - op: dropIfExists
+    table: aspirations
+  _rel: 2026_11_17_044405_create_aspirations_tables_context.yaml
+- src: 2026_11_17_120129_create_news_articles_table.php
+  tables:
+  - news_articles
+  operations:
+  - op: create
+    table: news_articles
+    columns:
+    - name: id
+      type: id
+    - name: user_id
+      type: foreignId
+    - name: unit_id
+      type: foreignId
+    - name: reviewed_by
+      type: foreignId
+    - name: title
+      type: string
+    - name: slug
+      type: string
+    - name: category
+      type: string
+    - name: layout
+      type: enum
+    - name: excerpt
+      type: string
+    - name: body
+      type: longText
+    - name: thumbnail_path
+      type: string
+    - name: status
+      type: enum
+    - name: rejection_reason
+      type: string
+    - name: published_at
+      type: timestamp
+    - name: published_date
+      type: date
+    - name: created_at,updated_at
+      type: timestamps
+    indexes:
+    - type: unique
+      columns:
+      - published_date
+      - slug
+    - type: index
+      columns:
+      - status
+      - published_at
+    foreign_keys:
+    - column: user_id
+      references_table: users
+      references_column: id
+    - column: unit_id
+      references_table: units
+      references_column: id
+    - column: reviewed_by
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: news_articles
+  _rel: 2026_11_17_120129_create_news_articles_table_context.yaml
+- src: 2026_11_17_150045_add_gender_and_guarantor_to_registration_tables.php
+  tables:
+  - resident_profiles
+  - unit_memberships
+  operations:
+  - op: table
+    table: resident_profiles
+    columns:
+    - name: gender
+      type: string
+  - op: table
+    table: unit_memberships
+    columns:
+    - name: guarantor_user_id
+      type: foreignId
+    foreign_keys:
+    - column: guarantor_user_id
+      references_table: users
+      references_column: id
+  - op: table
+    table: unit_memberships
+  - op: table
+    table: resident_profiles
+    drop_columns:
+    - gender
+  _rel: 2026_11_17_150045_add_gender_and_guarantor_to_registration_tables_context.yaml
+- src: 2026_11_17_170010_create_whatsapp_group_contacts_table.php
+  tables:
+  - whatsapp_group_contacts
+  operations:
+  - op: create
+    table: whatsapp_group_contacts
+    columns:
+    - name: id
+      type: id
+    - name: phone
+      type: string
+    - name: wa_display_name
+      type: string
+    - name: groups
+      type: json
+    - name: auto_labels
+      type: json
+    - name: manual_labels
+      type: json
+    - name: source_note
+      type: string
+    - name: detected_unit_code
+      type: string
+    - name: matched_user_id
+      type: foreignId
+    - name: matched_unit_id
+      type: foreignId
+    - name: reconciliation_status
+      type: string
+    - name: admin_notes
+      type: text
+    - name: created_at,updated_at
+      type: timestamps
+    foreign_keys:
+    - column: matched_user_id
+      references_table: users
+      references_column: id
+    - column: matched_unit_id
+      references_table: units
+      references_column: id
+  - op: dropIfExists
+    table: whatsapp_group_contacts
+  _rel: 2026_11_17_170010_create_whatsapp_group_contacts_table_context.yaml
+- src: 2026_11_18_013454_add_ownership_and_occupancy_fields_to_unit_memberships_table.php
+  tables:
+  - unit_memberships
+  operations:
+  - op: table
+    table: unit_memberships
+    columns:
+    - name: is_owner
+      type: boolean
+    - name: owner_role
+      type: string
+    - name: is_occupant
+      type: boolean
+    - name: resident_role
+      type: string
+    - name: ownership_verification_status
+      type: string
+    - name: nib_shm_encrypted
+      type: text
+    - name: ownership_verified_at
+      type: timestamp
+    - name: ownership_verified_by_user_id
+      type: foreignId
+    foreign_keys:
+    - column: ownership_verified_by_user_id
+      references_table: users
+      references_column: id
+  - op: table
+    table: unit_memberships
+    drop_columns:
+    - is_owner
+    - owner_role
+    - is_occupant
+    - resident_role
+    - ownership_verification_status
+    - nib_shm_encrypted
+    - ownership_verified_at
+  _rel: 2026_11_18_013454_add_ownership_and_occupancy_fields_to_unit_memberships_table_context.yaml
+- src: 2026_11_18_030215_create_ownership_verifications_table.php
+  tables:
+  - ownership_verifications
+  operations:
+  - op: create
+    table: ownership_verifications
+    columns:
+    - name: id
+      type: id
+    - name: unit_membership_id
+      type: foreignId
+    - name: user_id
+      type: foreignId
+    - name: role_code
+      type: string
+    - name: role_label
+      type: string
+    - name: verified_at
+      type: timestamp
+    - name: created_at,updated_at
+      type: timestamps
+    indexes:
+    - type: unique
+      columns:
+      - unit_membership_id
+      - user_id
+    foreign_keys:
+    - column: unit_membership_id
+      references_table: unit_memberships
+      references_column: id
+    - column: user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: ownership_verifications
+  _rel: 2026_11_18_030215_create_ownership_verifications_table_context.yaml
+- src: 2026_11_18_173853_add_visibility_to_environment_agendas_table.php
+  tables:
+  - environment_agendas
+  - environment_agenda_invitations
+  operations:
+  - op: table
+    table: environment_agendas
+    columns:
+    - name: visibility
+      type: string
+    - name: target_blocks
+      type: json
+  - op: create
+    table: environment_agenda_invitations
+    columns:
+    - name: id
+      type: id
+    - name: environment_agenda_id
+      type: foreignId
+    - name: user_id
+      type: foreignId
+    - name: created_at,updated_at
+      type: timestamps
+    indexes:
+    - type: unique
+      columns:
+      - environment_agenda_id
+      - user_id
+    foreign_keys:
+    - column: environment_agenda_id
+      references_table: environment_agendas
+      references_column: id
+    - column: user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: environment_agenda_invitations
+  - op: table
+    table: environment_agendas
+    drop_columns:
+    - visibility
+    - target_blocks
+  _rel: 2026_11_18_173853_add_visibility_to_environment_agendas_table_context.yaml
+- src: 2026_11_19_065327_create_governance_role_definitions_table.php
+  tables:
+  - governance_role_definitions
+  operations:
+  - op: create
+    table: governance_role_definitions
+    columns:
+    - name: id
+      type: id
+    - name: role_code
+      type: string
+    - name: label
+      type: string
+    - name: domain
+      type: enum
+    - name: domain_label
+      type: string
+    - name: scope
+      type: enum
+    - name: appointed_by
+      type: string
+    - name: permissions
+      type: json
+    - name: restrictions
+      type: json
+    - name: is_core
+      type: boolean
+    - name: is_active
+      type: boolean
+    - name: created_at,updated_at
+      type: timestamps
+  - op: dropIfExists
+    table: governance_role_definitions
+  _rel: 2026_11_19_065327_create_governance_role_definitions_table_context.yaml
+- src: 2026_11_19_124221_create_account_recovery_and_audit_tables.php
+  tables:
+  - password_recovery_tickets
+  - account_audit_logs
+  operations:
+  - op: create
+    table: password_recovery_tickets
+    columns:
+    - name: id
+      type: id
+    - name: user_id
+      type: foreignId
+    - name: unit_code
+      type: string
+    - name: code_plain
+      type: string
+    - name: requested_ip
+      type: string
+    - name: issued_by_user_id
+      type: foreignId
+    - name: expires_at
+      type: timestamp
+    - name: used_at
+      type: timestamp
+    - name: created_at,updated_at
+      type: timestamps
+    indexes:
+    - type: index
+      columns:
+      - user_id
+      - expires_at
+    foreign_keys:
+    - column: user_id
+      references_table: users
+      references_column: id
+    - column: issued_by_user_id
+      references_table: users
+      references_column: id
+  - op: create
+    table: account_audit_logs
+    columns:
+    - name: id
+      type: id
+    - name: target_user_id
+      type: foreignId
+    - name: actor_user_id
+      type: foreignId
+    - name: action
+      type: string
+    - name: reason
+      type: text
+    - name: ip_address
+      type: string
+    - name: created_at
+      type: timestamp
+    indexes:
+    - type: index
+      columns:
+      - target_user_id
+      - created_at
+    foreign_keys:
+    - column: target_user_id
+      references_table: users
+      references_column: id
+    - column: actor_user_id
+      references_table: users
+      references_column: id
+  - op: dropIfExists
+    table: account_audit_logs
+  - op: dropIfExists
+    table: password_recovery_tickets
+  _rel: 2026_11_19_124221_create_account_recovery_and_audit_tables_context.yaml
+- src: 2026_11_19_221704_add_curation_fields_to_umkm_stores_table.php
+  tables:
+  - umkm_stores
+  operations:
+  - op: table
+    table: umkm_stores
+    columns:
+    - name: is_featured
+      type: boolean
+    - name: featured_until
+      type: timestamp
+    - name: is_suspended
+      type: boolean
+    - name: moderation_note
+      type: string
+    - name: curated_by_user_id
+      type: foreignId
+    foreign_keys:
+    - column: curated_by_user_id
+      references_table: users
+      references_column: id
+  - op: table
+    table: umkm_stores
+    drop_columns:
+    - is_featured
+    - featured_until
+    - is_suspended
+    - moderation_note
+  _rel: 2026_11_19_221704_add_curation_fields_to_umkm_stores_table_context.yaml
+- src: 2026_11_20_025726_add_operating_hours_to_umkm_stores_table.php
+  tables:
+  - umkm_stores
+  operations:
+  - op: table
+    table: umkm_stores
+    columns:
+    - name: operating_hours
+      type: string
+  - op: table
+    table: umkm_stores
+    drop_columns:
+    - operating_hours
+  _rel: 2026_11_20_025726_add_operating_hours_to_umkm_stores_table_context.yaml
+- src: 2026_11_21_191035_add_carport_side_to_units_table.php
+  tables:
+  - units
+  operations:
+  - op: table
+    table: units
+    columns:
+    - name: carport_side
+      type: enum
+  - op: table
+    table: units
+    drop_columns:
+    - carport_side
+  _rel: 2026_11_21_191035_add_carport_side_to_units_table_context.yaml

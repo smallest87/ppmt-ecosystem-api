@@ -1,0 +1,26 @@
+src: 2026_11_14_071655_create_unit_memberships_table.php
+tables:
+- unit_memberships
+operations:
+- op: create
+  table: unit_memberships
+  columns:
+  - {name: id, type: id}
+  - {name: unit_id, type: foreignId}
+  - {name: user_id, type: foreignId}
+  - {name: entity_type, type: enum}
+  - {name: sub_role, type: enum}
+  - {name: is_primary_contact, type: boolean}
+  - {name: is_approved, type: boolean}
+  - {name: valid_until, type: date}
+  - {name: 'created_at,updated_at', type: timestamps}
+  indexes:
+  - type: unique
+    columns:
+    - unit_id
+    - user_id
+    - entity_type
+  foreign_keys:
+  - {column: unit_id, references_table: units, references_column: id}
+  - {column: user_id, references_table: users, references_column: id}
+- {op: dropIfExists, table: unit_memberships}

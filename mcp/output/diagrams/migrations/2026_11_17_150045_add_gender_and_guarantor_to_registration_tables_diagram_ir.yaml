@@ -1,0 +1,45 @@
+kind: migration
+source: 2026_11_17_150045_add_gender_and_guarantor_to_registration_tables.php
+tables:
+- table: resident_profiles
+  op: table
+  columns:
+  - name: gender
+    type: string
+  foreign_keys: []
+  indexes: []
+- table: unit_memberships
+  op: table
+  columns:
+  - name: guarantor_user_id
+    type: foreignId
+  foreign_keys:
+  - column: guarantor_user_id
+    references_table: users
+    references_column: id
+  indexes: []
+- table: unit_memberships
+  op: table
+  columns: []
+  foreign_keys: []
+  indexes: []
+- table: resident_profiles
+  op: table
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_resident_profiles
+  type: table
+  label: resident_profiles
+- id: TBL_unit_memberships
+  type: table
+  label: unit_memberships
+- id: TBL_users
+  type: table
+  label: users
+edges:
+- from: TBL_unit_memberships
+  to: TBL_users
+  label: guarantor_user_id -> users.id
+  on_delete: null

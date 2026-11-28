@@ -1,0 +1,58 @@
+kind: migration
+source: 2026_11_14_074055_create_umkm_stores_table.php
+tables:
+- table: umkm_stores
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: unit_id
+    type: foreignId
+  - name: owner_user_id
+    type: foreignId
+  - name: store_name
+    type: string
+  - name: category
+    type: enum
+  - name: description
+    type: text
+  - name: status
+    type: enum
+  - name: whatsapp_number
+    type: string
+  - name: catalog_items
+    type: json
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: unit_id
+    references_table: units
+    references_column: id
+  - column: owner_user_id
+    references_table: users
+    references_column: id
+  indexes: []
+- table: umkm_stores
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_umkm_stores
+  type: table
+  label: umkm_stores
+- id: TBL_units
+  type: table
+  label: units
+- id: TBL_users
+  type: table
+  label: users
+edges:
+- from: TBL_umkm_stores
+  to: TBL_units
+  label: unit_id -> units.id
+  on_delete: null
+- from: TBL_umkm_stores
+  to: TBL_users
+  label: owner_user_id -> users.id
+  on_delete: null

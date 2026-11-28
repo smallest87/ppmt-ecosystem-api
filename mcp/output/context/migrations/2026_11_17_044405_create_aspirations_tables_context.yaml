@@ -1,0 +1,43 @@
+src: 2026_11_17_044405_create_aspirations_tables.php
+tables:
+- aspirations
+- aspiration_signatures
+operations:
+- op: create
+  table: aspirations
+  columns:
+  - {name: id, type: id}
+  - {name: user_id, type: foreignId}
+  - {name: unit_id, type: foreignId}
+  - {name: category, type: string}
+  - {name: title, type: string}
+  - {name: description, type: text}
+  - {name: location_scope, type: string}
+  - {name: status, type: enum}
+  - {name: target_signatures, type: unsignedInteger}
+  - {name: developer_response, type: text}
+  - {name: reviewed_at, type: timestamp}
+  - {name: 'created_at,updated_at', type: timestamps}
+  foreign_keys:
+  - {column: user_id, references_table: users, references_column: id}
+  - {column: unit_id, references_table: units, references_column: id}
+- op: create
+  table: aspiration_signatures
+  columns:
+  - {name: id, type: id}
+  - {name: aspiration_id, type: foreignId}
+  - {name: unit_id, type: foreignId}
+  - {name: user_id, type: foreignId}
+  - {name: note, type: string}
+  - {name: 'created_at,updated_at', type: timestamps}
+  indexes:
+  - type: unique
+    columns:
+    - aspiration_id
+    - unit_id
+  foreign_keys:
+  - {column: aspiration_id, references_table: aspirations, references_column: id}
+  - {column: unit_id, references_table: units, references_column: id}
+  - {column: user_id, references_table: users, references_column: id}
+- {op: dropIfExists, table: aspiration_signatures}
+- {op: dropIfExists, table: aspirations}

@@ -1,0 +1,12 @@
+erDiagram
+  resident_profiles {
+    string gender
+  }
+  unit_memberships {
+    string guarantor_user_id
+  }
+  users {
+    string id
+  }
+
+  unit_memberships }o--|| users : "guarantor_user_id -> id"

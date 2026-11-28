@@ -1,0 +1,33 @@
+mindmap
+  root((2026_11_17_044405_create_aspirations_tables.php))
+    aspirations create
+      columns
+        (id: id)
+        (user_id: foreignId)
+        (unit_id: foreignId)
+        (category: string)
+        (title: string)
+        (description: text)
+        (location_scope: string)
+        (status: enum)
+        (target_signatures: unsignedInteger)
+        (developer_response: text)
+        (reviewed_at: timestamp)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (user_id -> users)
+        (unit_id -> units)
+    aspiration_signatures create
+      columns
+        (id: id)
+        (aspiration_id: foreignId)
+        (unit_id: foreignId)
+        (user_id: foreignId)
+        (note: string)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (aspiration_id -> aspirations)
+        (unit_id -> units)
+        (user_id -> users)
+    aspiration_signatures dropIfExists
+    aspirations dropIfExists

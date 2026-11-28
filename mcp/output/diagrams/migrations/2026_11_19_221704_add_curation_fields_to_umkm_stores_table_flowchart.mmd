@@ -1,0 +1,4 @@
+flowchart LR
+  TBL_umkm_stores[("umkm_stores | table (5 cols)")]
+  TBL_umkm_stores[("umkm_stores | table (0 cols)")]
+  TBL_umkm_stores -->|"curated_by_user_id -> users.id"| TBL_users

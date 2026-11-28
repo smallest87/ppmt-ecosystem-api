@@ -1,0 +1,6 @@
+flowchart LR
+  TBL_unit_invites[("unit_invites | create (11 cols)")]
+  TBL_unit_invites[("unit_invites | dropIfExists (0 cols)")]
+  TBL_unit_invites -->|"unit_id -> units.id"| TBL_units
+  TBL_unit_invites -->|"created_by_user_id -> users.id"| TBL_users
+  TBL_unit_invites -->|"used_by_user_id -> users.id"| TBL_users

@@ -1,0 +1,12 @@
+mindmap
+  root((2026_11_17_150045_add_gender_and_guarantor_to_registration_tables.php))
+    resident_profiles table
+      columns
+        (gender: string)
+    unit_memberships table
+      columns
+        (guarantor_user_id: foreignId)
+      foreign_keys
+        (guarantor_user_id -> users)
+    unit_memberships table
+    resident_profiles table

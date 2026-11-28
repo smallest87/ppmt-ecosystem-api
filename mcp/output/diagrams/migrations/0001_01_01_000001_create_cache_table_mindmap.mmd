@@ -1,0 +1,14 @@
+mindmap
+  root((0001_01_01_000001_create_cache_table.php))
+    cache create
+      columns
+        (key: string)
+        (value: mediumText)
+        (expiration: bigInteger)
+    cache_locks create
+      columns
+        (key: string)
+        (owner: string)
+        (expiration: bigInteger)
+    cache dropIfExists
+    cache_locks dropIfExists

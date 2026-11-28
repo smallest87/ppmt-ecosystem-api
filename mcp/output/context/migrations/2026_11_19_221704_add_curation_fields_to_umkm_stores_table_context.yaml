@@ -1,0 +1,21 @@
+src: 2026_11_19_221704_add_curation_fields_to_umkm_stores_table.php
+tables:
+- umkm_stores
+operations:
+- op: table
+  table: umkm_stores
+  columns:
+  - {name: is_featured, type: boolean}
+  - {name: featured_until, type: timestamp}
+  - {name: is_suspended, type: boolean}
+  - {name: moderation_note, type: string}
+  - {name: curated_by_user_id, type: foreignId}
+  foreign_keys:
+  - {column: curated_by_user_id, references_table: users, references_column: id}
+- op: table
+  table: umkm_stores
+  drop_columns:
+  - is_featured
+  - featured_until
+  - is_suspended
+  - moderation_note

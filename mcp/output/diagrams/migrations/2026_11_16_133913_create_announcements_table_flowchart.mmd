@@ -1,0 +1,4 @@
+flowchart LR
+  TBL_announcements[("announcements | create (8 cols)")]
+  TBL_announcements[("announcements | dropIfExists (0 cols)")]
+  TBL_announcements -->|"created_by_user_id -> users.id"| TBL_users

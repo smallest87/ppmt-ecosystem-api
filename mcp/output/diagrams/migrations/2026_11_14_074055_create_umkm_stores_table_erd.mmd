@@ -1,0 +1,23 @@
+erDiagram
+  umkm_stores {
+    int id
+    string unit_id
+    string owner_user_id
+    string store_name
+    string category
+    string description
+    string status
+    string whatsapp_number
+    json catalog_items
+    datetime created_at
+    datetime updated_at
+  }
+  units {
+    string id
+  }
+  users {
+    string id
+  }
+
+  umkm_stores }o--|| units : "unit_id -> id"
+  umkm_stores }o--|| users : "owner_user_id -> id"

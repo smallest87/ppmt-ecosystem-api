@@ -1,0 +1,18 @@
+mindmap
+  root((2026_11_14_074055_create_umkm_stores_table.php))
+    umkm_stores create
+      columns
+        (id: id)
+        (unit_id: foreignId)
+        (owner_user_id: foreignId)
+        (store_name: string)
+        (category: enum)
+        (description: text)
+        (status: enum)
+        (whatsapp_number: string)
+        (catalog_items: json)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (unit_id -> units)
+        (owner_user_id -> users)
+    umkm_stores dropIfExists

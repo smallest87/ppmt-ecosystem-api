@@ -1,0 +1,10 @@
+flowchart LR
+  TBL_cash_ledger_entries[("cash_ledger_entries | create (10 cols)")]
+  TBL_dues_payments[("dues_payments | create (12 cols)")]
+  TBL_dues_payments[("dues_payments | dropIfExists (0 cols)")]
+  TBL_cash_ledger_entries[("cash_ledger_entries | dropIfExists (0 cols)")]
+  TBL_cash_ledger_entries -->|"unit_id -> units.id"| TBL_units
+  TBL_cash_ledger_entries -->|"recorded_by_user_id -> users.id"| TBL_users
+  TBL_dues_payments -->|"unit_id -> units.id"| TBL_units
+  TBL_dues_payments -->|"cash_ledger_entry_id -> cash_ledger_entries.id"| TBL_cash_ledger_entries
+  TBL_dues_payments -->|"recorded_by_user_id -> users.id"| TBL_users

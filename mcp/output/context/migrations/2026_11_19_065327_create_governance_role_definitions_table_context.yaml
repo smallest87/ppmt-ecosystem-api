@@ -1,0 +1,20 @@
+src: 2026_11_19_065327_create_governance_role_definitions_table.php
+tables:
+- governance_role_definitions
+operations:
+- op: create
+  table: governance_role_definitions
+  columns:
+  - {name: id, type: id}
+  - {name: role_code, type: string}
+  - {name: label, type: string}
+  - {name: domain, type: enum}
+  - {name: domain_label, type: string}
+  - {name: scope, type: enum}
+  - {name: appointed_by, type: string}
+  - {name: permissions, type: json}
+  - {name: restrictions, type: json}
+  - {name: is_core, type: boolean}
+  - {name: is_active, type: boolean}
+  - {name: 'created_at,updated_at', type: timestamps}
+- {op: dropIfExists, table: governance_role_definitions}

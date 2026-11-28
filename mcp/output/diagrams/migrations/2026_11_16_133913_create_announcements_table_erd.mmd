@@ -1,0 +1,17 @@
+erDiagram
+  announcements {
+    int id
+    string title
+    string category
+    string body
+    boolean is_pinned
+    boolean is_published
+    string created_by_user_id
+    datetime created_at
+    datetime updated_at
+  }
+  users {
+    string id
+  }
+
+  announcements }o--|| users : "created_by_user_id -> id"

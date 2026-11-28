@@ -1,0 +1,5 @@
+flowchart LR
+  TBL_unit_memberships[("unit_memberships | create (9 cols)")]
+  TBL_unit_memberships[("unit_memberships | dropIfExists (0 cols)")]
+  TBL_unit_memberships -->|"unit_id -> units.id"| TBL_units
+  TBL_unit_memberships -->|"user_id -> users.id"| TBL_users

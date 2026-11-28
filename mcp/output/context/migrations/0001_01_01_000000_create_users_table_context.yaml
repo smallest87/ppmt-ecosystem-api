@@ -1,0 +1,35 @@
+src: 0001_01_01_000000_create_users_table.php
+tables:
+- users
+- password_reset_tokens
+- sessions
+operations:
+- op: create
+  table: users
+  columns:
+  - {name: id, type: id}
+  - {name: name, type: string}
+  - {name: email, type: string}
+  - {name: email_verified_at, type: timestamp}
+  - {name: password, type: string}
+  - {name: 'created_at,updated_at', type: timestamps}
+- op: create
+  table: password_reset_tokens
+  columns:
+  - {name: email, type: string}
+  - {name: token, type: string}
+  - {name: created_at, type: timestamp}
+- op: create
+  table: sessions
+  columns:
+  - {name: id, type: string}
+  - {name: user_id, type: foreignId}
+  - {name: ip_address, type: string}
+  - {name: user_agent, type: text}
+  - {name: payload, type: longText}
+  - {name: last_activity, type: integer}
+  foreign_keys:
+  - {column: user_id}
+- {op: dropIfExists, table: users}
+- {op: dropIfExists, table: password_reset_tokens}
+- {op: dropIfExists, table: sessions}

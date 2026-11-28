@@ -1,0 +1,57 @@
+kind: migration
+source: 2026_11_14_071704_create_verification_vouchers_table.php
+tables:
+- table: verification_vouchers
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: target_user_id
+    type: foreignId
+  - name: unit_id
+    type: foreignId
+  - name: voucher_user_id
+    type: foreignId
+  - name: method
+    type: enum
+  - name: created_at
+    type: timestamp
+  foreign_keys:
+  - column: target_user_id
+    references_table: users
+    references_column: id
+  - column: unit_id
+    references_table: units
+    references_column: id
+  - column: voucher_user_id
+    references_table: users
+    references_column: id
+  indexes: []
+- table: verification_vouchers
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_verification_vouchers
+  type: table
+  label: verification_vouchers
+- id: TBL_users
+  type: table
+  label: users
+- id: TBL_units
+  type: table
+  label: units
+edges:
+- from: TBL_verification_vouchers
+  to: TBL_users
+  label: target_user_id -> users.id
+  on_delete: null
+- from: TBL_verification_vouchers
+  to: TBL_units
+  label: unit_id -> units.id
+  on_delete: null
+- from: TBL_verification_vouchers
+  to: TBL_users
+  label: voucher_user_id -> users.id
+  on_delete: null

@@ -1,0 +1,44 @@
+kind: migration
+source: 2026_11_18_013454_add_ownership_and_occupancy_fields_to_unit_memberships_table.php
+tables:
+- table: unit_memberships
+  op: table
+  columns:
+  - name: is_owner
+    type: boolean
+  - name: owner_role
+    type: string
+  - name: is_occupant
+    type: boolean
+  - name: resident_role
+    type: string
+  - name: ownership_verification_status
+    type: string
+  - name: nib_shm_encrypted
+    type: text
+  - name: ownership_verified_at
+    type: timestamp
+  - name: ownership_verified_by_user_id
+    type: foreignId
+  foreign_keys:
+  - column: ownership_verified_by_user_id
+    references_table: users
+    references_column: id
+  indexes: []
+- table: unit_memberships
+  op: table
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_unit_memberships
+  type: table
+  label: unit_memberships
+- id: TBL_users
+  type: table
+  label: users
+edges:
+- from: TBL_unit_memberships
+  to: TBL_users
+  label: ownership_verified_by_user_id -> users.id
+  on_delete: null

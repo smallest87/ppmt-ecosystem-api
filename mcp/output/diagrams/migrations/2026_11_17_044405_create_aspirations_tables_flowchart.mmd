@@ -1,0 +1,10 @@
+flowchart LR
+  TBL_aspirations[("aspirations | create (12 cols)")]
+  TBL_aspiration_signatures[("aspiration_signatures | create (6 cols)")]
+  TBL_aspiration_signatures[("aspiration_signatures | dropIfExists (0 cols)")]
+  TBL_aspirations[("aspirations | dropIfExists (0 cols)")]
+  TBL_aspirations -->|"user_id -> users.id"| TBL_users
+  TBL_aspirations -->|"unit_id -> units.id"| TBL_units
+  TBL_aspiration_signatures -->|"aspiration_id -> aspirations.id"| TBL_aspirations
+  TBL_aspiration_signatures -->|"unit_id -> units.id"| TBL_units
+  TBL_aspiration_signatures -->|"user_id -> users.id"| TBL_users

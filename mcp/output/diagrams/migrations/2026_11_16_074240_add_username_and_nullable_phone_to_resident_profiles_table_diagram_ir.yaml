@@ -1,0 +1,24 @@
+kind: migration
+source: 2026_11_16_074240_add_username_and_nullable_phone_to_resident_profiles_table.php
+tables:
+- table: resident_profiles
+  op: table
+  columns:
+  - name: username
+    type: string
+  - name: phone
+    type: string
+  foreign_keys: []
+  indexes: []
+- table: resident_profiles
+  op: table
+  columns:
+  - name: phone
+    type: string
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_resident_profiles
+  type: table
+  label: resident_profiles
+edges: []

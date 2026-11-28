@@ -1,0 +1,5 @@
+flowchart LR
+  TBL_ownership_verifications[("ownership_verifications | create (7 cols)")]
+  TBL_ownership_verifications[("ownership_verifications | dropIfExists (0 cols)")]
+  TBL_ownership_verifications -->|"unit_membership_id -> unit_memberships.id"| TBL_unit_memberships
+  TBL_ownership_verifications -->|"user_id -> users.id"| TBL_users

@@ -1,0 +1,64 @@
+kind: migration
+source: 2026_11_18_173853_add_visibility_to_environment_agendas_table.php
+tables:
+- table: environment_agendas
+  op: table
+  columns:
+  - name: visibility
+    type: string
+  - name: target_blocks
+    type: json
+  foreign_keys: []
+  indexes: []
+- table: environment_agenda_invitations
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: environment_agenda_id
+    type: foreignId
+  - name: user_id
+    type: foreignId
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: environment_agenda_id
+    references_table: environment_agendas
+    references_column: id
+  - column: user_id
+    references_table: users
+    references_column: id
+  indexes:
+  - type: unique
+    columns:
+    - environment_agenda_id
+    - user_id
+- table: environment_agenda_invitations
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+- table: environment_agendas
+  op: table
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_environment_agendas
+  type: table
+  label: environment_agendas
+- id: TBL_environment_agenda_invitations
+  type: table
+  label: environment_agenda_invitations
+- id: TBL_users
+  type: table
+  label: users
+edges:
+- from: TBL_environment_agenda_invitations
+  to: TBL_environment_agendas
+  label: environment_agenda_id -> environment_agendas.id
+  on_delete: null
+- from: TBL_environment_agenda_invitations
+  to: TBL_users
+  label: user_id -> users.id
+  on_delete: null

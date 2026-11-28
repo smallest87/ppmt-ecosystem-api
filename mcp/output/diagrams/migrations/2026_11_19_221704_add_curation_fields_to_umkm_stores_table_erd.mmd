@@ -1,0 +1,13 @@
+erDiagram
+  umkm_stores {
+    boolean is_featured
+    datetime featured_until
+    boolean is_suspended
+    string moderation_note
+    string curated_by_user_id
+  }
+  users {
+    string id
+  }
+
+  umkm_stores }o--|| users : "curated_by_user_id -> id"

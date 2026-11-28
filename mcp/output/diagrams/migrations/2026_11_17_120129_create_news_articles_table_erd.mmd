@@ -1,0 +1,30 @@
+erDiagram
+  news_articles {
+    int id
+    string user_id
+    string unit_id
+    string reviewed_by
+    string title
+    string slug
+    string category
+    string layout
+    string excerpt
+    string body
+    string thumbnail_path
+    string status
+    string rejection_reason
+    datetime published_at
+    datetime published_date
+    datetime created_at
+    datetime updated_at
+  }
+  users {
+    string id
+  }
+  units {
+    string id
+  }
+
+  news_articles }o--|| users : "user_id -> id"
+  news_articles }o--|| units : "unit_id -> id"
+  news_articles }o--|| users : "reviewed_by -> id"

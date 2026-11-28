@@ -1,0 +1,21 @@
+src: 2026_11_14_071644_create_resident_profiles_table.php
+tables:
+- resident_profiles
+operations:
+- op: create
+  table: resident_profiles
+  columns:
+  - {name: id, type: id}
+  - {name: user_id, type: foreignId}
+  - {name: phone, type: string}
+  - {name: global_role, type: enum}
+  - {name: is_verified, type: boolean}
+  - {name: nik_encrypted, type: text}
+  - {name: kk_encrypted, type: text}
+  - {name: is_ownership_doc_verified, type: boolean}
+  - {name: vehicles, type: json}
+  - {name: privacy_settings, type: json}
+  - {name: 'created_at,updated_at', type: timestamps}
+  foreign_keys:
+  - {column: user_id, references_table: users, references_column: id}
+- {op: dropIfExists, table: resident_profiles}

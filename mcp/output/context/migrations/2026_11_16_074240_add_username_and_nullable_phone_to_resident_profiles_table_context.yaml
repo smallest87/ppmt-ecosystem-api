@@ -1,0 +1,15 @@
+src: 2026_11_16_074240_add_username_and_nullable_phone_to_resident_profiles_table.php
+tables:
+- resident_profiles
+operations:
+- op: table
+  table: resident_profiles
+  columns:
+  - {name: username, type: string}
+  - {name: phone, type: string}
+- op: table
+  table: resident_profiles
+  columns:
+  - {name: phone, type: string}
+  drop_columns:
+  - username

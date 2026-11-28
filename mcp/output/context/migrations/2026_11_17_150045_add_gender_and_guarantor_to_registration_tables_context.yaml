@@ -1,0 +1,20 @@
+src: 2026_11_17_150045_add_gender_and_guarantor_to_registration_tables.php
+tables:
+- resident_profiles
+- unit_memberships
+operations:
+- op: table
+  table: resident_profiles
+  columns:
+  - {name: gender, type: string}
+- op: table
+  table: unit_memberships
+  columns:
+  - {name: guarantor_user_id, type: foreignId}
+  foreign_keys:
+  - {column: guarantor_user_id, references_table: users, references_column: id}
+- {op: table, table: unit_memberships}
+- op: table
+  table: resident_profiles
+  drop_columns:
+  - gender

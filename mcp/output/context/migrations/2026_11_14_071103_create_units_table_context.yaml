@@ -1,0 +1,17 @@
+src: 2026_11_14_071103_create_units_table.php
+tables:
+- units
+operations:
+- op: create
+  table: units
+  columns:
+  - {name: id, type: id}
+  - {name: code, type: string}
+  - {name: block, type: string}
+  - {name: number, type: string}
+  - {name: unit_type, type: enum}
+  - {name: zone, type: string}
+  - {name: occupancy_status, type: enum}
+  - {name: map_coordinates, type: json}
+  - {name: 'created_at,updated_at', type: timestamps}
+- {op: dropIfExists, table: units}

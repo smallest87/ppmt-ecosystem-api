@@ -1,0 +1,16 @@
+erDiagram
+  unit_memberships {
+    boolean is_owner
+    string owner_role
+    boolean is_occupant
+    string resident_role
+    string ownership_verification_status
+    string nib_shm_encrypted
+    datetime ownership_verified_at
+    string ownership_verified_by_user_id
+  }
+  users {
+    string id
+  }
+
+  unit_memberships }o--|| users : "ownership_verified_by_user_id -> id"

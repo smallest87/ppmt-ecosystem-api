@@ -1,0 +1,21 @@
+src: 2026_11_14_074055_create_umkm_stores_table.php
+tables:
+- umkm_stores
+operations:
+- op: create
+  table: umkm_stores
+  columns:
+  - {name: id, type: id}
+  - {name: unit_id, type: foreignId}
+  - {name: owner_user_id, type: foreignId}
+  - {name: store_name, type: string}
+  - {name: category, type: enum}
+  - {name: description, type: text}
+  - {name: status, type: enum}
+  - {name: whatsapp_number, type: string}
+  - {name: catalog_items, type: json}
+  - {name: 'created_at,updated_at', type: timestamps}
+  foreign_keys:
+  - {column: unit_id, references_table: units, references_column: id}
+  - {column: owner_user_id, references_table: users, references_column: id}
+- {op: dropIfExists, table: umkm_stores}

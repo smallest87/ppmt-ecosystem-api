@@ -1,0 +1,20 @@
+kind: migration
+source: 2026_11_20_025726_add_operating_hours_to_umkm_stores_table.php
+tables:
+- table: umkm_stores
+  op: table
+  columns:
+  - name: operating_hours
+    type: string
+  foreign_keys: []
+  indexes: []
+- table: umkm_stores
+  op: table
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_umkm_stores
+  type: table
+  label: umkm_stores
+edges: []

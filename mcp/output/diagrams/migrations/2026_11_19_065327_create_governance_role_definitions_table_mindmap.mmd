@@ -1,0 +1,17 @@
+mindmap
+  root((2026_11_19_065327_create_governance_role_definitions_table.php))
+    governance_role_definitions create
+      columns
+        (id: id)
+        (role_code: string)
+        (label: string)
+        (domain: enum)
+        (domain_label: string)
+        (scope: enum)
+        (appointed_by: string)
+        (permissions: json)
+        (restrictions: json)
+        (is_core: boolean)
+        (is_active: boolean)
+        (created_at,updated_at: timestamps)
+    governance_role_definitions dropIfExists

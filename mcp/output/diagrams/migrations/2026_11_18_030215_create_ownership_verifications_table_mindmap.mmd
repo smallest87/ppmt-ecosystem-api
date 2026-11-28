@@ -1,0 +1,15 @@
+mindmap
+  root((2026_11_18_030215_create_ownership_verifications_table.php))
+    ownership_verifications create
+      columns
+        (id: id)
+        (unit_membership_id: foreignId)
+        (user_id: foreignId)
+        (role_code: string)
+        (role_label: string)
+        (verified_at: timestamp)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (unit_membership_id -> unit_memberships)
+        (user_id -> users)
+    ownership_verifications dropIfExists

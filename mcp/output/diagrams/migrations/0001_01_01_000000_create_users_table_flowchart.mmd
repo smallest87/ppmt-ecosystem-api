@@ -1,0 +1,7 @@
+flowchart LR
+  TBL_users[("users | create (6 cols)")]
+  TBL_password_reset_tokens[("password_reset_tokens | create (3 cols)")]
+  TBL_sessions[("sessions | create (6 cols)")]
+  TBL_users[("users | dropIfExists (0 cols)")]
+  TBL_password_reset_tokens[("password_reset_tokens | dropIfExists (0 cols)")]
+  TBL_sessions[("sessions | dropIfExists (0 cols)")]

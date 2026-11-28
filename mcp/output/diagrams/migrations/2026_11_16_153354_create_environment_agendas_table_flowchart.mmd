@@ -1,0 +1,4 @@
+flowchart LR
+  TBL_environment_agendas[("environment_agendas | create (9 cols)")]
+  TBL_environment_agendas[("environment_agendas | dropIfExists (0 cols)")]
+  TBL_environment_agendas -->|"created_by_user_id -> users.id"| TBL_users

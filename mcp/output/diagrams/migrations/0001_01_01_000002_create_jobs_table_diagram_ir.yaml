@@ -1,0 +1,95 @@
+kind: migration
+source: 0001_01_01_000002_create_jobs_table.php
+tables:
+- table: jobs
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: queue
+    type: string
+  - name: payload
+    type: longText
+  - name: reserved_at
+    type: unsignedInteger
+  - name: available_at
+    type: unsignedInteger
+  - name: created_at
+    type: unsignedInteger
+  foreign_keys: []
+  indexes: []
+- table: job_batches
+  op: create
+  columns:
+  - name: id
+    type: string
+  - name: name
+    type: string
+  - name: total_jobs
+    type: integer
+  - name: pending_jobs
+    type: integer
+  - name: failed_jobs
+    type: integer
+  - name: failed_job_ids
+    type: longText
+  - name: options
+    type: mediumText
+  - name: cancelled_at
+    type: integer
+  - name: created_at
+    type: integer
+  - name: finished_at
+    type: integer
+  foreign_keys: []
+  indexes: []
+- table: failed_jobs
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: uuid
+    type: string
+  - name: connection
+    type: string
+  - name: queue
+    type: string
+  - name: payload
+    type: longText
+  - name: exception
+    type: longText
+  - name: failed_at
+    type: timestamp
+  foreign_keys: []
+  indexes:
+  - type: index
+    columns:
+    - connection
+    - queue
+    - failed_at
+- table: jobs
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+- table: job_batches
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+- table: failed_jobs
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_jobs
+  type: table
+  label: jobs
+- id: TBL_job_batches
+  type: table
+  label: job_batches
+- id: TBL_failed_jobs
+  type: table
+  label: failed_jobs
+edges: []

@@ -1,0 +1,57 @@
+kind: migration
+source: 2026_11_14_082529_create_user_governance_roles_table.php
+tables:
+- table: user_governance_roles
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: user_id
+    type: foreignId
+  - name: role_code
+    type: string
+  - name: scope_type
+    type: enum
+  - name: scope_value
+    type: string
+  - name: assigned_by_user_id
+    type: foreignId
+  - name: is_active
+    type: boolean
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: user_id
+    references_table: users
+    references_column: id
+  - column: assigned_by_user_id
+    references_table: users
+    references_column: id
+  indexes:
+  - type: unique
+    columns:
+    - user_id
+    - role_code
+    - scope_type
+    - scope_value
+- table: user_governance_roles
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_user_governance_roles
+  type: table
+  label: user_governance_roles
+- id: TBL_users
+  type: table
+  label: users
+edges:
+- from: TBL_user_governance_roles
+  to: TBL_users
+  label: user_id -> users.id
+  on_delete: null
+- from: TBL_user_governance_roles
+  to: TBL_users
+  label: assigned_by_user_id -> users.id
+  on_delete: null

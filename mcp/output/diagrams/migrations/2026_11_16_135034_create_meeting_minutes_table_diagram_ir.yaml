@@ -1,0 +1,50 @@
+kind: migration
+source: 2026_11_16_135034_create_meeting_minutes_table.php
+tables:
+- table: meeting_minutes
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: title
+    type: string
+  - name: meeting_date
+    type: date
+  - name: location
+    type: string
+  - name: category
+    type: string
+  - name: decisions
+    type: text
+  - name: visibility
+    type: string
+  - name: created_by_user_id
+    type: foreignId
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: created_by_user_id
+    references_table: users
+    references_column: id
+  indexes:
+  - type: index
+    columns:
+    - visibility
+    - meeting_date
+- table: meeting_minutes
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_meeting_minutes
+  type: table
+  label: meeting_minutes
+- id: TBL_users
+  type: table
+  label: users
+edges:
+- from: TBL_meeting_minutes
+  to: TBL_users
+  label: created_by_user_id -> users.id
+  on_delete: null

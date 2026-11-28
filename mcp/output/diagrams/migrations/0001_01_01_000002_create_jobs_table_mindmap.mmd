@@ -1,0 +1,34 @@
+mindmap
+  root((0001_01_01_000002_create_jobs_table.php))
+    jobs create
+      columns
+        (id: id)
+        (queue: string)
+        (payload: longText)
+        (reserved_at: unsignedInteger)
+        (available_at: unsignedInteger)
+        (created_at: unsignedInteger)
+    job_batches create
+      columns
+        (id: string)
+        (name: string)
+        (total_jobs: integer)
+        (pending_jobs: integer)
+        (failed_jobs: integer)
+        (failed_job_ids: longText)
+        (options: mediumText)
+        (cancelled_at: integer)
+        (created_at: integer)
+        (finished_at: integer)
+    failed_jobs create
+      columns
+        (id: id)
+        (uuid: string)
+        (connection: string)
+        (queue: string)
+        (payload: longText)
+        (exception: longText)
+        (failed_at: timestamp)
+    jobs dropIfExists
+    job_batches dropIfExists
+    failed_jobs dropIfExists

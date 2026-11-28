@@ -1,0 +1,201 @@
+flowchart LR
+  subgraph grp_ctrl["Controllers"]
+    CTRL_AccountRecoveryController["AccountRecoveryController"]
+    CTRL_AgendaController["AgendaController"]
+    CTRL_AnnouncementController["AnnouncementController"]
+    CTRL_AspirationController["AspirationController"]
+    CTRL_AuthClaimController["AuthClaimController"]
+    CTRL_GovernanceController["GovernanceController"]
+    CTRL_MeetingMinuteController["MeetingMinuteController"]
+    CTRL_NewsController["NewsController"]
+    CTRL_ProfileController["ProfileController"]
+    CTRL_PublicUnitController["PublicUnitController"]
+    CTRL_SiteplanController["SiteplanController"]
+    CTRL_TreasuryController["TreasuryController"]
+    CTRL_UmkmStoreController["UmkmStoreController"]
+    CTRL_UnitInviteController["UnitInviteController"]
+    CTRL_VerificationController["VerificationController"]
+    CTRL_WhatsappContactReconciliationController["WhatsappContactReconciliationController"]
+    CTRL_Controller["Controller"]
+  end
+  subgraph grp_mdl["Models"]
+    MDL_AccountAuditLog[("AccountAuditLog")]
+    MDL_Announcement[("Announcement")]
+    MDL_Aspiration[("Aspiration")]
+    MDL_AspirationSignature[("AspirationSignature")]
+    MDL_CashLedgerEntry[("CashLedgerEntry")]
+    MDL_DuesPayment[("DuesPayment")]
+    MDL_EnvironmentAgenda[("EnvironmentAgenda")]
+    MDL_GovernanceRoleDefinition[("GovernanceRoleDefinition")]
+    MDL_MeetingMinute[("MeetingMinute")]
+    MDL_NewsArticle[("NewsArticle")]
+    MDL_OwnershipVerification[("OwnershipVerification")]
+    MDL_PasswordRecoveryTicket[("PasswordRecoveryTicket")]
+    MDL_ResidentProfile[("ResidentProfile")]
+    MDL_UmkmStore[("UmkmStore")]
+    MDL_Unit[("Unit")]
+    MDL_UnitInvite[("UnitInvite")]
+    MDL_UnitMembership[("UnitMembership")]
+    MDL_User[("User")]
+    MDL_UserGovernanceRole[("UserGovernanceRole")]
+    MDL_VerificationVoucher[("VerificationVoucher")]
+    MDL_WhatsappGroupContact[("WhatsappGroupContact")]
+  end
+  subgraph grp_grd["Policies & Middleware"]
+    POL_UnitPolicy{{"UnitPolicy"}}
+    POL_VerificationPolicy{{"VerificationPolicy"}}
+    MW_EnsureActiveWargaPpmt{{"EnsureActiveWargaPpmt"}}
+  end
+  subgraph grp_tbl["Database Tables (Migrations)"]
+    TBL_users[("users")]
+    TBL_password_reset_tokens[("password_reset_tokens")]
+    TBL_sessions[("sessions")]
+    TBL_cache[("cache")]
+    TBL_cache_locks[("cache_locks")]
+    TBL_jobs[("jobs")]
+    TBL_job_batches[("job_batches")]
+    TBL_failed_jobs[("failed_jobs")]
+    TBL_personal_access_tokens[("personal_access_tokens")]
+    TBL_units[("units")]
+    TBL_resident_profiles[("resident_profiles")]
+    TBL_unit_memberships[("unit_memberships")]
+    TBL_verification_vouchers[("verification_vouchers")]
+    TBL_unit_invites[("unit_invites")]
+    TBL_umkm_stores[("umkm_stores")]
+    TBL_user_governance_roles[("user_governance_roles")]
+    TBL_announcements[("announcements")]
+    TBL_meeting_minutes[("meeting_minutes")]
+    TBL_cash_ledger_entries[("cash_ledger_entries")]
+    TBL_dues_payments[("dues_payments")]
+    TBL_environment_agendas[("environment_agendas")]
+    TBL_aspirations[("aspirations")]
+    TBL_aspiration_signatures[("aspiration_signatures")]
+    TBL_news_articles[("news_articles")]
+    TBL_whatsapp_group_contacts[("whatsapp_group_contacts")]
+    TBL_ownership_verifications[("ownership_verifications")]
+    TBL_environment_agenda_invitations[("environment_agenda_invitations")]
+    TBL_governance_role_definitions[("governance_role_definitions")]
+    TBL_password_recovery_tickets[("password_recovery_tickets")]
+    TBL_account_audit_logs[("account_audit_logs")]
+  end
+  CTRL_AccountRecoveryController -->|"touches"| MDL_PasswordRecoveryTicket
+  CTRL_AccountRecoveryController -->|"touches"| MDL_AccountAuditLog
+  CTRL_AccountRecoveryController -->|"touches"| MDL_UnitMembership
+  CTRL_AgendaController -->|"touches"| MDL_EnvironmentAgenda
+  CTRL_AnnouncementController -->|"touches"| MDL_Announcement
+  CTRL_AspirationController -->|"touches"| MDL_Aspiration
+  CTRL_AspirationController -->|"touches"| MDL_AspirationSignature
+  CTRL_AuthClaimController -->|"touches"| MDL_Unit
+  CTRL_AuthClaimController -->|"touches"| MDL_UnitInvite
+  CTRL_AuthClaimController -->|"touches"| MDL_User
+  CTRL_AuthClaimController -->|"touches"| MDL_VerificationVoucher
+  CTRL_GovernanceController -->|"touches"| MDL_UnitMembership
+  CTRL_GovernanceController -->|"touches"| MDL_Announcement
+  CTRL_GovernanceController -->|"touches"| MDL_MeetingMinute
+  CTRL_GovernanceController -->|"touches"| MDL_UserGovernanceRole
+  CTRL_GovernanceController -->|"touches"| MDL_Unit
+  CTRL_GovernanceController -->|"touches"| MDL_User
+  CTRL_GovernanceController -->|"touches"| MDL_OwnershipVerification
+  CTRL_GovernanceController -->|"touches"| MDL_VerificationVoucher
+  CTRL_GovernanceController -->|"touches"| MDL_GovernanceRoleDefinition
+  CTRL_MeetingMinuteController -->|"touches"| MDL_MeetingMinute
+  CTRL_NewsController -->|"touches"| MDL_NewsArticle
+  CTRL_ProfileController -->|"touches"| MDL_UnitMembership
+  CTRL_ProfileController -->|"touches"| MDL_User
+  CTRL_PublicUnitController -->|"touches"| MDL_Unit
+  CTRL_SiteplanController -->|"touches"| MDL_Unit
+  CTRL_TreasuryController -->|"touches"| MDL_CashLedgerEntry
+  CTRL_TreasuryController -->|"touches"| MDL_Unit
+  CTRL_TreasuryController -->|"touches"| MDL_DuesPayment
+  CTRL_UmkmStoreController -->|"touches"| MDL_UmkmStore
+  CTRL_UmkmStoreController -->|"touches"| MDL_Unit
+  CTRL_UnitInviteController -->|"touches"| MDL_Unit
+  CTRL_UnitInviteController -->|"touches"| MDL_UnitInvite
+  CTRL_VerificationController -->|"touches"| MDL_Unit
+  CTRL_VerificationController -->|"touches"| MDL_VerificationVoucher
+  CTRL_VerificationController -->|"touches"| MDL_UnitMembership
+  CTRL_VerificationController -->|"touches"| MDL_OwnershipVerification
+  CTRL_WhatsappContactReconciliationController -->|"touches"| MDL_WhatsappGroupContact
+  MDL_AccountAuditLog -->|"belongsTo"| MDL_User
+  MDL_Announcement -->|"belongsTo"| MDL_User
+  MDL_Aspiration -->|"belongsTo"| MDL_User
+  MDL_Aspiration -->|"belongsTo"| MDL_Unit
+  MDL_Aspiration -->|"hasMany"| MDL_AspirationSignature
+  MDL_AspirationSignature -->|"belongsTo"| MDL_Aspiration
+  MDL_AspirationSignature -->|"belongsTo"| MDL_Unit
+  MDL_AspirationSignature -->|"belongsTo"| MDL_User
+  MDL_CashLedgerEntry -->|"belongsTo"| MDL_Unit
+  MDL_CashLedgerEntry -->|"belongsTo"| MDL_User
+  MDL_DuesPayment -->|"belongsTo"| MDL_Unit
+  MDL_DuesPayment -->|"belongsTo"| MDL_CashLedgerEntry
+  MDL_DuesPayment -->|"belongsTo"| MDL_User
+  MDL_EnvironmentAgenda -->|"belongsTo"| MDL_User
+  MDL_EnvironmentAgenda -->|"belongsToMany"| MDL_User
+  MDL_MeetingMinute -->|"belongsTo"| MDL_User
+  MDL_NewsArticle -->|"belongsTo"| MDL_User
+  MDL_NewsArticle -->|"belongsTo"| MDL_Unit
+  MDL_OwnershipVerification -->|"belongsTo"| MDL_UnitMembership
+  MDL_OwnershipVerification -->|"belongsTo"| MDL_User
+  MDL_PasswordRecoveryTicket -->|"belongsTo"| MDL_User
+  MDL_ResidentProfile -->|"belongsTo"| MDL_User
+  MDL_UmkmStore -->|"belongsTo"| MDL_Unit
+  MDL_UmkmStore -->|"belongsTo"| MDL_User
+  MDL_Unit -->|"hasMany"| MDL_UnitMembership
+  MDL_Unit -->|"hasMany"| MDL_UmkmStore
+  MDL_UnitInvite -->|"belongsTo"| MDL_Unit
+  MDL_UnitInvite -->|"belongsTo"| MDL_User
+  MDL_UnitMembership -->|"belongsTo"| MDL_Unit
+  MDL_UnitMembership -->|"belongsTo"| MDL_User
+  MDL_UnitMembership -->|"hasMany"| MDL_OwnershipVerification
+  MDL_User -->|"hasOne"| MDL_ResidentProfile
+  MDL_User -->|"hasMany"| MDL_UnitMembership
+  MDL_User -->|"hasMany"| MDL_UserGovernanceRole
+  MDL_UserGovernanceRole -->|"belongsTo"| MDL_User
+  MDL_VerificationVoucher -->|"belongsTo"| MDL_User
+  MDL_VerificationVoucher -->|"belongsTo"| MDL_Unit
+  MDL_WhatsappGroupContact -->|"belongsTo"| MDL_User
+  MDL_WhatsappGroupContact -->|"belongsTo"| MDL_Unit
+  POL_UnitPolicy -->|"governs"| MDL_Unit
+  POL_VerificationPolicy -->|"governs"| MDL_Unit
+  TBL_resident_profiles -->|"fk:user_id"| TBL_users
+  TBL_unit_memberships -->|"fk:unit_id"| TBL_units
+  TBL_unit_memberships -->|"fk:user_id"| TBL_users
+  TBL_verification_vouchers -->|"fk:target_user_id"| TBL_users
+  TBL_verification_vouchers -->|"fk:unit_id"| TBL_units
+  TBL_verification_vouchers -->|"fk:voucher_user_id"| TBL_users
+  TBL_unit_invites -->|"fk:unit_id"| TBL_units
+  TBL_unit_invites -->|"fk:created_by_user_id"| TBL_users
+  TBL_unit_invites -->|"fk:used_by_user_id"| TBL_users
+  TBL_umkm_stores -->|"fk:unit_id"| TBL_units
+  TBL_umkm_stores -->|"fk:owner_user_id"| TBL_users
+  TBL_user_governance_roles -->|"fk:user_id"| TBL_users
+  TBL_user_governance_roles -->|"fk:assigned_by_user_id"| TBL_users
+  TBL_announcements -->|"fk:created_by_user_id"| TBL_users
+  TBL_meeting_minutes -->|"fk:created_by_user_id"| TBL_users
+  TBL_cash_ledger_entries -->|"fk:unit_id"| TBL_units
+  TBL_cash_ledger_entries -->|"fk:recorded_by_user_id"| TBL_users
+  TBL_dues_payments -->|"fk:unit_id"| TBL_units
+  TBL_dues_payments -->|"fk:cash_ledger_entry_id"| TBL_cash_ledger_entries
+  TBL_dues_payments -->|"fk:recorded_by_user_id"| TBL_users
+  TBL_environment_agendas -->|"fk:created_by_user_id"| TBL_users
+  TBL_aspirations -->|"fk:user_id"| TBL_users
+  TBL_aspirations -->|"fk:unit_id"| TBL_units
+  TBL_aspiration_signatures -->|"fk:aspiration_id"| TBL_aspirations
+  TBL_aspiration_signatures -->|"fk:unit_id"| TBL_units
+  TBL_aspiration_signatures -->|"fk:user_id"| TBL_users
+  TBL_news_articles -->|"fk:user_id"| TBL_users
+  TBL_news_articles -->|"fk:unit_id"| TBL_units
+  TBL_news_articles -->|"fk:reviewed_by"| TBL_users
+  TBL_unit_memberships -->|"fk:guarantor_user_id"| TBL_users
+  TBL_whatsapp_group_contacts -->|"fk:matched_user_id"| TBL_users
+  TBL_whatsapp_group_contacts -->|"fk:matched_unit_id"| TBL_units
+  TBL_unit_memberships -->|"fk:ownership_verified_by_user_id"| TBL_users
+  TBL_ownership_verifications -->|"fk:unit_membership_id"| TBL_unit_memberships
+  TBL_ownership_verifications -->|"fk:user_id"| TBL_users
+  TBL_environment_agenda_invitations -->|"fk:environment_agenda_id"| TBL_environment_agendas
+  TBL_environment_agenda_invitations -->|"fk:user_id"| TBL_users
+  TBL_password_recovery_tickets -->|"fk:user_id"| TBL_users
+  TBL_password_recovery_tickets -->|"fk:issued_by_user_id"| TBL_users
+  TBL_account_audit_logs -->|"fk:target_user_id"| TBL_users
+  TBL_account_audit_logs -->|"fk:actor_user_id"| TBL_users
+  TBL_umkm_stores -->|"fk:curated_by_user_id"| TBL_users

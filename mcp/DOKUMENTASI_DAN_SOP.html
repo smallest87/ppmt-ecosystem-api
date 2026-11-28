@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dokumentasi &amp; SOP Dinamis — Laravel Context, IR &amp; Mermaid Preview</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --card: #0f172a;
+      --border: #263449;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(34, 197, 94, 0.06));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 22px; }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 22px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+    section { margin-bottom: 34px; }
+    section > h2 {
+      font-size: 18px;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .folder-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .folder-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .folder-path-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .count-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      white-space: nowrap;
+    }
+    .folder-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+    .file-preview-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+    .file-preview-list li { margin-bottom: 3px; }
+    .muted-note { font-size: 11.5px; color: var(--muted); margin: 8px 0 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #7dd3fc;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    pre {
+      background: #070c16;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      overflow-x: auto;
+      font-size: 12.5px;
+    }
+    .sop-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .sop-card h3 { margin: 0 0 8px; font-size: 15px; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>Dokumentasi &amp; SOP Sistem (Dinamis per Struktur Laravel)</h1>
+      <p>Bagian isi folder dan ringkasan artefak di-generate otomatis dari kondisi aktual direktori Laravel dan folder <code>mcp/output/</code>.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Total File PHP Terdeteksi</div>
+        <div class="stat-val">76</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Context YAML</div>
+        <div class="stat-val">74</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Diagram IR YAML</div>
+        <div class="stat-val">77</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Diagram Mermaid (.mmd)</div>
+        <div class="stat-val">238</div>
+      </div>
+    </div>
+
+    <section>
+      <h2>1. Isi Folder Laravel Terkini (Dinamis)</h2>
+      <div class="folder-grid">
+        
+        <div class="folder-card">
+          <div class="folder-card-head">
+            <div>
+              <strong>Controllers</strong>
+              <div class="folder-path-sub"><code>app/Http/Controllers</code> &bull; Status: Ada</div>
+            </div>
+            <span class="count-pill">17 file</span>
+          </div>
+          <div class="folder-meta"><strong>Subfolder:</strong> Api/V1</div>
+          <ul class="file-preview-list"><li><code>Api/V1/AccountRecoveryController.php</code></li><li><code>Api/V1/AgendaController.php</code></li><li><code>Api/V1/AnnouncementController.php</code></li><li><code>Api/V1/AspirationController.php</code></li><li><code>Api/V1/AuthClaimController.php</code></li><li><code>Api/V1/GovernanceController.php</code></li><li><code>Api/V1/MeetingMinuteController.php</code></li><li><code>Api/V1/NewsController.php</code></li><li><code>Api/V1/ProfileController.php</code></li><li><code>Api/V1/PublicUnitController.php</code></li><li><code>Api/V1/SiteplanController.php</code></li><li><code>Api/V1/TreasuryController.php</code></li></ul>
+          <p class='muted-note'>Menampilkan 12 dari 17 file.</p>
+        </div>
+        
+
+        <div class="folder-card">
+          <div class="folder-card-head">
+            <div>
+              <strong>Models</strong>
+              <div class="folder-path-sub"><code>app/Models</code> &bull; Status: Ada</div>
+            </div>
+            <span class="count-pill">21 file</span>
+          </div>
+          <div class="folder-meta"><strong>Subfolder:</strong> <em>(langsung di root folder)</em></div>
+          <ul class="file-preview-list"><li><code>AccountAuditLog.php</code></li><li><code>Announcement.php</code></li><li><code>Aspiration.php</code></li><li><code>AspirationSignature.php</code></li><li><code>CashLedgerEntry.php</code></li><li><code>DuesPayment.php</code></li><li><code>EnvironmentAgenda.php</code></li><li><code>GovernanceRoleDefinition.php</code></li><li><code>MeetingMinute.php</code></li><li><code>NewsArticle.php</code></li><li><code>OwnershipVerification.php</code></li><li><code>PasswordRecoveryTicket.php</code></li></ul>
+          <p class='muted-note'>Menampilkan 12 dari 21 file.</p>
+        </div>
+        
+
+        <div class="folder-card">
+          <div class="folder-card-head">
+            <div>
+              <strong>Policies</strong>
+              <div class="folder-path-sub"><code>app/Policies</code> &bull; Status: Ada</div>
+            </div>
+            <span class="count-pill">2 file</span>
+          </div>
+          <div class="folder-meta"><strong>Subfolder:</strong> <em>(langsung di root folder)</em></div>
+          <ul class="file-preview-list"><li><code>UnitPolicy.php</code></li><li><code>VerificationPolicy.php</code></li></ul>
+          
+        </div>
+        
+
+        <div class="folder-card">
+          <div class="folder-card-head">
+            <div>
+              <strong>Middlewares</strong>
+              <div class="folder-path-sub"><code>app/Http/Middleware</code> &bull; Status: Ada</div>
+            </div>
+            <span class="count-pill">1 file</span>
+          </div>
+          <div class="folder-meta"><strong>Subfolder:</strong> <em>(langsung di root folder)</em></div>
+          <ul class="file-preview-list"><li><code>EnsureActiveWargaPpmt.php</code></li></ul>
+          
+        </div>
+        
+
+        <div class="folder-card">
+          <div class="folder-card-head">
+            <div>
+              <strong>Resources</strong>
+              <div class="folder-path-sub"><code>app/Http/Resources</code> &bull; Status: Ada</div>
+            </div>
+            <span class="count-pill">1 file</span>
+          </div>
+          <div class="folder-meta"><strong>Subfolder:</strong> <em>(langsung di root folder)</em></div>
+          <ul class="file-preview-list"><li><code>ResidentDirectoryResource.php</code></li></ul>
+          
+        </div>
+        
+
+        <div class="folder-card">
+          <div class="folder-card-head">
+            <div>
+              <strong>Migrations</strong>
+              <div class="folder-path-sub"><code>database/migrations</code> &bull; Status: Ada</div>
+            </div>
+            <span class="count-pill">31 file</span>
+          </div>
+          <div class="folder-meta"><strong>Subfolder:</strong> <em>(langsung di root folder)</em></div>
+          <ul class="file-preview-list"><li><code>0001_01_01_000000_create_users_table.php</code></li><li><code>0001_01_01_000001_create_cache_table.php</code></li><li><code>0001_01_01_000002_create_jobs_table.php</code></li><li><code>2026_11_14_070558_create_personal_access_tokens_table.php</code></li><li><code>2026_11_14_071103_create_units_table.php</code></li><li><code>2026_11_14_071644_create_resident_profiles_table.php</code></li><li><code>2026_11_14_071655_create_unit_memberships_table.php</code></li><li><code>2026_11_14_071704_create_verification_vouchers_table.php</code></li><li><code>2026_11_14_073433_create_unit_invites_table.php</code></li><li><code>2026_11_14_074055_create_umkm_stores_table.php</code></li><li><code>2026_11_14_082529_create_user_governance_roles_table.php</code></li><li><code>2026_11_14_114512_add_display_name_to_resident_profiles_table.php</code></li></ul>
+          <p class='muted-note'>Menampilkan 12 dari 31 file.</p>
+        </div>
+        
+
+        <div class="folder-card">
+          <div class="folder-card-head">
+            <div>
+              <strong>Routes</strong>
+              <div class="folder-path-sub"><code>routes</code> &bull; Status: Ada</div>
+            </div>
+            <span class="count-pill">3 file</span>
+          </div>
+          <div class="folder-meta"><strong>Subfolder:</strong> <em>(langsung di root folder)</em></div>
+          <ul class="file-preview-list"><li><code>api.php</code></li><li><code>console.php</code></li><li><code>web.php</code></li></ul>
+          
+        </div>
+        
+      </div>
+    </section>
+
+    <section>
+      <h2>2. SOP Operasional</h2>
+      <div class="sop-card">
+        <h3>SOP-A: Refresh Seluruh Konteks, IR, Diagram &amp; Dokumentasi HTML</h3>
+        <pre><code>python context_tools\controller_context.py
+python context_tools\model_context.py
+python context_tools\policy_context.py
+python context_tools\middleware_context.py
+python context_tools\resource_context.py
+python context_tools\migration_context.py
+
+python diagram_tools\controller_ir.py
+python diagram_tools\model_ir.py
+python diagram_tools\policy_ir.py
+python diagram_tools\middleware_ir.py
+python diagram_tools\resource_ir.py
+python diagram_tools\migration_ir.py
+python diagram_tools\global_ir.py
+python diagram_tools\mermaid_renderer.py
+
+python docs_generator.py</code></pre>
+      </div>
+      <div class="sop-card">
+        <h3>SOP-B: Menjalankan Preview Diagram Vektor</h3>
+        <pre><code>uvicorn preview_app.app:app --reload --port 8001</code></pre>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

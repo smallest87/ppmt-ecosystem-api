@@ -1,0 +1,6 @@
+flowchart LR
+  TBL_verification_vouchers[("verification_vouchers | create (6 cols)")]
+  TBL_verification_vouchers[("verification_vouchers | dropIfExists (0 cols)")]
+  TBL_verification_vouchers -->|"target_user_id -> users.id"| TBL_users
+  TBL_verification_vouchers -->|"unit_id -> units.id"| TBL_units
+  TBL_verification_vouchers -->|"voucher_user_id -> users.id"| TBL_users

@@ -1,0 +1,21 @@
+mindmap
+  root((2026_11_17_170010_create_whatsapp_group_contacts_table.php))
+    whatsapp_group_contacts create
+      columns
+        (id: id)
+        (phone: string)
+        (wa_display_name: string)
+        (groups: json)
+        (auto_labels: json)
+        (manual_labels: json)
+        (source_note: string)
+        (detected_unit_code: string)
+        (matched_user_id: foreignId)
+        (matched_unit_id: foreignId)
+        (reconciliation_status: string)
+        (admin_notes: text)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (matched_user_id -> users)
+        (matched_unit_id -> units)
+    whatsapp_group_contacts dropIfExists

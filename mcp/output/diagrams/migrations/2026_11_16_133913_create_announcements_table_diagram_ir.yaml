@@ -1,0 +1,49 @@
+kind: migration
+source: 2026_11_16_133913_create_announcements_table.php
+tables:
+- table: announcements
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: title
+    type: string
+  - name: category
+    type: string
+  - name: body
+    type: text
+  - name: is_pinned
+    type: boolean
+  - name: is_published
+    type: boolean
+  - name: created_by_user_id
+    type: foreignId
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: created_by_user_id
+    references_table: users
+    references_column: id
+  indexes:
+  - type: index
+    columns:
+    - is_published
+    - is_pinned
+    - created_at
+- table: announcements
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_announcements
+  type: table
+  label: announcements
+- id: TBL_users
+  type: table
+  label: users
+edges:
+- from: TBL_announcements
+  to: TBL_users
+  label: created_by_user_id -> users.id
+  on_delete: null

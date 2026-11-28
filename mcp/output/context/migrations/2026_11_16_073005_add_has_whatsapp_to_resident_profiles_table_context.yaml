@@ -1,0 +1,12 @@
+src: 2026_11_16_073005_add_has_whatsapp_to_resident_profiles_table.php
+tables:
+- resident_profiles
+operations:
+- op: table
+  table: resident_profiles
+  columns:
+  - {name: has_whatsapp, type: boolean}
+- op: table
+  table: resident_profiles
+  drop_columns:
+  - has_whatsapp

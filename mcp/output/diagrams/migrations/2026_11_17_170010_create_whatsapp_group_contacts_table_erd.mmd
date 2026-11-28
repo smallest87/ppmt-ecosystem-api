@@ -1,0 +1,26 @@
+erDiagram
+  whatsapp_group_contacts {
+    int id
+    string phone
+    string wa_display_name
+    json groups
+    json auto_labels
+    json manual_labels
+    string source_note
+    string detected_unit_code
+    string matched_user_id
+    string matched_unit_id
+    string reconciliation_status
+    string admin_notes
+    datetime created_at
+    datetime updated_at
+  }
+  users {
+    string id
+  }
+  units {
+    string id
+  }
+
+  whatsapp_group_contacts }o--|| users : "matched_user_id -> id"
+  whatsapp_group_contacts }o--|| units : "matched_unit_id -> id"

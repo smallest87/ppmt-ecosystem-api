@@ -1,0 +1,22 @@
+kind: migration
+source: 2026_11_16_035345_add_in_person_vouch_to_verification_vouchers_table.php
+tables:
+- table: verification_vouchers
+  op: table
+  columns:
+  - name: method
+    type: enum
+  foreign_keys: []
+  indexes: []
+- table: verification_vouchers
+  op: table
+  columns:
+  - name: method
+    type: enum
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_verification_vouchers
+  type: table
+  label: verification_vouchers
+edges: []

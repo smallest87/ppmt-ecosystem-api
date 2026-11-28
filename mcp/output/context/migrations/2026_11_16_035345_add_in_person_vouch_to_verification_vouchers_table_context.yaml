@@ -1,0 +1,12 @@
+src: 2026_11_16_035345_add_in_person_vouch_to_verification_vouchers_table.php
+tables:
+- verification_vouchers
+operations:
+- op: table
+  table: verification_vouchers
+  columns:
+  - {name: method, type: enum}
+- op: table
+  table: verification_vouchers
+  columns:
+  - {name: method, type: enum}

@@ -1,0 +1,132 @@
+kind: migration
+source: 2026_11_16_144450_create_treasury_tables.php
+tables:
+- table: cash_ledger_entries
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: entry_date
+    type: date
+  - name: type
+    type: string
+  - name: category
+    type: string
+  - name: amount
+    type: unsignedBigInteger
+  - name: payment_method
+    type: string
+  - name: description
+    type: string
+  - name: unit_id
+    type: foreignId
+  - name: recorded_by_user_id
+    type: foreignId
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: unit_id
+    references_table: units
+    references_column: id
+  - column: recorded_by_user_id
+    references_table: users
+    references_column: id
+  indexes:
+  - type: index
+    columns:
+    - entry_date
+    - type
+  - type: index
+    columns:
+    - category
+- table: dues_payments
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: unit_id
+    type: foreignId
+  - name: dues_type
+    type: string
+  - name: period_month
+    type: string
+  - name: amount
+    type: unsignedBigInteger
+  - name: status
+    type: string
+  - name: payment_method
+    type: string
+  - name: paid_at
+    type: date
+  - name: notes
+    type: string
+  - name: cash_ledger_entry_id
+    type: foreignId
+  - name: recorded_by_user_id
+    type: foreignId
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: unit_id
+    references_table: units
+    references_column: id
+  - column: cash_ledger_entry_id
+    references_table: cash_ledger_entries
+    references_column: id
+  - column: recorded_by_user_id
+    references_table: users
+    references_column: id
+  indexes:
+  - type: unique
+    columns:
+    - unit_id
+    - dues_type
+    - period_month
+  - type: index
+    columns:
+    - dues_type
+    - period_month
+- table: dues_payments
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+- table: cash_ledger_entries
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_cash_ledger_entries
+  type: table
+  label: cash_ledger_entries
+- id: TBL_units
+  type: table
+  label: units
+- id: TBL_users
+  type: table
+  label: users
+- id: TBL_dues_payments
+  type: table
+  label: dues_payments
+edges:
+- from: TBL_cash_ledger_entries
+  to: TBL_units
+  label: unit_id -> units.id
+  on_delete: null
+- from: TBL_cash_ledger_entries
+  to: TBL_users
+  label: recorded_by_user_id -> users.id
+  on_delete: null
+- from: TBL_dues_payments
+  to: TBL_units
+  label: unit_id -> units.id
+  on_delete: null
+- from: TBL_dues_payments
+  to: TBL_cash_ledger_entries
+  label: cash_ledger_entry_id -> cash_ledger_entries.id
+  on_delete: null
+- from: TBL_dues_payments
+  to: TBL_users
+  label: recorded_by_user_id -> users.id
+  on_delete: null

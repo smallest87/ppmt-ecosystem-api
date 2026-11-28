@@ -1,0 +1,20 @@
+mindmap
+  root((2026_11_14_073433_create_unit_invites_table.php))
+    unit_invites create
+      columns
+        (id: id)
+        (unit_id: foreignId)
+        (created_by_user_id: foreignId)
+        (token: string)
+        (entity_type: enum)
+        (sub_role: enum)
+        (member_valid_until: date)
+        (expires_at: timestamp)
+        (used_by_user_id: foreignId)
+        (used_at: timestamp)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (unit_id -> units)
+        (created_by_user_id -> users)
+        (used_by_user_id -> users)
+    unit_invites dropIfExists

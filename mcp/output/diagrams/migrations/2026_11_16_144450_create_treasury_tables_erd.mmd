@@ -1,0 +1,41 @@
+erDiagram
+  cash_ledger_entries {
+    int id
+    datetime entry_date
+    string type
+    string category
+    int amount
+    string payment_method
+    string description
+    string unit_id
+    string recorded_by_user_id
+    datetime created_at
+    datetime updated_at
+  }
+  units {
+    string id
+  }
+  users {
+    string id
+  }
+  dues_payments {
+    int id
+    string unit_id
+    string dues_type
+    string period_month
+    int amount
+    string status
+    string payment_method
+    datetime paid_at
+    string notes
+    string cash_ledger_entry_id
+    string recorded_by_user_id
+    datetime created_at
+    datetime updated_at
+  }
+
+  cash_ledger_entries }o--|| units : "unit_id -> id"
+  cash_ledger_entries }o--|| users : "recorded_by_user_id -> id"
+  dues_payments }o--|| units : "unit_id -> id"
+  dues_payments }o--|| cash_ledger_entries : "cash_ledger_entry_id -> id"
+  dues_payments }o--|| users : "recorded_by_user_id -> id"

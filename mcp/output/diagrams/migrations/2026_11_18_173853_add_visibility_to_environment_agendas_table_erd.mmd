@@ -1,0 +1,18 @@
+erDiagram
+  environment_agendas {
+    string visibility
+    json target_blocks
+  }
+  environment_agenda_invitations {
+    int id
+    string environment_agenda_id
+    string user_id
+    datetime created_at
+    datetime updated_at
+  }
+  users {
+    string id
+  }
+
+  environment_agenda_invitations }o--|| environment_agendas : "environment_agenda_id -> id"
+  environment_agenda_invitations }o--|| users : "user_id -> id"

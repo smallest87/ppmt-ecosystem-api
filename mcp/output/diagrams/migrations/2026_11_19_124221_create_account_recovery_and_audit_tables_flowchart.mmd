@@ -1,0 +1,9 @@
+flowchart LR
+  TBL_password_recovery_tickets[("password_recovery_tickets | create (9 cols)")]
+  TBL_account_audit_logs[("account_audit_logs | create (7 cols)")]
+  TBL_account_audit_logs[("account_audit_logs | dropIfExists (0 cols)")]
+  TBL_password_recovery_tickets[("password_recovery_tickets | dropIfExists (0 cols)")]
+  TBL_password_recovery_tickets -->|"user_id -> users.id"| TBL_users
+  TBL_password_recovery_tickets -->|"issued_by_user_id -> users.id"| TBL_users
+  TBL_account_audit_logs -->|"target_user_id -> users.id"| TBL_users
+  TBL_account_audit_logs -->|"actor_user_id -> users.id"| TBL_users

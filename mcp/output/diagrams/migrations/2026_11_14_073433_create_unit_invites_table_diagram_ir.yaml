@@ -1,0 +1,67 @@
+kind: migration
+source: 2026_11_14_073433_create_unit_invites_table.php
+tables:
+- table: unit_invites
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: unit_id
+    type: foreignId
+  - name: created_by_user_id
+    type: foreignId
+  - name: token
+    type: string
+  - name: entity_type
+    type: enum
+  - name: sub_role
+    type: enum
+  - name: member_valid_until
+    type: date
+  - name: expires_at
+    type: timestamp
+  - name: used_by_user_id
+    type: foreignId
+  - name: used_at
+    type: timestamp
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: unit_id
+    references_table: units
+    references_column: id
+  - column: created_by_user_id
+    references_table: users
+    references_column: id
+  - column: used_by_user_id
+    references_table: users
+    references_column: id
+  indexes: []
+- table: unit_invites
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_unit_invites
+  type: table
+  label: unit_invites
+- id: TBL_units
+  type: table
+  label: units
+- id: TBL_users
+  type: table
+  label: users
+edges:
+- from: TBL_unit_invites
+  to: TBL_units
+  label: unit_id -> units.id
+  on_delete: null
+- from: TBL_unit_invites
+  to: TBL_users
+  label: created_by_user_id -> users.id
+  on_delete: null
+- from: TBL_unit_invites
+  to: TBL_users
+  label: used_by_user_id -> users.id
+  on_delete: null

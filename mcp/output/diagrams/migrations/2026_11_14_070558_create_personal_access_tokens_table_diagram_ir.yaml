@@ -1,0 +1,32 @@
+kind: migration
+source: 2026_11_14_070558_create_personal_access_tokens_table.php
+tables:
+- table: personal_access_tokens
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: name
+    type: text
+  - name: token
+    type: string
+  - name: abilities
+    type: text
+  - name: last_used_at
+    type: timestamp
+  - name: expires_at
+    type: timestamp
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys: []
+  indexes: []
+- table: personal_access_tokens
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_personal_access_tokens
+  type: table
+  label: personal_access_tokens
+edges: []

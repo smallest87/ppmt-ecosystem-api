@@ -1,0 +1,19 @@
+src: 0001_01_01_000001_create_cache_table.php
+tables:
+- cache
+- cache_locks
+operations:
+- op: create
+  table: cache
+  columns:
+  - {name: key, type: string}
+  - {name: value, type: mediumText}
+  - {name: expiration, type: bigInteger}
+- op: create
+  table: cache_locks
+  columns:
+  - {name: key, type: string}
+  - {name: owner, type: string}
+  - {name: expiration, type: bigInteger}
+- {op: dropIfExists, table: cache}
+- {op: dropIfExists, table: cache_locks}

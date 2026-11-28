@@ -1,0 +1,20 @@
+kind: migration
+source: 2026_11_21_191035_add_carport_side_to_units_table.php
+tables:
+- table: units
+  op: table
+  columns:
+  - name: carport_side
+    type: enum
+  foreign_keys: []
+  indexes: []
+- table: units
+  op: table
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_units
+  type: table
+  label: units
+edges: []

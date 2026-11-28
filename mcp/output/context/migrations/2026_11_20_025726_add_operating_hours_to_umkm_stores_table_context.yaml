@@ -1,0 +1,12 @@
+src: 2026_11_20_025726_add_operating_hours_to_umkm_stores_table.php
+tables:
+- umkm_stores
+operations:
+- op: table
+  table: umkm_stores
+  columns:
+  - {name: operating_hours, type: string}
+- op: table
+  table: umkm_stores
+  drop_columns:
+  - operating_hours

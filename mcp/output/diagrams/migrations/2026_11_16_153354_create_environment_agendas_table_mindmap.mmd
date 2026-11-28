@@ -1,0 +1,16 @@
+mindmap
+  root((2026_11_16_153354_create_environment_agendas_table.php))
+    environment_agendas create
+      columns
+        (id: id)
+        (title: string)
+        (category: string)
+        (event_date: date)
+        (time_label: string)
+        (location: string)
+        (notes: text)
+        (created_by_user_id: foreignId)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (created_by_user_id -> users)
+    environment_agendas dropIfExists

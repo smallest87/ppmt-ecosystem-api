@@ -1,0 +1,7 @@
+flowchart LR
+  TBL_environment_agendas[("environment_agendas | table (2 cols)")]
+  TBL_environment_agenda_invitations[("environment_agenda_invitations | create (4 cols)")]
+  TBL_environment_agenda_invitations[("environment_agenda_invitations | dropIfExists (0 cols)")]
+  TBL_environment_agendas[("environment_agendas | table (0 cols)")]
+  TBL_environment_agenda_invitations -->|"environment_agenda_id -> environment_agendas.id"| TBL_environment_agendas
+  TBL_environment_agenda_invitations -->|"user_id -> users.id"| TBL_users

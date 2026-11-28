@@ -1,0 +1,16 @@
+mindmap
+  root((2026_11_14_082529_create_user_governance_roles_table.php))
+    user_governance_roles create
+      columns
+        (id: id)
+        (user_id: foreignId)
+        (role_code: string)
+        (scope_type: enum)
+        (scope_value: string)
+        (assigned_by_user_id: foreignId)
+        (is_active: boolean)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (user_id -> users)
+        (assigned_by_user_id -> users)
+    user_governance_roles dropIfExists

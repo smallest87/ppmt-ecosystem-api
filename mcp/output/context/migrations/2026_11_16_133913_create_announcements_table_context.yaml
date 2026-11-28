@@ -1,0 +1,24 @@
+src: 2026_11_16_133913_create_announcements_table.php
+tables:
+- announcements
+operations:
+- op: create
+  table: announcements
+  columns:
+  - {name: id, type: id}
+  - {name: title, type: string}
+  - {name: category, type: string}
+  - {name: body, type: text}
+  - {name: is_pinned, type: boolean}
+  - {name: is_published, type: boolean}
+  - {name: created_by_user_id, type: foreignId}
+  - {name: 'created_at,updated_at', type: timestamps}
+  indexes:
+  - type: index
+    columns:
+    - is_published
+    - is_pinned
+    - created_at
+  foreign_keys:
+  - {column: created_by_user_id, references_table: users, references_column: id}
+- {op: dropIfExists, table: announcements}

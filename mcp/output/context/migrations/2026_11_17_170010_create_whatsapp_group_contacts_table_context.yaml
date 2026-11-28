@@ -1,0 +1,24 @@
+src: 2026_11_17_170010_create_whatsapp_group_contacts_table.php
+tables:
+- whatsapp_group_contacts
+operations:
+- op: create
+  table: whatsapp_group_contacts
+  columns:
+  - {name: id, type: id}
+  - {name: phone, type: string}
+  - {name: wa_display_name, type: string}
+  - {name: groups, type: json}
+  - {name: auto_labels, type: json}
+  - {name: manual_labels, type: json}
+  - {name: source_note, type: string}
+  - {name: detected_unit_code, type: string}
+  - {name: matched_user_id, type: foreignId}
+  - {name: matched_unit_id, type: foreignId}
+  - {name: reconciliation_status, type: string}
+  - {name: admin_notes, type: text}
+  - {name: 'created_at,updated_at', type: timestamps}
+  foreign_keys:
+  - {column: matched_user_id, references_table: users, references_column: id}
+  - {column: matched_unit_id, references_table: units, references_column: id}
+- {op: dropIfExists, table: whatsapp_group_contacts}

@@ -1,0 +1,56 @@
+kind: migration
+source: 2026_11_18_030215_create_ownership_verifications_table.php
+tables:
+- table: ownership_verifications
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: unit_membership_id
+    type: foreignId
+  - name: user_id
+    type: foreignId
+  - name: role_code
+    type: string
+  - name: role_label
+    type: string
+  - name: verified_at
+    type: timestamp
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: unit_membership_id
+    references_table: unit_memberships
+    references_column: id
+  - column: user_id
+    references_table: users
+    references_column: id
+  indexes:
+  - type: unique
+    columns:
+    - unit_membership_id
+    - user_id
+- table: ownership_verifications
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_ownership_verifications
+  type: table
+  label: ownership_verifications
+- id: TBL_unit_memberships
+  type: table
+  label: unit_memberships
+- id: TBL_users
+  type: table
+  label: users
+edges:
+- from: TBL_ownership_verifications
+  to: TBL_unit_memberships
+  label: unit_membership_id -> unit_memberships.id
+  on_delete: null
+- from: TBL_ownership_verifications
+  to: TBL_users
+  label: user_id -> users.id
+  on_delete: null

@@ -1,0 +1,30 @@
+mindmap
+  root((2026_11_19_124221_create_account_recovery_and_audit_tables.php))
+    password_recovery_tickets create
+      columns
+        (id: id)
+        (user_id: foreignId)
+        (unit_code: string)
+        (code_plain: string)
+        (requested_ip: string)
+        (issued_by_user_id: foreignId)
+        (expires_at: timestamp)
+        (used_at: timestamp)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (user_id -> users)
+        (issued_by_user_id -> users)
+    account_audit_logs create
+      columns
+        (id: id)
+        (target_user_id: foreignId)
+        (actor_user_id: foreignId)
+        (action: string)
+        (reason: text)
+        (ip_address: string)
+        (created_at: timestamp)
+      foreign_keys
+        (target_user_id -> users)
+        (actor_user_id -> users)
+    account_audit_logs dropIfExists
+    password_recovery_tickets dropIfExists

@@ -1,0 +1,47 @@
+src: 0001_01_01_000002_create_jobs_table.php
+tables:
+- jobs
+- job_batches
+- failed_jobs
+operations:
+- op: create
+  table: jobs
+  columns:
+  - {name: id, type: id}
+  - {name: queue, type: string}
+  - {name: payload, type: longText}
+  - {name: reserved_at, type: unsignedInteger}
+  - {name: available_at, type: unsignedInteger}
+  - {name: created_at, type: unsignedInteger}
+- op: create
+  table: job_batches
+  columns:
+  - {name: id, type: string}
+  - {name: name, type: string}
+  - {name: total_jobs, type: integer}
+  - {name: pending_jobs, type: integer}
+  - {name: failed_jobs, type: integer}
+  - {name: failed_job_ids, type: longText}
+  - {name: options, type: mediumText}
+  - {name: cancelled_at, type: integer}
+  - {name: created_at, type: integer}
+  - {name: finished_at, type: integer}
+- op: create
+  table: failed_jobs
+  columns:
+  - {name: id, type: id}
+  - {name: uuid, type: string}
+  - {name: connection, type: string}
+  - {name: queue, type: string}
+  - {name: payload, type: longText}
+  - {name: exception, type: longText}
+  - {name: failed_at, type: timestamp}
+  indexes:
+  - type: index
+    columns:
+    - connection
+    - queue
+    - failed_at
+- {op: dropIfExists, table: jobs}
+- {op: dropIfExists, table: job_batches}
+- {op: dropIfExists, table: failed_jobs}

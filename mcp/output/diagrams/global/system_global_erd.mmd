@@ -1,0 +1,652 @@
+erDiagram
+  AccountAuditLog {
+    string target_user_id
+    string actor_user_id
+    string action
+    string reason
+    string ip_address
+    string created_at
+  }
+  Announcement {
+    string title
+    string category
+    string body
+    string is_pinned
+    string is_published
+    string created_by_user_id
+  }
+  Aspiration {
+    string user_id
+    string unit_id
+    string category
+    string title
+    string description
+    string location_scope
+    string status
+    string target_signatures
+    string developer_response
+    string reviewed_at
+  }
+  AspirationSignature {
+    string aspiration_id
+    string unit_id
+    string user_id
+    string note
+  }
+  CashLedgerEntry {
+    string entry_date
+    string type
+    string category
+    string amount
+    string payment_method
+    string description
+    string unit_id
+    string recorded_by_user_id
+  }
+  DuesPayment {
+    string unit_id
+    string dues_type
+    string period_month
+    string amount
+    string status
+    string payment_method
+    string paid_at
+    string notes
+    string cash_ledger_entry_id
+    string recorded_by_user_id
+  }
+  EnvironmentAgenda {
+    string title
+    string category
+    string event_date
+    string time_label
+    string location
+    string notes
+    string visibility
+    string target_blocks
+    string created_by_user_id
+  }
+  GovernanceRoleDefinition {
+    string role_code
+    string label
+    string domain
+    string domain_label
+    string scope
+    string appointed_by
+    string permissions
+    string restrictions
+    string is_core
+    string is_active
+  }
+  MeetingMinute {
+    string title
+    string meeting_date
+    string location
+    string category
+    string decisions
+    string visibility
+    string created_by_user_id
+  }
+  NewsArticle {
+    string user_id
+    string unit_id
+    string reviewed_by
+    string title
+    string slug
+    string category
+    string layout
+    string excerpt
+    string body
+    string thumbnail_path
+    string status
+    string rejection_reason
+    string published_at
+    string published_date
+  }
+  OwnershipVerification {
+    string unit_membership_id
+    string user_id
+    string role_code
+    string role_label
+    string verified_at
+  }
+  PasswordRecoveryTicket {
+    string user_id
+    string unit_code
+    string code_plain
+    string requested_ip
+    string issued_by_user_id
+    string expires_at
+    string used_at
+  }
+  ResidentProfile {
+    string user_id
+    string username
+    string gender
+    string display_name
+    string phone
+    string global_role
+    string is_verified
+    string nik_encrypted
+    string kk_encrypted
+    string is_ownership_doc_verified
+    string vehicles
+    string privacy_settings
+  }
+  UmkmStore {
+    string unit_id
+    string owner_user_id
+    string store_name
+    string category
+    string description
+    string operating_hours
+    string status
+    string is_featured
+    string featured_until
+    string is_suspended
+    string moderation_note
+    string curated_by_user_id
+    string whatsapp_number
+    string catalog_items
+  }
+  Unit {
+    string code
+    string block
+    string number
+    string sort_order
+    string unit_type
+    string carport_side
+    string zone
+    string occupancy_status
+    string map_coordinates
+  }
+  UnitInvite {
+    string unit_id
+    string created_by_user_id
+    string token
+    string entity_type
+    string sub_role
+    string member_valid_until
+    string expires_at
+    string used_by_user_id
+    string used_at
+  }
+  UnitMembership {
+    string unit_id
+    string user_id
+    string guarantor_user_id
+    string is_owner
+    string owner_role
+    string is_occupant
+    string resident_role
+    string ownership_verification_status
+    string nib_shm_encrypted
+    string ownership_verified_at
+    string ownership_verified_by_user_id
+    string entity_type
+    string sub_role
+    string is_primary_contact
+  }
+  User {
+    string name
+    string email
+    string password
+    string email_verified_at
+  }
+  UserGovernanceRole {
+    string user_id
+    string role_code
+    string scope_type
+    string scope_value
+    string assigned_by_user_id
+    string is_active
+  }
+  VerificationVoucher {
+    string target_user_id
+    string unit_id
+    string voucher_user_id
+    string method
+    string created_at
+  }
+  WhatsappGroupContact {
+    string phone
+    string wa_display_name
+    string groups
+    string auto_labels
+    string manual_labels
+    string source_note
+    string detected_unit_code
+    string matched_user_id
+    string matched_unit_id
+    string reconciliation_status
+    string admin_notes
+  }
+  account_audit_logs {
+    string id
+    string target_user_id
+    string actor_user_id
+    string action
+    string reason
+    string ip_address
+    string created_at
+  }
+  announcements {
+    string id
+    string title
+    string category
+    string body
+    string is_pinned
+    string is_published
+    string created_by_user_id
+    string created_at
+    string updated_at
+  }
+  aspiration_signatures {
+    string id
+    string aspiration_id
+    string unit_id
+    string user_id
+    string note
+    string created_at
+    string updated_at
+  }
+  aspirations {
+    string id
+    string user_id
+    string unit_id
+    string category
+    string title
+    string description
+    string location_scope
+    string status
+    string target_signatures
+    string developer_response
+    string reviewed_at
+    string created_at
+    string updated_at
+  }
+  cache {
+    string key
+    string value
+    string expiration
+  }
+  cache_locks {
+    string key
+    string owner
+    string expiration
+  }
+  cash_ledger_entries {
+    string id
+    string entry_date
+    string type
+    string category
+    string amount
+    string payment_method
+    string description
+    string unit_id
+    string recorded_by_user_id
+    string created_at
+    string updated_at
+  }
+  dues_payments {
+    string id
+    string unit_id
+    string dues_type
+    string period_month
+    string amount
+    string status
+    string payment_method
+    string paid_at
+    string notes
+    string cash_ledger_entry_id
+    string recorded_by_user_id
+    string created_at
+    string updated_at
+  }
+  environment_agenda_invitations {
+    string id
+    string environment_agenda_id
+    string user_id
+    string created_at
+    string updated_at
+  }
+  environment_agendas {
+    string id
+    string title
+    string category
+    string event_date
+    string time_label
+    string location
+    string notes
+    string created_by_user_id
+    string created_at
+    string updated_at
+    string visibility
+    string target_blocks
+  }
+  failed_jobs {
+    string id
+    string uuid
+    string connection
+    string queue
+    string payload
+    string exception
+    string failed_at
+  }
+  governance_role_definitions {
+    string id
+    string role_code
+    string label
+    string domain
+    string domain_label
+    string scope
+    string appointed_by
+    string permissions
+    string restrictions
+    string is_core
+    string is_active
+    string created_at
+    string updated_at
+  }
+  job_batches {
+    string id
+    string name
+    string total_jobs
+    string pending_jobs
+    string failed_jobs
+    string failed_job_ids
+    string options
+    string cancelled_at
+    string created_at
+    string finished_at
+  }
+  jobs {
+    string id
+    string queue
+    string payload
+    string reserved_at
+    string available_at
+    string created_at
+  }
+  meeting_minutes {
+    string id
+    string title
+    string meeting_date
+    string location
+    string category
+    string decisions
+    string visibility
+    string created_by_user_id
+    string created_at
+    string updated_at
+  }
+  news_articles {
+    string id
+    string user_id
+    string unit_id
+    string reviewed_by
+    string title
+    string slug
+    string category
+    string layout
+    string excerpt
+    string body
+    string thumbnail_path
+    string status
+    string rejection_reason
+    string published_at
+  }
+  ownership_verifications {
+    string id
+    string unit_membership_id
+    string user_id
+    string role_code
+    string role_label
+    string verified_at
+    string created_at
+    string updated_at
+  }
+  password_recovery_tickets {
+    string id
+    string user_id
+    string unit_code
+    string code_plain
+    string requested_ip
+    string issued_by_user_id
+    string expires_at
+    string used_at
+    string created_at
+    string updated_at
+  }
+  password_reset_tokens {
+    string email
+    string token
+    string created_at
+  }
+  personal_access_tokens {
+    string id
+    string name
+    string token
+    string abilities
+    string last_used_at
+    string expires_at
+    string created_at
+    string updated_at
+  }
+  resident_profiles {
+    string id
+    string user_id
+    string phone
+    string global_role
+    string is_verified
+    string nik_encrypted
+    string kk_encrypted
+    string is_ownership_doc_verified
+    string vehicles
+    string privacy_settings
+    string created_at
+    string updated_at
+    string display_name
+    string has_whatsapp
+  }
+  sessions {
+    string id
+    string user_id
+    string ip_address
+    string user_agent
+    string payload
+    string last_activity
+  }
+  umkm_stores {
+    string id
+    string unit_id
+    string owner_user_id
+    string store_name
+    string category
+    string description
+    string status
+    string whatsapp_number
+    string catalog_items
+    string created_at
+    string updated_at
+    string is_featured
+    string featured_until
+    string is_suspended
+  }
+  unit_invites {
+    string id
+    string unit_id
+    string created_by_user_id
+    string token
+    string entity_type
+    string sub_role
+    string member_valid_until
+    string expires_at
+    string used_by_user_id
+    string used_at
+    string created_at
+    string updated_at
+  }
+  unit_memberships {
+    string id
+    string unit_id
+    string user_id
+    string entity_type
+    string sub_role
+    string is_primary_contact
+    string is_approved
+    string valid_until
+    string created_at
+    string updated_at
+    string guarantor_user_id
+    string is_owner
+    string owner_role
+    string is_occupant
+  }
+  units {
+    string id
+    string code
+    string block
+    string number
+    string unit_type
+    string zone
+    string occupancy_status
+    string map_coordinates
+    string created_at
+    string updated_at
+    string carport_side
+  }
+  user_governance_roles {
+    string id
+    string user_id
+    string role_code
+    string scope_type
+    string scope_value
+    string assigned_by_user_id
+    string is_active
+    string created_at
+    string updated_at
+  }
+  users {
+    string id
+    string name
+    string email
+    string email_verified_at
+    string password
+    string created_at
+    string updated_at
+  }
+  verification_vouchers {
+    string id
+    string target_user_id
+    string unit_id
+    string voucher_user_id
+    string method
+    string created_at
+  }
+  whatsapp_group_contacts {
+    string id
+    string phone
+    string wa_display_name
+    string groups
+    string auto_labels
+    string manual_labels
+    string source_note
+    string detected_unit_code
+    string matched_user_id
+    string matched_unit_id
+    string reconciliation_status
+    string admin_notes
+    string created_at
+    string updated_at
+  }
+
+  AccountAuditLog }o--o{ User : "targetUser"
+  AccountAuditLog }o--o{ User : "actor"
+  Announcement }o--o{ User : "author"
+  Aspiration }o--o{ User : "author"
+  Aspiration }o--o{ Unit : "unit"
+  Aspiration }o--o{ AspirationSignature : "signatures"
+  AspirationSignature }o--o{ Aspiration : "aspiration"
+  AspirationSignature }o--o{ Unit : "unit"
+  AspirationSignature }o--o{ User : "user"
+  CashLedgerEntry }o--o{ Unit : "unit"
+  CashLedgerEntry }o--o{ User : "recorder"
+  DuesPayment }o--o{ Unit : "unit"
+  DuesPayment }o--o{ CashLedgerEntry : "ledgerEntry"
+  DuesPayment }o--o{ User : "recorder"
+  EnvironmentAgenda }o--o{ User : "author"
+  EnvironmentAgenda }o--o{ User : "invitedUsers"
+  MeetingMinute }o--o{ User : "author"
+  NewsArticle }o--o{ User : "author"
+  NewsArticle }o--o{ Unit : "unit"
+  NewsArticle }o--o{ User : "reviewer"
+  OwnershipVerification }o--o{ UnitMembership : "membership"
+  OwnershipVerification }o--o{ User : "verifier"
+  PasswordRecoveryTicket }o--o{ User : "user"
+  PasswordRecoveryTicket }o--o{ User : "issuedBy"
+  ResidentProfile }o--o{ User : "user"
+  UmkmStore }o--o{ Unit : "unit"
+  UmkmStore }o--o{ User : "owner"
+  UmkmStore }o--o{ User : "curator"
+  Unit }o--o{ UnitMembership : "memberships"
+  Unit }o--o{ UmkmStore : "umkmStores"
+  UnitInvite }o--o{ Unit : "unit"
+  UnitInvite }o--o{ User : "creator"
+  UnitMembership }o--o{ Unit : "unit"
+  UnitMembership }o--o{ User : "user"
+  UnitMembership }o--o{ User : "guarantor"
+  UnitMembership }o--o{ User : "ownershipVerifiedBy"
+  UnitMembership }o--o{ OwnershipVerification : "ownershipVerifications"
+  User }o--o{ ResidentProfile : "profile"
+  User }o--o{ UnitMembership : "unitMemberships"
+  User }o--o{ UserGovernanceRole : "governanceRoles"
+  UserGovernanceRole }o--o{ User : "user"
+  UserGovernanceRole }o--o{ User : "assignedBy"
+  VerificationVoucher }o--o{ User : "targetUser"
+  VerificationVoucher }o--o{ User : "voucherUser"
+  VerificationVoucher }o--o{ Unit : "unit"
+  WhatsappGroupContact }o--o{ User : "matchedUser"
+  WhatsappGroupContact }o--o{ Unit : "matchedUnit"
+  resident_profiles }o--|| users : "fk:user_id->id"
+  unit_memberships }o--|| units : "fk:unit_id->id"
+  unit_memberships }o--|| users : "fk:user_id->id"
+  verification_vouchers }o--|| users : "fk:target_user_id->id"
+  verification_vouchers }o--|| units : "fk:unit_id->id"
+  verification_vouchers }o--|| users : "fk:voucher_user_id->id"
+  unit_invites }o--|| units : "fk:unit_id->id"
+  unit_invites }o--|| users : "fk:created_by_user_id->id"
+  unit_invites }o--|| users : "fk:used_by_user_id->id"
+  umkm_stores }o--|| units : "fk:unit_id->id"
+  umkm_stores }o--|| users : "fk:owner_user_id->id"
+  user_governance_roles }o--|| users : "fk:user_id->id"
+  user_governance_roles }o--|| users : "fk:assigned_by_user_id->id"
+  announcements }o--|| users : "fk:created_by_user_id->id"
+  meeting_minutes }o--|| users : "fk:created_by_user_id->id"
+  cash_ledger_entries }o--|| units : "fk:unit_id->id"
+  cash_ledger_entries }o--|| users : "fk:recorded_by_user_id->id"
+  dues_payments }o--|| units : "fk:unit_id->id"
+  dues_payments }o--|| cash_ledger_entries : "fk:cash_ledger_entry_id->id"
+  dues_payments }o--|| users : "fk:recorded_by_user_id->id"
+  environment_agendas }o--|| users : "fk:created_by_user_id->id"
+  aspirations }o--|| users : "fk:user_id->id"
+  aspirations }o--|| units : "fk:unit_id->id"
+  aspiration_signatures }o--|| aspirations : "fk:aspiration_id->id"
+  aspiration_signatures }o--|| units : "fk:unit_id->id"
+  aspiration_signatures }o--|| users : "fk:user_id->id"
+  news_articles }o--|| users : "fk:user_id->id"
+  news_articles }o--|| units : "fk:unit_id->id"
+  news_articles }o--|| users : "fk:reviewed_by->id"
+  unit_memberships }o--|| users : "fk:guarantor_user_id->id"
+  whatsapp_group_contacts }o--|| users : "fk:matched_user_id->id"
+  whatsapp_group_contacts }o--|| units : "fk:matched_unit_id->id"
+  unit_memberships }o--|| users : "fk:ownership_verified_by_user_id->id"
+  ownership_verifications }o--|| unit_memberships : "fk:unit_membership_id->id"
+  ownership_verifications }o--|| users : "fk:user_id->id"
+  environment_agenda_invitations }o--|| environment_agendas : "fk:environment_agenda_id->id"
+  environment_agenda_invitations }o--|| users : "fk:user_id->id"
+  password_recovery_tickets }o--|| users : "fk:user_id->id"
+  password_recovery_tickets }o--|| users : "fk:issued_by_user_id->id"
+  account_audit_logs }o--|| users : "fk:target_user_id->id"
+  account_audit_logs }o--|| users : "fk:actor_user_id->id"
+  umkm_stores }o--|| users : "fk:curated_by_user_id->id"

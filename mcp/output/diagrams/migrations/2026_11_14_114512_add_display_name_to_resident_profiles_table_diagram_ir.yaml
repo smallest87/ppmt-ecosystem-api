@@ -1,0 +1,20 @@
+kind: migration
+source: 2026_11_14_114512_add_display_name_to_resident_profiles_table.php
+tables:
+- table: resident_profiles
+  op: table
+  columns:
+  - name: display_name
+    type: string
+  foreign_keys: []
+  indexes: []
+- table: resident_profiles
+  op: table
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_resident_profiles
+  type: table
+  label: resident_profiles
+edges: []

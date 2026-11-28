@@ -1,0 +1,4 @@
+flowchart LR
+  TBL_resident_profiles[("resident_profiles | create (11 cols)")]
+  TBL_resident_profiles[("resident_profiles | dropIfExists (0 cols)")]
+  TBL_resident_profiles -->|"user_id -> users.id"| TBL_users

@@ -1,0 +1,85 @@
+kind: migration
+source: 2026_11_17_120129_create_news_articles_table.php
+tables:
+- table: news_articles
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: user_id
+    type: foreignId
+  - name: unit_id
+    type: foreignId
+  - name: reviewed_by
+    type: foreignId
+  - name: title
+    type: string
+  - name: slug
+    type: string
+  - name: category
+    type: string
+  - name: layout
+    type: enum
+  - name: excerpt
+    type: string
+  - name: body
+    type: longText
+  - name: thumbnail_path
+    type: string
+  - name: status
+    type: enum
+  - name: rejection_reason
+    type: string
+  - name: published_at
+    type: timestamp
+  - name: published_date
+    type: date
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: user_id
+    references_table: users
+    references_column: id
+  - column: unit_id
+    references_table: units
+    references_column: id
+  - column: reviewed_by
+    references_table: users
+    references_column: id
+  indexes:
+  - type: unique
+    columns:
+    - published_date
+    - slug
+  - type: index
+    columns:
+    - status
+    - published_at
+- table: news_articles
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_news_articles
+  type: table
+  label: news_articles
+- id: TBL_users
+  type: table
+  label: users
+- id: TBL_units
+  type: table
+  label: units
+edges:
+- from: TBL_news_articles
+  to: TBL_users
+  label: user_id -> users.id
+  on_delete: null
+- from: TBL_news_articles
+  to: TBL_units
+  label: unit_id -> units.id
+  on_delete: null
+- from: TBL_news_articles
+  to: TBL_users
+  label: reviewed_by -> users.id
+  on_delete: null

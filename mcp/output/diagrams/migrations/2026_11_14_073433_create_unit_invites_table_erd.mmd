@@ -1,0 +1,25 @@
+erDiagram
+  unit_invites {
+    int id
+    string unit_id
+    string created_by_user_id
+    string token
+    string entity_type
+    string sub_role
+    datetime member_valid_until
+    datetime expires_at
+    string used_by_user_id
+    datetime used_at
+    datetime created_at
+    datetime updated_at
+  }
+  units {
+    string id
+  }
+  users {
+    string id
+  }
+
+  unit_invites }o--|| units : "unit_id -> id"
+  unit_invites }o--|| users : "created_by_user_id -> id"
+  unit_invites }o--|| users : "used_by_user_id -> id"

@@ -1,0 +1,6 @@
+flowchart LR
+  TBL_resident_profiles[("resident_profiles | table (1 cols)")]
+  TBL_unit_memberships[("unit_memberships | table (1 cols)")]
+  TBL_unit_memberships[("unit_memberships | table (0 cols)")]
+  TBL_resident_profiles[("resident_profiles | table (0 cols)")]
+  TBL_unit_memberships -->|"guarantor_user_id -> users.id"| TBL_users

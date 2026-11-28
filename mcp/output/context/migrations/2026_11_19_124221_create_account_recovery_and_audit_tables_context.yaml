@@ -1,0 +1,45 @@
+src: 2026_11_19_124221_create_account_recovery_and_audit_tables.php
+tables:
+- password_recovery_tickets
+- account_audit_logs
+operations:
+- op: create
+  table: password_recovery_tickets
+  columns:
+  - {name: id, type: id}
+  - {name: user_id, type: foreignId}
+  - {name: unit_code, type: string}
+  - {name: code_plain, type: string}
+  - {name: requested_ip, type: string}
+  - {name: issued_by_user_id, type: foreignId}
+  - {name: expires_at, type: timestamp}
+  - {name: used_at, type: timestamp}
+  - {name: 'created_at,updated_at', type: timestamps}
+  indexes:
+  - type: index
+    columns:
+    - user_id
+    - expires_at
+  foreign_keys:
+  - {column: user_id, references_table: users, references_column: id}
+  - {column: issued_by_user_id, references_table: users, references_column: id}
+- op: create
+  table: account_audit_logs
+  columns:
+  - {name: id, type: id}
+  - {name: target_user_id, type: foreignId}
+  - {name: actor_user_id, type: foreignId}
+  - {name: action, type: string}
+  - {name: reason, type: text}
+  - {name: ip_address, type: string}
+  - {name: created_at, type: timestamp}
+  indexes:
+  - type: index
+    columns:
+    - target_user_id
+    - created_at
+  foreign_keys:
+  - {column: target_user_id, references_table: users, references_column: id}
+  - {column: actor_user_id, references_table: users, references_column: id}
+- {op: dropIfExists, table: account_audit_logs}
+- {op: dropIfExists, table: password_recovery_tickets}

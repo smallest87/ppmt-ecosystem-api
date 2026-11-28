@@ -1,0 +1,15 @@
+mindmap
+  root((2026_11_18_013454_add_ownership_and_occupancy_fields_to_unit_memberships_table.php))
+    unit_memberships table
+      columns
+        (is_owner: boolean)
+        (owner_role: string)
+        (is_occupant: boolean)
+        (resident_role: string)
+        (ownership_verification_status: string)
+        (nib_shm_encrypted: text)
+        (ownership_verified_at: timestamp)
+        (ownership_verified_by_user_id: foreignId)
+      foreign_keys
+        (ownership_verified_by_user_id -> users)
+    unit_memberships table

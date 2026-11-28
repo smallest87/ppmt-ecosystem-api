@@ -1,0 +1,26 @@
+src: 2026_11_14_082529_create_user_governance_roles_table.php
+tables:
+- user_governance_roles
+operations:
+- op: create
+  table: user_governance_roles
+  columns:
+  - {name: id, type: id}
+  - {name: user_id, type: foreignId}
+  - {name: role_code, type: string}
+  - {name: scope_type, type: enum}
+  - {name: scope_value, type: string}
+  - {name: assigned_by_user_id, type: foreignId}
+  - {name: is_active, type: boolean}
+  - {name: 'created_at,updated_at', type: timestamps}
+  indexes:
+  - type: unique
+    columns:
+    - user_id
+    - role_code
+    - scope_type
+    - scope_value
+  foreign_keys:
+  - {column: user_id, references_table: users, references_column: id}
+  - {column: assigned_by_user_id, references_table: users, references_column: id}
+- {op: dropIfExists, table: user_governance_roles}

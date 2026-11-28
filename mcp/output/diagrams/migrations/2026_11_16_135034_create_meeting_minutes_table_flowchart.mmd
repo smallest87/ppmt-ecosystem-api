@@ -1,0 +1,4 @@
+flowchart LR
+  TBL_meeting_minutes[("meeting_minutes | create (9 cols)")]
+  TBL_meeting_minutes[("meeting_minutes | dropIfExists (0 cols)")]
+  TBL_meeting_minutes -->|"created_by_user_id -> users.id"| TBL_users

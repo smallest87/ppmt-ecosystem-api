@@ -1,0 +1,5 @@
+flowchart LR
+  TBL_user_governance_roles[("user_governance_roles | create (8 cols)")]
+  TBL_user_governance_roles[("user_governance_roles | dropIfExists (0 cols)")]
+  TBL_user_governance_roles -->|"user_id -> users.id"| TBL_users
+  TBL_user_governance_roles -->|"assigned_by_user_id -> users.id"| TBL_users

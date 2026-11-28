@@ -1,0 +1,20 @@
+erDiagram
+  resident_profiles {
+    int id
+    string user_id
+    string phone
+    string global_role
+    boolean is_verified
+    string nik_encrypted
+    string kk_encrypted
+    boolean is_ownership_doc_verified
+    json vehicles
+    json privacy_settings
+    datetime created_at
+    datetime updated_at
+  }
+  users {
+    string id
+  }
+
+  resident_profiles }o--|| users : "user_id -> id"

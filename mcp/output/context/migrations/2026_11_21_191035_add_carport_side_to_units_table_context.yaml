@@ -1,0 +1,12 @@
+src: 2026_11_21_191035_add_carport_side_to_units_table.php
+tables:
+- units
+operations:
+- op: table
+  table: units
+  columns:
+  - {name: carport_side, type: enum}
+- op: table
+  table: units
+  drop_columns:
+  - carport_side

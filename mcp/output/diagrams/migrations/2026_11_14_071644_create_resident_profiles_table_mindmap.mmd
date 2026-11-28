@@ -1,0 +1,18 @@
+mindmap
+  root((2026_11_14_071644_create_resident_profiles_table.php))
+    resident_profiles create
+      columns
+        (id: id)
+        (user_id: foreignId)
+        (phone: string)
+        (global_role: enum)
+        (is_verified: boolean)
+        (nik_encrypted: text)
+        (kk_encrypted: text)
+        (is_ownership_doc_verified: boolean)
+        (vehicles: json)
+        (privacy_settings: json)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (user_id -> users)
+    resident_profiles dropIfExists

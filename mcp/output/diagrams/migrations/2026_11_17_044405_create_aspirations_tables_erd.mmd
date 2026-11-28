@@ -1,0 +1,37 @@
+erDiagram
+  aspirations {
+    int id
+    string user_id
+    string unit_id
+    string category
+    string title
+    string description
+    string location_scope
+    string status
+    int target_signatures
+    string developer_response
+    datetime reviewed_at
+    datetime created_at
+    datetime updated_at
+  }
+  users {
+    string id
+  }
+  units {
+    string id
+  }
+  aspiration_signatures {
+    int id
+    string aspiration_id
+    string unit_id
+    string user_id
+    string note
+    datetime created_at
+    datetime updated_at
+  }
+
+  aspirations }o--|| users : "user_id -> id"
+  aspirations }o--|| units : "unit_id -> id"
+  aspiration_signatures }o--|| aspirations : "aspiration_id -> id"
+  aspiration_signatures }o--|| units : "unit_id -> id"
+  aspiration_signatures }o--|| users : "user_id -> id"

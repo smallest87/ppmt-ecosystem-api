@@ -1,0 +1,23 @@
+erDiagram
+  users {
+    int id
+    string name
+    string email
+    datetime email_verified_at
+    string password
+    datetime created_at
+    datetime updated_at
+  }
+  password_reset_tokens {
+    string email
+    string token
+    datetime created_at
+  }
+  sessions {
+    string id
+    string user_id
+    string ip_address
+    string user_agent
+    string payload
+    int last_activity
+  }

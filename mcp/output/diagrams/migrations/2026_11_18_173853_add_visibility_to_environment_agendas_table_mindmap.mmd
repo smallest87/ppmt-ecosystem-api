@@ -1,0 +1,17 @@
+mindmap
+  root((2026_11_18_173853_add_visibility_to_environment_agendas_table.php))
+    environment_agendas table
+      columns
+        (visibility: string)
+        (target_blocks: json)
+    environment_agenda_invitations create
+      columns
+        (id: id)
+        (environment_agenda_id: foreignId)
+        (user_id: foreignId)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (environment_agenda_id -> environment_agendas)
+        (user_id -> users)
+    environment_agenda_invitations dropIfExists
+    environment_agendas table

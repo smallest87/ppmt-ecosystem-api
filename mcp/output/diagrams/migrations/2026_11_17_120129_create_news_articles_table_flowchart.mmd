@@ -1,0 +1,6 @@
+flowchart LR
+  TBL_news_articles[("news_articles | create (16 cols)")]
+  TBL_news_articles[("news_articles | dropIfExists (0 cols)")]
+  TBL_news_articles -->|"user_id -> users.id"| TBL_users
+  TBL_news_articles -->|"unit_id -> units.id"| TBL_units
+  TBL_news_articles -->|"reviewed_by -> users.id"| TBL_users

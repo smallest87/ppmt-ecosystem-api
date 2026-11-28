@@ -1,0 +1,64 @@
+kind: migration
+source: 2026_11_17_170010_create_whatsapp_group_contacts_table.php
+tables:
+- table: whatsapp_group_contacts
+  op: create
+  columns:
+  - name: id
+    type: id
+  - name: phone
+    type: string
+  - name: wa_display_name
+    type: string
+  - name: groups
+    type: json
+  - name: auto_labels
+    type: json
+  - name: manual_labels
+    type: json
+  - name: source_note
+    type: string
+  - name: detected_unit_code
+    type: string
+  - name: matched_user_id
+    type: foreignId
+  - name: matched_unit_id
+    type: foreignId
+  - name: reconciliation_status
+    type: string
+  - name: admin_notes
+    type: text
+  - name: created_at,updated_at
+    type: timestamps
+  foreign_keys:
+  - column: matched_user_id
+    references_table: users
+    references_column: id
+  - column: matched_unit_id
+    references_table: units
+    references_column: id
+  indexes: []
+- table: whatsapp_group_contacts
+  op: dropIfExists
+  columns: []
+  foreign_keys: []
+  indexes: []
+nodes:
+- id: TBL_whatsapp_group_contacts
+  type: table
+  label: whatsapp_group_contacts
+- id: TBL_users
+  type: table
+  label: users
+- id: TBL_units
+  type: table
+  label: units
+edges:
+- from: TBL_whatsapp_group_contacts
+  to: TBL_users
+  label: matched_user_id -> users.id
+  on_delete: null
+- from: TBL_whatsapp_group_contacts
+  to: TBL_units
+  label: matched_unit_id -> units.id
+  on_delete: null

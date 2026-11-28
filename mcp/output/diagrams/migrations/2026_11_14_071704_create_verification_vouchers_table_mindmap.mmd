@@ -1,0 +1,15 @@
+mindmap
+  root((2026_11_14_071704_create_verification_vouchers_table.php))
+    verification_vouchers create
+      columns
+        (id: id)
+        (target_user_id: foreignId)
+        (unit_id: foreignId)
+        (voucher_user_id: foreignId)
+        (method: enum)
+        (created_at: timestamp)
+      foreign_keys
+        (target_user_id -> users)
+        (unit_id -> units)
+        (voucher_user_id -> users)
+    verification_vouchers dropIfExists
