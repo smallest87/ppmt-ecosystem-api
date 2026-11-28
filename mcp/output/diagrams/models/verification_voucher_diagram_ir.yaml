@@ -1,0 +1,47 @@
+kind: model
+source: VerificationVoucher.php
+model: VerificationVoucher
+namespace: App\Models
+table: null
+fillable:
+- target_user_id
+- unit_id
+- voucher_user_id
+- method
+- created_at
+casts:
+  created_at: datetime
+nodes:
+- id: MDL_VerificationVoucher
+  type: model
+  label: VerificationVoucher
+  table: verification_vouchers
+- id: MDL_User
+  type: related_model
+  label: User
+- id: MDL_Unit
+  type: related_model
+  label: Unit
+edges:
+- from: MDL_VerificationVoucher
+  to: MDL_User
+  label: belongsTo
+  relation_name: targetUser
+- from: MDL_VerificationVoucher
+  to: MDL_User
+  label: belongsTo
+  relation_name: voucherUser
+- from: MDL_VerificationVoucher
+  to: MDL_Unit
+  label: belongsTo
+  relation_name: unit
+relations:
+- name: targetUser
+  type: belongsTo
+  target: User
+- name: voucherUser
+  type: belongsTo
+  target: User
+- name: unit
+  type: belongsTo
+  target: Unit

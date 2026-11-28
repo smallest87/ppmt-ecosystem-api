@@ -1,0 +1,131 @@
+kind: controller
+source: VerificationController.php
+controller: VerificationController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_VerificationController
+  type: controller
+  label: VerificationController
+- id: M_approve
+  type: method
+  label: approve
+- id: MDL_Unit
+  type: model
+  label: Unit
+- id: MDL_VerificationVoucher
+  type: model
+  label: VerificationVoucher
+- id: M_pending
+  type: method
+  label: pending
+- id: MDL_UnitMembership
+  type: model
+  label: UnitMembership
+- id: REL_user
+  type: relation
+  label: user
+- id: REL_user_profile
+  type: relation
+  label: user.profile
+- id: REL_guarantor
+  type: relation
+  label: guarantor
+- id: REL_unit
+  type: relation
+  label: unit
+- id: M_verifyOwnership
+  type: method
+  label: verifyOwnership
+- id: GRD_canViewPlainNibShm
+  type: guard
+  label: canViewPlainNibShm
+- id: GRD_resolveVerifierRoleForUnit
+  type: guard
+  label: resolveVerifierRoleForUnit
+- id: MDL_OwnershipVerification
+  type: model
+  label: OwnershipVerification
+edges:
+- from: CTRL_VerificationController
+  to: M_approve
+  label: exposes
+- from: M_approve
+  to: MDL_Unit
+  label: touches
+- from: M_approve
+  to: MDL_VerificationVoucher
+  label: touches
+- from: CTRL_VerificationController
+  to: M_pending
+  label: exposes
+- from: M_pending
+  to: MDL_UnitMembership
+  label: touches
+- from: M_pending
+  to: REL_user
+  label: eager_loads
+- from: M_pending
+  to: REL_user_profile
+  label: eager_loads
+- from: M_pending
+  to: REL_guarantor
+  label: eager_loads
+- from: M_pending
+  to: REL_unit
+  label: eager_loads
+- from: CTRL_VerificationController
+  to: M_verifyOwnership
+  label: exposes
+- from: M_verifyOwnership
+  to: GRD_canViewPlainNibShm
+  label: checks
+- from: M_verifyOwnership
+  to: GRD_resolveVerifierRoleForUnit
+  label: checks
+- from: M_verifyOwnership
+  to: MDL_OwnershipVerification
+  label: touches
+- from: M_verifyOwnership
+  to: MDL_UnitMembership
+  label: touches
+methods:
+- name: approve
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - target_user_id
+  - unit_code
+  models:
+  - Unit
+  - VerificationVoucher
+  fx:
+  - db_transaction
+- name: pending
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - data
+  models:
+  - UnitMembership
+  with:
+  - user
+  - user.profile
+  - guarantor
+  - unit
+- name: verifyOwnership
+  params: Request $request, UnitMembership $membership
+  ret: JsonResponse
+  guards:
+  - canViewPlainNibShm
+  - resolveVerifierRoleForUnit
+  input_fields:
+  - action
+  - nib_shm
+  models:
+  - OwnershipVerification
+  - UnitMembership
+  fx:
+  - db_transaction
+  - update_or_create
+  status:
+  - 422

@@ -1,0 +1,10 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as AuthClaimController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: registerClaim()
+  Target->>Dep: Query/Mutate [Unit, UnitInvite, User, VerificationVoucher]
+  Target-->>Caller: Response
+  Caller->>Target: login()
+  Target-->>Caller: Response

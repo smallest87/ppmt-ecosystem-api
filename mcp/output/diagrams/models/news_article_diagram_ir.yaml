@@ -1,0 +1,57 @@
+kind: model
+source: NewsArticle.php
+model: NewsArticle
+namespace: App\Models
+table: null
+fillable:
+- user_id
+- unit_id
+- reviewed_by
+- title
+- slug
+- category
+- layout
+- excerpt
+- body
+- thumbnail_path
+- status
+- rejection_reason
+- published_at
+- published_date
+casts:
+  published_at: datetime
+  published_date: date
+nodes:
+- id: MDL_NewsArticle
+  type: model
+  label: NewsArticle
+  table: news_articles
+- id: MDL_User
+  type: related_model
+  label: User
+- id: MDL_Unit
+  type: related_model
+  label: Unit
+edges:
+- from: MDL_NewsArticle
+  to: MDL_User
+  label: belongsTo
+  relation_name: author
+- from: MDL_NewsArticle
+  to: MDL_Unit
+  label: belongsTo
+  relation_name: unit
+- from: MDL_NewsArticle
+  to: MDL_User
+  label: belongsTo
+  relation_name: reviewer
+relations:
+- name: author
+  type: belongsTo
+  target: User
+- name: unit
+  type: belongsTo
+  target: Unit
+- name: reviewer
+  type: belongsTo
+  target: User

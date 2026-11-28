@@ -1,0 +1,240 @@
+kind: controller
+source: AccountRecoveryController.php
+controller: AccountRecoveryController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_AccountRecoveryController
+  type: controller
+  label: AccountRecoveryController
+- id: M_requestReset
+  type: method
+  label: requestReset
+- id: MDL_PasswordRecoveryTicket
+  type: model
+  label: PasswordRecoveryTicket
+- id: MDL_AccountAuditLog
+  type: model
+  label: AccountAuditLog
+- id: M_confirmReset
+  type: method
+  label: confirmReset
+- id: M_pendingTickets
+  type: method
+  label: pendingTickets
+- id: GRD_hasAdminAccess
+  type: guard
+  label: hasAdminAccess
+- id: GRD_isGlobalGovernor
+  type: guard
+  label: isGlobalGovernor
+- id: GRD_canVouchUnit
+  type: guard
+  label: canVouchUnit
+- id: REL_user
+  type: relation
+  label: user
+- id: REL_user_profile
+  type: relation
+  label: user.profile
+- id: REL_user_unitMemberships_unit
+  type: relation
+  label: user.unitMemberships.unit
+- id: M_issueTicketForUser
+  type: method
+  label: issueTicketForUser
+- id: MDL_UnitMembership
+  type: model
+  label: UnitMembership
+- id: M_startImpersonation
+  type: method
+  label: startImpersonation
+- id: GRD_currentAccessToken
+  type: guard
+  label: currentAccessToken
+- id: GRD_isPureSystemAdmin
+  type: guard
+  label: isPureSystemAdmin
+- id: GRD_blocks_impersonation
+  type: guard
+  label: blocks_impersonation
+- id: M_stopImpersonation
+  type: method
+  label: stopImpersonation
+- id: M_mySecurityLogs
+  type: method
+  label: mySecurityLogs
+edges:
+- from: CTRL_AccountRecoveryController
+  to: M_requestReset
+  label: exposes
+- from: M_requestReset
+  to: MDL_PasswordRecoveryTicket
+  label: touches
+- from: M_requestReset
+  to: MDL_AccountAuditLog
+  label: touches
+- from: CTRL_AccountRecoveryController
+  to: M_confirmReset
+  label: exposes
+- from: M_confirmReset
+  to: MDL_PasswordRecoveryTicket
+  label: touches
+- from: M_confirmReset
+  to: MDL_AccountAuditLog
+  label: touches
+- from: CTRL_AccountRecoveryController
+  to: M_pendingTickets
+  label: exposes
+- from: M_pendingTickets
+  to: GRD_hasAdminAccess
+  label: checks
+- from: M_pendingTickets
+  to: GRD_isGlobalGovernor
+  label: checks
+- from: M_pendingTickets
+  to: GRD_canVouchUnit
+  label: checks
+- from: M_pendingTickets
+  to: MDL_PasswordRecoveryTicket
+  label: touches
+- from: M_pendingTickets
+  to: REL_user
+  label: eager_loads
+- from: M_pendingTickets
+  to: REL_user_profile
+  label: eager_loads
+- from: M_pendingTickets
+  to: REL_user_unitMemberships_unit
+  label: eager_loads
+- from: CTRL_AccountRecoveryController
+  to: M_issueTicketForUser
+  label: exposes
+- from: M_issueTicketForUser
+  to: GRD_isGlobalGovernor
+  label: checks
+- from: M_issueTicketForUser
+  to: GRD_canVouchUnit
+  label: checks
+- from: M_issueTicketForUser
+  to: MDL_UnitMembership
+  label: touches
+- from: M_issueTicketForUser
+  to: MDL_PasswordRecoveryTicket
+  label: touches
+- from: M_issueTicketForUser
+  to: MDL_AccountAuditLog
+  label: touches
+- from: CTRL_AccountRecoveryController
+  to: M_startImpersonation
+  label: exposes
+- from: M_startImpersonation
+  to: GRD_currentAccessToken
+  label: checks
+- from: M_startImpersonation
+  to: GRD_isPureSystemAdmin
+  label: checks
+- from: M_startImpersonation
+  to: GRD_blocks_impersonation
+  label: checks
+- from: M_startImpersonation
+  to: MDL_AccountAuditLog
+  label: touches
+- from: CTRL_AccountRecoveryController
+  to: M_stopImpersonation
+  label: exposes
+- from: M_stopImpersonation
+  to: GRD_blocks_impersonation
+  label: checks
+- from: M_stopImpersonation
+  to: MDL_AccountAuditLog
+  label: touches
+- from: CTRL_AccountRecoveryController
+  to: M_mySecurityLogs
+  label: exposes
+- from: M_mySecurityLogs
+  to: MDL_AccountAuditLog
+  label: touches
+methods:
+- name: requestReset
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - login_id
+  - unit_code
+  models:
+  - PasswordRecoveryTicket
+  - AccountAuditLog
+- name: confirmReset
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - login_id
+  - recovery_code
+  - password
+  - data
+  models:
+  - PasswordRecoveryTicket
+  - AccountAuditLog
+  fx:
+  - db_transaction
+  status:
+  - 422
+- name: pendingTickets
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - hasAdminAccess
+  - isGlobalGovernor
+  - canVouchUnit
+  models:
+  - PasswordRecoveryTicket
+  with:
+  - user
+  - user.profile
+  - user.unitMemberships.unit
+  status:
+  - 403
+- name: issueTicketForUser
+  params: Request $request, User $targetUser
+  ret: JsonResponse
+  guards:
+  - isGlobalGovernor
+  - canVouchUnit
+  input_fields:
+  - data
+  models:
+  - UnitMembership
+  - PasswordRecoveryTicket
+  - AccountAuditLog
+  status:
+  - 201
+  - 403
+- name: startImpersonation
+  params: Request $request, User $targetUser
+  ret: JsonResponse
+  guards:
+  - currentAccessToken
+  - isPureSystemAdmin
+  - blocks_impersonation
+  input_fields:
+  - reason
+  - target_user
+  models:
+  - AccountAuditLog
+  status:
+  - 403
+  - 422
+- name: stopImpersonation
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - blocks_impersonation
+  models:
+  - AccountAuditLog
+  status:
+  - 422
+- name: mySecurityLogs
+  params: Request $request
+  ret: JsonResponse
+  models:
+  - AccountAuditLog

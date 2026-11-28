@@ -1,0 +1,36 @@
+kind: middleware
+source: EnsureActiveWargaPpmt.php
+middleware: EnsureActiveWargaPpmt
+namespace: App\Http\Middleware
+nodes:
+- id: MW_EnsureActiveWargaPpmt
+  type: middleware
+  label: EnsureActiveWargaPpmt
+- id: FLOW_Next
+  type: pipeline
+  label: $next($request)
+- id: M_handle
+  type: method
+  label: handle
+- id: CHK_unitMemberships
+  type: check
+  label: unitMemberships
+edges:
+- from: MW_EnsureActiveWargaPpmt
+  to: M_handle
+  label: runs
+- from: M_handle
+  to: CHK_unitMemberships
+  label: verifies
+- from: M_handle
+  to: FLOW_Next
+  label: forwards
+methods:
+- name: handle
+  params: Request $request, Closure $next
+  ret: Response
+  checks:
+  - unitMemberships
+  status:
+  - 403
+  passes_next: true

@@ -1,0 +1,20 @@
+erDiagram
+  Unit {
+    string code
+    string block
+    string number
+    string sort_order
+    string unit_type
+    string carport_side
+    string zone
+    string occupancy_status
+    string map_coordinates
+  }
+  UnitMembership {
+    string id
+  }
+  Unit }o--o{ UnitMembership : "memberships"
+  UmkmStore {
+    string id
+  }
+  Unit }o--o{ UmkmStore : "umkmStores"

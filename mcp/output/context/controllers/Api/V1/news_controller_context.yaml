@@ -1,0 +1,50 @@
+src: NewsController.php
+namespace: App\Http\Controllers\Api\V1
+class: NewsController
+models_touched:
+- NewsArticle
+methods:
+- name: index
+  params: Request $request
+  status:
+  - 403
+- name: show
+  params: Request $request, string $year, string $month, string $day, string $slug
+  input_fields:
+  - data
+  status:
+  - 403
+  - 404
+- name: adminIndex
+  params: Request $request
+  status:
+  - 403
+- name: store
+  params: Request $request
+  input_fields:
+  - title
+  - category
+  - layout
+  - body
+  - unit_id
+  - photo
+  models:
+  - NewsArticle
+  status:
+  - 201
+  - 403
+- name: update
+  params: Request $request, NewsArticle $newsArticle
+  input_fields:
+  - title
+  - category
+  - layout
+  - body
+  models:
+  - NewsArticle
+  status:
+  - 403
+- name: destroy
+  params: Request $request, NewsArticle $newsArticle
+  status:
+  - 403

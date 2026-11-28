@@ -1,0 +1,99 @@
+kind: controller
+source: NewsController.php
+controller: NewsController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_NewsController
+  type: controller
+  label: NewsController
+- id: M_index
+  type: method
+  label: index
+- id: M_show
+  type: method
+  label: show
+- id: M_adminIndex
+  type: method
+  label: adminIndex
+- id: M_store
+  type: method
+  label: store
+- id: MDL_NewsArticle
+  type: model
+  label: NewsArticle
+- id: M_update
+  type: method
+  label: update
+- id: M_destroy
+  type: method
+  label: destroy
+edges:
+- from: CTRL_NewsController
+  to: M_index
+  label: exposes
+- from: CTRL_NewsController
+  to: M_show
+  label: exposes
+- from: CTRL_NewsController
+  to: M_adminIndex
+  label: exposes
+- from: CTRL_NewsController
+  to: M_store
+  label: exposes
+- from: M_store
+  to: MDL_NewsArticle
+  label: touches
+- from: CTRL_NewsController
+  to: M_update
+  label: exposes
+- from: M_update
+  to: MDL_NewsArticle
+  label: touches
+- from: CTRL_NewsController
+  to: M_destroy
+  label: exposes
+methods:
+- name: index
+  params: Request $request
+  status:
+  - 403
+- name: show
+  params: Request $request, string $year, string $month, string $day, string $slug
+  input_fields:
+  - data
+  status:
+  - 403
+  - 404
+- name: adminIndex
+  params: Request $request
+  status:
+  - 403
+- name: store
+  params: Request $request
+  input_fields:
+  - title
+  - category
+  - layout
+  - body
+  - unit_id
+  - photo
+  models:
+  - NewsArticle
+  status:
+  - 201
+  - 403
+- name: update
+  params: Request $request, NewsArticle $newsArticle
+  input_fields:
+  - title
+  - category
+  - layout
+  - body
+  models:
+  - NewsArticle
+  status:
+  - 403
+- name: destroy
+  params: Request $request, NewsArticle $newsArticle
+  status:
+  - 403

@@ -1,0 +1,216 @@
+kind: controller
+source: TreasuryController.php
+controller: TreasuryController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_TreasuryController
+  type: controller
+  label: TreasuryController
+- id: M_publicReport
+  type: method
+  label: publicReport
+- id: MDL_CashLedgerEntry
+  type: model
+  label: CashLedgerEntry
+- id: MDL_Unit
+  type: model
+  label: Unit
+- id: MDL_DuesPayment
+  type: model
+  label: DuesPayment
+- id: M_overview
+  type: method
+  label: overview
+- id: GRD_canViewTreasury
+  type: guard
+  label: canViewTreasury
+- id: REL_memberships
+  type: relation
+  label: memberships
+- id: REL_is_approved
+  type: relation
+  label: is_approved
+- id: REL_is_primary_contact
+  type: relation
+  label: is_primary_contact
+- id: REL_memberships_user
+  type: relation
+  label: memberships.user
+- id: REL_memberships_user_profile
+  type: relation
+  label: memberships.user.profile
+- id: REL_unit
+  type: relation
+  label: unit
+- id: REL_recorder
+  type: relation
+  label: recorder
+- id: M_setDuesStatus
+  type: method
+  label: setDuesStatus
+- id: GRD_canManageTreasury
+  type: guard
+  label: canManageTreasury
+- id: M_storeLedger
+  type: method
+  label: storeLedger
+- id: M_destroyLedger
+  type: method
+  label: destroyLedger
+edges:
+- from: CTRL_TreasuryController
+  to: M_publicReport
+  label: exposes
+- from: M_publicReport
+  to: MDL_CashLedgerEntry
+  label: touches
+- from: M_publicReport
+  to: MDL_Unit
+  label: touches
+- from: M_publicReport
+  to: MDL_DuesPayment
+  label: touches
+- from: CTRL_TreasuryController
+  to: M_overview
+  label: exposes
+- from: M_overview
+  to: GRD_canViewTreasury
+  label: checks
+- from: M_overview
+  to: MDL_CashLedgerEntry
+  label: touches
+- from: M_overview
+  to: MDL_Unit
+  label: touches
+- from: M_overview
+  to: MDL_DuesPayment
+  label: touches
+- from: M_overview
+  to: REL_memberships
+  label: eager_loads
+- from: M_overview
+  to: REL_is_approved
+  label: eager_loads
+- from: M_overview
+  to: REL_is_primary_contact
+  label: eager_loads
+- from: M_overview
+  to: REL_memberships_user
+  label: eager_loads
+- from: M_overview
+  to: REL_memberships_user_profile
+  label: eager_loads
+- from: M_overview
+  to: REL_unit
+  label: eager_loads
+- from: M_overview
+  to: REL_recorder
+  label: eager_loads
+- from: CTRL_TreasuryController
+  to: M_setDuesStatus
+  label: exposes
+- from: M_setDuesStatus
+  to: GRD_canManageTreasury
+  label: checks
+- from: M_setDuesStatus
+  to: MDL_Unit
+  label: touches
+- from: M_setDuesStatus
+  to: MDL_DuesPayment
+  label: touches
+- from: M_setDuesStatus
+  to: MDL_CashLedgerEntry
+  label: touches
+- from: CTRL_TreasuryController
+  to: M_storeLedger
+  label: exposes
+- from: M_storeLedger
+  to: GRD_canManageTreasury
+  label: checks
+- from: M_storeLedger
+  to: MDL_CashLedgerEntry
+  label: touches
+- from: CTRL_TreasuryController
+  to: M_destroyLedger
+  label: exposes
+- from: M_destroyLedger
+  to: GRD_canManageTreasury
+  label: checks
+methods:
+- name: publicReport
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - data
+  - summary
+  models:
+  - CashLedgerEntry
+  - Unit
+  - DuesPayment
+- name: overview
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canViewTreasury
+  input_fields:
+  - data
+  - summary
+  models:
+  - CashLedgerEntry
+  - Unit
+  - DuesPayment
+  with:
+  - memberships
+  - is_approved
+  - is_primary_contact
+  - memberships.user
+  - memberships.user.profile
+  - unit
+  - recorder
+  status:
+  - 403
+- name: setDuesStatus
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canManageTreasury
+  input_fields:
+  - unit_id
+  - period_month
+  - action
+  - payment_method
+  - notes
+  models:
+  - Unit
+  - DuesPayment
+  - CashLedgerEntry
+  fx:
+  - db_transaction
+  - update_or_create
+  status:
+  - 403
+- name: storeLedger
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canManageTreasury
+  input_fields:
+  - entry_date
+  - type
+  - category
+  - amount
+  - payment_method
+  - description
+  models:
+  - CashLedgerEntry
+  status:
+  - 201
+  - 403
+- name: destroyLedger
+  params: Request $request, CashLedgerEntry $entry
+  ret: JsonResponse
+  guards:
+  - canManageTreasury
+  status:
+  - 403
+  - 422

@@ -1,0 +1,8 @@
+flowchart LR
+  MDL_CashLedgerEntry["Model: CashLedgerEntry"]
+  subgraph grp_r["Relations"]
+    MDL_Unit[("Unit")]
+    MDL_User[("User")]
+  end
+  MDL_CashLedgerEntry -->|"belongsTo"| MDL_Unit
+  MDL_CashLedgerEntry -->|"belongsTo"| MDL_User

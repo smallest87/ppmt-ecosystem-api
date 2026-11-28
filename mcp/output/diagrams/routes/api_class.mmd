@@ -1,0 +1,17 @@
+classDiagram
+  class UmkmStore {
+    +query()
+  }
+  class Profile {
+    +id
+  }
+  class Unit {
+    +id
+  }
+  class Governanceroles {
+    +id
+  }
+
+  UmkmStore --> "1" Profile : profile
+  Unitmemberships --> "0..1" Unit : unit
+  UmkmStore --> "1" Governanceroles : governanceRoles

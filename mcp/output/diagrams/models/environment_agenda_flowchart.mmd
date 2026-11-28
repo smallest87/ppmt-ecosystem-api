@@ -1,0 +1,7 @@
+flowchart LR
+  MDL_EnvironmentAgenda["Model: EnvironmentAgenda"]
+  subgraph grp_r["Relations"]
+    MDL_User[("User")]
+  end
+  MDL_EnvironmentAgenda -->|"belongsTo"| MDL_User
+  MDL_EnvironmentAgenda -->|"belongsToMany"| MDL_User

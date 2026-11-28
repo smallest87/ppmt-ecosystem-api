@@ -1,0 +1,19 @@
+erDiagram
+  CashLedgerEntry {
+    string entry_date
+    string type
+    string category
+    string amount
+    string payment_method
+    string description
+    string unit_id
+    string recorded_by_user_id
+  }
+  Unit {
+    string id
+  }
+  CashLedgerEntry }o--o{ Unit : "unit"
+  User {
+    string id
+  }
+  CashLedgerEntry }o--o{ User : "recorder"

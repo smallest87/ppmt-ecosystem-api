@@ -1,0 +1,17 @@
+src: UserGovernanceRole.php
+namespace: App\Models
+class: UserGovernanceRole
+extends: Model
+fillable:
+- user_id
+- role_code
+- scope_type
+- scope_value
+- assigned_by_user_id
+- is_active
+casts: {is_active: boolean}
+relations:
+- {name: user, type: belongsTo, target: User}
+- {name: assignedBy, type: belongsTo, target: User}
+accessors_mutators:
+- getDisplayLabelAttribute

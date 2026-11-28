@@ -1,0 +1,155 @@
+mindmap
+  root((api_php))
+    public_auth
+      / v1 / public / units
+        (PublicUnitController@index)
+      / v1 / auth / register-claim
+        (AuthClaimController@registerClaim)
+      / v1 / auth / login
+        (AuthClaimController@login)
+      / v1 / auth / forgot-password
+        (AccountRecoveryController@requestReset)
+      / v1 / auth / reset-password
+        (AccountRecoveryController@confirmReset)
+    sanctum_base
+      / v1 / me
+        (closure)
+      / v1 / me / security-logs
+        (AccountRecoveryController@mySecurityLogs)
+      / v1 / auth / stop-impersonation
+        (AccountRecoveryController@stopImpersonation)
+    verifications
+      / v1 / verifications / pending
+        (VerificationController@pending)
+      / v1 / verifications / approve
+        (VerificationController@approve)
+      / v1 / verifications / ownership-pending
+        (GovernanceController@pendingOwnershipVerifications)
+      / v1 / verifications / ownership / membership
+        (VerificationController@verifyOwnership)
+    units
+      / v1 / units / unit_code / invites
+        (UnitInviteController@store)
+    profile
+      / v1 / profile
+        (ProfileController@updateProgressiveProfile)
+    memberships
+      / v1 / memberships / membership
+        (ProfileController@updateMembershipRole)
+    residents
+      / v1 / residents / directory
+        (ProfileController@directory)
+    umkm
+      / v1 / umkm / my-store
+        (UmkmStoreController@myStore)
+      / v1 / umkm / stores
+        (UmkmStoreController@index)
+      / v1 / umkm / stores
+        (UmkmStoreController@store)
+      / v1 / umkm / stores / store
+        (UmkmStoreController@update)
+      / v1 / umkm / stores / store / status
+        (UmkmStoreController@updateStatus)
+      / v1 / umkm / stores / store / items / image
+        (UmkmStoreController@uploadItemImage)
+      / v1 / umkm / governance / stores
+        (UmkmStoreController@governanceIndex)
+      / v1 / umkm / governance / stores / store / curate
+        (UmkmStoreController@curate)
+    announcements
+      / v1 / announcements
+        (AnnouncementController@index)
+      / v1 / announcements
+        (AnnouncementController@store)
+      / v1 / announcements / announcement
+        (AnnouncementController@update)
+      / v1 / announcements / announcement
+        (AnnouncementController@destroy)
+    agendas
+      / v1 / agendas
+        (AgendaController@index)
+      / v1 / agendas
+        (AgendaController@store)
+      / v1 / agendas / agenda
+        (AgendaController@update)
+      / v1 / agendas / agenda
+        (AgendaController@destroy)
+    meeting-minutes
+      / v1 / meeting-minutes
+        (MeetingMinuteController@index)
+      / v1 / meeting-minutes
+        (MeetingMinuteController@store)
+      / v1 / meeting-minutes / meetingMinute
+        (MeetingMinuteController@update)
+      / v1 / meeting-minutes / meetingMinute
+        (MeetingMinuteController@destroy)
+    treasury
+      / v1 / treasury / public-report
+        (TreasuryController@publicReport)
+      / v1 / treasury / overview
+        (TreasuryController@overview)
+      / v1 / treasury / dues
+        (TreasuryController@setDuesStatus)
+      / v1 / treasury / ledger
+        (TreasuryController@storeLedger)
+      / v1 / treasury / ledger / entry
+        (TreasuryController@destroyLedger)
+    governance
+      / v1 / governance / occupancy-registry
+        (GovernanceController@occupancyRegistry)
+      / v1 / governance / roles
+        (GovernanceController@index)
+      / v1 / governance / assign
+        (GovernanceController@assign)
+      / v1 / governance / roles / role
+        (GovernanceController@revoke)
+      / v1 / governance / assisted-register
+        (GovernanceController@assistedRegister)
+      / v1 / governance / access-matrix
+        (GovernanceController@accessMatrix)
+      / v1 / governance / role-definitions
+        (GovernanceController@storeRoleDefinition)
+      / v1 / governance / role-definitions / definition
+        (GovernanceController@updateRoleDefinition)
+      / v1 / governance / role-definitions / definition
+        (GovernanceController@destroyRoleDefinition)
+      / v1 / governance / recovery-tickets
+        (AccountRecoveryController@pendingTickets)
+      / v1 / governance / recovery-tickets / targetUser
+        (AccountRecoveryController@issueTicketForUser)
+      / v1 / governance / impersonate / targetUser
+        (AccountRecoveryController@startImpersonation)
+    aspirations
+      / v1 / aspirations
+        (AspirationController@index)
+      / v1 / aspirations
+        (AspirationController@store)
+      / v1 / aspirations / aspiration / sign
+        (AspirationController@sign)
+      / v1 / aspirations / aspiration / status
+        (AspirationController@updateStatus)
+    news
+      / v1 / news
+        (NewsController@index)
+      / v1 / news / year / month / day / slug
+        (NewsController@show)
+      / v1 / news
+        (NewsController@store)
+    admin
+      / v1 / admin / news
+        (NewsController@adminIndex)
+      / v1 / admin / news / newsArticle
+        (NewsController@update)
+      / v1 / admin / news / newsArticle
+        (NewsController@destroy)
+      / v1 / admin / wa-contacts
+        (WhatsappContactReconciliationController@index)
+      / v1 / admin / wa-contacts / import
+        (WhatsappContactReconciliationController@importCsv)
+      / v1 / admin / wa-contacts / reconcile
+        (WhatsappContactReconciliationController@reconcileAll)
+      / v1 / admin / wa-contacts / contact
+        (WhatsappContactReconciliationController@update)
+    siteplan
+      / v1 / siteplan / units
+        (SiteplanController@index)

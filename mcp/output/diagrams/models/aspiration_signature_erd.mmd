@@ -1,0 +1,19 @@
+erDiagram
+  AspirationSignature {
+    string aspiration_id
+    string unit_id
+    string user_id
+    string note
+  }
+  Aspiration {
+    string id
+  }
+  AspirationSignature }o--o{ Aspiration : "aspiration"
+  Unit {
+    string id
+  }
+  AspirationSignature }o--o{ Unit : "unit"
+  User {
+    string id
+  }
+  AspirationSignature }o--o{ User : "user"

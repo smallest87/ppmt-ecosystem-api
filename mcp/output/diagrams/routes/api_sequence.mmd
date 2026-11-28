@@ -1,0 +1,274 @@
+sequenceDiagram
+  autonumber
+  actor Client as Client / Consumer
+  participant Router as Laravel Router
+  participant Handler as Controller / Domain
+  participant Output as View / JSON Response
+  Client->>Router: GET /v1/public/units
+  Router->>Handler: PublicUnitController@index
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/auth/register-claim
+  Router->>Handler: AuthClaimController@registerClaim
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/auth/login
+  Router->>Handler: AuthClaimController@login
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/auth/forgot-password
+  Router->>Router: Middleware [throttle:5,1]
+  Router->>Handler: AccountRecoveryController@requestReset
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/auth/reset-password
+  Router->>Router: Middleware [throttle:5,1]
+  Router->>Handler: AccountRecoveryController@confirmReset
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/me
+  Router->>Router: Middleware [auth:sanctum]
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/me/security-logs
+  Router->>Router: Middleware [auth:sanctum]
+  Router->>Handler: AccountRecoveryController@mySecurityLogs
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/auth/stop-impersonation
+  Router->>Router: Middleware [auth:sanctum]
+  Router->>Handler: AccountRecoveryController@stopImpersonation
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/verifications/pending
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: VerificationController@pending
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/verifications/approve
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: VerificationController@approve
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/verifications/ownership-pending
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: GovernanceController@pendingOwnershipVerifications
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/verifications/ownership/{membership}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: VerificationController@verifyOwnership
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/units/{unit_code}/invites
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: UnitInviteController@store
+  Handler-->>Client: Response
+  Client->>Router: PATCH /v1/profile
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: ProfileController@updateProgressiveProfile
+  Handler-->>Client: Response
+  Client->>Router: PATCH /v1/memberships/{membership}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: ProfileController@updateMembershipRole
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/residents/directory
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: ProfileController@directory
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/umkm/my-store
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: UmkmStoreController@myStore
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/umkm/stores
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: UmkmStoreController@index
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/umkm/stores
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: UmkmStoreController@store
+  Handler-->>Client: Response
+  Client->>Router: PATCH /v1/umkm/stores/{store}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: UmkmStoreController@update
+  Handler-->>Client: Response
+  Client->>Router: PATCH /v1/umkm/stores/{store}/status
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: UmkmStoreController@updateStatus
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/umkm/stores/{store}/items/image
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: UmkmStoreController@uploadItemImage
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/umkm/governance/stores
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: UmkmStoreController@governanceIndex
+  Handler-->>Client: Response
+  Client->>Router: PATCH /v1/umkm/governance/stores/{store}/curate
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: UmkmStoreController@curate
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/announcements
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AnnouncementController@index
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/announcements
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AnnouncementController@store
+  Handler-->>Client: Response
+  Client->>Router: PATCH /v1/announcements/{announcement}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AnnouncementController@update
+  Handler-->>Client: Response
+  Client->>Router: DELETE /v1/announcements/{announcement}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AnnouncementController@destroy
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/agendas
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AgendaController@index
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/agendas
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AgendaController@store
+  Handler-->>Client: Response
+  Client->>Router: PATCH /v1/agendas/{agenda}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AgendaController@update
+  Handler-->>Client: Response
+  Client->>Router: DELETE /v1/agendas/{agenda}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AgendaController@destroy
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/meeting-minutes
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: MeetingMinuteController@index
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/meeting-minutes
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: MeetingMinuteController@store
+  Handler-->>Client: Response
+  Client->>Router: PATCH /v1/meeting-minutes/{meetingMinute}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: MeetingMinuteController@update
+  Handler-->>Client: Response
+  Client->>Router: DELETE /v1/meeting-minutes/{meetingMinute}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: MeetingMinuteController@destroy
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/treasury/public-report
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: TreasuryController@publicReport
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/treasury/overview
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: TreasuryController@overview
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/treasury/dues
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: TreasuryController@setDuesStatus
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/treasury/ledger
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: TreasuryController@storeLedger
+  Handler-->>Client: Response
+  Client->>Router: DELETE /v1/treasury/ledger/{entry}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: TreasuryController@destroyLedger
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/governance/occupancy-registry
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: GovernanceController@occupancyRegistry
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/governance/roles
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: GovernanceController@index
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/governance/assign
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: GovernanceController@assign
+  Handler-->>Client: Response
+  Client->>Router: DELETE /v1/governance/roles/{role}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: GovernanceController@revoke
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/governance/assisted-register
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: GovernanceController@assistedRegister
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/governance/access-matrix
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: GovernanceController@accessMatrix
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/governance/role-definitions
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: GovernanceController@storeRoleDefinition
+  Handler-->>Client: Response
+  Client->>Router: PATCH /v1/governance/role-definitions/{definition}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: GovernanceController@updateRoleDefinition
+  Handler-->>Client: Response
+  Client->>Router: DELETE /v1/governance/role-definitions/{definition}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: GovernanceController@destroyRoleDefinition
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/governance/recovery-tickets
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AccountRecoveryController@pendingTickets
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/governance/recovery-tickets/{targetUser}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AccountRecoveryController@issueTicketForUser
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/governance/impersonate/{targetUser}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AccountRecoveryController@startImpersonation
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/aspirations
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AspirationController@index
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/aspirations
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AspirationController@store
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/aspirations/{aspiration}/sign
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AspirationController@sign
+  Handler-->>Client: Response
+  Client->>Router: PATCH /v1/aspirations/{aspiration}/status
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: AspirationController@updateStatus
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/news
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: NewsController@index
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/news/{year}/{month}/{day}/{slug}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: NewsController@show
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/news
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: NewsController@store
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/admin/news
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: NewsController@adminIndex
+  Handler-->>Client: Response
+  Client->>Router: PATCH /v1/admin/news/{newsArticle}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: NewsController@update
+  Handler-->>Client: Response
+  Client->>Router: DELETE /v1/admin/news/{newsArticle}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: NewsController@destroy
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/admin/wa-contacts
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: WhatsappContactReconciliationController@index
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/admin/wa-contacts/import
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: WhatsappContactReconciliationController@importCsv
+  Handler-->>Client: Response
+  Client->>Router: POST /v1/admin/wa-contacts/reconcile
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: WhatsappContactReconciliationController@reconcileAll
+  Handler-->>Client: Response
+  Client->>Router: PATCH /v1/admin/wa-contacts/{contact}
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: WhatsappContactReconciliationController@update
+  Handler-->>Client: Response
+  Client->>Router: GET /v1/siteplan/units
+  Router->>Router: Middleware [auth:sanctum, warga.ppmt]
+  Router->>Handler: SiteplanController@index
+  Handler-->>Client: Response

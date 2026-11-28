@@ -1,0 +1,42 @@
+flowchart LR
+  CTRL_UmkmStoreController["Controller: UmkmStoreController"]
+  subgraph grp_m["Methods"]
+    M_myStore["myStore"]
+    M_index["index"]
+    M_governanceIndex["governanceIndex"]
+    M_curate["curate"]
+    M_store["store"]
+    M_update["update"]
+    M_uploadItemImage["uploadItemImage"]
+    M_updateStatus["updateStatus"]
+  end
+  subgraph grp_g["Guards"]
+    GRD_canManageMarketplace{{"canManageMarketplace?"}}
+  end
+  subgraph grp_d["Models"]
+    MDL_UmkmStore[("UmkmStore")]
+    MDL_Unit[("Unit")]
+  end
+  CTRL_UmkmStoreController -->|"exposes"| M_myStore
+  M_myStore -->|"touches"| MDL_UmkmStore
+  CTRL_UmkmStoreController -->|"exposes"| M_index
+  M_index -->|"touches"| MDL_UmkmStore
+  M_index -->|"eager_loads"| REL_unit
+  M_index -->|"eager_loads"| REL_owner
+  M_index -->|"eager_loads"| REL_owner_profile
+  CTRL_UmkmStoreController -->|"exposes"| M_governanceIndex
+  M_governanceIndex -->|"checks"| GRD_canManageMarketplace
+  M_governanceIndex -->|"touches"| MDL_UmkmStore
+  M_governanceIndex -->|"eager_loads"| REL_unit
+  M_governanceIndex -->|"eager_loads"| REL_owner
+  M_governanceIndex -->|"eager_loads"| REL_owner_profile
+  M_governanceIndex -->|"eager_loads"| REL_curator
+  CTRL_UmkmStoreController -->|"exposes"| M_curate
+  M_curate -->|"checks"| GRD_canManageMarketplace
+  M_curate -->|"touches"| MDL_UmkmStore
+  CTRL_UmkmStoreController -->|"exposes"| M_store
+  M_store -->|"touches"| MDL_UmkmStore
+  M_store -->|"touches"| MDL_Unit
+  CTRL_UmkmStoreController -->|"exposes"| M_update
+  CTRL_UmkmStoreController -->|"exposes"| M_uploadItemImage
+  CTRL_UmkmStoreController -->|"exposes"| M_updateStatus

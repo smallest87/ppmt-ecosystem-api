@@ -1,0 +1,7 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as VerificationPolicy
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: vouchUser()
+  Target-->>Caller: Response

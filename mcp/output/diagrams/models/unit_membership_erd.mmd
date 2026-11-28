@@ -1,0 +1,39 @@
+erDiagram
+  UnitMembership {
+    string unit_id
+    string user_id
+    string guarantor_user_id
+    string is_owner
+    string owner_role
+    string is_occupant
+    string resident_role
+    string ownership_verification_status
+    string nib_shm_encrypted
+    string ownership_verified_at
+    string ownership_verified_by_user_id
+    string entity_type
+    string sub_role
+    string is_primary_contact
+    string is_approved
+    string valid_until
+  }
+  Unit {
+    string id
+  }
+  UnitMembership }o--o{ Unit : "unit"
+  User {
+    string id
+  }
+  UnitMembership }o--o{ User : "user"
+  User {
+    string id
+  }
+  UnitMembership }o--o{ User : "guarantor"
+  User {
+    string id
+  }
+  UnitMembership }o--o{ User : "ownershipVerifiedBy"
+  OwnershipVerification {
+    string id
+  }
+  UnitMembership }o--o{ OwnershipVerification : "ownershipVerifications"

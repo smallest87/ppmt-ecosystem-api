@@ -1,0 +1,14 @@
+sequenceDiagram
+  autonumber
+  actor Client as Client / Consumer
+  participant Router as Laravel Router
+  participant Handler as Controller / Domain
+  participant Output as View / JSON Response
+  Client->>Router: REDIRECT /admin
+  Router-->>Client: Redirect -> /pengurus
+  Client->>Router: GET /komunitas/pasar-tetangga/p/{store}/{itemId}
+  Handler-->>Client: Response
+  Client->>Router: GET /agenda
+  Router-->>Client: Redirect -> /komunitas/agenda
+  Client->>Router: GET static/group routes (20 routes)
+  Router-->>Client: Response

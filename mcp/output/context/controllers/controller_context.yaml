@@ -1,0 +1,5 @@
+src: Controller.php
+namespace: App\Http\Controllers
+class: Controller
+models_touched: []
+methods: []

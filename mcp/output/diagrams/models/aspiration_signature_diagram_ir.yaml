@@ -1,0 +1,48 @@
+kind: model
+source: AspirationSignature.php
+model: AspirationSignature
+namespace: App\Models
+table: null
+fillable:
+- aspiration_id
+- unit_id
+- user_id
+- note
+casts: {}
+nodes:
+- id: MDL_AspirationSignature
+  type: model
+  label: AspirationSignature
+  table: aspiration_signatures
+- id: MDL_Aspiration
+  type: related_model
+  label: Aspiration
+- id: MDL_Unit
+  type: related_model
+  label: Unit
+- id: MDL_User
+  type: related_model
+  label: User
+edges:
+- from: MDL_AspirationSignature
+  to: MDL_Aspiration
+  label: belongsTo
+  relation_name: aspiration
+- from: MDL_AspirationSignature
+  to: MDL_Unit
+  label: belongsTo
+  relation_name: unit
+- from: MDL_AspirationSignature
+  to: MDL_User
+  label: belongsTo
+  relation_name: user
+relations:
+- name: aspiration
+  type: belongsTo
+  target: Aspiration
+- name: unit
+  type: belongsTo
+  target: Unit
+- name: user
+  type: belongsTo
+  target: User

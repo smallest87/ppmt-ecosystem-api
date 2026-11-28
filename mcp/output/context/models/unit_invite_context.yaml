@@ -1,0 +1,20 @@
+src: UnitInvite.php
+namespace: App\Models
+class: UnitInvite
+extends: Model
+fillable:
+- unit_id
+- created_by_user_id
+- token
+- entity_type
+- sub_role
+- member_valid_until
+- expires_at
+- used_by_user_id
+- used_at
+casts: {member_valid_until: date, expires_at: datetime, used_at: datetime}
+relations:
+- {name: unit, type: belongsTo, target: Unit}
+- {name: creator, type: belongsTo, target: User}
+methods:
+- isUsable

@@ -1,0 +1,33 @@
+kind: policy
+source: VerificationPolicy.php
+policy: VerificationPolicy
+namespace: App\Policies
+target_models:
+- Unit
+nodes:
+- id: POL_VerificationPolicy
+  type: policy
+  label: VerificationPolicy
+- id: USR_User
+  type: actor
+  label: User
+- id: MDL_Unit
+  type: model
+  label: Unit
+- id: ABL_vouchUser
+  type: ability
+  label: vouchUser
+edges:
+- from: POL_VerificationPolicy
+  to: ABL_vouchUser
+  label: defines
+- from: USR_User
+  to: ABL_vouchUser
+  label: requests
+- from: ABL_vouchUser
+  to: MDL_Unit
+  label: governs
+abilities:
+- ability: vouchUser
+  params: User $voucher, Unit $unit
+  ret: bool

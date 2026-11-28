@@ -1,0 +1,19 @@
+erDiagram
+  ResidentProfile {
+    string user_id
+    string username
+    string gender
+    string display_name
+    string phone
+    string global_role
+    string is_verified
+    string nik_encrypted
+    string kk_encrypted
+    string is_ownership_doc_verified
+    string vehicles
+    string privacy_settings
+  }
+  User {
+    string id
+  }
+  ResidentProfile }o--o{ User : "user"

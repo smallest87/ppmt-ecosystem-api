@@ -1,0 +1,15 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as AspirationController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: index()
+  Target-->>Caller: Response
+  Caller->>Target: store()
+  Target->>Dep: Query/Mutate [Aspiration]
+  Target-->>Caller: Response
+  Caller->>Target: sign()
+  Target->>Dep: Query/Mutate [AspirationSignature]
+  Target-->>Caller: Response
+  Caller->>Target: updateStatus()
+  Target-->>Caller: Response

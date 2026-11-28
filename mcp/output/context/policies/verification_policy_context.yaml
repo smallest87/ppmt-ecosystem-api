@@ -1,0 +1,9 @@
+src: VerificationPolicy.php
+namespace: App\Policies
+class: VerificationPolicy
+target_models:
+- Unit
+models_touched:
+- Unit
+abilities:
+- {ability: vouchUser, params: 'User $voucher, Unit $unit', ret: bool}

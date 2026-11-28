@@ -1,0 +1,10 @@
+kind: controller
+source: Controller.php
+controller: Controller
+namespace: App\Http\Controllers
+nodes:
+- id: CTRL_Controller
+  type: controller
+  label: Controller
+edges: []
+methods: []

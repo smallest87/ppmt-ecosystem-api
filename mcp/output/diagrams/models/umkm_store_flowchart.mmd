@@ -1,0 +1,8 @@
+flowchart LR
+  MDL_UmkmStore["Model: UmkmStore"]
+  subgraph grp_r["Relations"]
+    MDL_Unit[("Unit")]
+    MDL_User[("User")]
+  end
+  MDL_UmkmStore -->|"belongsTo"| MDL_Unit
+  MDL_UmkmStore -->|"belongsTo"| MDL_User

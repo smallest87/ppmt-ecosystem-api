@@ -1,0 +1,215 @@
+kind: controller
+source: UmkmStoreController.php
+controller: UmkmStoreController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_UmkmStoreController
+  type: controller
+  label: UmkmStoreController
+- id: M_myStore
+  type: method
+  label: myStore
+- id: MDL_UmkmStore
+  type: model
+  label: UmkmStore
+- id: M_index
+  type: method
+  label: index
+- id: REL_unit
+  type: relation
+  label: unit
+- id: REL_owner
+  type: relation
+  label: owner
+- id: REL_owner_profile
+  type: relation
+  label: owner.profile
+- id: M_governanceIndex
+  type: method
+  label: governanceIndex
+- id: GRD_canManageMarketplace
+  type: guard
+  label: canManageMarketplace
+- id: REL_curator
+  type: relation
+  label: curator
+- id: M_curate
+  type: method
+  label: curate
+- id: M_store
+  type: method
+  label: store
+- id: MDL_Unit
+  type: model
+  label: Unit
+- id: M_update
+  type: method
+  label: update
+- id: M_uploadItemImage
+  type: method
+  label: uploadItemImage
+- id: M_updateStatus
+  type: method
+  label: updateStatus
+edges:
+- from: CTRL_UmkmStoreController
+  to: M_myStore
+  label: exposes
+- from: M_myStore
+  to: MDL_UmkmStore
+  label: touches
+- from: CTRL_UmkmStoreController
+  to: M_index
+  label: exposes
+- from: M_index
+  to: MDL_UmkmStore
+  label: touches
+- from: M_index
+  to: REL_unit
+  label: eager_loads
+- from: M_index
+  to: REL_owner
+  label: eager_loads
+- from: M_index
+  to: REL_owner_profile
+  label: eager_loads
+- from: CTRL_UmkmStoreController
+  to: M_governanceIndex
+  label: exposes
+- from: M_governanceIndex
+  to: GRD_canManageMarketplace
+  label: checks
+- from: M_governanceIndex
+  to: MDL_UmkmStore
+  label: touches
+- from: M_governanceIndex
+  to: REL_unit
+  label: eager_loads
+- from: M_governanceIndex
+  to: REL_owner
+  label: eager_loads
+- from: M_governanceIndex
+  to: REL_owner_profile
+  label: eager_loads
+- from: M_governanceIndex
+  to: REL_curator
+  label: eager_loads
+- from: CTRL_UmkmStoreController
+  to: M_curate
+  label: exposes
+- from: M_curate
+  to: GRD_canManageMarketplace
+  label: checks
+- from: M_curate
+  to: MDL_UmkmStore
+  label: touches
+- from: CTRL_UmkmStoreController
+  to: M_store
+  label: exposes
+- from: M_store
+  to: MDL_UmkmStore
+  label: touches
+- from: M_store
+  to: MDL_Unit
+  label: touches
+- from: CTRL_UmkmStoreController
+  to: M_update
+  label: exposes
+- from: CTRL_UmkmStoreController
+  to: M_uploadItemImage
+  label: exposes
+- from: CTRL_UmkmStoreController
+  to: M_updateStatus
+  label: exposes
+methods:
+- name: myStore
+  params: Request $request
+  ret: JsonResponse
+  models:
+  - UmkmStore
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  models:
+  - UmkmStore
+  with:
+  - unit
+  - owner
+  - owner.profile
+- name: governanceIndex
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canManageMarketplace
+  models:
+  - UmkmStore
+  with:
+  - unit
+  - owner
+  - owner.profile
+  - curator
+  status:
+  - 403
+- name: curate
+  params: Request $request, UmkmStore $store
+  ret: JsonResponse
+  guards:
+  - canManageMarketplace
+  input_fields:
+  - is_featured
+  - featured_days
+  - is_suspended
+  - moderation_note
+  models:
+  - UmkmStore
+  status:
+  - 403
+  - 422
+- name: store
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - unit_code
+  - store_name
+  - category
+  - description
+  - operating_hours
+  - status
+  - whatsapp_number
+  - catalog_items
+  models:
+  - UmkmStore
+  - Unit
+  status:
+  - 201
+  - 403
+  - 422
+- name: update
+  params: Request $request, UmkmStore $store
+  ret: JsonResponse
+  input_fields:
+  - store_name
+  - category
+  - description
+  - operating_hours
+  - status
+  - whatsapp_number
+  - catalog_items
+  status:
+  - 403
+- name: uploadItemImage
+  params: Request $request, UmkmStore $store
+  ret: JsonResponse
+  input_fields:
+  - image
+  status:
+  - 201
+  - 403
+  - 422
+- name: updateStatus
+  params: Request $request, UmkmStore $store
+  ret: JsonResponse
+  input_fields:
+  - status
+  status:
+  - 403

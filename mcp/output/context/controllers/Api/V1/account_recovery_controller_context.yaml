@@ -1,0 +1,91 @@
+src: AccountRecoveryController.php
+namespace: App\Http\Controllers\Api\V1
+class: AccountRecoveryController
+models_touched:
+- PasswordRecoveryTicket
+- AccountAuditLog
+- UnitMembership
+methods:
+- name: requestReset
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - login_id
+  - unit_code
+  models:
+  - PasswordRecoveryTicket
+  - AccountAuditLog
+- name: confirmReset
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - login_id
+  - recovery_code
+  - password
+  - data
+  models:
+  - PasswordRecoveryTicket
+  - AccountAuditLog
+  fx:
+  - db_transaction
+  status:
+  - 422
+- name: pendingTickets
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - hasAdminAccess
+  - isGlobalGovernor
+  - canVouchUnit
+  models:
+  - PasswordRecoveryTicket
+  with:
+  - user
+  - user.profile
+  - user.unitMemberships.unit
+  status:
+  - 403
+- name: issueTicketForUser
+  params: Request $request, User $targetUser
+  ret: JsonResponse
+  guards:
+  - isGlobalGovernor
+  - canVouchUnit
+  input_fields:
+  - data
+  models:
+  - UnitMembership
+  - PasswordRecoveryTicket
+  - AccountAuditLog
+  status:
+  - 201
+  - 403
+- name: startImpersonation
+  params: Request $request, User $targetUser
+  ret: JsonResponse
+  guards:
+  - currentAccessToken
+  - isPureSystemAdmin
+  - blocks_impersonation
+  input_fields:
+  - reason
+  - target_user
+  models:
+  - AccountAuditLog
+  status:
+  - 403
+  - 422
+- name: stopImpersonation
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - blocks_impersonation
+  models:
+  - AccountAuditLog
+  status:
+  - 422
+- name: mySecurityLogs
+  params: Request $request
+  ret: JsonResponse
+  models:
+  - AccountAuditLog

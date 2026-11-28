@@ -1,0 +1,14 @@
+src: OwnershipVerification.php
+namespace: App\Models
+class: OwnershipVerification
+extends: Model
+fillable:
+- unit_membership_id
+- user_id
+- role_code
+- role_label
+- verified_at
+casts: {verified_at: datetime}
+relations:
+- {name: membership, type: belongsTo, target: UnitMembership}
+- {name: verifier, type: belongsTo, target: User}

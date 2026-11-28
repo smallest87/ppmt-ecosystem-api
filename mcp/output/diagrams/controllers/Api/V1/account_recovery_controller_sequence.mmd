@@ -1,0 +1,30 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as AccountRecoveryController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: requestReset()
+  Target->>Dep: Query/Mutate [PasswordRecoveryTicket, AccountAuditLog]
+  Target-->>Caller: Response
+  Caller->>Target: confirmReset()
+  Target->>Dep: Query/Mutate [PasswordRecoveryTicket, AccountAuditLog]
+  Target-->>Caller: Response
+  Caller->>Target: pendingTickets()
+  Target->>Dep: Check [hasAdminAccess, isGlobalGovernor, canVouchUnit]
+  Target->>Dep: Query/Mutate [PasswordRecoveryTicket]
+  Target-->>Caller: Response
+  Caller->>Target: issueTicketForUser()
+  Target->>Dep: Check [isGlobalGovernor, canVouchUnit]
+  Target->>Dep: Query/Mutate [UnitMembership, PasswordRecoveryTicket, AccountAuditLog]
+  Target-->>Caller: Response
+  Caller->>Target: startImpersonation()
+  Target->>Dep: Check [currentAccessToken, isPureSystemAdmin, blocks_impersonation]
+  Target->>Dep: Query/Mutate [AccountAuditLog]
+  Target-->>Caller: Response
+  Caller->>Target: stopImpersonation()
+  Target->>Dep: Check [blocks_impersonation]
+  Target->>Dep: Query/Mutate [AccountAuditLog]
+  Target-->>Caller: Response
+  Caller->>Target: mySecurityLogs()
+  Target->>Dep: Query/Mutate [AccountAuditLog]
+  Target-->>Caller: Response

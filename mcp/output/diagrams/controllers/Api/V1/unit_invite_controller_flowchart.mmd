@@ -1,0 +1,12 @@
+flowchart LR
+  CTRL_UnitInviteController["Controller: UnitInviteController"]
+  subgraph grp_m["Methods"]
+    M_store["store"]
+  end
+  subgraph grp_d["Models"]
+    MDL_Unit[("Unit")]
+    MDL_UnitInvite[("UnitInvite")]
+  end
+  CTRL_UnitInviteController -->|"exposes"| M_store
+  M_store -->|"touches"| MDL_Unit
+  M_store -->|"touches"| MDL_UnitInvite

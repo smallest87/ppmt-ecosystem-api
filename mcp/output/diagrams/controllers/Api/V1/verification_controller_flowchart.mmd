@@ -1,0 +1,31 @@
+flowchart LR
+  CTRL_VerificationController["Controller: VerificationController"]
+  subgraph grp_m["Methods"]
+    M_approve["approve"]
+    M_pending["pending"]
+    M_verifyOwnership["verifyOwnership"]
+  end
+  subgraph grp_g["Guards"]
+    GRD_canViewPlainNibShm{{"canViewPlainNibShm?"}}
+    GRD_resolveVerifierRoleForUnit{{"resolveVerifierRoleForUnit?"}}
+  end
+  subgraph grp_d["Models"]
+    MDL_Unit[("Unit")]
+    MDL_VerificationVoucher[("VerificationVoucher")]
+    MDL_UnitMembership[("UnitMembership")]
+    MDL_OwnershipVerification[("OwnershipVerification")]
+  end
+  CTRL_VerificationController -->|"exposes"| M_approve
+  M_approve -->|"touches"| MDL_Unit
+  M_approve -->|"touches"| MDL_VerificationVoucher
+  CTRL_VerificationController -->|"exposes"| M_pending
+  M_pending -->|"touches"| MDL_UnitMembership
+  M_pending -->|"eager_loads"| REL_user
+  M_pending -->|"eager_loads"| REL_user_profile
+  M_pending -->|"eager_loads"| REL_guarantor
+  M_pending -->|"eager_loads"| REL_unit
+  CTRL_VerificationController -->|"exposes"| M_verifyOwnership
+  M_verifyOwnership -->|"checks"| GRD_canViewPlainNibShm
+  M_verifyOwnership -->|"checks"| GRD_resolveVerifierRoleForUnit
+  M_verifyOwnership -->|"touches"| MDL_OwnershipVerification
+  M_verifyOwnership -->|"touches"| MDL_UnitMembership

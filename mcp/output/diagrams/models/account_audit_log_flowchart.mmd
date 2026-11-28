@@ -1,0 +1,6 @@
+flowchart LR
+  MDL_AccountAuditLog["Model: AccountAuditLog"]
+  subgraph grp_r["Relations"]
+    MDL_User[("User")]
+  end
+  MDL_AccountAuditLog -->|"belongsTo"| MDL_User

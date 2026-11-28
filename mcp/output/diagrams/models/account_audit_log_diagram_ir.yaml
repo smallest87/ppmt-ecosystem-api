@@ -1,0 +1,38 @@
+kind: model
+source: AccountAuditLog.php
+model: AccountAuditLog
+namespace: App\Models
+table: null
+fillable:
+- target_user_id
+- actor_user_id
+- action
+- reason
+- ip_address
+- created_at
+casts:
+  created_at: datetime
+nodes:
+- id: MDL_AccountAuditLog
+  type: model
+  label: AccountAuditLog
+  table: account_audit_logs
+- id: MDL_User
+  type: related_model
+  label: User
+edges:
+- from: MDL_AccountAuditLog
+  to: MDL_User
+  label: belongsTo
+  relation_name: targetUser
+- from: MDL_AccountAuditLog
+  to: MDL_User
+  label: belongsTo
+  relation_name: actor
+relations:
+- name: targetUser
+  type: belongsTo
+  target: User
+- name: actor
+  type: belongsTo
+  target: User

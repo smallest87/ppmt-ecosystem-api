@@ -1,0 +1,20 @@
+src: DuesPayment.php
+namespace: App\Models
+class: DuesPayment
+extends: Model
+fillable:
+- unit_id
+- dues_type
+- period_month
+- amount
+- status
+- payment_method
+- paid_at
+- notes
+- cash_ledger_entry_id
+- recorded_by_user_id
+casts: {amount: integer, paid_at: date}
+relations:
+- {name: unit, type: belongsTo, target: Unit}
+- {name: ledgerEntry, type: belongsTo, target: CashLedgerEntry}
+- {name: recorder, type: belongsTo, target: User}

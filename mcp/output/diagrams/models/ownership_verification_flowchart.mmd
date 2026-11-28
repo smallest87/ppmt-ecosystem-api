@@ -1,0 +1,8 @@
+flowchart LR
+  MDL_OwnershipVerification["Model: OwnershipVerification"]
+  subgraph grp_r["Relations"]
+    MDL_UnitMembership[("UnitMembership")]
+    MDL_User[("User")]
+  end
+  MDL_OwnershipVerification -->|"belongsTo"| MDL_UnitMembership
+  MDL_OwnershipVerification -->|"belongsTo"| MDL_User

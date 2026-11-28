@@ -1,0 +1,10 @@
+flowchart LR
+  MDL_AspirationSignature["Model: AspirationSignature"]
+  subgraph grp_r["Relations"]
+    MDL_Aspiration[("Aspiration")]
+    MDL_Unit[("Unit")]
+    MDL_User[("User")]
+  end
+  MDL_AspirationSignature -->|"belongsTo"| MDL_Aspiration
+  MDL_AspirationSignature -->|"belongsTo"| MDL_Unit
+  MDL_AspirationSignature -->|"belongsTo"| MDL_User

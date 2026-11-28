@@ -1,0 +1,103 @@
+kind: controller
+source: SiteplanController.php
+controller: SiteplanController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_SiteplanController
+  type: controller
+  label: SiteplanController
+- id: M_index
+  type: method
+  label: index
+- id: MDL_Unit
+  type: model
+  label: Unit
+- id: REL_memberships
+  type: relation
+  label: memberships
+- id: REL_is_approved
+  type: relation
+  label: is_approved
+- id: REL_is_primary_contact
+  type: relation
+  label: is_primary_contact
+- id: REL_memberships_user
+  type: relation
+  label: memberships.user
+- id: REL_memberships_user_profile
+  type: relation
+  label: memberships.user.profile
+- id: REL_memberships_ownershipVerifications_verifier
+  type: relation
+  label: memberships.ownershipVerifications.verifier
+- id: REL_umkmStores
+  type: relation
+  label: umkmStores
+- id: REL_status
+  type: relation
+  label: status
+- id: REL_open
+  type: relation
+  label: open
+- id: REL_open_po
+  type: relation
+  label: open_po
+edges:
+- from: CTRL_SiteplanController
+  to: M_index
+  label: exposes
+- from: M_index
+  to: MDL_Unit
+  label: touches
+- from: M_index
+  to: REL_memberships
+  label: eager_loads
+- from: M_index
+  to: REL_is_approved
+  label: eager_loads
+- from: M_index
+  to: REL_is_primary_contact
+  label: eager_loads
+- from: M_index
+  to: REL_memberships_user
+  label: eager_loads
+- from: M_index
+  to: REL_memberships_user_profile
+  label: eager_loads
+- from: M_index
+  to: REL_memberships_ownershipVerifications_verifier
+  label: eager_loads
+- from: M_index
+  to: REL_umkmStores
+  label: eager_loads
+- from: M_index
+  to: REL_status
+  label: eager_loads
+- from: M_index
+  to: REL_open
+  label: eager_loads
+- from: M_index
+  to: REL_open_po
+  label: eager_loads
+methods:
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - viewer_context
+  - stats
+  models:
+  - Unit
+  with:
+  - memberships
+  - is_approved
+  - is_primary_contact
+  - memberships.user
+  - memberships.user.profile
+  - memberships.ownershipVerifications.verifier
+  - umkmStores
+  - status
+  - open
+  - open_po
+  status:
+  - 403

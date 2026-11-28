@@ -1,0 +1,45 @@
+src: UnitMembership.php
+namespace: App\Models
+class: UnitMembership
+extends: Model
+fillable:
+- unit_id
+- user_id
+- guarantor_user_id
+- is_owner
+- owner_role
+- is_occupant
+- resident_role
+- ownership_verification_status
+- nib_shm_encrypted
+- ownership_verified_at
+- ownership_verified_by_user_id
+- entity_type
+- sub_role
+- is_primary_contact
+- is_approved
+- valid_until
+hidden:
+- nib_shm_encrypted
+appends:
+- has_nib_shm
+- ownership_status_label
+- endorsed_by_sentence
+casts:
+  is_owner: boolean
+  is_occupant: boolean
+  nib_shm_encrypted: encrypted
+  ownership_verified_at: datetime
+  is_primary_contact: boolean
+  is_approved: boolean
+  valid_until: date
+relations:
+- {name: unit, type: belongsTo, target: Unit}
+- {name: user, type: belongsTo, target: User}
+- {name: guarantor, type: belongsTo, target: User}
+- {name: ownershipVerifiedBy, type: belongsTo, target: User}
+- {name: ownershipVerifications, type: hasMany, target: OwnershipVerification}
+accessors_mutators:
+- getHasNibShmAttribute
+- getOwnershipStatusLabelAttribute
+- getEndorsedBySentenceAttribute

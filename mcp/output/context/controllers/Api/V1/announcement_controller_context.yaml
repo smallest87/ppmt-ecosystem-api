@@ -1,0 +1,50 @@
+src: AnnouncementController.php
+namespace: App\Http\Controllers\Api\V1
+class: AnnouncementController
+models_touched:
+- Announcement
+methods:
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  models:
+  - Announcement
+  with:
+  - author.profile
+  - author.governanceRoles
+- name: store
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canManageAnnouncements
+  input_fields:
+  - title
+  - category
+  - body
+  - is_pinned
+  - is_published
+  models:
+  - Announcement
+  status:
+  - 201
+  - 403
+- name: update
+  params: Request $request, Announcement $announcement
+  ret: JsonResponse
+  guards:
+  - canManageAnnouncements
+  input_fields:
+  - title
+  - category
+  - body
+  - is_pinned
+  - is_published
+  status:
+  - 403
+- name: destroy
+  params: Request $request, Announcement $announcement
+  ret: JsonResponse
+  guards:
+  - canManageAnnouncements
+  status:
+  - 403

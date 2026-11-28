@@ -1,0 +1,182 @@
+source: web.php
+routes:
+- method: VIEW
+  uri: /
+  name: home
+  view: welcome
+- method: VIEW
+  uri: /register
+  name: register
+  view: register
+- method: VIEW
+  uri: /dashboard
+  name: dashboard
+  view: dashboard
+- method: VIEW
+  uri: /peta-kavling
+  name: siteplan
+  view: siteplan
+- method: VIEW
+  uri: /pengaturan
+  name: index
+  view: pengaturan.index
+- method: VIEW
+  uri: /pengaturan/akun
+  name: akun
+  view: pengaturan.akun
+- method: VIEW
+  uri: /pengaturan/hunian
+  name: hunian
+  view: pengaturan.hunian
+- method: VIEW
+  uri: /pengaturan/lapak
+  name: lapak
+  view: pengaturan.lapak
+- method: VIEW
+  uri: /pengurus
+  name: index
+  view: admin
+- method: VIEW
+  uri: /pengurus/keuangan
+  name: keuangan
+  view: pengurus.keuangan
+- method: VIEW
+  uri: /pengurus/publikasi
+  name: publikasi
+  view: pengurus.publikasi
+- method: VIEW
+  uri: /pengurus/pasar-tetangga
+  name: pasar-tetangga
+  view: pengurus.pasar-tetangga
+- method: VIEW
+  uri: /pengurus/buku-induk
+  name: buku-induk
+  view: pengurus.buku-induk
+- method: VIEW
+  uri: /pengurus/hak-akses
+  name: hak-akses
+  view: pengurus.hak-akses
+- method: VIEW
+  uri: /pengurus/pemadupadanan-kontak
+  name: wa-contacts
+  view: admin-wa-contacts
+- method: REDIRECT
+  uri: /admin
+  redirects_to: /pengurus
+- method: VIEW
+  uri: /komunitas
+  name: komunitas
+  view: komunitas
+- method: VIEW
+  uri: /komunitas/agenda
+  name: komunitas.agenda
+  view: komunitas.agenda
+- method: VIEW
+  uri: /komunitas/pasar-tetangga
+  name: komunitas.pasar-tetangga
+  view: komunitas.pasar-tetangga
+- method: VIEW
+  uri: /komunitas/my-ppmt
+  name: komunitas.my-ppmt
+  view: komunitas.my-ppmt
+- method: GET
+  uri: /komunitas/pasar-tetangga/p/{store}/{itemId}
+  name: komunitas.pasar-tetangga.item
+  view: komunitas.pasar-tetangga
+  handler: closure
+  params:
+  - store
+  - itemId
+  where:
+    store: '[0-9]+'
+    itemId: '[A-Za-z0-9\-_]+'
+  queries:
+  - UmkmStore
+  with_relations:
+  - unit
+  - owner
+  - owner.profile
+  payload: sharedItem
+- method: GET
+  uri: /agenda
+  redirects_to: /komunitas/agenda
+  handler: closure
+- method: GET
+  uri: /berita/{year}/{month}/{day}/{slug}
+  name: news.show
+  view: news.show
+  handler: closure
+  params:
+  - year
+  - month
+  - day
+  - slug
+  where:
+    year: '[0-9]{4}'
+    month: '[0-9]{2}'
+    day: '[0-9]{2}'
+    slug: '[a-z0-9\-]+'
+domain:
+  models:
+  - UmkmStore
+  model_fields:
+  - catalog_items
+  - id
+  - store_name
+  - category
+  - status
+  - operating_hours
+  - is_currently_featured
+  - description
+  relations:
+    unit:
+    - id
+    - code
+    owner:
+    - id
+    - name
+    owner.profile:
+    - user_id
+    - display_name
+    - privacy_settings
+  payloads:
+    sharedItem:
+    - id
+    - storeId
+    - itemKey
+    - name
+    - category
+    - badgeType
+    - numericPrice
+    - unitNote
+    - unitCode
+    - storeName
+    - ownerName
+    - storeStatus
+    - operatingHours
+    - isFeatured
+    - isAvailable
+    - deliveryTag
+    - imageUrl
+    - description
+  views:
+  - welcome
+  - register
+  - dashboard
+  - siteplan
+  - pengaturan.index
+  - pengaturan.akun
+  - pengaturan.hunian
+  - pengaturan.lapak
+  - admin
+  - pengurus.keuangan
+  - pengurus.publikasi
+  - pengurus.pasar-tetangga
+  - pengurus.buku-induk
+  - pengurus.hak-akses
+  - admin-wa-contacts
+  - komunitas
+  - komunitas.agenda
+  - komunitas.pasar-tetangga
+  - komunitas.my-ppmt
+  - news.show

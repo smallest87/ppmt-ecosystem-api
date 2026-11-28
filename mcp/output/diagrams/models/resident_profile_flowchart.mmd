@@ -1,0 +1,6 @@
+flowchart LR
+  MDL_ResidentProfile["Model: ResidentProfile"]
+  subgraph grp_r["Relations"]
+    MDL_User[("User")]
+  end
+  MDL_ResidentProfile -->|"belongsTo"| MDL_User

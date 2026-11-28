@@ -1,0 +1,25 @@
+erDiagram
+  DuesPayment {
+    string unit_id
+    string dues_type
+    string period_month
+    string amount
+    string status
+    string payment_method
+    string paid_at
+    string notes
+    string cash_ledger_entry_id
+    string recorded_by_user_id
+  }
+  Unit {
+    string id
+  }
+  DuesPayment }o--o{ Unit : "unit"
+  CashLedgerEntry {
+    string id
+  }
+  DuesPayment }o--o{ CashLedgerEntry : "ledgerEntry"
+  User {
+    string id
+  }
+  DuesPayment }o--o{ User : "recorder"

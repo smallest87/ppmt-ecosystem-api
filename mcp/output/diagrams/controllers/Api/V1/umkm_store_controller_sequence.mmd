@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as UmkmStoreController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: myStore()
+  Target->>Dep: Query/Mutate [UmkmStore]
+  Target-->>Caller: Response
+  Caller->>Target: index()
+  Target->>Dep: Query/Mutate [UmkmStore]
+  Target-->>Caller: Response
+  Caller->>Target: governanceIndex()
+  Target->>Dep: Check [canManageMarketplace]
+  Target->>Dep: Query/Mutate [UmkmStore]
+  Target-->>Caller: Response
+  Caller->>Target: curate()
+  Target->>Dep: Check [canManageMarketplace]
+  Target->>Dep: Query/Mutate [UmkmStore]
+  Target-->>Caller: Response
+  Caller->>Target: store()
+  Target->>Dep: Query/Mutate [UmkmStore, Unit]
+  Target-->>Caller: Response
+  Caller->>Target: update()
+  Target-->>Caller: Response
+  Caller->>Target: uploadItemImage()
+  Target-->>Caller: Response
+  Caller->>Target: updateStatus()
+  Target-->>Caller: Response

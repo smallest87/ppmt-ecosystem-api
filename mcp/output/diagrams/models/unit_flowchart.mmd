@@ -1,0 +1,8 @@
+flowchart LR
+  MDL_Unit["Model: Unit"]
+  subgraph grp_r["Relations"]
+    MDL_UnitMembership[("UnitMembership")]
+    MDL_UmkmStore[("UmkmStore")]
+  end
+  MDL_Unit -->|"hasMany"| MDL_UnitMembership
+  MDL_Unit -->|"hasMany"| MDL_UmkmStore

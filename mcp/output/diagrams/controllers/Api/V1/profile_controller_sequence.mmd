@@ -1,0 +1,14 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as ProfileController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: updateProgressiveProfile()
+  Target-->>Caller: Response
+  Caller->>Target: updateMembershipRole()
+  Target->>Dep: Check [isGlobalGovernor, unitMemberships]
+  Target->>Dep: Query/Mutate [UnitMembership]
+  Target-->>Caller: Response
+  Caller->>Target: directory()
+  Target->>Dep: Query/Mutate [User]
+  Target-->>Caller: Response

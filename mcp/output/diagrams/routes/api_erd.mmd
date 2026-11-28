@@ -1,0 +1,17 @@
+erDiagram
+  UmkmStore {
+    string id
+  }
+  Profile {
+    int id
+  }
+  Unit {
+    int id
+  }
+  Governanceroles {
+    int id
+  }
+
+  UmkmStore }o--|| Profile : "rel_profile"
+  Unitmemberships ||--o| Unit : "rel_unit"
+  UmkmStore }o--|| Governanceroles : "rel_governanceRoles"

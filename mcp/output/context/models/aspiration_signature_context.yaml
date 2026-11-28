@@ -1,0 +1,13 @@
+src: AspirationSignature.php
+namespace: App\Models
+class: AspirationSignature
+extends: Model
+fillable:
+- aspiration_id
+- unit_id
+- user_id
+- note
+relations:
+- {name: aspiration, type: belongsTo, target: Aspiration}
+- {name: unit, type: belongsTo, target: Unit}
+- {name: user, type: belongsTo, target: User}

@@ -1,0 +1,98 @@
+src: UmkmStoreController.php
+namespace: App\Http\Controllers\Api\V1
+class: UmkmStoreController
+models_touched:
+- UmkmStore
+- Unit
+methods:
+- name: myStore
+  params: Request $request
+  ret: JsonResponse
+  models:
+  - UmkmStore
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  models:
+  - UmkmStore
+  with:
+  - unit
+  - owner
+  - owner.profile
+- name: governanceIndex
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canManageMarketplace
+  models:
+  - UmkmStore
+  with:
+  - unit
+  - owner
+  - owner.profile
+  - curator
+  status:
+  - 403
+- name: curate
+  params: Request $request, UmkmStore $store
+  ret: JsonResponse
+  guards:
+  - canManageMarketplace
+  input_fields:
+  - is_featured
+  - featured_days
+  - is_suspended
+  - moderation_note
+  models:
+  - UmkmStore
+  status:
+  - 403
+  - 422
+- name: store
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - unit_code
+  - store_name
+  - category
+  - description
+  - operating_hours
+  - status
+  - whatsapp_number
+  - catalog_items
+  models:
+  - UmkmStore
+  - Unit
+  status:
+  - 201
+  - 403
+  - 422
+- name: update
+  params: Request $request, UmkmStore $store
+  ret: JsonResponse
+  input_fields:
+  - store_name
+  - category
+  - description
+  - operating_hours
+  - status
+  - whatsapp_number
+  - catalog_items
+  status:
+  - 403
+- name: uploadItemImage
+  params: Request $request, UmkmStore $store
+  ret: JsonResponse
+  input_fields:
+  - image
+  status:
+  - 201
+  - 403
+  - 422
+- name: updateStatus
+  params: Request $request, UmkmStore $store
+  ret: JsonResponse
+  input_fields:
+  - status
+  status:
+  - 403

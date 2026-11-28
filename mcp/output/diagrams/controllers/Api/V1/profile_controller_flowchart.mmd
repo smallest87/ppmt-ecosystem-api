@@ -1,0 +1,26 @@
+flowchart LR
+  CTRL_ProfileController["Controller: ProfileController"]
+  subgraph grp_m["Methods"]
+    M_updateProgressiveProfile["updateProgressiveProfile"]
+    M_updateMembershipRole["updateMembershipRole"]
+    M_directory["directory"]
+  end
+  subgraph grp_g["Guards"]
+    GRD_isGlobalGovernor{{"isGlobalGovernor?"}}
+    GRD_unitMemberships{{"unitMemberships?"}}
+  end
+  subgraph grp_d["Models"]
+    MDL_UnitMembership[("UnitMembership")]
+    MDL_User[("User")]
+  end
+  CTRL_ProfileController -->|"exposes"| M_updateProgressiveProfile
+  CTRL_ProfileController -->|"exposes"| M_updateMembershipRole
+  M_updateMembershipRole -->|"checks"| GRD_isGlobalGovernor
+  M_updateMembershipRole -->|"checks"| GRD_unitMemberships
+  M_updateMembershipRole -->|"touches"| MDL_UnitMembership
+  CTRL_ProfileController -->|"exposes"| M_directory
+  M_directory -->|"touches"| MDL_User
+  M_directory -->|"eager_loads"| REL_profile
+  M_directory -->|"eager_loads"| REL_unitMemberships
+  M_directory -->|"eager_loads"| REL_is_approved
+  M_directory -->|"eager_loads"| REL_unit

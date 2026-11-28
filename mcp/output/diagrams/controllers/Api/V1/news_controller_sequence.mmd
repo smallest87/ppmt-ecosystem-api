@@ -1,0 +1,19 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as NewsController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: index()
+  Target-->>Caller: Response
+  Caller->>Target: show()
+  Target-->>Caller: Response
+  Caller->>Target: adminIndex()
+  Target-->>Caller: Response
+  Caller->>Target: store()
+  Target->>Dep: Query/Mutate [NewsArticle]
+  Target-->>Caller: Response
+  Caller->>Target: update()
+  Target->>Dep: Query/Mutate [NewsArticle]
+  Target-->>Caller: Response
+  Caller->>Target: destroy()
+  Target-->>Caller: Response

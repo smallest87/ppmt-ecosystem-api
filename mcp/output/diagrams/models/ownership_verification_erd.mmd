@@ -1,0 +1,16 @@
+erDiagram
+  OwnershipVerification {
+    string unit_membership_id
+    string user_id
+    string role_code
+    string role_label
+    string verified_at
+  }
+  UnitMembership {
+    string id
+  }
+  OwnershipVerification }o--o{ UnitMembership : "membership"
+  User {
+    string id
+  }
+  OwnershipVerification }o--o{ User : "verifier"

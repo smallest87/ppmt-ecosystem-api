@@ -1,0 +1,44 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as GovernanceController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: pendingOwnershipVerifications()
+  Target->>Dep: Check [hasAdminAccess, canViewPlainNibShm, canVouchUnit]
+  Target->>Dep: Query/Mutate [UnitMembership]
+  Target-->>Caller: Response
+  Caller->>Target: occupancyRegistry()
+  Target->>Dep: Check [canViewOccupancyRegistry, accessibleUnitsQuery, canViewPlainNibShm, canVouchUnit, hasCentralOccupancyAccess]
+  Target->>Dep: Query/Mutate [Announcement, MeetingMinute]
+  Target-->>Caller: Response
+  Caller->>Target: index()
+  Target->>Dep: Check [isGlobalGovernor, canRevokeGovernanceRole]
+  Target->>Dep: Query/Mutate [UserGovernanceRole]
+  Target-->>Caller: Response
+  Caller->>Target: assign()
+  Target->>Dep: Check [currentAccessToken, isGlobalGovernor, canAssignGovernanceRole, blocks_impersonation]
+  Target->>Dep: Query/Mutate [UserGovernanceRole]
+  Target-->>Caller: Response
+  Caller->>Target: revoke()
+  Target->>Dep: Check [currentAccessToken, isGlobalGovernor, canRevokeGovernanceRole, blocks_impersonation]
+  Target->>Dep: Query/Mutate [UserGovernanceRole]
+  Target-->>Caller: Response
+  Caller->>Target: assistedRegister()
+  Target->>Dep: Check [isGlobalGovernor, resolveVerifierRoleForUnit]
+  Target->>Dep: Query/Mutate [Unit, User, OwnershipVerification, VerificationVoucher]
+  Target-->>Caller: Response
+  Caller->>Target: accessMatrix()
+  Target->>Dep: Check [isSystemAdmin, canRevokeGovernanceRole]
+  Target->>Dep: Query/Mutate [UserGovernanceRole]
+  Target-->>Caller: Response
+  Caller->>Target: storeRoleDefinition()
+  Target->>Dep: Check [isPureSystemAdmin]
+  Target->>Dep: Query/Mutate [GovernanceRoleDefinition]
+  Target-->>Caller: Response
+  Caller->>Target: updateRoleDefinition()
+  Target->>Dep: Check [isPureSystemAdmin]
+  Target-->>Caller: Response
+  Caller->>Target: destroyRoleDefinition()
+  Target->>Dep: Check [isPureSystemAdmin]
+  Target->>Dep: Query/Mutate [UserGovernanceRole]
+  Target-->>Caller: Response

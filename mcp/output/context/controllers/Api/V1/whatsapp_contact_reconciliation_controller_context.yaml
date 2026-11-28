@@ -1,0 +1,43 @@
+src: WhatsappContactReconciliationController.php
+namespace: App\Http\Controllers\Api\V1
+class: WhatsappContactReconciliationController
+models_touched:
+- WhatsappGroupContact
+methods:
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - data
+  status:
+  - 403
+- name: importCsv
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - file
+  - group_name
+  models:
+  - WhatsappGroupContact
+  fx:
+  - db_transaction
+  status:
+  - 403
+  - 422
+- name: reconcileAll
+  params: Request $request
+  ret: JsonResponse
+  status:
+  - 403
+- name: update
+  params: Request $request, WhatsappGroupContact $contact
+  ret: JsonResponse
+  input_fields:
+  - wa_display_name
+  - manual_labels
+  - matched_user_id
+  - matched_unit_id
+  - reconciliation_status
+  - admin_notes
+  status:
+  - 403

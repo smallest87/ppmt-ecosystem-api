@@ -1,0 +1,77 @@
+kind: controller
+source: WhatsappContactReconciliationController.php
+controller: WhatsappContactReconciliationController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_WhatsappContactReconciliationController
+  type: controller
+  label: WhatsappContactReconciliationController
+- id: M_index
+  type: method
+  label: index
+- id: M_importCsv
+  type: method
+  label: importCsv
+- id: MDL_WhatsappGroupContact
+  type: model
+  label: WhatsappGroupContact
+- id: M_reconcileAll
+  type: method
+  label: reconcileAll
+- id: M_update
+  type: method
+  label: update
+edges:
+- from: CTRL_WhatsappContactReconciliationController
+  to: M_index
+  label: exposes
+- from: CTRL_WhatsappContactReconciliationController
+  to: M_importCsv
+  label: exposes
+- from: M_importCsv
+  to: MDL_WhatsappGroupContact
+  label: touches
+- from: CTRL_WhatsappContactReconciliationController
+  to: M_reconcileAll
+  label: exposes
+- from: CTRL_WhatsappContactReconciliationController
+  to: M_update
+  label: exposes
+methods:
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - data
+  status:
+  - 403
+- name: importCsv
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - file
+  - group_name
+  models:
+  - WhatsappGroupContact
+  fx:
+  - db_transaction
+  status:
+  - 403
+  - 422
+- name: reconcileAll
+  params: Request $request
+  ret: JsonResponse
+  status:
+  - 403
+- name: update
+  params: Request $request, WhatsappGroupContact $contact
+  ret: JsonResponse
+  input_fields:
+  - wa_display_name
+  - manual_labels
+  - matched_user_id
+  - matched_unit_id
+  - reconciliation_status
+  - admin_notes
+  status:
+  - 403

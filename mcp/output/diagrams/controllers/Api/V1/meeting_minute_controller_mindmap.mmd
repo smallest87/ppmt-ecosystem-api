@@ -1,0 +1,19 @@
+mindmap
+  root((MeetingMinuteController))
+    index
+      models
+        (MeetingMinute)
+      with
+        (author.profile)
+        (author.governanceRoles)
+    store
+      guards
+        (canManageAnnouncements)
+      models
+        (MeetingMinute)
+    update
+      guards
+        (canManageAnnouncements)
+    destroy
+      guards
+        (canManageAnnouncements)

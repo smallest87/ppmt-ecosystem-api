@@ -1,0 +1,8 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as UnitInviteController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: store()
+  Target->>Dep: Query/Mutate [Unit, UnitInvite]
+  Target-->>Caller: Response

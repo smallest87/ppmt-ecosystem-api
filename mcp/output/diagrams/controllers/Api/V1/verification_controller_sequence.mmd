@@ -1,0 +1,15 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as VerificationController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: approve()
+  Target->>Dep: Query/Mutate [Unit, VerificationVoucher]
+  Target-->>Caller: Response
+  Caller->>Target: pending()
+  Target->>Dep: Query/Mutate [UnitMembership]
+  Target-->>Caller: Response
+  Caller->>Target: verifyOwnership()
+  Target->>Dep: Check [canViewPlainNibShm, resolveVerifierRoleForUnit]
+  Target->>Dep: Query/Mutate [OwnershipVerification, UnitMembership]
+  Target-->>Caller: Response

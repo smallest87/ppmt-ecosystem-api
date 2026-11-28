@@ -1,0 +1,111 @@
+kind: controller
+source: AnnouncementController.php
+controller: AnnouncementController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_AnnouncementController
+  type: controller
+  label: AnnouncementController
+- id: M_index
+  type: method
+  label: index
+- id: MDL_Announcement
+  type: model
+  label: Announcement
+- id: REL_author_profile
+  type: relation
+  label: author.profile
+- id: REL_author_governanceRoles
+  type: relation
+  label: author.governanceRoles
+- id: M_store
+  type: method
+  label: store
+- id: GRD_canManageAnnouncements
+  type: guard
+  label: canManageAnnouncements
+- id: M_update
+  type: method
+  label: update
+- id: M_destroy
+  type: method
+  label: destroy
+edges:
+- from: CTRL_AnnouncementController
+  to: M_index
+  label: exposes
+- from: M_index
+  to: MDL_Announcement
+  label: touches
+- from: M_index
+  to: REL_author_profile
+  label: eager_loads
+- from: M_index
+  to: REL_author_governanceRoles
+  label: eager_loads
+- from: CTRL_AnnouncementController
+  to: M_store
+  label: exposes
+- from: M_store
+  to: GRD_canManageAnnouncements
+  label: checks
+- from: M_store
+  to: MDL_Announcement
+  label: touches
+- from: CTRL_AnnouncementController
+  to: M_update
+  label: exposes
+- from: M_update
+  to: GRD_canManageAnnouncements
+  label: checks
+- from: CTRL_AnnouncementController
+  to: M_destroy
+  label: exposes
+- from: M_destroy
+  to: GRD_canManageAnnouncements
+  label: checks
+methods:
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  models:
+  - Announcement
+  with:
+  - author.profile
+  - author.governanceRoles
+- name: store
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canManageAnnouncements
+  input_fields:
+  - title
+  - category
+  - body
+  - is_pinned
+  - is_published
+  models:
+  - Announcement
+  status:
+  - 201
+  - 403
+- name: update
+  params: Request $request, Announcement $announcement
+  ret: JsonResponse
+  guards:
+  - canManageAnnouncements
+  input_fields:
+  - title
+  - category
+  - body
+  - is_pinned
+  - is_published
+  status:
+  - 403
+- name: destroy
+  params: Request $request, Announcement $announcement
+  ret: JsonResponse
+  guards:
+  - canManageAnnouncements
+  status:
+  - 403

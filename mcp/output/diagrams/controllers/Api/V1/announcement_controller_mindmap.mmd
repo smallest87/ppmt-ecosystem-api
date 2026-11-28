@@ -1,0 +1,19 @@
+mindmap
+  root((AnnouncementController))
+    index
+      models
+        (Announcement)
+      with
+        (author.profile)
+        (author.governanceRoles)
+    store
+      guards
+        (canManageAnnouncements)
+      models
+        (Announcement)
+    update
+      guards
+        (canManageAnnouncements)
+    destroy
+      guards
+        (canManageAnnouncements)

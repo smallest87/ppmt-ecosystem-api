@@ -1,0 +1,18 @@
+flowchart LR
+  CTRL_AuthClaimController["Controller: AuthClaimController"]
+  subgraph grp_m["Methods"]
+    M_registerClaim["registerClaim"]
+    M_login["login"]
+  end
+  subgraph grp_d["Models"]
+    MDL_Unit[("Unit")]
+    MDL_UnitInvite[("UnitInvite")]
+    MDL_User[("User")]
+    MDL_VerificationVoucher[("VerificationVoucher")]
+  end
+  CTRL_AuthClaimController -->|"exposes"| M_registerClaim
+  M_registerClaim -->|"touches"| MDL_Unit
+  M_registerClaim -->|"touches"| MDL_UnitInvite
+  M_registerClaim -->|"touches"| MDL_User
+  M_registerClaim -->|"touches"| MDL_VerificationVoucher
+  CTRL_AuthClaimController -->|"exposes"| M_login

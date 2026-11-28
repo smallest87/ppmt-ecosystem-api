@@ -1,0 +1,18 @@
+src: MeetingMinute.php
+namespace: App\Models
+class: MeetingMinute
+extends: Model
+fillable:
+- title
+- meeting_date
+- location
+- category
+- decisions
+- visibility
+- created_by_user_id
+casts: {meeting_date: date}
+relations:
+- {name: author, type: belongsTo, target: User}
+accessors_mutators:
+- getCategoryLabelAttribute
+- getBadgeClassAttribute

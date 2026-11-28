@@ -1,0 +1,8 @@
+flowchart LR
+  MDL_UnitInvite["Model: UnitInvite"]
+  subgraph grp_r["Relations"]
+    MDL_Unit[("Unit")]
+    MDL_User[("User")]
+  end
+  MDL_UnitInvite -->|"belongsTo"| MDL_Unit
+  MDL_UnitInvite -->|"belongsTo"| MDL_User

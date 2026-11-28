@@ -1,0 +1,49 @@
+src: VerificationController.php
+namespace: App\Http\Controllers\Api\V1
+class: VerificationController
+models_touched:
+- Unit
+- VerificationVoucher
+- UnitMembership
+- OwnershipVerification
+methods:
+- name: approve
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - target_user_id
+  - unit_code
+  models:
+  - Unit
+  - VerificationVoucher
+  fx:
+  - db_transaction
+- name: pending
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - data
+  models:
+  - UnitMembership
+  with:
+  - user
+  - user.profile
+  - guarantor
+  - unit
+- name: verifyOwnership
+  params: Request $request, UnitMembership $membership
+  ret: JsonResponse
+  guards:
+  - canViewPlainNibShm
+  - resolveVerifierRoleForUnit
+  input_fields:
+  - action
+  - nib_shm
+  models:
+  - OwnershipVerification
+  - UnitMembership
+  fx:
+  - db_transaction
+  - update_or_create
+  status:
+  - 422

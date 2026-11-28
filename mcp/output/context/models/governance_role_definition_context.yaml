@@ -1,0 +1,16 @@
+src: GovernanceRoleDefinition.php
+namespace: App\Models
+class: GovernanceRoleDefinition
+extends: Model
+fillable:
+- role_code
+- label
+- domain
+- domain_label
+- scope
+- appointed_by
+- permissions
+- restrictions
+- is_core
+- is_active
+casts: {permissions: array, restrictions: array, is_core: boolean, is_active: boolean}

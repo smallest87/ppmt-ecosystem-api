@@ -1,0 +1,29 @@
+src: NewsArticle.php
+namespace: App\Models
+class: NewsArticle
+extends: Model
+traits:
+- HasFactory
+fillable:
+- user_id
+- unit_id
+- reviewed_by
+- title
+- slug
+- category
+- layout
+- excerpt
+- body
+- thumbnail_path
+- status
+- rejection_reason
+- published_at
+- published_date
+casts: {published_at: datetime, published_date: date}
+relations:
+- {name: author, type: belongsTo, target: User}
+- {name: unit, type: belongsTo, target: Unit}
+- {name: reviewer, type: belongsTo, target: User}
+accessors_mutators:
+- getThumbnailUrlAttribute
+- getDatePathAttribute

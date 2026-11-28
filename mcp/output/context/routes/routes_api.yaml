@@ -1,0 +1,464 @@
+src: api.php
+legend:
+  m: http_method
+  u: uri
+  act: Controller@method
+  fn: closure_handler
+  mw: active_middleware
+  p: route_params
+  w: where_regex
+endpoints:
+  public_auth:
+  - {m: GET, u: /v1/public/units, act: PublicUnitController@index}
+  - {m: POST, u: /v1/auth/register-claim, act: AuthClaimController@registerClaim}
+  - {m: POST, u: /v1/auth/login, act: AuthClaimController@login}
+  - m: POST
+    u: /v1/auth/forgot-password
+    act: AccountRecoveryController@requestReset
+    mw:
+    - throttle:5,1
+  - m: POST
+    u: /v1/auth/reset-password
+    act: AccountRecoveryController@confirmReset
+    mw:
+    - throttle:5,1
+  sanctum_base:
+  - m: GET
+    u: /v1/me
+    fn: closure
+    mw:
+    - auth:sanctum
+  - m: GET
+    u: /v1/me/security-logs
+    act: AccountRecoveryController@mySecurityLogs
+    mw:
+    - auth:sanctum
+  - m: POST
+    u: /v1/auth/stop-impersonation
+    act: AccountRecoveryController@stopImpersonation
+    mw:
+    - auth:sanctum
+  verifications:
+  - m: GET
+    u: /v1/verifications/pending
+    act: VerificationController@pending
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/verifications/approve
+    act: VerificationController@approve
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: GET
+    u: /v1/verifications/ownership-pending
+    act: GovernanceController@pendingOwnershipVerifications
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/verifications/ownership/{membership}
+    act: VerificationController@verifyOwnership
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - membership
+  units:
+  - m: POST
+    u: /v1/units/{unit_code}/invites
+    act: UnitInviteController@store
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - unit_code
+  profile:
+  - m: PATCH
+    u: /v1/profile
+    act: ProfileController@updateProgressiveProfile
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  memberships:
+  - m: PATCH
+    u: /v1/memberships/{membership}
+    act: ProfileController@updateMembershipRole
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - membership
+  residents:
+  - m: GET
+    u: /v1/residents/directory
+    act: ProfileController@directory
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  umkm:
+  - m: GET
+    u: /v1/umkm/my-store
+    act: UmkmStoreController@myStore
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: GET
+    u: /v1/umkm/stores
+    act: UmkmStoreController@index
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/umkm/stores
+    act: UmkmStoreController@store
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: PATCH
+    u: /v1/umkm/stores/{store}
+    act: UmkmStoreController@update
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - store
+  - m: PATCH
+    u: /v1/umkm/stores/{store}/status
+    act: UmkmStoreController@updateStatus
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - store
+  - m: POST
+    u: /v1/umkm/stores/{store}/items/image
+    act: UmkmStoreController@uploadItemImage
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - store
+  - m: GET
+    u: /v1/umkm/governance/stores
+    act: UmkmStoreController@governanceIndex
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: PATCH
+    u: /v1/umkm/governance/stores/{store}/curate
+    act: UmkmStoreController@curate
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - store
+  announcements:
+  - m: GET
+    u: /v1/announcements
+    act: AnnouncementController@index
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/announcements
+    act: AnnouncementController@store
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: PATCH
+    u: /v1/announcements/{announcement}
+    act: AnnouncementController@update
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - announcement
+  - m: DELETE
+    u: /v1/announcements/{announcement}
+    act: AnnouncementController@destroy
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - announcement
+  agendas:
+  - m: GET
+    u: /v1/agendas
+    act: AgendaController@index
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/agendas
+    act: AgendaController@store
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: PATCH
+    u: /v1/agendas/{agenda}
+    act: AgendaController@update
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - agenda
+  - m: DELETE
+    u: /v1/agendas/{agenda}
+    act: AgendaController@destroy
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - agenda
+  meeting-minutes:
+  - m: GET
+    u: /v1/meeting-minutes
+    act: MeetingMinuteController@index
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/meeting-minutes
+    act: MeetingMinuteController@store
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: PATCH
+    u: /v1/meeting-minutes/{meetingMinute}
+    act: MeetingMinuteController@update
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - meetingMinute
+  - m: DELETE
+    u: /v1/meeting-minutes/{meetingMinute}
+    act: MeetingMinuteController@destroy
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - meetingMinute
+  treasury:
+  - m: GET
+    u: /v1/treasury/public-report
+    act: TreasuryController@publicReport
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: GET
+    u: /v1/treasury/overview
+    act: TreasuryController@overview
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/treasury/dues
+    act: TreasuryController@setDuesStatus
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/treasury/ledger
+    act: TreasuryController@storeLedger
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: DELETE
+    u: /v1/treasury/ledger/{entry}
+    act: TreasuryController@destroyLedger
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - entry
+  governance:
+  - m: GET
+    u: /v1/governance/occupancy-registry
+    act: GovernanceController@occupancyRegistry
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: GET
+    u: /v1/governance/roles
+    act: GovernanceController@index
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/governance/assign
+    act: GovernanceController@assign
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: DELETE
+    u: /v1/governance/roles/{role}
+    act: GovernanceController@revoke
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - role
+  - m: POST
+    u: /v1/governance/assisted-register
+    act: GovernanceController@assistedRegister
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: GET
+    u: /v1/governance/access-matrix
+    act: GovernanceController@accessMatrix
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/governance/role-definitions
+    act: GovernanceController@storeRoleDefinition
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: PATCH
+    u: /v1/governance/role-definitions/{definition}
+    act: GovernanceController@updateRoleDefinition
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - definition
+  - m: DELETE
+    u: /v1/governance/role-definitions/{definition}
+    act: GovernanceController@destroyRoleDefinition
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - definition
+  - m: GET
+    u: /v1/governance/recovery-tickets
+    act: AccountRecoveryController@pendingTickets
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/governance/recovery-tickets/{targetUser}
+    act: AccountRecoveryController@issueTicketForUser
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - targetUser
+  - m: POST
+    u: /v1/governance/impersonate/{targetUser}
+    act: AccountRecoveryController@startImpersonation
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - targetUser
+  aspirations:
+  - m: GET
+    u: /v1/aspirations
+    act: AspirationController@index
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/aspirations
+    act: AspirationController@store
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/aspirations/{aspiration}/sign
+    act: AspirationController@sign
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - aspiration
+  - m: PATCH
+    u: /v1/aspirations/{aspiration}/status
+    act: AspirationController@updateStatus
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - aspiration
+  news:
+  - m: GET
+    u: /v1/news
+    act: NewsController@index
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: GET
+    u: /v1/news/{year}/{month}/{day}/{slug}
+    act: NewsController@show
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    w: {year: '\d{4}', month: '\d{2}', day: '\d{2}'}
+  - m: POST
+    u: /v1/news
+    act: NewsController@store
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  admin:
+  - m: GET
+    u: /v1/admin/news
+    act: NewsController@adminIndex
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: PATCH
+    u: /v1/admin/news/{newsArticle}
+    act: NewsController@update
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - newsArticle
+  - m: DELETE
+    u: /v1/admin/news/{newsArticle}
+    act: NewsController@destroy
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - newsArticle
+  - m: GET
+    u: /v1/admin/wa-contacts
+    act: WhatsappContactReconciliationController@index
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/admin/wa-contacts/import
+    act: WhatsappContactReconciliationController@importCsv
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: POST
+    u: /v1/admin/wa-contacts/reconcile
+    act: WhatsappContactReconciliationController@reconcileAll
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+  - m: PATCH
+    u: /v1/admin/wa-contacts/{contact}
+    act: WhatsappContactReconciliationController@update
+    mw:
+    - auth:sanctum
+    - warga.ppmt
+    p:
+    - contact
+  siteplan:
+  - m: GET
+    u: /v1/siteplan/units
+    act: SiteplanController@index
+    mw:
+    - auth:sanctum
+    - warga.ppmt

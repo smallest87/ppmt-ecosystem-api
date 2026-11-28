@@ -1,0 +1,42 @@
+kind: model
+source: EnvironmentAgenda.php
+model: EnvironmentAgenda
+namespace: App\Models
+table: null
+fillable:
+- title
+- category
+- event_date
+- time_label
+- location
+- notes
+- visibility
+- target_blocks
+- created_by_user_id
+casts:
+  event_date: date
+  target_blocks: array
+nodes:
+- id: MDL_EnvironmentAgenda
+  type: model
+  label: EnvironmentAgenda
+  table: environment_agendas
+- id: MDL_User
+  type: related_model
+  label: User
+edges:
+- from: MDL_EnvironmentAgenda
+  to: MDL_User
+  label: belongsTo
+  relation_name: author
+- from: MDL_EnvironmentAgenda
+  to: MDL_User
+  label: belongsToMany
+  relation_name: invitedUsers
+relations:
+- name: author
+  type: belongsTo
+  target: User
+- name: invitedUsers
+  type: belongsToMany
+  target: User

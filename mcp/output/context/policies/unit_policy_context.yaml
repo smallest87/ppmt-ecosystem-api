@@ -1,0 +1,15 @@
+src: UnitPolicy.php
+namespace: App\Policies
+class: UnitPolicy
+target_models:
+- Unit
+models_touched:
+- Unit
+abilities:
+- ability: inviteMember
+  params: User $user, Unit $unit
+  ret: bool
+  checks:
+  - unitMemberships
+  target_attrs:
+  - id

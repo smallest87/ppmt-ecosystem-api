@@ -1,0 +1,29 @@
+erDiagram
+  UmkmStore {
+    string unit_id
+    string owner_user_id
+    string store_name
+    string category
+    string description
+    string operating_hours
+    string status
+    string is_featured
+    string featured_until
+    string is_suspended
+    string moderation_note
+    string curated_by_user_id
+    string whatsapp_number
+    string catalog_items
+  }
+  Unit {
+    string id
+  }
+  UmkmStore }o--o{ Unit : "unit"
+  User {
+    string id
+  }
+  UmkmStore }o--o{ User : "owner"
+  User {
+    string id
+  }
+  UmkmStore }o--o{ User : "curator"

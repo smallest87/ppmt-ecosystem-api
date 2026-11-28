@@ -1,0 +1,26 @@
+kind: controller
+source: PublicUnitController.php
+controller: PublicUnitController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_PublicUnitController
+  type: controller
+  label: PublicUnitController
+- id: M_index
+  type: method
+  label: index
+- id: MDL_Unit
+  type: model
+  label: Unit
+edges:
+- from: CTRL_PublicUnitController
+  to: M_index
+  label: exposes
+- from: M_index
+  to: MDL_Unit
+  label: touches
+methods:
+- name: index
+  ret: JsonResponse
+  models:
+  - Unit

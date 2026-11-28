@@ -1,0 +1,191 @@
+flowchart LR
+  subgraph public_auth["Routes: public_auth"]
+    R1["GET /v1/public/units | PublicUnitController@index"]
+    R2["POST /v1/auth/register-claim | AuthClaimController@registerClaim"]
+    R3["POST /v1/auth/login | AuthClaimController@login"]
+    R4["POST /v1/auth/forgot-password | AccountRecoveryController@requestReset | mw:throttle:5,1"]
+    R5["POST /v1/auth/reset-password | AccountRecoveryController@confirmReset | mw:throttle:5,1"]
+  end
+  subgraph sanctum_base["Routes: sanctum_base"]
+    R6["GET /v1/me | closure | mw:auth:sanctum"]
+    R7["GET /v1/me/security-logs | AccountRecoveryController@mySecurityLogs | mw:auth:sanctum"]
+    R8["POST /v1/auth/stop-impersonation | AccountRecoveryController@stopImpersonation | mw:auth:sanctum"]
+  end
+  subgraph verifications["Routes: /verifications"]
+    R9["GET /v1/verifications/pending | VerificationController@pending | mw:auth:sanctum,warga.ppmt"]
+    R10["POST /v1/verifications/approve | VerificationController@approve | mw:auth:sanctum,warga.ppmt"]
+    R11["GET /v1/verifications/ownership-pending | GovernanceController@pendingOwnershipVerifications | mw:auth:sanctum,warga.ppmt"]
+    R12["POST /v1/verifications/ownership/{membership} | VerificationController@verifyOwnership | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph units["Routes: /units"]
+    R13["POST /v1/units/{unit_code}/invites | UnitInviteController@store | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph profile["Routes: /profile"]
+    R14["PATCH /v1/profile | ProfileController@updateProgressiveProfile | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph memberships["Routes: /memberships"]
+    R15["PATCH /v1/memberships/{membership} | ProfileController@updateMembershipRole | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph residents["Routes: /residents"]
+    R16["GET /v1/residents/directory | ProfileController@directory | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph umkm["Routes: /umkm"]
+    R17["GET /v1/umkm/my-store | UmkmStoreController@myStore | mw:auth:sanctum,warga.ppmt"]
+    R18["GET /v1/umkm/stores | UmkmStoreController@index | mw:auth:sanctum,warga.ppmt"]
+    R19["POST /v1/umkm/stores | UmkmStoreController@store | mw:auth:sanctum,warga.ppmt"]
+    R20["PATCH /v1/umkm/stores/{store} | UmkmStoreController@update | mw:auth:sanctum,warga.ppmt"]
+    R21["PATCH /v1/umkm/stores/{store}/status | UmkmStoreController@updateStatus | mw:auth:sanctum,warga.ppmt"]
+    R22["POST /v1/umkm/stores/{store}/items/image | UmkmStoreController@uploadItemImage | mw:auth:sanctum,warga.ppmt"]
+    R23["GET /v1/umkm/governance/stores | UmkmStoreController@governanceIndex | mw:auth:sanctum,warga.ppmt"]
+    R24["PATCH /v1/umkm/governance/stores/{store}/curate | UmkmStoreController@curate | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph announcements["Routes: /announcements"]
+    R25["GET /v1/announcements | AnnouncementController@index | mw:auth:sanctum,warga.ppmt"]
+    R26["POST /v1/announcements | AnnouncementController@store | mw:auth:sanctum,warga.ppmt"]
+    R27["PATCH /v1/announcements/{announcement} | AnnouncementController@update | mw:auth:sanctum,warga.ppmt"]
+    R28["DELETE /v1/announcements/{announcement} | AnnouncementController@destroy | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph agendas["Routes: /agendas"]
+    R29["GET /v1/agendas | AgendaController@index | mw:auth:sanctum,warga.ppmt"]
+    R30["POST /v1/agendas | AgendaController@store | mw:auth:sanctum,warga.ppmt"]
+    R31["PATCH /v1/agendas/{agenda} | AgendaController@update | mw:auth:sanctum,warga.ppmt"]
+    R32["DELETE /v1/agendas/{agenda} | AgendaController@destroy | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph meeting_minutes["Routes: /meeting-minutes"]
+    R33["GET /v1/meeting-minutes | MeetingMinuteController@index | mw:auth:sanctum,warga.ppmt"]
+    R34["POST /v1/meeting-minutes | MeetingMinuteController@store | mw:auth:sanctum,warga.ppmt"]
+    R35["PATCH /v1/meeting-minutes/{meetingMinute} | MeetingMinuteController@update | mw:auth:sanctum,warga.ppmt"]
+    R36["DELETE /v1/meeting-minutes/{meetingMinute} | MeetingMinuteController@destroy | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph treasury["Routes: /treasury"]
+    R37["GET /v1/treasury/public-report | TreasuryController@publicReport | mw:auth:sanctum,warga.ppmt"]
+    R38["GET /v1/treasury/overview | TreasuryController@overview | mw:auth:sanctum,warga.ppmt"]
+    R39["POST /v1/treasury/dues | TreasuryController@setDuesStatus | mw:auth:sanctum,warga.ppmt"]
+    R40["POST /v1/treasury/ledger | TreasuryController@storeLedger | mw:auth:sanctum,warga.ppmt"]
+    R41["DELETE /v1/treasury/ledger/{entry} | TreasuryController@destroyLedger | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph governance["Routes: /governance"]
+    R42["GET /v1/governance/occupancy-registry | GovernanceController@occupancyRegistry | mw:auth:sanctum,warga.ppmt"]
+    R43["GET /v1/governance/roles | GovernanceController@index | mw:auth:sanctum,warga.ppmt"]
+    R44["POST /v1/governance/assign | GovernanceController@assign | mw:auth:sanctum,warga.ppmt"]
+    R45["DELETE /v1/governance/roles/{role} | GovernanceController@revoke | mw:auth:sanctum,warga.ppmt"]
+    R46["POST /v1/governance/assisted-register | GovernanceController@assistedRegister | mw:auth:sanctum,warga.ppmt"]
+    R47["GET /v1/governance/access-matrix | GovernanceController@accessMatrix | mw:auth:sanctum,warga.ppmt"]
+    R48["POST /v1/governance/role-definitions | GovernanceController@storeRoleDefinition | mw:auth:sanctum,warga.ppmt"]
+    R49["PATCH /v1/governance/role-definitions/{definition} | GovernanceController@updateRoleDefinition | mw:auth:sanctum,warga.ppmt"]
+    R50["DELETE /v1/governance/role-definitions/{definition} | GovernanceController@destroyRoleDefinition | mw:auth:sanctum,warga.ppmt"]
+    R51["GET /v1/governance/recovery-tickets | AccountRecoveryController@pendingTickets | mw:auth:sanctum,warga.ppmt"]
+    R52["POST /v1/governance/recovery-tickets/{targetUser} | AccountRecoveryController@issueTicketForUser | mw:auth:sanctum,warga.ppmt"]
+    R53["POST /v1/governance/impersonate/{targetUser} | AccountRecoveryController@startImpersonation | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph aspirations["Routes: /aspirations"]
+    R54["GET /v1/aspirations | AspirationController@index | mw:auth:sanctum,warga.ppmt"]
+    R55["POST /v1/aspirations | AspirationController@store | mw:auth:sanctum,warga.ppmt"]
+    R56["POST /v1/aspirations/{aspiration}/sign | AspirationController@sign | mw:auth:sanctum,warga.ppmt"]
+    R57["PATCH /v1/aspirations/{aspiration}/status | AspirationController@updateStatus | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph news["Routes: /news"]
+    R58["GET /v1/news | NewsController@index | mw:auth:sanctum,warga.ppmt"]
+    R59["GET /v1/news/{year}/{month}/{day}/{slug} | NewsController@show | mw:auth:sanctum,warga.ppmt"]
+    R60["POST /v1/news | NewsController@store | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph admin["Routes: /admin"]
+    R61["GET /v1/admin/news | NewsController@adminIndex | mw:auth:sanctum,warga.ppmt"]
+    R62["PATCH /v1/admin/news/{newsArticle} | NewsController@update | mw:auth:sanctum,warga.ppmt"]
+    R63["DELETE /v1/admin/news/{newsArticle} | NewsController@destroy | mw:auth:sanctum,warga.ppmt"]
+    R64["GET /v1/admin/wa-contacts | WhatsappContactReconciliationController@index | mw:auth:sanctum,warga.ppmt"]
+    R65["POST /v1/admin/wa-contacts/import | WhatsappContactReconciliationController@importCsv | mw:auth:sanctum,warga.ppmt"]
+    R66["POST /v1/admin/wa-contacts/reconcile | WhatsappContactReconciliationController@reconcileAll | mw:auth:sanctum,warga.ppmt"]
+    R67["PATCH /v1/admin/wa-contacts/{contact} | WhatsappContactReconciliationController@update | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph siteplan["Routes: /siteplan"]
+    R68["GET /v1/siteplan/units | SiteplanController@index | mw:auth:sanctum,warga.ppmt"]
+  end
+  subgraph dom["Domain, Handlers & Views"]
+    CTRL_PublicUnitController["Controller: PublicUnitController"]
+    CTRL_AuthClaimController["Controller: AuthClaimController"]
+    CTRL_AccountRecoveryController["Controller: AccountRecoveryController"]
+    CTRL_VerificationController["Controller: VerificationController"]
+    CTRL_GovernanceController["Controller: GovernanceController"]
+    CTRL_UnitInviteController["Controller: UnitInviteController"]
+    CTRL_ProfileController["Controller: ProfileController"]
+    CTRL_UmkmStoreController["Controller: UmkmStoreController"]
+    CTRL_AnnouncementController["Controller: AnnouncementController"]
+    CTRL_AgendaController["Controller: AgendaController"]
+    CTRL_MeetingMinuteController["Controller: MeetingMinuteController"]
+    CTRL_TreasuryController["Controller: TreasuryController"]
+    CTRL_AspirationController["Controller: AspirationController"]
+    CTRL_NewsController["Controller: NewsController"]
+    CTRL_WhatsappContactReconciliationController["Controller: WhatsappContactReconciliationController"]
+    CTRL_SiteplanController["Controller: SiteplanController"]
+    REL_profile["Relation: profile"]
+    REL_unitMemberships_unit["Relation: unitMemberships.unit"]
+    REL_governanceRoles["Relation: governanceRoles"]
+  end
+  R1 -->|"dispatches"| CTRL_PublicUnitController
+  R2 -->|"dispatches"| CTRL_AuthClaimController
+  R3 -->|"dispatches"| CTRL_AuthClaimController
+  R4 -->|"dispatches"| CTRL_AccountRecoveryController
+  R5 -->|"dispatches"| CTRL_AccountRecoveryController
+  R7 -->|"dispatches"| CTRL_AccountRecoveryController
+  R8 -->|"dispatches"| CTRL_AccountRecoveryController
+  R9 -->|"dispatches"| CTRL_VerificationController
+  R10 -->|"dispatches"| CTRL_VerificationController
+  R11 -->|"dispatches"| CTRL_GovernanceController
+  R12 -->|"dispatches"| CTRL_VerificationController
+  R13 -->|"dispatches"| CTRL_UnitInviteController
+  R14 -->|"dispatches"| CTRL_ProfileController
+  R15 -->|"dispatches"| CTRL_ProfileController
+  R16 -->|"dispatches"| CTRL_ProfileController
+  R17 -->|"dispatches"| CTRL_UmkmStoreController
+  R18 -->|"dispatches"| CTRL_UmkmStoreController
+  R19 -->|"dispatches"| CTRL_UmkmStoreController
+  R20 -->|"dispatches"| CTRL_UmkmStoreController
+  R21 -->|"dispatches"| CTRL_UmkmStoreController
+  R22 -->|"dispatches"| CTRL_UmkmStoreController
+  R23 -->|"dispatches"| CTRL_UmkmStoreController
+  R24 -->|"dispatches"| CTRL_UmkmStoreController
+  R25 -->|"dispatches"| CTRL_AnnouncementController
+  R26 -->|"dispatches"| CTRL_AnnouncementController
+  R27 -->|"dispatches"| CTRL_AnnouncementController
+  R28 -->|"dispatches"| CTRL_AnnouncementController
+  R29 -->|"dispatches"| CTRL_AgendaController
+  R30 -->|"dispatches"| CTRL_AgendaController
+  R31 -->|"dispatches"| CTRL_AgendaController
+  R32 -->|"dispatches"| CTRL_AgendaController
+  R33 -->|"dispatches"| CTRL_MeetingMinuteController
+  R34 -->|"dispatches"| CTRL_MeetingMinuteController
+  R35 -->|"dispatches"| CTRL_MeetingMinuteController
+  R36 -->|"dispatches"| CTRL_MeetingMinuteController
+  R37 -->|"dispatches"| CTRL_TreasuryController
+  R38 -->|"dispatches"| CTRL_TreasuryController
+  R39 -->|"dispatches"| CTRL_TreasuryController
+  R40 -->|"dispatches"| CTRL_TreasuryController
+  R41 -->|"dispatches"| CTRL_TreasuryController
+  R42 -->|"dispatches"| CTRL_GovernanceController
+  R43 -->|"dispatches"| CTRL_GovernanceController
+  R44 -->|"dispatches"| CTRL_GovernanceController
+  R45 -->|"dispatches"| CTRL_GovernanceController
+  R46 -->|"dispatches"| CTRL_GovernanceController
+  R47 -->|"dispatches"| CTRL_GovernanceController
+  R48 -->|"dispatches"| CTRL_GovernanceController
+  R49 -->|"dispatches"| CTRL_GovernanceController
+  R50 -->|"dispatches"| CTRL_GovernanceController
+  R51 -->|"dispatches"| CTRL_AccountRecoveryController
+  R52 -->|"dispatches"| CTRL_AccountRecoveryController
+  R53 -->|"dispatches"| CTRL_AccountRecoveryController
+  R54 -->|"dispatches"| CTRL_AspirationController
+  R55 -->|"dispatches"| CTRL_AspirationController
+  R56 -->|"dispatches"| CTRL_AspirationController
+  R57 -->|"dispatches"| CTRL_AspirationController
+  R58 -->|"dispatches"| CTRL_NewsController
+  R59 -->|"dispatches"| CTRL_NewsController
+  R60 -->|"dispatches"| CTRL_NewsController
+  R61 -->|"dispatches"| CTRL_NewsController
+  R62 -->|"dispatches"| CTRL_NewsController
+  R63 -->|"dispatches"| CTRL_NewsController
+  R64 -->|"dispatches"| CTRL_WhatsappContactReconciliationController
+  R65 -->|"dispatches"| CTRL_WhatsappContactReconciliationController
+  R66 -->|"dispatches"| CTRL_WhatsappContactReconciliationController
+  R67 -->|"dispatches"| CTRL_WhatsappContactReconciliationController
+  R68 -->|"dispatches"| CTRL_SiteplanController

@@ -1,0 +1,17 @@
+src: Announcement.php
+namespace: App\Models
+class: Announcement
+extends: Model
+fillable:
+- title
+- category
+- body
+- is_pinned
+- is_published
+- created_by_user_id
+casts: {is_pinned: boolean, is_published: boolean}
+relations:
+- {name: author, type: belongsTo, target: User}
+accessors_mutators:
+- getCategoryLabelAttribute
+- getBadgeClassAttribute

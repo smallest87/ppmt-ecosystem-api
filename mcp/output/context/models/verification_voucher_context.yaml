@@ -1,0 +1,16 @@
+src: VerificationVoucher.php
+namespace: App\Models
+class: VerificationVoucher
+extends: Model
+props: {timestamps: false}
+fillable:
+- target_user_id
+- unit_id
+- voucher_user_id
+- method
+- created_at
+casts: {created_at: datetime}
+relations:
+- {name: targetUser, type: belongsTo, target: User}
+- {name: voucherUser, type: belongsTo, target: User}
+- {name: unit, type: belongsTo, target: Unit}

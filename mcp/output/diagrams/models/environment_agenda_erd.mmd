@@ -1,0 +1,20 @@
+erDiagram
+  EnvironmentAgenda {
+    string title
+    string category
+    string event_date
+    string time_label
+    string location
+    string notes
+    string visibility
+    string target_blocks
+    string created_by_user_id
+  }
+  User {
+    string id
+  }
+  EnvironmentAgenda }o--o{ User : "author"
+  User {
+    string id
+  }
+  EnvironmentAgenda }o--o{ User : "invitedUsers"

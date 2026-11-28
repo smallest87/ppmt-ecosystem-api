@@ -1,0 +1,38 @@
+kind: model
+source: UserGovernanceRole.php
+model: UserGovernanceRole
+namespace: App\Models
+table: null
+fillable:
+- user_id
+- role_code
+- scope_type
+- scope_value
+- assigned_by_user_id
+- is_active
+casts:
+  is_active: boolean
+nodes:
+- id: MDL_UserGovernanceRole
+  type: model
+  label: UserGovernanceRole
+  table: user_governance_roles
+- id: MDL_User
+  type: related_model
+  label: User
+edges:
+- from: MDL_UserGovernanceRole
+  to: MDL_User
+  label: belongsTo
+  relation_name: user
+- from: MDL_UserGovernanceRole
+  to: MDL_User
+  label: belongsTo
+  relation_name: assignedBy
+relations:
+- name: user
+  type: belongsTo
+  target: User
+- name: assignedBy
+  type: belongsTo
+  target: User

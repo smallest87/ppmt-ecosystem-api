@@ -1,0 +1,16 @@
+flowchart LR
+  CTRL_WhatsappContactReconciliationController["Controller: WhatsappContactReconciliationController"]
+  subgraph grp_m["Methods"]
+    M_index["index"]
+    M_importCsv["importCsv"]
+    M_reconcileAll["reconcileAll"]
+    M_update["update"]
+  end
+  subgraph grp_d["Models"]
+    MDL_WhatsappGroupContact[("WhatsappGroupContact")]
+  end
+  CTRL_WhatsappContactReconciliationController -->|"exposes"| M_index
+  CTRL_WhatsappContactReconciliationController -->|"exposes"| M_importCsv
+  M_importCsv -->|"touches"| MDL_WhatsappGroupContact
+  CTRL_WhatsappContactReconciliationController -->|"exposes"| M_reconcileAll
+  CTRL_WhatsappContactReconciliationController -->|"exposes"| M_update

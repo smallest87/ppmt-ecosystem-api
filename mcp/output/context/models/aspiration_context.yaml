@@ -1,0 +1,20 @@
+src: Aspiration.php
+namespace: App\Models
+class: Aspiration
+extends: Model
+fillable:
+- user_id
+- unit_id
+- category
+- title
+- description
+- location_scope
+- status
+- target_signatures
+- developer_response
+- reviewed_at
+casts: {reviewed_at: datetime, target_signatures: integer}
+relations:
+- {name: author, type: belongsTo, target: User}
+- {name: unit, type: belongsTo, target: Unit}
+- {name: signatures, type: hasMany, target: AspirationSignature}

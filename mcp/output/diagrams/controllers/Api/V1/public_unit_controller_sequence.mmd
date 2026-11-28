@@ -1,0 +1,8 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as PublicUnitController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: index()
+  Target->>Dep: Query/Mutate [Unit]
+  Target-->>Caller: Response

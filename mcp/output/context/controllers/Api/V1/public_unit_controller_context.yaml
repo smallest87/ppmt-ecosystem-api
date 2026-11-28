@@ -1,0 +1,10 @@
+src: PublicUnitController.php
+namespace: App\Http\Controllers\Api\V1
+class: PublicUnitController
+models_touched:
+- Unit
+methods:
+- name: index
+  ret: JsonResponse
+  models:
+  - Unit

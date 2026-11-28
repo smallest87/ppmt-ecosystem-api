@@ -1,0 +1,10 @@
+flowchart LR
+  CTRL_PublicUnitController["Controller: PublicUnitController"]
+  subgraph grp_m["Methods"]
+    M_index["index"]
+  end
+  subgraph grp_d["Models"]
+    MDL_Unit[("Unit")]
+  end
+  CTRL_PublicUnitController -->|"exposes"| M_index
+  M_index -->|"touches"| MDL_Unit

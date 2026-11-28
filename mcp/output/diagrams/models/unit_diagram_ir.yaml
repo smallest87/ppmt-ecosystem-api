@@ -1,0 +1,44 @@
+kind: model
+source: Unit.php
+model: Unit
+namespace: App\Models
+table: null
+fillable:
+- code
+- block
+- number
+- sort_order
+- unit_type
+- carport_side
+- zone
+- occupancy_status
+- map_coordinates
+casts:
+  map_coordinates: array
+nodes:
+- id: MDL_Unit
+  type: model
+  label: Unit
+  table: units
+- id: MDL_UnitMembership
+  type: related_model
+  label: UnitMembership
+- id: MDL_UmkmStore
+  type: related_model
+  label: UmkmStore
+edges:
+- from: MDL_Unit
+  to: MDL_UnitMembership
+  label: hasMany
+  relation_name: memberships
+- from: MDL_Unit
+  to: MDL_UmkmStore
+  label: hasMany
+  relation_name: umkmStores
+relations:
+- name: memberships
+  type: hasMany
+  target: UnitMembership
+- name: umkmStores
+  type: hasMany
+  target: UmkmStore

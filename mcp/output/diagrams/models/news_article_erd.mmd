@@ -1,0 +1,29 @@
+erDiagram
+  NewsArticle {
+    string user_id
+    string unit_id
+    string reviewed_by
+    string title
+    string slug
+    string category
+    string layout
+    string excerpt
+    string body
+    string thumbnail_path
+    string status
+    string rejection_reason
+    string published_at
+    string published_date
+  }
+  User {
+    string id
+  }
+  NewsArticle }o--o{ User : "author"
+  Unit {
+    string id
+  }
+  NewsArticle }o--o{ Unit : "unit"
+  User {
+    string id
+  }
+  NewsArticle }o--o{ User : "reviewer"

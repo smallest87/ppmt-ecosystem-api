@@ -1,0 +1,115 @@
+kind: controller
+source: AgendaController.php
+controller: AgendaController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_AgendaController
+  type: controller
+  label: AgendaController
+- id: M_index
+  type: method
+  label: index
+- id: MDL_EnvironmentAgenda
+  type: model
+  label: EnvironmentAgenda
+- id: REL_author
+  type: relation
+  label: author
+- id: REL_author_profile
+  type: relation
+  label: author.profile
+- id: REL_invitedUsers
+  type: relation
+  label: invitedUsers
+- id: REL_invitedUsers_profile
+  type: relation
+  label: invitedUsers.profile
+- id: M_store
+  type: method
+  label: store
+- id: M_update
+  type: method
+  label: update
+- id: M_destroy
+  type: method
+  label: destroy
+edges:
+- from: CTRL_AgendaController
+  to: M_index
+  label: exposes
+- from: M_index
+  to: MDL_EnvironmentAgenda
+  label: touches
+- from: M_index
+  to: REL_author
+  label: eager_loads
+- from: M_index
+  to: REL_author_profile
+  label: eager_loads
+- from: M_index
+  to: REL_invitedUsers
+  label: eager_loads
+- from: M_index
+  to: REL_invitedUsers_profile
+  label: eager_loads
+- from: CTRL_AgendaController
+  to: M_store
+  label: exposes
+- from: M_store
+  to: MDL_EnvironmentAgenda
+  label: touches
+- from: CTRL_AgendaController
+  to: M_update
+  label: exposes
+- from: CTRL_AgendaController
+  to: M_destroy
+  label: exposes
+methods:
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  models:
+  - EnvironmentAgenda
+  with:
+  - author
+  - author.profile
+  - invitedUsers
+  - invitedUsers.profile
+- name: store
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - title
+  - category
+  - event_date
+  - time_label
+  - location
+  - notes
+  - visibility
+  - target_blocks
+  - invited_user_ids
+  models:
+  - EnvironmentAgenda
+  status:
+  - 201
+  - 403
+- name: update
+  params: Request $request, EnvironmentAgenda $agenda
+  ret: JsonResponse
+  input_fields:
+  - title
+  - category
+  - event_date
+  - time_label
+  - location
+  - notes
+  - visibility
+  - target_blocks
+  - invited_user_ids
+  status:
+  - 403
+- name: destroy
+  params: Request $request, EnvironmentAgenda $agenda
+  ret: JsonResponse
+  status:
+  - 403

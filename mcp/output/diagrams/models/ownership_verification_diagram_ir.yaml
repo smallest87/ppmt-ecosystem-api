@@ -1,0 +1,40 @@
+kind: model
+source: OwnershipVerification.php
+model: OwnershipVerification
+namespace: App\Models
+table: null
+fillable:
+- unit_membership_id
+- user_id
+- role_code
+- role_label
+- verified_at
+casts:
+  verified_at: datetime
+nodes:
+- id: MDL_OwnershipVerification
+  type: model
+  label: OwnershipVerification
+  table: ownership_verifications
+- id: MDL_UnitMembership
+  type: related_model
+  label: UnitMembership
+- id: MDL_User
+  type: related_model
+  label: User
+edges:
+- from: MDL_OwnershipVerification
+  to: MDL_UnitMembership
+  label: belongsTo
+  relation_name: membership
+- from: MDL_OwnershipVerification
+  to: MDL_User
+  label: belongsTo
+  relation_name: verifier
+relations:
+- name: membership
+  type: belongsTo
+  target: UnitMembership
+- name: verifier
+  type: belongsTo
+  target: User

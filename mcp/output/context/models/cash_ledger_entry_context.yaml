@@ -1,0 +1,19 @@
+src: CashLedgerEntry.php
+namespace: App\Models
+class: CashLedgerEntry
+extends: Model
+fillable:
+- entry_date
+- type
+- category
+- amount
+- payment_method
+- description
+- unit_id
+- recorded_by_user_id
+casts: {entry_date: date, amount: integer}
+relations:
+- {name: unit, type: belongsTo, target: Unit}
+- {name: recorder, type: belongsTo, target: User}
+accessors_mutators:
+- getCategoryLabelAttribute

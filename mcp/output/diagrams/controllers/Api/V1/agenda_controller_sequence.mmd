@@ -1,0 +1,15 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as AgendaController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: index()
+  Target->>Dep: Query/Mutate [EnvironmentAgenda]
+  Target-->>Caller: Response
+  Caller->>Target: store()
+  Target->>Dep: Query/Mutate [EnvironmentAgenda]
+  Target-->>Caller: Response
+  Caller->>Target: update()
+  Target-->>Caller: Response
+  Caller->>Target: destroy()
+  Target-->>Caller: Response

@@ -1,0 +1,16 @@
+src: AccountAuditLog.php
+namespace: App\Models
+class: AccountAuditLog
+extends: Model
+props: {timestamps: false}
+fillable:
+- target_user_id
+- actor_user_id
+- action
+- reason
+- ip_address
+- created_at
+casts: {created_at: datetime}
+relations:
+- {name: targetUser, type: belongsTo, target: User}
+- {name: actor, type: belongsTo, target: User}

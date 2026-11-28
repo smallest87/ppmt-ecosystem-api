@@ -1,0 +1,43 @@
+src: User.php
+namespace: App\Models
+class: User
+extends: Authenticatable
+traits:
+- HasApiTokens
+- HasFactory
+- Notifiable
+fillable:
+- name
+- email
+- password
+hidden:
+- password
+- remember_token
+casts: {email_verified_at: datetime, password: hashed}
+relations:
+- {name: profile, type: hasOne, target: ResidentProfile}
+- {name: unitMemberships, type: hasMany, target: UnitMembership}
+- {name: governanceRoles, type: hasMany, target: UserGovernanceRole}
+methods:
+- hasGovernanceRole
+- isSystemAdmin
+- isKetuaPaguyuban
+- isSekretarisPaguyuban
+- isBendaharaPaguyuban
+- isSeksiEkonomi
+- canManageAnnouncements
+- canManageTreasury
+- canViewTreasury
+- canManageMarketplace
+- canViewPlainNibShm
+- resolveVerifierRoleForUnit
+- hasCentralOccupancyAccess
+- canViewOccupancyRegistry
+- accessibleUnitsQuery
+- assignableGovernanceRoles
+- canAssignGovernanceRole
+- canRevokeGovernanceRole
+- isGlobalGovernor
+- hasAdminAccess
+- canVouchUnit
+- isPureSystemAdmin

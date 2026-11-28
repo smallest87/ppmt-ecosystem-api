@@ -1,0 +1,54 @@
+src: AgendaController.php
+namespace: App\Http\Controllers\Api\V1
+class: AgendaController
+models_touched:
+- EnvironmentAgenda
+methods:
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  models:
+  - EnvironmentAgenda
+  with:
+  - author
+  - author.profile
+  - invitedUsers
+  - invitedUsers.profile
+- name: store
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - title
+  - category
+  - event_date
+  - time_label
+  - location
+  - notes
+  - visibility
+  - target_blocks
+  - invited_user_ids
+  models:
+  - EnvironmentAgenda
+  status:
+  - 201
+  - 403
+- name: update
+  params: Request $request, EnvironmentAgenda $agenda
+  ret: JsonResponse
+  input_fields:
+  - title
+  - category
+  - event_date
+  - time_label
+  - location
+  - notes
+  - visibility
+  - target_blocks
+  - invited_user_ids
+  status:
+  - 403
+- name: destroy
+  params: Request $request, EnvironmentAgenda $agenda
+  ret: JsonResponse
+  status:
+  - 403

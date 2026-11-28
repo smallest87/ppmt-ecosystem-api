@@ -1,0 +1,113 @@
+kind: controller
+source: MeetingMinuteController.php
+controller: MeetingMinuteController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_MeetingMinuteController
+  type: controller
+  label: MeetingMinuteController
+- id: M_index
+  type: method
+  label: index
+- id: MDL_MeetingMinute
+  type: model
+  label: MeetingMinute
+- id: REL_author_profile
+  type: relation
+  label: author.profile
+- id: REL_author_governanceRoles
+  type: relation
+  label: author.governanceRoles
+- id: M_store
+  type: method
+  label: store
+- id: GRD_canManageAnnouncements
+  type: guard
+  label: canManageAnnouncements
+- id: M_update
+  type: method
+  label: update
+- id: M_destroy
+  type: method
+  label: destroy
+edges:
+- from: CTRL_MeetingMinuteController
+  to: M_index
+  label: exposes
+- from: M_index
+  to: MDL_MeetingMinute
+  label: touches
+- from: M_index
+  to: REL_author_profile
+  label: eager_loads
+- from: M_index
+  to: REL_author_governanceRoles
+  label: eager_loads
+- from: CTRL_MeetingMinuteController
+  to: M_store
+  label: exposes
+- from: M_store
+  to: GRD_canManageAnnouncements
+  label: checks
+- from: M_store
+  to: MDL_MeetingMinute
+  label: touches
+- from: CTRL_MeetingMinuteController
+  to: M_update
+  label: exposes
+- from: M_update
+  to: GRD_canManageAnnouncements
+  label: checks
+- from: CTRL_MeetingMinuteController
+  to: M_destroy
+  label: exposes
+- from: M_destroy
+  to: GRD_canManageAnnouncements
+  label: checks
+methods:
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  models:
+  - MeetingMinute
+  with:
+  - author.profile
+  - author.governanceRoles
+- name: store
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canManageAnnouncements
+  input_fields:
+  - title
+  - meeting_date
+  - location
+  - category
+  - decisions
+  - visibility
+  models:
+  - MeetingMinute
+  status:
+  - 201
+  - 403
+- name: update
+  params: Request $request, MeetingMinute $meetingMinute
+  ret: JsonResponse
+  guards:
+  - canManageAnnouncements
+  input_fields:
+  - title
+  - meeting_date
+  - location
+  - category
+  - decisions
+  - visibility
+  status:
+  - 403
+- name: destroy
+  params: Request $request, MeetingMinute $meetingMinute
+  ret: JsonResponse
+  guards:
+  - canManageAnnouncements
+  status:
+  - 403

@@ -1,0 +1,20 @@
+src: WhatsappGroupContact.php
+namespace: App\Models
+class: WhatsappGroupContact
+extends: Model
+fillable:
+- phone
+- wa_display_name
+- groups
+- auto_labels
+- manual_labels
+- source_note
+- detected_unit_code
+- matched_user_id
+- matched_unit_id
+- reconciliation_status
+- admin_notes
+casts: {groups: array, auto_labels: array, manual_labels: array}
+relations:
+- {name: matchedUser, type: belongsTo, target: User}
+- {name: matchedUnit, type: belongsTo, target: Unit}

@@ -1,0 +1,20 @@
+erDiagram
+  UnitInvite {
+    string unit_id
+    string created_by_user_id
+    string token
+    string entity_type
+    string sub_role
+    string member_valid_until
+    string expires_at
+    string used_by_user_id
+    string used_at
+  }
+  Unit {
+    string id
+  }
+  UnitInvite }o--o{ Unit : "unit"
+  User {
+    string id
+  }
+  UnitInvite }o--o{ User : "creator"

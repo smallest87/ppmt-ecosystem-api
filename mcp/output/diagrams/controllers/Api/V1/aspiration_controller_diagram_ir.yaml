@@ -1,0 +1,84 @@
+kind: controller
+source: AspirationController.php
+controller: AspirationController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_AspirationController
+  type: controller
+  label: AspirationController
+- id: M_index
+  type: method
+  label: index
+- id: M_store
+  type: method
+  label: store
+- id: MDL_Aspiration
+  type: model
+  label: Aspiration
+- id: M_sign
+  type: method
+  label: sign
+- id: MDL_AspirationSignature
+  type: model
+  label: AspirationSignature
+- id: M_updateStatus
+  type: method
+  label: updateStatus
+edges:
+- from: CTRL_AspirationController
+  to: M_index
+  label: exposes
+- from: CTRL_AspirationController
+  to: M_store
+  label: exposes
+- from: M_store
+  to: MDL_Aspiration
+  label: touches
+- from: CTRL_AspirationController
+  to: M_sign
+  label: exposes
+- from: M_sign
+  to: MDL_AspirationSignature
+  label: touches
+- from: CTRL_AspirationController
+  to: M_updateStatus
+  label: exposes
+methods:
+- name: index
+  params: Request $request
+  ret: JsonResponse
+- name: store
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - category
+  - title
+  - description
+  - location_scope
+  - unit_id
+  - target_signatures
+  models:
+  - Aspiration
+  status:
+  - 201
+- name: sign
+  params: Request $request, Aspiration $aspiration
+  ret: JsonResponse
+  input_fields:
+  - unit_id
+  - note
+  models:
+  - AspirationSignature
+  status:
+  - 201
+  - 403
+  - 422
+- name: updateStatus
+  params: Request $request, Aspiration $aspiration
+  ret: JsonResponse
+  input_fields:
+  - status
+  - target_signatures
+  - developer_response
+  status:
+  - 403

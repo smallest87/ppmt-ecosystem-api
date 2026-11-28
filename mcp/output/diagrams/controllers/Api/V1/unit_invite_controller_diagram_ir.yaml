@@ -1,0 +1,41 @@
+kind: controller
+source: UnitInviteController.php
+controller: UnitInviteController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_UnitInviteController
+  type: controller
+  label: UnitInviteController
+- id: M_store
+  type: method
+  label: store
+- id: MDL_Unit
+  type: model
+  label: Unit
+- id: MDL_UnitInvite
+  type: model
+  label: UnitInvite
+edges:
+- from: CTRL_UnitInviteController
+  to: M_store
+  label: exposes
+- from: M_store
+  to: MDL_Unit
+  label: touches
+- from: M_store
+  to: MDL_UnitInvite
+  label: touches
+methods:
+- name: store
+  params: Request $request, string $unitCode
+  ret: JsonResponse
+  input_fields:
+  - entity_type
+  - sub_role
+  - member_valid_until
+  - data
+  models:
+  - Unit
+  - UnitInvite
+  status:
+  - 201

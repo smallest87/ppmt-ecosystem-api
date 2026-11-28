@@ -1,0 +1,198 @@
+src: GovernanceController.php
+namespace: App\Http\Controllers\Api\V1
+class: GovernanceController
+models_touched:
+- UnitMembership
+- Announcement
+- MeetingMinute
+- UserGovernanceRole
+- Unit
+- User
+- OwnershipVerification
+- VerificationVoucher
+- GovernanceRoleDefinition
+methods:
+- name: pendingOwnershipVerifications
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - hasAdminAccess
+  - canViewPlainNibShm
+  - canVouchUnit
+  input_fields:
+  - data
+  models:
+  - UnitMembership
+  with:
+  - unit
+  - user
+  - user.profile
+  - ownershipVerifications.verifier
+- name: occupancyRegistry
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canViewOccupancyRegistry
+  - accessibleUnitsQuery
+  - canViewPlainNibShm
+  - canVouchUnit
+  - hasCentralOccupancyAccess
+  input_fields:
+  - data
+  - stats
+  models:
+  - Announcement
+  - MeetingMinute
+  with:
+  - memberships
+  - is_approved
+  - is_primary_contact
+  - memberships.user
+  - memberships.user.profile
+  - memberships.ownershipVerifications.verifier
+  status:
+  - 403
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - isGlobalGovernor
+  - canRevokeGovernanceRole
+  models:
+  - UserGovernanceRole
+  with:
+  - user
+  - user.unitMemberships.unit
+  - assignedBy
+  status:
+  - 403
+- name: assign
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - currentAccessToken
+  - isGlobalGovernor
+  - canAssignGovernanceRole
+  - blocks_impersonation
+  input_fields:
+  - target_user_id
+  - role_code
+  - scope_type
+  - scope_value
+  models:
+  - UserGovernanceRole
+  fx:
+  - update_or_create
+  status:
+  - 201
+  - 403
+  - 422
+- name: revoke
+  params: Request $request, UserGovernanceRole $role
+  ret: JsonResponse
+  guards:
+  - currentAccessToken
+  - isGlobalGovernor
+  - canRevokeGovernanceRole
+  - blocks_impersonation
+  models:
+  - UserGovernanceRole
+  status:
+  - 403
+  - 422
+- name: assistedRegister
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - isGlobalGovernor
+  - resolveVerifierRoleForUnit
+  input_fields:
+  - unit_code
+  - name
+  - phone
+  - username
+  - password
+  - is_owner
+  - owner_role
+  - is_occupant
+  - resident_role
+  - nib_shm
+  - privacy_settings
+  - data
+  models:
+  - Unit
+  - User
+  - OwnershipVerification
+  - VerificationVoucher
+  fx:
+  - db_transaction
+  status:
+  - 201
+  - 403
+  - 422
+- name: accessMatrix
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - isSystemAdmin
+  - canRevokeGovernanceRole
+  input_fields:
+  - data
+  models:
+  - UserGovernanceRole
+  with:
+  - user
+  - user.profile
+  - user.unitMemberships.unit
+  - assignedBy
+  status:
+  - 403
+- name: storeRoleDefinition
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - isPureSystemAdmin
+  input_fields:
+  - role_code
+  - label
+  - domain
+  - domain_label
+  - scope
+  - appointed_by
+  - permissions
+  - restrictions
+  models:
+  - GovernanceRoleDefinition
+  fx:
+  - flush_cache
+  status:
+  - 201
+  - 403
+- name: updateRoleDefinition
+  params: Request $request, \App\Models\GovernanceRoleDefinition $definition
+  ret: JsonResponse
+  guards:
+  - isPureSystemAdmin
+  input_fields:
+  - label
+  - domain_label
+  - scope
+  - appointed_by
+  - permissions
+  - restrictions
+  fx:
+  - flush_cache
+  status:
+  - 403
+- name: destroyRoleDefinition
+  params: Request $request, \App\Models\GovernanceRoleDefinition $definition
+  ret: JsonResponse
+  guards:
+  - isPureSystemAdmin
+  models:
+  - UserGovernanceRole
+  fx:
+  - flush_cache
+  status:
+  - 403
+  - 422

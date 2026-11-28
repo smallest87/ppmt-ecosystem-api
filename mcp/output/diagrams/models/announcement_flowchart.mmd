@@ -1,0 +1,6 @@
+flowchart LR
+  MDL_Announcement["Model: Announcement"]
+  subgraph grp_r["Relations"]
+    MDL_User[("User")]
+  end
+  MDL_Announcement -->|"belongsTo"| MDL_User

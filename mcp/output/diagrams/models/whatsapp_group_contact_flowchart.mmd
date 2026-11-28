@@ -1,0 +1,8 @@
+flowchart LR
+  MDL_WhatsappGroupContact["Model: WhatsappGroupContact"]
+  subgraph grp_r["Relations"]
+    MDL_User[("User")]
+    MDL_Unit[("Unit")]
+  end
+  MDL_WhatsappGroupContact -->|"belongsTo"| MDL_User
+  MDL_WhatsappGroupContact -->|"belongsTo"| MDL_Unit

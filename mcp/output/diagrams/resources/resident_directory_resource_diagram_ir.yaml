@@ -1,0 +1,33 @@
+kind: resource
+source: ResidentDirectoryResource.php
+resource: ResidentDirectoryResource
+namespace: App\Http\Resources
+fields:
+- is_central
+- unit_ids
+- primary_owner
+- co_owner
+- primary_resident
+- family_member
+- co_resident
+- tenant
+- caretaker
+- id
+- name
+- display_name
+- phone
+- reputation_badge
+- units
+- unit_code
+- zone
+- is_owner
+- is_occupant
+- entity_type
+- sub_role
+when_loaded: []
+nested_resources: []
+nodes:
+- id: RES_ResidentDirectoryResource
+  type: resource
+  label: ResidentDirectoryResource
+edges: []

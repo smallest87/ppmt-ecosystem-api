@@ -1,0 +1,59 @@
+kind: model
+source: UmkmStore.php
+model: UmkmStore
+namespace: App\Models
+table: null
+fillable:
+- unit_id
+- owner_user_id
+- store_name
+- category
+- description
+- operating_hours
+- status
+- is_featured
+- featured_until
+- is_suspended
+- moderation_note
+- curated_by_user_id
+- whatsapp_number
+- catalog_items
+casts:
+  catalog_items: array
+  is_featured: boolean
+  featured_until: datetime
+  is_suspended: boolean
+nodes:
+- id: MDL_UmkmStore
+  type: model
+  label: UmkmStore
+  table: umkm_stores
+- id: MDL_Unit
+  type: related_model
+  label: Unit
+- id: MDL_User
+  type: related_model
+  label: User
+edges:
+- from: MDL_UmkmStore
+  to: MDL_Unit
+  label: belongsTo
+  relation_name: unit
+- from: MDL_UmkmStore
+  to: MDL_User
+  label: belongsTo
+  relation_name: owner
+- from: MDL_UmkmStore
+  to: MDL_User
+  label: belongsTo
+  relation_name: curator
+relations:
+- name: unit
+  type: belongsTo
+  target: Unit
+- name: owner
+  type: belongsTo
+  target: User
+- name: curator
+  type: belongsTo
+  target: User

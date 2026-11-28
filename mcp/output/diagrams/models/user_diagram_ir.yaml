@@ -1,0 +1,49 @@
+kind: model
+source: User.php
+model: User
+namespace: App\Models
+table: null
+fillable:
+- name
+- email
+- password
+casts:
+  email_verified_at: datetime
+  password: hashed
+nodes:
+- id: MDL_User
+  type: model
+  label: User
+  table: users
+- id: MDL_ResidentProfile
+  type: related_model
+  label: ResidentProfile
+- id: MDL_UnitMembership
+  type: related_model
+  label: UnitMembership
+- id: MDL_UserGovernanceRole
+  type: related_model
+  label: UserGovernanceRole
+edges:
+- from: MDL_User
+  to: MDL_ResidentProfile
+  label: hasOne
+  relation_name: profile
+- from: MDL_User
+  to: MDL_UnitMembership
+  label: hasMany
+  relation_name: unitMemberships
+- from: MDL_User
+  to: MDL_UserGovernanceRole
+  label: hasMany
+  relation_name: governanceRoles
+relations:
+- name: profile
+  type: hasOne
+  target: ResidentProfile
+- name: unitMemberships
+  type: hasMany
+  target: UnitMembership
+- name: governanceRoles
+  type: hasMany
+  target: UserGovernanceRole

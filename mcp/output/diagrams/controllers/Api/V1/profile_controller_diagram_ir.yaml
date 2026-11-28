@@ -1,0 +1,126 @@
+kind: controller
+source: ProfileController.php
+controller: ProfileController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_ProfileController
+  type: controller
+  label: ProfileController
+- id: M_updateProgressiveProfile
+  type: method
+  label: updateProgressiveProfile
+- id: M_updateMembershipRole
+  type: method
+  label: updateMembershipRole
+- id: GRD_isGlobalGovernor
+  type: guard
+  label: isGlobalGovernor
+- id: GRD_unitMemberships
+  type: guard
+  label: unitMemberships
+- id: MDL_UnitMembership
+  type: model
+  label: UnitMembership
+- id: M_directory
+  type: method
+  label: directory
+- id: MDL_User
+  type: model
+  label: User
+- id: REL_profile
+  type: relation
+  label: profile
+- id: REL_unitMemberships
+  type: relation
+  label: unitMemberships
+- id: REL_is_approved
+  type: relation
+  label: is_approved
+- id: REL_unit
+  type: relation
+  label: unit
+edges:
+- from: CTRL_ProfileController
+  to: M_updateProgressiveProfile
+  label: exposes
+- from: CTRL_ProfileController
+  to: M_updateMembershipRole
+  label: exposes
+- from: M_updateMembershipRole
+  to: GRD_isGlobalGovernor
+  label: checks
+- from: M_updateMembershipRole
+  to: GRD_unitMemberships
+  label: checks
+- from: M_updateMembershipRole
+  to: MDL_UnitMembership
+  label: touches
+- from: CTRL_ProfileController
+  to: M_directory
+  label: exposes
+- from: M_directory
+  to: MDL_User
+  label: touches
+- from: M_directory
+  to: REL_profile
+  label: eager_loads
+- from: M_directory
+  to: REL_unitMemberships
+  label: eager_loads
+- from: M_directory
+  to: REL_is_approved
+  label: eager_loads
+- from: M_directory
+  to: REL_unit
+  label: eager_loads
+methods:
+- name: updateProgressiveProfile
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - name
+  - display_name
+  - phone
+  - username
+  - current_password
+  - new_password
+  - nik
+  - kk
+  - vehicles
+  - privacy_settings
+  - errors
+  - data
+  status:
+  - 403
+  - 422
+- name: updateMembershipRole
+  params: Request $request, UnitMembership $membership
+  ret: JsonResponse
+  guards:
+  - isGlobalGovernor
+  - unitMemberships
+  input_fields:
+  - is_owner
+  - owner_role
+  - is_occupant
+  - resident_role
+  - nib_shm
+  - clear_nib_shm
+  - valid_until
+  models:
+  - UnitMembership
+  fx:
+  - db_transaction
+  status:
+  - 403
+  - 422
+- name: directory
+  params: Request $request
+  ret: AnonymousResourceCollection
+  models:
+  - User
+  with:
+  - profile
+  - unitMemberships
+  - is_approved
+  - unit

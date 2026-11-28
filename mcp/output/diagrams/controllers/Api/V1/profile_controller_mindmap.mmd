@@ -1,0 +1,19 @@
+mindmap
+  root((ProfileController))
+    updateProgressiveProfile
+    updateMembershipRole
+      guards
+        (isGlobalGovernor)
+        (unitMemberships)
+      models
+        (UnitMembership)
+      fx
+        (db_transaction)
+    directory
+      models
+        (User)
+      with
+        (profile)
+        (unitMemberships)
+        (is_approved)
+        (unit)

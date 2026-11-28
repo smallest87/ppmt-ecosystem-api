@@ -1,0 +1,17 @@
+erDiagram
+  UserGovernanceRole {
+    string user_id
+    string role_code
+    string scope_type
+    string scope_value
+    string assigned_by_user_id
+    string is_active
+  }
+  User {
+    string id
+  }
+  UserGovernanceRole }o--o{ User : "user"
+  User {
+    string id
+  }
+  UserGovernanceRole }o--o{ User : "assignedBy"

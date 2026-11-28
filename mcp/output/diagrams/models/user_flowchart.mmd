@@ -1,0 +1,10 @@
+flowchart LR
+  MDL_User["Model: User"]
+  subgraph grp_r["Relations"]
+    MDL_ResidentProfile[("ResidentProfile")]
+    MDL_UnitMembership[("UnitMembership")]
+    MDL_UserGovernanceRole[("UserGovernanceRole")]
+  end
+  MDL_User -->|"hasOne"| MDL_ResidentProfile
+  MDL_User -->|"hasMany"| MDL_UnitMembership
+  MDL_User -->|"hasMany"| MDL_UserGovernanceRole

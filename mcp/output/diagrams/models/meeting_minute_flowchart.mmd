@@ -1,0 +1,6 @@
+flowchart LR
+  MDL_MeetingMinute["Model: MeetingMinute"]
+  subgraph grp_r["Relations"]
+    MDL_User[("User")]
+  end
+  MDL_MeetingMinute -->|"belongsTo"| MDL_User

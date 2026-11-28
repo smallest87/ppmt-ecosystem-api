@@ -1,0 +1,524 @@
+kind: controller
+source: GovernanceController.php
+controller: GovernanceController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_GovernanceController
+  type: controller
+  label: GovernanceController
+- id: M_pendingOwnershipVerifications
+  type: method
+  label: pendingOwnershipVerifications
+- id: GRD_hasAdminAccess
+  type: guard
+  label: hasAdminAccess
+- id: GRD_canViewPlainNibShm
+  type: guard
+  label: canViewPlainNibShm
+- id: GRD_canVouchUnit
+  type: guard
+  label: canVouchUnit
+- id: MDL_UnitMembership
+  type: model
+  label: UnitMembership
+- id: REL_unit
+  type: relation
+  label: unit
+- id: REL_user
+  type: relation
+  label: user
+- id: REL_user_profile
+  type: relation
+  label: user.profile
+- id: REL_ownershipVerifications_verifier
+  type: relation
+  label: ownershipVerifications.verifier
+- id: M_occupancyRegistry
+  type: method
+  label: occupancyRegistry
+- id: GRD_canViewOccupancyRegistry
+  type: guard
+  label: canViewOccupancyRegistry
+- id: GRD_accessibleUnitsQuery
+  type: guard
+  label: accessibleUnitsQuery
+- id: GRD_hasCentralOccupancyAccess
+  type: guard
+  label: hasCentralOccupancyAccess
+- id: MDL_Announcement
+  type: model
+  label: Announcement
+- id: MDL_MeetingMinute
+  type: model
+  label: MeetingMinute
+- id: REL_memberships
+  type: relation
+  label: memberships
+- id: REL_is_approved
+  type: relation
+  label: is_approved
+- id: REL_is_primary_contact
+  type: relation
+  label: is_primary_contact
+- id: REL_memberships_user
+  type: relation
+  label: memberships.user
+- id: REL_memberships_user_profile
+  type: relation
+  label: memberships.user.profile
+- id: REL_memberships_ownershipVerifications_verifier
+  type: relation
+  label: memberships.ownershipVerifications.verifier
+- id: M_index
+  type: method
+  label: index
+- id: GRD_isGlobalGovernor
+  type: guard
+  label: isGlobalGovernor
+- id: GRD_canRevokeGovernanceRole
+  type: guard
+  label: canRevokeGovernanceRole
+- id: MDL_UserGovernanceRole
+  type: model
+  label: UserGovernanceRole
+- id: REL_user_unitMemberships_unit
+  type: relation
+  label: user.unitMemberships.unit
+- id: REL_assignedBy
+  type: relation
+  label: assignedBy
+- id: M_assign
+  type: method
+  label: assign
+- id: GRD_currentAccessToken
+  type: guard
+  label: currentAccessToken
+- id: GRD_canAssignGovernanceRole
+  type: guard
+  label: canAssignGovernanceRole
+- id: GRD_blocks_impersonation
+  type: guard
+  label: blocks_impersonation
+- id: M_revoke
+  type: method
+  label: revoke
+- id: M_assistedRegister
+  type: method
+  label: assistedRegister
+- id: GRD_resolveVerifierRoleForUnit
+  type: guard
+  label: resolveVerifierRoleForUnit
+- id: MDL_Unit
+  type: model
+  label: Unit
+- id: MDL_User
+  type: model
+  label: User
+- id: MDL_OwnershipVerification
+  type: model
+  label: OwnershipVerification
+- id: MDL_VerificationVoucher
+  type: model
+  label: VerificationVoucher
+- id: M_accessMatrix
+  type: method
+  label: accessMatrix
+- id: GRD_isSystemAdmin
+  type: guard
+  label: isSystemAdmin
+- id: M_storeRoleDefinition
+  type: method
+  label: storeRoleDefinition
+- id: GRD_isPureSystemAdmin
+  type: guard
+  label: isPureSystemAdmin
+- id: MDL_GovernanceRoleDefinition
+  type: model
+  label: GovernanceRoleDefinition
+- id: M_updateRoleDefinition
+  type: method
+  label: updateRoleDefinition
+- id: M_destroyRoleDefinition
+  type: method
+  label: destroyRoleDefinition
+edges:
+- from: CTRL_GovernanceController
+  to: M_pendingOwnershipVerifications
+  label: exposes
+- from: M_pendingOwnershipVerifications
+  to: GRD_hasAdminAccess
+  label: checks
+- from: M_pendingOwnershipVerifications
+  to: GRD_canViewPlainNibShm
+  label: checks
+- from: M_pendingOwnershipVerifications
+  to: GRD_canVouchUnit
+  label: checks
+- from: M_pendingOwnershipVerifications
+  to: MDL_UnitMembership
+  label: touches
+- from: M_pendingOwnershipVerifications
+  to: REL_unit
+  label: eager_loads
+- from: M_pendingOwnershipVerifications
+  to: REL_user
+  label: eager_loads
+- from: M_pendingOwnershipVerifications
+  to: REL_user_profile
+  label: eager_loads
+- from: M_pendingOwnershipVerifications
+  to: REL_ownershipVerifications_verifier
+  label: eager_loads
+- from: CTRL_GovernanceController
+  to: M_occupancyRegistry
+  label: exposes
+- from: M_occupancyRegistry
+  to: GRD_canViewOccupancyRegistry
+  label: checks
+- from: M_occupancyRegistry
+  to: GRD_accessibleUnitsQuery
+  label: checks
+- from: M_occupancyRegistry
+  to: GRD_canViewPlainNibShm
+  label: checks
+- from: M_occupancyRegistry
+  to: GRD_canVouchUnit
+  label: checks
+- from: M_occupancyRegistry
+  to: GRD_hasCentralOccupancyAccess
+  label: checks
+- from: M_occupancyRegistry
+  to: MDL_Announcement
+  label: touches
+- from: M_occupancyRegistry
+  to: MDL_MeetingMinute
+  label: touches
+- from: M_occupancyRegistry
+  to: REL_memberships
+  label: eager_loads
+- from: M_occupancyRegistry
+  to: REL_is_approved
+  label: eager_loads
+- from: M_occupancyRegistry
+  to: REL_is_primary_contact
+  label: eager_loads
+- from: M_occupancyRegistry
+  to: REL_memberships_user
+  label: eager_loads
+- from: M_occupancyRegistry
+  to: REL_memberships_user_profile
+  label: eager_loads
+- from: M_occupancyRegistry
+  to: REL_memberships_ownershipVerifications_verifier
+  label: eager_loads
+- from: CTRL_GovernanceController
+  to: M_index
+  label: exposes
+- from: M_index
+  to: GRD_isGlobalGovernor
+  label: checks
+- from: M_index
+  to: GRD_canRevokeGovernanceRole
+  label: checks
+- from: M_index
+  to: MDL_UserGovernanceRole
+  label: touches
+- from: M_index
+  to: REL_user
+  label: eager_loads
+- from: M_index
+  to: REL_user_unitMemberships_unit
+  label: eager_loads
+- from: M_index
+  to: REL_assignedBy
+  label: eager_loads
+- from: CTRL_GovernanceController
+  to: M_assign
+  label: exposes
+- from: M_assign
+  to: GRD_currentAccessToken
+  label: checks
+- from: M_assign
+  to: GRD_isGlobalGovernor
+  label: checks
+- from: M_assign
+  to: GRD_canAssignGovernanceRole
+  label: checks
+- from: M_assign
+  to: GRD_blocks_impersonation
+  label: checks
+- from: M_assign
+  to: MDL_UserGovernanceRole
+  label: touches
+- from: CTRL_GovernanceController
+  to: M_revoke
+  label: exposes
+- from: M_revoke
+  to: GRD_currentAccessToken
+  label: checks
+- from: M_revoke
+  to: GRD_isGlobalGovernor
+  label: checks
+- from: M_revoke
+  to: GRD_canRevokeGovernanceRole
+  label: checks
+- from: M_revoke
+  to: GRD_blocks_impersonation
+  label: checks
+- from: M_revoke
+  to: MDL_UserGovernanceRole
+  label: touches
+- from: CTRL_GovernanceController
+  to: M_assistedRegister
+  label: exposes
+- from: M_assistedRegister
+  to: GRD_isGlobalGovernor
+  label: checks
+- from: M_assistedRegister
+  to: GRD_resolveVerifierRoleForUnit
+  label: checks
+- from: M_assistedRegister
+  to: MDL_Unit
+  label: touches
+- from: M_assistedRegister
+  to: MDL_User
+  label: touches
+- from: M_assistedRegister
+  to: MDL_OwnershipVerification
+  label: touches
+- from: M_assistedRegister
+  to: MDL_VerificationVoucher
+  label: touches
+- from: CTRL_GovernanceController
+  to: M_accessMatrix
+  label: exposes
+- from: M_accessMatrix
+  to: GRD_isSystemAdmin
+  label: checks
+- from: M_accessMatrix
+  to: GRD_canRevokeGovernanceRole
+  label: checks
+- from: M_accessMatrix
+  to: MDL_UserGovernanceRole
+  label: touches
+- from: M_accessMatrix
+  to: REL_user
+  label: eager_loads
+- from: M_accessMatrix
+  to: REL_user_profile
+  label: eager_loads
+- from: M_accessMatrix
+  to: REL_user_unitMemberships_unit
+  label: eager_loads
+- from: M_accessMatrix
+  to: REL_assignedBy
+  label: eager_loads
+- from: CTRL_GovernanceController
+  to: M_storeRoleDefinition
+  label: exposes
+- from: M_storeRoleDefinition
+  to: GRD_isPureSystemAdmin
+  label: checks
+- from: M_storeRoleDefinition
+  to: MDL_GovernanceRoleDefinition
+  label: touches
+- from: CTRL_GovernanceController
+  to: M_updateRoleDefinition
+  label: exposes
+- from: M_updateRoleDefinition
+  to: GRD_isPureSystemAdmin
+  label: checks
+- from: CTRL_GovernanceController
+  to: M_destroyRoleDefinition
+  label: exposes
+- from: M_destroyRoleDefinition
+  to: GRD_isPureSystemAdmin
+  label: checks
+- from: M_destroyRoleDefinition
+  to: MDL_UserGovernanceRole
+  label: touches
+methods:
+- name: pendingOwnershipVerifications
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - hasAdminAccess
+  - canViewPlainNibShm
+  - canVouchUnit
+  input_fields:
+  - data
+  models:
+  - UnitMembership
+  with:
+  - unit
+  - user
+  - user.profile
+  - ownershipVerifications.verifier
+- name: occupancyRegistry
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canViewOccupancyRegistry
+  - accessibleUnitsQuery
+  - canViewPlainNibShm
+  - canVouchUnit
+  - hasCentralOccupancyAccess
+  input_fields:
+  - data
+  - stats
+  models:
+  - Announcement
+  - MeetingMinute
+  with:
+  - memberships
+  - is_approved
+  - is_primary_contact
+  - memberships.user
+  - memberships.user.profile
+  - memberships.ownershipVerifications.verifier
+  status:
+  - 403
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - isGlobalGovernor
+  - canRevokeGovernanceRole
+  models:
+  - UserGovernanceRole
+  with:
+  - user
+  - user.unitMemberships.unit
+  - assignedBy
+  status:
+  - 403
+- name: assign
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - currentAccessToken
+  - isGlobalGovernor
+  - canAssignGovernanceRole
+  - blocks_impersonation
+  input_fields:
+  - target_user_id
+  - role_code
+  - scope_type
+  - scope_value
+  models:
+  - UserGovernanceRole
+  fx:
+  - update_or_create
+  status:
+  - 201
+  - 403
+  - 422
+- name: revoke
+  params: Request $request, UserGovernanceRole $role
+  ret: JsonResponse
+  guards:
+  - currentAccessToken
+  - isGlobalGovernor
+  - canRevokeGovernanceRole
+  - blocks_impersonation
+  models:
+  - UserGovernanceRole
+  status:
+  - 403
+  - 422
+- name: assistedRegister
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - isGlobalGovernor
+  - resolveVerifierRoleForUnit
+  input_fields:
+  - unit_code
+  - name
+  - phone
+  - username
+  - password
+  - is_owner
+  - owner_role
+  - is_occupant
+  - resident_role
+  - nib_shm
+  - privacy_settings
+  - data
+  models:
+  - Unit
+  - User
+  - OwnershipVerification
+  - VerificationVoucher
+  fx:
+  - db_transaction
+  status:
+  - 201
+  - 403
+  - 422
+- name: accessMatrix
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - isSystemAdmin
+  - canRevokeGovernanceRole
+  input_fields:
+  - data
+  models:
+  - UserGovernanceRole
+  with:
+  - user
+  - user.profile
+  - user.unitMemberships.unit
+  - assignedBy
+  status:
+  - 403
+- name: storeRoleDefinition
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - isPureSystemAdmin
+  input_fields:
+  - role_code
+  - label
+  - domain
+  - domain_label
+  - scope
+  - appointed_by
+  - permissions
+  - restrictions
+  models:
+  - GovernanceRoleDefinition
+  fx:
+  - flush_cache
+  status:
+  - 201
+  - 403
+- name: updateRoleDefinition
+  params: Request $request, \App\Models\GovernanceRoleDefinition $definition
+  ret: JsonResponse
+  guards:
+  - isPureSystemAdmin
+  input_fields:
+  - label
+  - domain_label
+  - scope
+  - appointed_by
+  - permissions
+  - restrictions
+  fx:
+  - flush_cache
+  status:
+  - 403
+- name: destroyRoleDefinition
+  params: Request $request, \App\Models\GovernanceRoleDefinition $definition
+  ret: JsonResponse
+  guards:
+  - isPureSystemAdmin
+  models:
+  - UserGovernanceRole
+  fx:
+  - flush_cache
+  status:
+  - 403
+  - 422

@@ -1,0 +1,28 @@
+src: ResidentProfile.php
+namespace: App\Models
+class: ResidentProfile
+extends: Model
+fillable:
+- user_id
+- username
+- gender
+- display_name
+- phone
+- global_role
+- is_verified
+- nik_encrypted
+- kk_encrypted
+- is_ownership_doc_verified
+- vehicles
+- privacy_settings
+casts:
+  is_verified: boolean
+  is_ownership_doc_verified: boolean
+  nik_encrypted: encrypted
+  kk_encrypted: encrypted
+  vehicles: array
+  privacy_settings: array
+relations:
+- {name: user, type: belongsTo, target: User}
+accessors_mutators:
+- getReputationBadgeAttribute

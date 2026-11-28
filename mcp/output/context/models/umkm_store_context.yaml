@@ -1,0 +1,28 @@
+src: UmkmStore.php
+namespace: App\Models
+class: UmkmStore
+extends: Model
+fillable:
+- unit_id
+- owner_user_id
+- store_name
+- category
+- description
+- operating_hours
+- status
+- is_featured
+- featured_until
+- is_suspended
+- moderation_note
+- curated_by_user_id
+- whatsapp_number
+- catalog_items
+appends:
+- is_currently_featured
+casts: {catalog_items: array, is_featured: boolean, featured_until: datetime, is_suspended: boolean}
+relations:
+- {name: unit, type: belongsTo, target: Unit}
+- {name: owner, type: belongsTo, target: User}
+- {name: curator, type: belongsTo, target: User}
+accessors_mutators:
+- getIsCurrentlyFeaturedAttribute

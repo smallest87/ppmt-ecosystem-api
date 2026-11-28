@@ -1,0 +1,20 @@
+flowchart LR
+  CTRL_SiteplanController["Controller: SiteplanController"]
+  subgraph grp_m["Methods"]
+    M_index["index"]
+  end
+  subgraph grp_d["Models"]
+    MDL_Unit[("Unit")]
+  end
+  CTRL_SiteplanController -->|"exposes"| M_index
+  M_index -->|"touches"| MDL_Unit
+  M_index -->|"eager_loads"| REL_memberships
+  M_index -->|"eager_loads"| REL_is_approved
+  M_index -->|"eager_loads"| REL_is_primary_contact
+  M_index -->|"eager_loads"| REL_memberships_user
+  M_index -->|"eager_loads"| REL_memberships_user_profile
+  M_index -->|"eager_loads"| REL_memberships_ownershipVerifications_verifier
+  M_index -->|"eager_loads"| REL_umkmStores
+  M_index -->|"eager_loads"| REL_status
+  M_index -->|"eager_loads"| REL_open
+  M_index -->|"eager_loads"| REL_open_po

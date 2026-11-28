@@ -1,0 +1,8 @@
+flowchart LR
+  MDL_VerificationVoucher["Model: VerificationVoucher"]
+  subgraph grp_r["Relations"]
+    MDL_User[("User")]
+    MDL_Unit[("Unit")]
+  end
+  MDL_VerificationVoucher -->|"belongsTo"| MDL_User
+  MDL_VerificationVoucher -->|"belongsTo"| MDL_Unit

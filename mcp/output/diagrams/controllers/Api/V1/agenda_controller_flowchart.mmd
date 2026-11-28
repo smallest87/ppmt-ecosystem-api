@@ -1,0 +1,21 @@
+flowchart LR
+  CTRL_AgendaController["Controller: AgendaController"]
+  subgraph grp_m["Methods"]
+    M_index["index"]
+    M_store["store"]
+    M_update["update"]
+    M_destroy["destroy"]
+  end
+  subgraph grp_d["Models"]
+    MDL_EnvironmentAgenda[("EnvironmentAgenda")]
+  end
+  CTRL_AgendaController -->|"exposes"| M_index
+  M_index -->|"touches"| MDL_EnvironmentAgenda
+  M_index -->|"eager_loads"| REL_author
+  M_index -->|"eager_loads"| REL_author_profile
+  M_index -->|"eager_loads"| REL_invitedUsers
+  M_index -->|"eager_loads"| REL_invitedUsers_profile
+  CTRL_AgendaController -->|"exposes"| M_store
+  M_store -->|"touches"| MDL_EnvironmentAgenda
+  CTRL_AgendaController -->|"exposes"| M_update
+  CTRL_AgendaController -->|"exposes"| M_destroy

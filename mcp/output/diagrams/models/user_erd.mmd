@@ -1,0 +1,19 @@
+erDiagram
+  User {
+    string name
+    string email
+    string password
+    string email_verified_at
+  }
+  ResidentProfile {
+    string id
+  }
+  User }o--o{ ResidentProfile : "profile"
+  UnitMembership {
+    string id
+  }
+  User }o--o{ UnitMembership : "unitMemberships"
+  UserGovernanceRole {
+    string id
+  }
+  User }o--o{ UserGovernanceRole : "governanceRoles"

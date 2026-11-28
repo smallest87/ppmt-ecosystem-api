@@ -1,0 +1,13 @@
+erDiagram
+  Announcement {
+    string title
+    string category
+    string body
+    string is_pinned
+    string is_published
+    string created_by_user_id
+  }
+  User {
+    string id
+  }
+  Announcement }o--o{ User : "author"

@@ -1,0 +1,10 @@
+flowchart LR
+  MDL_DuesPayment["Model: DuesPayment"]
+  subgraph grp_r["Relations"]
+    MDL_Unit[("Unit")]
+    MDL_CashLedgerEntry[("CashLedgerEntry")]
+    MDL_User[("User")]
+  end
+  MDL_DuesPayment -->|"belongsTo"| MDL_Unit
+  MDL_DuesPayment -->|"belongsTo"| MDL_CashLedgerEntry
+  MDL_DuesPayment -->|"belongsTo"| MDL_User

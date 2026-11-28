@@ -1,0 +1,21 @@
+flowchart LR
+  CTRL_NewsController["Controller: NewsController"]
+  subgraph grp_m["Methods"]
+    M_index["index"]
+    M_show["show"]
+    M_adminIndex["adminIndex"]
+    M_store["store"]
+    M_update["update"]
+    M_destroy["destroy"]
+  end
+  subgraph grp_d["Models"]
+    MDL_NewsArticle[("NewsArticle")]
+  end
+  CTRL_NewsController -->|"exposes"| M_index
+  CTRL_NewsController -->|"exposes"| M_show
+  CTRL_NewsController -->|"exposes"| M_adminIndex
+  CTRL_NewsController -->|"exposes"| M_store
+  M_store -->|"touches"| MDL_NewsArticle
+  CTRL_NewsController -->|"exposes"| M_update
+  M_update -->|"touches"| MDL_NewsArticle
+  CTRL_NewsController -->|"exposes"| M_destroy

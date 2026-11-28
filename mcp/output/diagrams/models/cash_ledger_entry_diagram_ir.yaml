@@ -1,0 +1,44 @@
+kind: model
+source: CashLedgerEntry.php
+model: CashLedgerEntry
+namespace: App\Models
+table: null
+fillable:
+- entry_date
+- type
+- category
+- amount
+- payment_method
+- description
+- unit_id
+- recorded_by_user_id
+casts:
+  entry_date: date
+  amount: integer
+nodes:
+- id: MDL_CashLedgerEntry
+  type: model
+  label: CashLedgerEntry
+  table: cash_ledger_entrys
+- id: MDL_Unit
+  type: related_model
+  label: Unit
+- id: MDL_User
+  type: related_model
+  label: User
+edges:
+- from: MDL_CashLedgerEntry
+  to: MDL_Unit
+  label: belongsTo
+  relation_name: unit
+- from: MDL_CashLedgerEntry
+  to: MDL_User
+  label: belongsTo
+  relation_name: recorder
+relations:
+- name: unit
+  type: belongsTo
+  target: Unit
+- name: recorder
+  type: belongsTo
+  target: User

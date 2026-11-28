@@ -1,0 +1,44 @@
+flowchart LR
+  CTRL_TreasuryController["Controller: TreasuryController"]
+  subgraph grp_m["Methods"]
+    M_publicReport["publicReport"]
+    M_overview["overview"]
+    M_setDuesStatus["setDuesStatus"]
+    M_storeLedger["storeLedger"]
+    M_destroyLedger["destroyLedger"]
+  end
+  subgraph grp_g["Guards"]
+    GRD_canViewTreasury{{"canViewTreasury?"}}
+    GRD_canManageTreasury{{"canManageTreasury?"}}
+  end
+  subgraph grp_d["Models"]
+    MDL_CashLedgerEntry[("CashLedgerEntry")]
+    MDL_Unit[("Unit")]
+    MDL_DuesPayment[("DuesPayment")]
+  end
+  CTRL_TreasuryController -->|"exposes"| M_publicReport
+  M_publicReport -->|"touches"| MDL_CashLedgerEntry
+  M_publicReport -->|"touches"| MDL_Unit
+  M_publicReport -->|"touches"| MDL_DuesPayment
+  CTRL_TreasuryController -->|"exposes"| M_overview
+  M_overview -->|"checks"| GRD_canViewTreasury
+  M_overview -->|"touches"| MDL_CashLedgerEntry
+  M_overview -->|"touches"| MDL_Unit
+  M_overview -->|"touches"| MDL_DuesPayment
+  M_overview -->|"eager_loads"| REL_memberships
+  M_overview -->|"eager_loads"| REL_is_approved
+  M_overview -->|"eager_loads"| REL_is_primary_contact
+  M_overview -->|"eager_loads"| REL_memberships_user
+  M_overview -->|"eager_loads"| REL_memberships_user_profile
+  M_overview -->|"eager_loads"| REL_unit
+  M_overview -->|"eager_loads"| REL_recorder
+  CTRL_TreasuryController -->|"exposes"| M_setDuesStatus
+  M_setDuesStatus -->|"checks"| GRD_canManageTreasury
+  M_setDuesStatus -->|"touches"| MDL_Unit
+  M_setDuesStatus -->|"touches"| MDL_DuesPayment
+  M_setDuesStatus -->|"touches"| MDL_CashLedgerEntry
+  CTRL_TreasuryController -->|"exposes"| M_storeLedger
+  M_storeLedger -->|"checks"| GRD_canManageTreasury
+  M_storeLedger -->|"touches"| MDL_CashLedgerEntry
+  CTRL_TreasuryController -->|"exposes"| M_destroyLedger
+  M_destroyLedger -->|"checks"| GRD_canManageTreasury

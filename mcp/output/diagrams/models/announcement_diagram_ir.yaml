@@ -1,0 +1,32 @@
+kind: model
+source: Announcement.php
+model: Announcement
+namespace: App\Models
+table: null
+fillable:
+- title
+- category
+- body
+- is_pinned
+- is_published
+- created_by_user_id
+casts:
+  is_pinned: boolean
+  is_published: boolean
+nodes:
+- id: MDL_Announcement
+  type: model
+  label: Announcement
+  table: announcements
+- id: MDL_User
+  type: related_model
+  label: User
+edges:
+- from: MDL_Announcement
+  to: MDL_User
+  label: belongsTo
+  relation_name: author
+relations:
+- name: author
+  type: belongsTo
+  target: User

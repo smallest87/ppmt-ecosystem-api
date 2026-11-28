@@ -1,0 +1,18 @@
+src: Unit.php
+namespace: App\Models
+class: Unit
+extends: Model
+fillable:
+- code
+- block
+- number
+- sort_order
+- unit_type
+- carport_side
+- zone
+- occupancy_status
+- map_coordinates
+casts: {map_coordinates: array}
+relations:
+- {name: memberships, type: hasMany, target: UnitMembership}
+- {name: umkmStores, type: hasMany, target: UmkmStore}

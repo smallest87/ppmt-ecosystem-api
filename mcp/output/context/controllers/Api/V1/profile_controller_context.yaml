@@ -1,0 +1,57 @@
+src: ProfileController.php
+namespace: App\Http\Controllers\Api\V1
+class: ProfileController
+models_touched:
+- UnitMembership
+- User
+methods:
+- name: updateProgressiveProfile
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - name
+  - display_name
+  - phone
+  - username
+  - current_password
+  - new_password
+  - nik
+  - kk
+  - vehicles
+  - privacy_settings
+  - errors
+  - data
+  status:
+  - 403
+  - 422
+- name: updateMembershipRole
+  params: Request $request, UnitMembership $membership
+  ret: JsonResponse
+  guards:
+  - isGlobalGovernor
+  - unitMemberships
+  input_fields:
+  - is_owner
+  - owner_role
+  - is_occupant
+  - resident_role
+  - nib_shm
+  - clear_nib_shm
+  - valid_until
+  models:
+  - UnitMembership
+  fx:
+  - db_transaction
+  status:
+  - 403
+  - 422
+- name: directory
+  params: Request $request
+  ret: AnonymousResourceCollection
+  models:
+  - User
+  with:
+  - profile
+  - unitMemberships
+  - is_approved
+  - unit

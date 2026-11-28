@@ -1,0 +1,11 @@
+flowchart LR
+  POL_VerificationPolicy["Policy: VerificationPolicy"]
+  subgraph grp_a["Abilities"]
+    ABL_vouchUser["vouchUser"]
+  end
+  subgraph grp_m["Models"]
+    MDL_Unit[("Unit")]
+  end
+  POL_VerificationPolicy -->|"defines"| ABL_vouchUser
+  USR_User -->|"requests"| ABL_vouchUser
+  ABL_vouchUser -->|"governs"| MDL_Unit

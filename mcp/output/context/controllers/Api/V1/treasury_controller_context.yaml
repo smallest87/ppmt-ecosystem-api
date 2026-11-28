@@ -1,0 +1,85 @@
+src: TreasuryController.php
+namespace: App\Http\Controllers\Api\V1
+class: TreasuryController
+models_touched:
+- CashLedgerEntry
+- Unit
+- DuesPayment
+methods:
+- name: publicReport
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - data
+  - summary
+  models:
+  - CashLedgerEntry
+  - Unit
+  - DuesPayment
+- name: overview
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canViewTreasury
+  input_fields:
+  - data
+  - summary
+  models:
+  - CashLedgerEntry
+  - Unit
+  - DuesPayment
+  with:
+  - memberships
+  - is_approved
+  - is_primary_contact
+  - memberships.user
+  - memberships.user.profile
+  - unit
+  - recorder
+  status:
+  - 403
+- name: setDuesStatus
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canManageTreasury
+  input_fields:
+  - unit_id
+  - period_month
+  - action
+  - payment_method
+  - notes
+  models:
+  - Unit
+  - DuesPayment
+  - CashLedgerEntry
+  fx:
+  - db_transaction
+  - update_or_create
+  status:
+  - 403
+- name: storeLedger
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canManageTreasury
+  input_fields:
+  - entry_date
+  - type
+  - category
+  - amount
+  - payment_method
+  - description
+  models:
+  - CashLedgerEntry
+  status:
+  - 201
+  - 403
+- name: destroyLedger
+  params: Request $request, CashLedgerEntry $entry
+  ret: JsonResponse
+  guards:
+  - canManageTreasury
+  status:
+  - 403
+  - 422

@@ -1,0 +1,22 @@
+erDiagram
+  WhatsappGroupContact {
+    string phone
+    string wa_display_name
+    string groups
+    string auto_labels
+    string manual_labels
+    string source_note
+    string detected_unit_code
+    string matched_user_id
+    string matched_unit_id
+    string reconciliation_status
+    string admin_notes
+  }
+  User {
+    string id
+  }
+  WhatsappGroupContact }o--o{ User : "matchedUser"
+  Unit {
+    string id
+  }
+  WhatsappGroupContact }o--o{ Unit : "matchedUnit"

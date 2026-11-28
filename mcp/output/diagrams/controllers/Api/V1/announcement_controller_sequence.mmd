@@ -1,0 +1,18 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as AnnouncementController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: index()
+  Target->>Dep: Query/Mutate [Announcement]
+  Target-->>Caller: Response
+  Caller->>Target: store()
+  Target->>Dep: Check [canManageAnnouncements]
+  Target->>Dep: Query/Mutate [Announcement]
+  Target-->>Caller: Response
+  Caller->>Target: update()
+  Target->>Dep: Check [canManageAnnouncements]
+  Target-->>Caller: Response
+  Caller->>Target: destroy()
+  Target->>Dep: Check [canManageAnnouncements]
+  Target-->>Caller: Response

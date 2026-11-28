@@ -1,0 +1,106 @@
+flowchart LR
+  CTRL_GovernanceController["Controller: GovernanceController"]
+  subgraph grp_m["Methods"]
+    M_pendingOwnershipVerifications["pendingOwnershipVerifications"]
+    M_occupancyRegistry["occupancyRegistry"]
+    M_index["index"]
+    M_assign["assign"]
+    M_revoke["revoke"]
+    M_assistedRegister["assistedRegister"]
+    M_accessMatrix["accessMatrix"]
+    M_storeRoleDefinition["storeRoleDefinition"]
+    M_updateRoleDefinition["updateRoleDefinition"]
+    M_destroyRoleDefinition["destroyRoleDefinition"]
+  end
+  subgraph grp_g["Guards"]
+    GRD_hasAdminAccess{{"hasAdminAccess?"}}
+    GRD_canViewPlainNibShm{{"canViewPlainNibShm?"}}
+    GRD_canVouchUnit{{"canVouchUnit?"}}
+    GRD_canViewOccupancyRegistry{{"canViewOccupancyRegistry?"}}
+    GRD_accessibleUnitsQuery{{"accessibleUnitsQuery?"}}
+    GRD_hasCentralOccupancyAccess{{"hasCentralOccupancyAccess?"}}
+    GRD_isGlobalGovernor{{"isGlobalGovernor?"}}
+    GRD_canRevokeGovernanceRole{{"canRevokeGovernanceRole?"}}
+    GRD_currentAccessToken{{"currentAccessToken?"}}
+    GRD_canAssignGovernanceRole{{"canAssignGovernanceRole?"}}
+    GRD_blocks_impersonation{{"blocks_impersonation?"}}
+    GRD_resolveVerifierRoleForUnit{{"resolveVerifierRoleForUnit?"}}
+    GRD_isSystemAdmin{{"isSystemAdmin?"}}
+    GRD_isPureSystemAdmin{{"isPureSystemAdmin?"}}
+  end
+  subgraph grp_d["Models"]
+    MDL_UnitMembership[("UnitMembership")]
+    MDL_Announcement[("Announcement")]
+    MDL_MeetingMinute[("MeetingMinute")]
+    MDL_UserGovernanceRole[("UserGovernanceRole")]
+    MDL_Unit[("Unit")]
+    MDL_User[("User")]
+    MDL_OwnershipVerification[("OwnershipVerification")]
+    MDL_VerificationVoucher[("VerificationVoucher")]
+    MDL_GovernanceRoleDefinition[("GovernanceRoleDefinition")]
+  end
+  CTRL_GovernanceController -->|"exposes"| M_pendingOwnershipVerifications
+  M_pendingOwnershipVerifications -->|"checks"| GRD_hasAdminAccess
+  M_pendingOwnershipVerifications -->|"checks"| GRD_canViewPlainNibShm
+  M_pendingOwnershipVerifications -->|"checks"| GRD_canVouchUnit
+  M_pendingOwnershipVerifications -->|"touches"| MDL_UnitMembership
+  M_pendingOwnershipVerifications -->|"eager_loads"| REL_unit
+  M_pendingOwnershipVerifications -->|"eager_loads"| REL_user
+  M_pendingOwnershipVerifications -->|"eager_loads"| REL_user_profile
+  M_pendingOwnershipVerifications -->|"eager_loads"| REL_ownershipVerifications_verifier
+  CTRL_GovernanceController -->|"exposes"| M_occupancyRegistry
+  M_occupancyRegistry -->|"checks"| GRD_canViewOccupancyRegistry
+  M_occupancyRegistry -->|"checks"| GRD_accessibleUnitsQuery
+  M_occupancyRegistry -->|"checks"| GRD_canViewPlainNibShm
+  M_occupancyRegistry -->|"checks"| GRD_canVouchUnit
+  M_occupancyRegistry -->|"checks"| GRD_hasCentralOccupancyAccess
+  M_occupancyRegistry -->|"touches"| MDL_Announcement
+  M_occupancyRegistry -->|"touches"| MDL_MeetingMinute
+  M_occupancyRegistry -->|"eager_loads"| REL_memberships
+  M_occupancyRegistry -->|"eager_loads"| REL_is_approved
+  M_occupancyRegistry -->|"eager_loads"| REL_is_primary_contact
+  M_occupancyRegistry -->|"eager_loads"| REL_memberships_user
+  M_occupancyRegistry -->|"eager_loads"| REL_memberships_user_profile
+  M_occupancyRegistry -->|"eager_loads"| REL_memberships_ownershipVerifications_verifier
+  CTRL_GovernanceController -->|"exposes"| M_index
+  M_index -->|"checks"| GRD_isGlobalGovernor
+  M_index -->|"checks"| GRD_canRevokeGovernanceRole
+  M_index -->|"touches"| MDL_UserGovernanceRole
+  M_index -->|"eager_loads"| REL_user
+  M_index -->|"eager_loads"| REL_user_unitMemberships_unit
+  M_index -->|"eager_loads"| REL_assignedBy
+  CTRL_GovernanceController -->|"exposes"| M_assign
+  M_assign -->|"checks"| GRD_currentAccessToken
+  M_assign -->|"checks"| GRD_isGlobalGovernor
+  M_assign -->|"checks"| GRD_canAssignGovernanceRole
+  M_assign -->|"checks"| GRD_blocks_impersonation
+  M_assign -->|"touches"| MDL_UserGovernanceRole
+  CTRL_GovernanceController -->|"exposes"| M_revoke
+  M_revoke -->|"checks"| GRD_currentAccessToken
+  M_revoke -->|"checks"| GRD_isGlobalGovernor
+  M_revoke -->|"checks"| GRD_canRevokeGovernanceRole
+  M_revoke -->|"checks"| GRD_blocks_impersonation
+  M_revoke -->|"touches"| MDL_UserGovernanceRole
+  CTRL_GovernanceController -->|"exposes"| M_assistedRegister
+  M_assistedRegister -->|"checks"| GRD_isGlobalGovernor
+  M_assistedRegister -->|"checks"| GRD_resolveVerifierRoleForUnit
+  M_assistedRegister -->|"touches"| MDL_Unit
+  M_assistedRegister -->|"touches"| MDL_User
+  M_assistedRegister -->|"touches"| MDL_OwnershipVerification
+  M_assistedRegister -->|"touches"| MDL_VerificationVoucher
+  CTRL_GovernanceController -->|"exposes"| M_accessMatrix
+  M_accessMatrix -->|"checks"| GRD_isSystemAdmin
+  M_accessMatrix -->|"checks"| GRD_canRevokeGovernanceRole
+  M_accessMatrix -->|"touches"| MDL_UserGovernanceRole
+  M_accessMatrix -->|"eager_loads"| REL_user
+  M_accessMatrix -->|"eager_loads"| REL_user_profile
+  M_accessMatrix -->|"eager_loads"| REL_user_unitMemberships_unit
+  M_accessMatrix -->|"eager_loads"| REL_assignedBy
+  CTRL_GovernanceController -->|"exposes"| M_storeRoleDefinition
+  M_storeRoleDefinition -->|"checks"| GRD_isPureSystemAdmin
+  M_storeRoleDefinition -->|"touches"| MDL_GovernanceRoleDefinition
+  CTRL_GovernanceController -->|"exposes"| M_updateRoleDefinition
+  M_updateRoleDefinition -->|"checks"| GRD_isPureSystemAdmin
+  CTRL_GovernanceController -->|"exposes"| M_destroyRoleDefinition
+  M_destroyRoleDefinition -->|"checks"| GRD_isPureSystemAdmin
+  M_destroyRoleDefinition -->|"touches"| MDL_UserGovernanceRole

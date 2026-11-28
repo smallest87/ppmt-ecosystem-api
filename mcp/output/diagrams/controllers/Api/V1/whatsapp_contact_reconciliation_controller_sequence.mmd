@@ -1,0 +1,14 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as WhatsappContactReconciliationController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: index()
+  Target-->>Caller: Response
+  Caller->>Target: importCsv()
+  Target->>Dep: Query/Mutate [WhatsappGroupContact]
+  Target-->>Caller: Response
+  Caller->>Target: reconcileAll()
+  Target-->>Caller: Response
+  Caller->>Target: update()
+  Target-->>Caller: Response

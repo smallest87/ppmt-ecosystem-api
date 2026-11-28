@@ -1,0 +1,8 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as EnsureActiveWargaPpmt
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: handle()
+  Target->>Dep: Check [unitMemberships]
+  Target-->>Caller: Response

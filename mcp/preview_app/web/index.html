@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mermaid Preview — Sandbox</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/12.4.0/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --surface: #0b1220;
+      --border: #283548;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 375px 1fr;
+      height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar-head {
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    select, input[type="search"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    select:focus, input[type="search"]:focus {
+      border-color: var(--accent);
+    }
+
+    .sidebar-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .folder-tree {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 18px;
+    }
+
+    .folder-group {
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .folder-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .folder-toggle:hover {
+      background: #26354d;
+    }
+
+    .folder-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .folder-path {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .folder-count {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 1px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .folder-files {
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .folder-files.collapsed {
+      display: none;
+    }
+
+    .artifact-card {
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      background: #0d1526;
+      padding: 6px 8px;
+    }
+
+    .artifact-card.active-artifact {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .artifact-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .artifact-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .artifact-meta {
+      font-size: 10.5px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .kind-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .kind-btn {
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: lowercase;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .kind-btn:hover {
+      color: var(--text);
+      border-color: #475569;
+    }
+
+    .kind-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 52px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .active-path {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .zoom-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .zoom-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .zoom-btn:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .zoom-readout {
+      min-width: 58px;
+      text-align: center;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: relative;
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.14) 1px, transparent 0);
+      background-size: 20px 20px;
+      background-color: #090f1a;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .stage.panning {
+      cursor: grabbing;
+    }
+
+    .stage-hint {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      z-index: 3;
+      pointer-events: none;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .pan-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .mermaid-box {
+      background: #ffffff;
+      color: #0f172a;
+      padding: 20px 24px;
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: inline-block;
+    }
+
+    .mermaid-box svg {
+      display: block;
+      max-width: none !important;
+      shape-rendering: geometricPrecision;
+      text-rendering: geometricPrecision;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 13.5px;
+      padding: 24px;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      max-height: 220px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    summary {
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      list-style: none;
+    }
+
+    summary:hover {
+      color: var(--text);
+    }
+
+    pre {
+      margin: 0;
+      padding: 0 12px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <div class="brand">
+          <h1>Mermaid Preview</h1>
+          <span class="badge" id="totalBadge">0 file</span>
+        </div>
+        <div class="controls-row">
+          <select id="domainFilter"></select>
+          <input id="searchInput" type="search" placeholder="Cari folder, artefak, atau tipe diagram..." />
+        </div>
+        <div class="sidebar-actions">
+          <span id="groupSummary">0 folder</span>
+          <div>
+            <button class="link-btn" id="expandAllBtn" type="button">Buka semua</button>
+            <button class="link-btn" id="collapseAllBtn" type="button">Tutup semua</button>
+          </div>
+        </div>
+      </div>
+      <div class="folder-tree" id="folderTree"></div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="active-path" id="activeTitle">Pilih berkas diagram di panel kiri</div>
+        <div class="zoom-toolbar">
+          <button class="zoom-btn" id="zoomOutBtn" type="button" title="Zoom Out">-</button>
+          <span class="zoom-readout" id="zoomReadout">100%</span>
+          <button class="zoom-btn" id="zoomInBtn" type="button" title="Zoom In">+</button>
+          <button class="zoom-btn" id="zoomFitBtn" type="button" title="Sesuaikan dengan Kanvas">Fit</button>
+          <button class="zoom-btn" id="zoomResetBtn" type="button" title="Reset 100% & Posisi">Reset</button>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div class="stage" id="stage">
+          <div class="pan-layer" id="panLayer">
+            <div class="empty-state" id="emptyState">Klik salah satu tipe diagram (<code>erd</code>, <code>flowchart</code>, <code>sequence</code>, <code>mindmap</code>, dsb.) pada file di panel kiri.</div>
+            <div class="mermaid-box" id="mermaidBox" style="display:none;"></div>
+          </div>
+          <div class="stage-hint">Vektor SVG • Scroll mouse untuk zoom ke titik kursor • Drag untuk geser kanvas</div>
+        </div>
+
+        <details id="sourceDetails">
+          <summary>Sumber .mmd</summary>
+          <pre id="rawSource"></pre>
+        </details>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.mermaid) {
+        window.mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: "loose",
+          flowchart: { useMaxWidth: false, htmlLabels: false },
+          sequence: { useMaxWidth: false },
+        });
+      }
+
+      const domainSel = document.getElementById("domainFilter");
+      const searchInp = document.getElementById("searchInput");
+      const treeEl = document.getElementById("folderTree");
+      const totalBadge = document.getElementById("totalBadge");
+      const groupSummary = document.getElementById("groupSummary");
+      const expandAllBtn = document.getElementById("expandAllBtn");
+      const collapseAllBtn = document.getElementById("collapseAllBtn");
+
+      const titleEl = document.getElementById("activeTitle");
+      const rawEl = document.getElementById("rawSource");
+      const stageEl = document.getElementById("stage");
+      const panLayerEl = document.getElementById("panLayer");
+      const emptyStateEl = document.getElementById("emptyState");
+      const mermaidBoxEl = document.getElementById("mermaidBox");
+
+      const zoomOutBtn = document.getElementById("zoomOutBtn");
+      const zoomInBtn = document.getElementById("zoomInBtn");
+      const zoomFitBtn = document.getElementById("zoomFitBtn");
+      const zoomResetBtn = document.getElementById("zoomResetBtn");
+      const zoomReadoutEl = document.getElementById("zoomReadout");
+
+      let activePath = null;
+      let preferredKind = null;
+      let renderSeq = 0;
+      const collapsedFolders = new Set();
+
+      let baseWidth = 0;
+      let baseHeight = 0;
+      let scale = 1;
+      let panX = 24;
+      let panY = 24;
+      const MIN_SCALE = 0.15;
+      const MAX_SCALE = 15;
+
+      const KIND_ORDER = ["erd", "flowchart", "sequence", "mindmap"];
+
+      function applyVectorScaleAndPan() {
+        panLayerEl.style.transform = `translate(${panX}px, ${panY}px)`;
+        zoomReadoutEl.textContent = `${Math.round(scale * 100)}%`;
+
+        const svg = mermaidBoxEl.querySelector("svg");
+        if (svg && baseWidth > 0 && baseHeight > 0) {
+          const w = baseWidth * scale;
+          const h = baseHeight * scale;
+          svg.setAttribute("width", String(w));
+          svg.setAttribute("height", String(h));
+          svg.style.width = `${w}px`;
+          svg.style.height = `${h}px`;
+        }
+      }
+
+      function resetTransform() {
+        scale = 1;
+        panX = 24;
+        panY = 24;
+        applyVectorScaleAndPan();
+      }
+
+      function fitToStage() {
+        if (!baseWidth || !baseHeight) {
+          resetTransform();
+          return;
+        }
+        const stageRect = stageEl.getBoundingClientRect();
+        const availW = Math.max(120, stageRect.width - 88);
+        const availH = Math.max(120, stageRect.height - 88);
+        scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.min(availW / baseWidth, availH / baseHeight, 2)));
+        panX = Math.max(16, (stageRect.width - (baseWidth * scale + 48)) / 2);
+        panY = Math.max(16, (stageRect.height - (baseHeight * scale + 48)) / 2);
+        applyVectorScaleAndPan();
+      }
+
+      function zoomAtPoint(nextScale, clientX, clientY) {
+        const clamped = Math.min(MAX_SCALE, Math.max(MIN_SCALE, nextScale));
+        if (clamped === scale) return;
+
+        const rect = stageEl.getBoundingClientRect();
+        const pivotX = clientX - rect.left;
+        const pivotY = clientY - rect.top;
+
+        const worldX = (pivotX - panX) / scale;
+        const worldY = (pivotY - panY) / scale;
+
+        scale = clamped;
+        panX = pivotX - worldX * scale;
+        panY = pivotY - worldY * scale;
+        applyVectorScaleAndPan();
+      }
+
+      stageEl.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+          zoomAtPoint(scale * factor, e.clientX, e.clientY);
+        },
+        { passive: false }
+      );
+
+      zoomInBtn.addEventListener("click", () => {
+        const rect = stageEl.getBoundingClientRect();
+        zoomAtPoint(scale * 1.25, rect.left + rect.width / 2, rect.top + rect.height / 2);
+      });
+
+      zoomOutBtn.addEventListener("click", () => {
+        const rect = stageEl.getBoundingClientRect();
+        zoomAtPoint(scale / 1.25, rect.left + rect.width / 2, rect.top + rect.height / 2);
+      });
+
+      zoomFitBtn.addEventListener("click", fitToStage);
+      zoomResetBtn.addEventListener("click", resetTransform);
+
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let originPanX = 0;
+      let originPanY = 0;
+
+      stageEl.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        isDragging = true;
+        stageEl.classList.add("panning");
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        originPanX = panX;
+        originPanY = panY;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        panX = originPanX + (e.clientX - dragStartX);
+        panY = originPanY + (e.clientY - dragStartY);
+        applyVectorScaleAndPan();
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!isDragging) return;
+        isDragging = false;
+        stageEl.classList.remove("panning");
+      });
+
+      function parseDiagramFile(item) {
+        const rawPath = String(item.path || "");
+        const parts = rawPath.split("/");
+        const folder = parts.length > 1 ? parts.slice(0, -1).join("/") : "(root)";
+        const fileName = String(item.name || parts[parts.length - 1] || rawPath);
+        const stem = fileName.replace(/\.mmd$/i, "");
+
+        const knownMatch = stem.match(new RegExp(`^(.+?)_(${KIND_ORDER.join("|")})$`, "i"));
+        if (knownMatch) {
+          return {
+            folder,
+            artifact: knownMatch[1],
+            kind: knownMatch[2].toLowerCase(),
+            item,
+          };
+        }
+
+        const genericMatch = stem.match(/^(.+?)_([a-z0-9]+)$/i);
+        if (genericMatch) {
+          return {
+            folder,
+            artifact: genericMatch[1],
+            kind: genericMatch[2].toLowerCase(),
+            item,
+          };
+        }
+
+        return {
+          folder,
+          artifact: stem,
+          kind: "diagram",
+          item,
+        };
+      }
+
+      function sortKinds(a, b) {
+        const ia = KIND_ORDER.indexOf(a);
+        const ib = KIND_ORDER.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b);
+      }
+
+      function groupByFolderAndArtifact(items) {
+        const folderMap = new Map();
+
+        for (const item of items) {
+          const parsed = parseDiagramFile(item);
+          if (!folderMap.has(parsed.folder)) {
+            folderMap.set(parsed.folder, new Map());
+          }
+          const artMap = folderMap.get(parsed.folder);
+          if (!artMap.has(parsed.artifact)) {
+            artMap.set(parsed.artifact, new Map());
+          }
+          artMap.get(parsed.artifact).set(parsed.kind, parsed.item);
+        }
+
+        return Array.from(folderMap.entries())
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([folder, artMap]) => {
+            const artifacts = Array.from(artMap.entries())
+              .sort((a, b) => a[0].localeCompare(b[0]))
+              .map(([artifact, kindMap]) => {
+                const kinds = Array.from(kindMap.entries()).sort((a, b) => sortKinds(a[0], b[0]));
+                return { artifact, kinds };
+              });
+            return [folder, artifacts];
+          });
+      }
+
+      function renderFolderTree(items) {
+        const groups = groupByFolderAndArtifact(items);
+        let artifactTotal = 0;
+        for (const [, artifacts] of groups) {
+          artifactTotal += artifacts.length;
+        }
+
+        totalBadge.textContent = `${artifactTotal} file (${items.length} diagram)`;
+        groupSummary.textContent = `${groups.length} folder`;
+        treeEl.innerHTML = "";
+
+        if (!groups.length) {
+          treeEl.innerHTML = `<div class="empty-state">Tidak ada berkas diagram yang cocok.</div>`;
+          return;
+        }
+
+        for (const [folder, artifacts] of groups) {
+          const groupDiv = document.createElement("div");
+          groupDiv.className = "folder-group";
+          const isCollapsed = collapsedFolders.has(folder);
+
+          const toggleBtn = document.createElement("button");
+          toggleBtn.type = "button";
+          toggleBtn.className = "folder-toggle";
+          toggleBtn.innerHTML = `
+            <span class="folder-left">
+              <span>${isCollapsed ? "▸" : "▾"}</span>
+              <span class="folder-path" title="${folder}">${folder}</span>
+            </span>
+            <span class="folder-count">${artifacts.length} file</span>
+          `;
+
+          const filesDiv = document.createElement("div");
+          filesDiv.className = `folder-files${isCollapsed ? " collapsed" : ""}`;
+
+          toggleBtn.addEventListener("click", () => {
+            if (collapsedFolders.has(folder)) {
+              collapsedFolders.delete(folder);
+            } else {
+              collapsedFolders.add(folder);
+            }
+            renderFolderTree(items);
+          });
+
+          for (const art of artifacts) {
+            const hasActiveChild = art.kinds.some(([, f]) => f.path === activePath);
+            const cardDiv = document.createElement("div");
+            cardDiv.className = `artifact-card${hasActiveChild ? " active-artifact" : ""}`;
+
+            const headDiv = document.createElement("div");
+            headDiv.className = "artifact-header";
+            headDiv.innerHTML = `
+              <span class="artifact-title" title="${folder}/${art.artifact}">${art.artifact}</span>
+              <span class="artifact-meta">${art.kinds.length} jenis</span>
+            `;
+
+            const pillsDiv = document.createElement("div");
+            pillsDiv.className = "kind-pills";
+
+            for (const [kind, f] of art.kinds) {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = `kind-btn${f.path === activePath ? " active" : ""}`;
+              btn.textContent = kind;
+              btn.title = f.path;
+              btn.addEventListener("click", () => {
+                preferredKind = kind;
+                selectDiagram(f.path, kind);
+              });
+              pillsDiv.appendChild(btn);
+            }
+
+            cardDiv.appendChild(headDiv);
+            cardDiv.appendChild(pillsDiv);
+            filesDiv.appendChild(cardDiv);
+          }
+
+          groupDiv.appendChild(toggleBtn);
+          groupDiv.appendChild(filesDiv);
+          treeEl.appendChild(groupDiv);
+        }
+      }
+
+      let currentItems = [];
+
+      async function loadList() {
+        const params = new URLSearchParams();
+        if (domainSel.value && domainSel.value !== "all") params.set("domain", domainSel.value);
+        if (searchInp.value.trim()) params.set("q", searchInp.value.trim());
+
+        const res = await fetch(`/api/diagrams?${params.toString()}`);
+        const data = await res.json();
+
+        const currentDomain = domainSel.value || "all";
+        domainSel.innerHTML =
+          `<option value="all">Semua Domain</option>` +
+          (data.domains || []).map((d) => `<option value="${d}">${d}</option>`).join("");
+        domainSel.value = currentDomain;
+
+        currentItems = data.items || [];
+        renderFolderTree(currentItems);
+      }
+
+      async function selectDiagram(relPath, kind = null) {
+        activePath = relPath;
+        if (kind) preferredKind = kind;
+        titleEl.textContent = kind ? `${relPath}  [${kind}]` : relPath;
+        renderFolderTree(currentItems);
+
+        const res = await fetch(`/api/diagram?path=${encodeURIComponent(relPath)}`);
+        const data = await res.json();
+        const code = data.content || "";
+
+        rawEl.textContent = code;
+        emptyStateEl.style.display = "none";
+        mermaidBoxEl.style.display = "inline-block";
+
+        const seqId = `mermaid_svg_${++renderSeq}`;
+        if (window.mermaid && typeof window.mermaid.render === "function") {
+          const rendered = await window.mermaid.render(seqId, code);
+          mermaidBoxEl.innerHTML = rendered.svg || "";
+
+          const svg = mermaidBoxEl.querySelector("svg");
+          if (svg) {
+            const vb = svg.viewBox && svg.viewBox.baseVal;
+            const rect = svg.getBoundingClientRect();
+            baseWidth = (vb && vb.width > 0) ? vb.width : (parseFloat(svg.getAttribute("width")) || rect.width || 600);
+            baseHeight = (vb && vb.height > 0) ? vb.height : (parseFloat(svg.getAttribute("height")) || rect.height || 400);
+            if (!svg.getAttribute("viewBox") && baseWidth > 0 && baseHeight > 0) {
+              svg.setAttribute("viewBox", `0 0 ${baseWidth} ${baseHeight}`);
+            }
+            svg.removeAttribute("style");
+          }
+        } else {
+          mermaidBoxEl.textContent = code;
+          baseWidth = 0;
+          baseHeight = 0;
+        }
+
+        resetTransform();
+      }
+
+      expandAllBtn.addEventListener("click", () => {
+        collapsedFolders.clear();
+        renderFolderTree(currentItems);
+      });
+
+      collapseAllBtn.addEventListener("click", () => {
+        for (const [folder] of groupByFolderAndArtifact(currentItems)) {
+          collapsedFolders.add(folder);
+        }
+        renderFolderTree(currentItems);
+      });
+
+      domainSel.addEventListener("change", loadList);
+      searchInp.addEventListener("input", loadList);
+
+      applyVectorScaleAndPan();
+      loadList();
+    });
+  </script>
+</body>
+</html>

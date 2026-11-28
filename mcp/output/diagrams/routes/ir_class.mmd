@@ -1,0 +1,50 @@
+classDiagram
+  class UmkmStore {
+    +catalog_items
+    +id
+    +store_name
+    +category
+    +status
+    +operating_hours
+    +is_currently_featured
+    +description
+    +query()
+  }
+  class Unit {
+    +id
+    +code
+  }
+  class Owner {
+    +id
+    +name
+  }
+  class Profile {
+    +user_id
+    +display_name
+    +privacy_settings
+  }
+  class ShareditemPayload {
+    +id
+    +storeId
+    +itemKey
+    +name
+    +category
+    +badgeType
+    +numericPrice
+    +unitNote
+    +unitCode
+    +storeName
+    +ownerName
+    +storeStatus
+    +operatingHours
+    +isFeatured
+    +isAvailable
+    +deliveryTag
+    +imageUrl
+    +description
+  }
+
+  UmkmStore --> "1" Unit : unit
+  UmkmStore --> "1" Owner : owner
+  Owner --> "0..1" Profile : profile
+  UmkmStore ..> ShareditemPayload : maps to

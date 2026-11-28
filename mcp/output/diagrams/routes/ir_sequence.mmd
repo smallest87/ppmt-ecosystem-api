@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  actor Client as Browser / User
+  participant Router as Laravel Router
+  participant DB as Eloquent / Domain
+  participant View as Blade View
+  Client->>Router: REDIRECT /admin
+  Router-->>Client: Redirect -> /pengurus
+  Client->>Router: GET /komunitas/pasar-tetangga/p/{store}/{itemId}
+  Router->>Router: Validate where(store, itemId)
+  Router->>DB: Query UmkmStore with [unit, owner, owner.profile]
+  DB-->>Router: Entity & relations
+  Router->>View: Render komunitas.pasar-tetangga
+  View-->>Client: HTML Response
+  Client->>Router: GET /agenda
+  Router-->>Client: Redirect -> /komunitas/agenda
+  Client->>Router: GET /berita/{year}/{month}/{day}/{slug}
+  Router->>Router: Validate where(year, month, day, slug)
+  Router->>View: Render news.show
+  View-->>Client: HTML Response
+  Client->>Router: GET static/group routes (19 routes)
+  Router->>View: Render Blade view
+  View-->>Client: HTML Response

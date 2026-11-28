@@ -1,0 +1,56 @@
+kind: model
+source: Aspiration.php
+model: Aspiration
+namespace: App\Models
+table: null
+fillable:
+- user_id
+- unit_id
+- category
+- title
+- description
+- location_scope
+- status
+- target_signatures
+- developer_response
+- reviewed_at
+casts:
+  reviewed_at: datetime
+  target_signatures: integer
+nodes:
+- id: MDL_Aspiration
+  type: model
+  label: Aspiration
+  table: aspirations
+- id: MDL_User
+  type: related_model
+  label: User
+- id: MDL_Unit
+  type: related_model
+  label: Unit
+- id: MDL_AspirationSignature
+  type: related_model
+  label: AspirationSignature
+edges:
+- from: MDL_Aspiration
+  to: MDL_User
+  label: belongsTo
+  relation_name: author
+- from: MDL_Aspiration
+  to: MDL_Unit
+  label: belongsTo
+  relation_name: unit
+- from: MDL_Aspiration
+  to: MDL_AspirationSignature
+  label: hasMany
+  relation_name: signatures
+relations:
+- name: author
+  type: belongsTo
+  target: User
+- name: unit
+  type: belongsTo
+  target: Unit
+- name: signatures
+  type: hasMany
+  target: AspirationSignature

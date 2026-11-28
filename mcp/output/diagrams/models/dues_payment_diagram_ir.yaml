@@ -1,0 +1,56 @@
+kind: model
+source: DuesPayment.php
+model: DuesPayment
+namespace: App\Models
+table: null
+fillable:
+- unit_id
+- dues_type
+- period_month
+- amount
+- status
+- payment_method
+- paid_at
+- notes
+- cash_ledger_entry_id
+- recorded_by_user_id
+casts:
+  amount: integer
+  paid_at: date
+nodes:
+- id: MDL_DuesPayment
+  type: model
+  label: DuesPayment
+  table: dues_payments
+- id: MDL_Unit
+  type: related_model
+  label: Unit
+- id: MDL_CashLedgerEntry
+  type: related_model
+  label: CashLedgerEntry
+- id: MDL_User
+  type: related_model
+  label: User
+edges:
+- from: MDL_DuesPayment
+  to: MDL_Unit
+  label: belongsTo
+  relation_name: unit
+- from: MDL_DuesPayment
+  to: MDL_CashLedgerEntry
+  label: belongsTo
+  relation_name: ledgerEntry
+- from: MDL_DuesPayment
+  to: MDL_User
+  label: belongsTo
+  relation_name: recorder
+relations:
+- name: unit
+  type: belongsTo
+  target: Unit
+- name: ledgerEntry
+  type: belongsTo
+  target: CashLedgerEntry
+- name: recorder
+  type: belongsTo
+  target: User

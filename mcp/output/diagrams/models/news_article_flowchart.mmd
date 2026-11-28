@@ -1,0 +1,8 @@
+flowchart LR
+  MDL_NewsArticle["Model: NewsArticle"]
+  subgraph grp_r["Relations"]
+    MDL_User[("User")]
+    MDL_Unit[("Unit")]
+  end
+  MDL_NewsArticle -->|"belongsTo"| MDL_User
+  MDL_NewsArticle -->|"belongsTo"| MDL_Unit

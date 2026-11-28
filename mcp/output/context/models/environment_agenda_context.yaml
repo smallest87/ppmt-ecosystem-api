@@ -1,0 +1,24 @@
+src: EnvironmentAgenda.php
+namespace: App\Models
+class: EnvironmentAgenda
+extends: Model
+fillable:
+- title
+- category
+- event_date
+- time_label
+- location
+- notes
+- visibility
+- target_blocks
+- created_by_user_id
+casts: {event_date: date, target_blocks: array}
+relations:
+- {name: author, type: belongsTo, target: User}
+- {name: invitedUsers, type: belongsToMany, target: User}
+scopes:
+- visible_to
+accessors_mutators:
+- getCategoryLabelAttribute
+- getBadgeClassAttribute
+- getVisibilityLabelAttribute

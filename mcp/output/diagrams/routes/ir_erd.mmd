@@ -1,0 +1,49 @@
+erDiagram
+  UmkmStore {
+    json catalog_items
+    string id
+    string store_name
+    string category
+    string status
+    string operating_hours
+    boolean is_currently_featured
+    string description
+  }
+  Unit {
+    int id
+    string code
+  }
+  Owner {
+    int id
+    string name
+  }
+  Profile {
+    int user_id
+    string display_name
+    json privacy_settings
+  }
+  ShareditemPayload {
+    string id
+    int storeId
+    string itemKey
+    string name
+    string category
+    string badgeType
+    float numericPrice
+    string unitNote
+    string unitCode
+    string storeName
+    string ownerName
+    string storeStatus
+    string operatingHours
+    boolean isFeatured
+    boolean isAvailable
+    string deliveryTag
+    string imageUrl
+    string description
+  }
+
+  UmkmStore }o--|| Unit : "rel_unit"
+  UmkmStore }o--|| Owner : "rel_owner"
+  Owner ||--o| Profile : "rel_profile"
+  UmkmStore ||--o{ ShareditemPayload : "builds"

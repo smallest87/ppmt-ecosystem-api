@@ -1,0 +1,11 @@
+flowchart LR
+  MW_EnsureActiveWargaPpmt["Middleware: EnsureActiveWargaPpmt"]
+  subgraph grp_m["Methods"]
+    M_handle["handle"]
+  end
+  subgraph grp_c["Checks"]
+    CHK_unitMemberships{{"unitMemberships?"}}
+  end
+  MW_EnsureActiveWargaPpmt -->|"runs"| M_handle
+  M_handle -->|"verifies"| CHK_unitMemberships
+  M_handle -->|"forwards"| FLOW_Next

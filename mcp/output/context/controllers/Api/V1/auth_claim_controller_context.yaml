@@ -1,0 +1,42 @@
+src: AuthClaimController.php
+namespace: App\Http\Controllers\Api\V1
+class: AuthClaimController
+models_touched:
+- Unit
+- UnitInvite
+- User
+- VerificationVoucher
+methods:
+- name: registerClaim
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - name
+  - gender
+  - phone
+  - username
+  - guarantor_identifier
+  - password
+  - unit_code
+  - entity_type
+  - sub_role
+  - invite_token
+  - privacy_settings
+  - data
+  models:
+  - Unit
+  - UnitInvite
+  - User
+  - VerificationVoucher
+  fx:
+  - db_transaction
+  status:
+  - 201
+  - 422
+- name: login
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - login_id
+  - password
+  - data

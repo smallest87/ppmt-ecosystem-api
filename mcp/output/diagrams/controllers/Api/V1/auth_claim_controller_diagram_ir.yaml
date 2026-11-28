@@ -1,0 +1,79 @@
+kind: controller
+source: AuthClaimController.php
+controller: AuthClaimController
+namespace: App\Http\Controllers\Api\V1
+nodes:
+- id: CTRL_AuthClaimController
+  type: controller
+  label: AuthClaimController
+- id: M_registerClaim
+  type: method
+  label: registerClaim
+- id: MDL_Unit
+  type: model
+  label: Unit
+- id: MDL_UnitInvite
+  type: model
+  label: UnitInvite
+- id: MDL_User
+  type: model
+  label: User
+- id: MDL_VerificationVoucher
+  type: model
+  label: VerificationVoucher
+- id: M_login
+  type: method
+  label: login
+edges:
+- from: CTRL_AuthClaimController
+  to: M_registerClaim
+  label: exposes
+- from: M_registerClaim
+  to: MDL_Unit
+  label: touches
+- from: M_registerClaim
+  to: MDL_UnitInvite
+  label: touches
+- from: M_registerClaim
+  to: MDL_User
+  label: touches
+- from: M_registerClaim
+  to: MDL_VerificationVoucher
+  label: touches
+- from: CTRL_AuthClaimController
+  to: M_login
+  label: exposes
+methods:
+- name: registerClaim
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - name
+  - gender
+  - phone
+  - username
+  - guarantor_identifier
+  - password
+  - unit_code
+  - entity_type
+  - sub_role
+  - invite_token
+  - privacy_settings
+  - data
+  models:
+  - Unit
+  - UnitInvite
+  - User
+  - VerificationVoucher
+  fx:
+  - db_transaction
+  status:
+  - 201
+  - 422
+- name: login
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - login_id
+  - password
+  - data

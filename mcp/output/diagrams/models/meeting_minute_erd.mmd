@@ -1,0 +1,14 @@
+erDiagram
+  MeetingMinute {
+    string title
+    string meeting_date
+    string location
+    string category
+    string decisions
+    string visibility
+    string created_by_user_id
+  }
+  User {
+    string id
+  }
+  MeetingMinute }o--o{ User : "author"

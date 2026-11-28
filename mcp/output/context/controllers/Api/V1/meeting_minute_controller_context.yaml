@@ -1,0 +1,52 @@
+src: MeetingMinuteController.php
+namespace: App\Http\Controllers\Api\V1
+class: MeetingMinuteController
+models_touched:
+- MeetingMinute
+methods:
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  models:
+  - MeetingMinute
+  with:
+  - author.profile
+  - author.governanceRoles
+- name: store
+  params: Request $request
+  ret: JsonResponse
+  guards:
+  - canManageAnnouncements
+  input_fields:
+  - title
+  - meeting_date
+  - location
+  - category
+  - decisions
+  - visibility
+  models:
+  - MeetingMinute
+  status:
+  - 201
+  - 403
+- name: update
+  params: Request $request, MeetingMinute $meetingMinute
+  ret: JsonResponse
+  guards:
+  - canManageAnnouncements
+  input_fields:
+  - title
+  - meeting_date
+  - location
+  - category
+  - decisions
+  - visibility
+  status:
+  - 403
+- name: destroy
+  params: Request $request, MeetingMinute $meetingMinute
+  ret: JsonResponse
+  guards:
+  - canManageAnnouncements
+  status:
+  - 403

@@ -1,0 +1,18 @@
+flowchart LR
+  CTRL_AspirationController["Controller: AspirationController"]
+  subgraph grp_m["Methods"]
+    M_index["index"]
+    M_store["store"]
+    M_sign["sign"]
+    M_updateStatus["updateStatus"]
+  end
+  subgraph grp_d["Models"]
+    MDL_Aspiration[("Aspiration")]
+    MDL_AspirationSignature[("AspirationSignature")]
+  end
+  CTRL_AspirationController -->|"exposes"| M_index
+  CTRL_AspirationController -->|"exposes"| M_store
+  M_store -->|"touches"| MDL_Aspiration
+  CTRL_AspirationController -->|"exposes"| M_sign
+  M_sign -->|"touches"| MDL_AspirationSignature
+  CTRL_AspirationController -->|"exposes"| M_updateStatus

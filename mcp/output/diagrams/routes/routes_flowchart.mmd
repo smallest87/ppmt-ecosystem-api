@@ -1,0 +1,84 @@
+flowchart LR
+  subgraph root["Routes: root"]
+    R1["VIEW / | view:welcome | @home"]
+    R2["VIEW /register | view:register | @register"]
+    R3["VIEW /dashboard | view:dashboard | @dashboard"]
+    R4["VIEW /peta-kavling | view:siteplan | @siteplan"]
+    R16["REDIRECT /admin | redirect:/pengurus"]
+    R22["GET /agenda | redirect:/komunitas/agenda"]
+  end
+  subgraph pengaturan["Routes: /pengaturan"]
+    R5["VIEW /pengaturan | view:pengaturan.index | @index"]
+    R6["VIEW /pengaturan/akun | view:pengaturan.akun | @akun"]
+    R7["VIEW /pengaturan/hunian | view:pengaturan.hunian | @hunian"]
+    R8["VIEW /pengaturan/lapak | view:pengaturan.lapak | @lapak"]
+  end
+  subgraph pengurus["Routes: /pengurus"]
+    R9["VIEW /pengurus | view:admin | @index"]
+    R10["VIEW /pengurus/keuangan | view:pengurus.keuangan | @keuangan"]
+    R11["VIEW /pengurus/publikasi | view:pengurus.publikasi | @publikasi"]
+    R12["VIEW /pengurus/pasar-tetangga | view:pengurus.pasar-tetangga | @pasar-tetangga"]
+    R13["VIEW /pengurus/buku-induk | view:pengurus.buku-induk | @buku-induk"]
+    R14["VIEW /pengurus/hak-akses | view:pengurus.hak-akses | @hak-akses"]
+    R15["VIEW /pengurus/pemadupadanan-kontak | view:admin-wa-contacts | @wa-contacts"]
+  end
+  subgraph komunitas["Routes: /komunitas"]
+    R17["VIEW /komunitas | view:komunitas | @komunitas"]
+    R18["VIEW /komunitas/agenda | view:komunitas.agenda | @komunitas.agenda"]
+    R19["VIEW /komunitas/pasar-tetangga | view:komunitas.pasar-tetangga | @komunitas.pasar-tetangga"]
+    R20["VIEW /komunitas/my-ppmt | view:komunitas.my-ppmt | @komunitas.my-ppmt"]
+    R21["GET /komunitas/pasar-tetangga/p/{store}/{itemId} | view:komunitas.pasar-tetangga | @komunitas.pasar-tetangga.item"]
+  end
+  subgraph berita["Routes: /berita"]
+    R23["GET /berita/{year}/{month}/{day}/{slug} | view:news.show | @news.show"]
+  end
+  subgraph dom["Domain, Handlers & Views"]
+    ENT_UmkmStore[("Entity: UmkmStore")]
+    REL_unit["Relation: unit"]
+    REL_owner["Relation: owner"]
+    REL_owner_profile["Relation: owner.profile"]
+    PAY_sharedItem[("sharedItem (18 fields)")]
+    VW_welcome[/"View: welcome"/]
+    VW_register[/"View: register"/]
+    VW_dashboard[/"View: dashboard"/]
+    VW_siteplan[/"View: siteplan"/]
+    VW_pengaturan_index[/"View: pengaturan.index"/]
+    VW_pengaturan_akun[/"View: pengaturan.akun"/]
+    VW_pengaturan_hunian[/"View: pengaturan.hunian"/]
+    VW_pengaturan_lapak[/"View: pengaturan.lapak"/]
+    VW_admin[/"View: admin"/]
+    VW_pengurus_keuangan[/"View: pengurus.keuangan"/]
+    VW_pengurus_publikasi[/"View: pengurus.publikasi"/]
+    VW_pengurus_pasar_tetangga[/"View: pengurus.pasar-tetangga"/]
+    VW_pengurus_buku_induk[/"View: pengurus.buku-induk"/]
+    VW_pengurus_hak_akses[/"View: pengurus.hak-akses"/]
+    VW_admin_wa_contacts[/"View: admin-wa-contacts"/]
+    VW_komunitas[/"View: komunitas"/]
+    VW_komunitas_agenda[/"View: komunitas.agenda"/]
+    VW_komunitas_pasar_tetangga[/"View: komunitas.pasar-tetangga"/]
+    VW_komunitas_my_ppmt[/"View: komunitas.my-ppmt"/]
+    VW_news_show[/"View: news.show"/]
+  end
+  R1 -->|"renders"| VW_welcome
+  R2 -->|"renders"| VW_register
+  R3 -->|"renders"| VW_dashboard
+  R4 -->|"renders"| VW_siteplan
+  R5 -->|"renders"| VW_pengaturan_index
+  R6 -->|"renders"| VW_pengaturan_akun
+  R7 -->|"renders"| VW_pengaturan_hunian
+  R8 -->|"renders"| VW_pengaturan_lapak
+  R9 -->|"renders"| VW_admin
+  R10 -->|"renders"| VW_pengurus_keuangan
+  R11 -->|"renders"| VW_pengurus_publikasi
+  R12 -->|"renders"| VW_pengurus_pasar_tetangga
+  R13 -->|"renders"| VW_pengurus_buku_induk
+  R14 -->|"renders"| VW_pengurus_hak_akses
+  R15 -->|"renders"| VW_admin_wa_contacts
+  R16 -->|"redirect"| R9
+  R17 -->|"renders"| VW_komunitas
+  R18 -->|"renders"| VW_komunitas_agenda
+  R19 -->|"renders"| VW_komunitas_pasar_tetangga
+  R20 -->|"renders"| VW_komunitas_my_ppmt
+  R21 -->|"renders"| VW_komunitas_pasar_tetangga
+  R22 -->|"redirect"| R18
+  R23 -->|"renders"| VW_news_show

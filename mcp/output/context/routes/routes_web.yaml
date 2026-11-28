@@ -1,0 +1,47 @@
+src: web.php
+legend:
+  m: method/type
+  u: uri_rel_to_group
+  n: route_name
+  v: blade_view
+  to: redirect_target
+  w: where_regex
+routes:
+  root:
+  - {m: VIEW, u: /, n: home, v: welcome}
+  - {m: VIEW, u: /register, n: register, v: register}
+  - {m: VIEW, u: /dashboard, n: dashboard, v: dashboard}
+  - {m: VIEW, u: /peta-kavling, n: siteplan, v: siteplan}
+  - {m: '301', u: /admin, to: /pengurus}
+  - {m: GET, u: /agenda, to: /komunitas/agenda, code: 301}
+  pengaturan:
+  - {m: VIEW, u: /, n: index, v: pengaturan.index}
+  - {m: VIEW, u: /akun, n: akun, v: pengaturan.akun}
+  - {m: VIEW, u: /hunian, n: hunian, v: pengaturan.hunian}
+  - {m: VIEW, u: /lapak, n: lapak, v: pengaturan.lapak}
+  pengurus:
+  - {m: VIEW, u: /, n: index, v: admin}
+  - {m: VIEW, u: /keuangan, n: keuangan, v: pengurus.keuangan}
+  - {m: VIEW, u: /publikasi, n: publikasi, v: pengurus.publikasi}
+  - {m: VIEW, u: /pasar-tetangga, n: pasar-tetangga, v: pengurus.pasar-tetangga}
+  - {m: VIEW, u: /buku-induk, n: buku-induk, v: pengurus.buku-induk}
+  - {m: VIEW, u: /hak-akses, n: hak-akses, v: pengurus.hak-akses}
+  - {m: VIEW, u: /pemadupadanan-kontak, n: wa-contacts, v: admin-wa-contacts}
+  komunitas:
+  - {m: VIEW, u: /, n: komunitas, v: komunitas}
+  - {m: VIEW, u: /agenda, n: komunitas.agenda, v: komunitas.agenda}
+  - {m: VIEW, u: /pasar-tetangga, n: komunitas.pasar-tetangga, v: komunitas.pasar-tetangga}
+  - {m: VIEW, u: /my-ppmt, n: komunitas.my-ppmt, v: komunitas.my-ppmt}
+  - m: GET
+    u: /pasar-tetangga/p/{store}/{itemId}
+    n: komunitas.pasar-tetangga.item
+    v: komunitas.pasar-tetangga
+    fn: closure
+    w: {store: '[0-9]+', itemId: '[A-Za-z0-9\-_]+'}
+  berita:
+  - m: GET
+    u: /{year}/{month}/{day}/{slug}
+    n: news.show
+    v: news.show
+    fn: closure
+    w: {year: '[0-9]{4}', month: '[0-9]{2}', day: '[0-9]{2}', slug: '[a-z0-9\-]+'}

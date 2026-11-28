@@ -1,0 +1,25 @@
+flowchart LR
+  CTRL_AnnouncementController["Controller: AnnouncementController"]
+  subgraph grp_m["Methods"]
+    M_index["index"]
+    M_store["store"]
+    M_update["update"]
+    M_destroy["destroy"]
+  end
+  subgraph grp_g["Guards"]
+    GRD_canManageAnnouncements{{"canManageAnnouncements?"}}
+  end
+  subgraph grp_d["Models"]
+    MDL_Announcement[("Announcement")]
+  end
+  CTRL_AnnouncementController -->|"exposes"| M_index
+  M_index -->|"touches"| MDL_Announcement
+  M_index -->|"eager_loads"| REL_author_profile
+  M_index -->|"eager_loads"| REL_author_governanceRoles
+  CTRL_AnnouncementController -->|"exposes"| M_store
+  M_store -->|"checks"| GRD_canManageAnnouncements
+  M_store -->|"touches"| MDL_Announcement
+  CTRL_AnnouncementController -->|"exposes"| M_update
+  M_update -->|"checks"| GRD_canManageAnnouncements
+  CTRL_AnnouncementController -->|"exposes"| M_destroy
+  M_destroy -->|"checks"| GRD_canManageAnnouncements

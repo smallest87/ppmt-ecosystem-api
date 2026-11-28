@@ -1,0 +1,53 @@
+mindmap
+  root((web_php))
+    root
+      home
+        (view welcome)
+      / register
+        (view register)
+      / dashboard
+        (view dashboard)
+      / peta-kavling
+        (view siteplan)
+      / admin
+        (redirect / pengurus)
+      / agenda
+        (redirect / komunitas / agenda)
+    pengaturan group
+      / pengaturan
+        (view pengaturan.index)
+      / pengaturan / akun
+        (view pengaturan.akun)
+      / pengaturan / hunian
+        (view pengaturan.hunian)
+      / pengaturan / lapak
+        (view pengaturan.lapak)
+    pengurus group
+      / pengurus
+        (view admin)
+      / pengurus / keuangan
+        (view pengurus.keuangan)
+      / pengurus / publikasi
+        (view pengurus.publikasi)
+      / pengurus / pasar-tetangga
+        (view pengurus.pasar-tetangga)
+      / pengurus / buku-induk
+        (view pengurus.buku-induk)
+      / pengurus / hak-akses
+        (view pengurus.hak-akses)
+      / pengurus / pemadupadanan-kontak
+        (view admin-wa-contacts)
+    komunitas group
+      / komunitas
+        (view komunitas)
+      / komunitas / agenda
+        (view komunitas.agenda)
+      / komunitas / pasar-tetangga
+        (view komunitas.pasar-tetangga)
+      / komunitas / my-ppmt
+        (view komunitas.my-ppmt)
+      / komunitas / pasar-tetangga / p / store / itemId
+        (view komunitas.pasar-tetangga)
+    berita group
+      / berita / year / month / day / slug
+        (view news.show)

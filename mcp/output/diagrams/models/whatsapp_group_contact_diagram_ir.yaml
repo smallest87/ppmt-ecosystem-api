@@ -1,0 +1,48 @@
+kind: model
+source: WhatsappGroupContact.php
+model: WhatsappGroupContact
+namespace: App\Models
+table: null
+fillable:
+- phone
+- wa_display_name
+- groups
+- auto_labels
+- manual_labels
+- source_note
+- detected_unit_code
+- matched_user_id
+- matched_unit_id
+- reconciliation_status
+- admin_notes
+casts:
+  groups: array
+  auto_labels: array
+  manual_labels: array
+nodes:
+- id: MDL_WhatsappGroupContact
+  type: model
+  label: WhatsappGroupContact
+  table: whatsapp_group_contacts
+- id: MDL_User
+  type: related_model
+  label: User
+- id: MDL_Unit
+  type: related_model
+  label: Unit
+edges:
+- from: MDL_WhatsappGroupContact
+  to: MDL_User
+  label: belongsTo
+  relation_name: matchedUser
+- from: MDL_WhatsappGroupContact
+  to: MDL_Unit
+  label: belongsTo
+  relation_name: matchedUnit
+relations:
+- name: matchedUser
+  type: belongsTo
+  target: User
+- name: matchedUnit
+  type: belongsTo
+  target: Unit

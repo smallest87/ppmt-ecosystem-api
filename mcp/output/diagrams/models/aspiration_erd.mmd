@@ -1,0 +1,25 @@
+erDiagram
+  Aspiration {
+    string user_id
+    string unit_id
+    string category
+    string title
+    string description
+    string location_scope
+    string status
+    string target_signatures
+    string developer_response
+    string reviewed_at
+  }
+  User {
+    string id
+  }
+  Aspiration }o--o{ User : "author"
+  Unit {
+    string id
+  }
+  Aspiration }o--o{ Unit : "unit"
+  AspirationSignature {
+    string id
+  }
+  Aspiration }o--o{ AspirationSignature : "signatures"

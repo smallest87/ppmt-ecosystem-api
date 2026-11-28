@@ -1,0 +1,32 @@
+kind: model
+source: MeetingMinute.php
+model: MeetingMinute
+namespace: App\Models
+table: null
+fillable:
+- title
+- meeting_date
+- location
+- category
+- decisions
+- visibility
+- created_by_user_id
+casts:
+  meeting_date: date
+nodes:
+- id: MDL_MeetingMinute
+  type: model
+  label: MeetingMinute
+  table: meeting_minutes
+- id: MDL_User
+  type: related_model
+  label: User
+edges:
+- from: MDL_MeetingMinute
+  to: MDL_User
+  label: belongsTo
+  relation_name: author
+relations:
+- name: author
+  type: belongsTo
+  target: User

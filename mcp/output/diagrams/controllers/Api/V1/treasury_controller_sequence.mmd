@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as TreasuryController
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: publicReport()
+  Target->>Dep: Query/Mutate [CashLedgerEntry, Unit, DuesPayment]
+  Target-->>Caller: Response
+  Caller->>Target: overview()
+  Target->>Dep: Check [canViewTreasury]
+  Target->>Dep: Query/Mutate [CashLedgerEntry, Unit, DuesPayment]
+  Target-->>Caller: Response
+  Caller->>Target: setDuesStatus()
+  Target->>Dep: Check [canManageTreasury]
+  Target->>Dep: Query/Mutate [Unit, DuesPayment, CashLedgerEntry]
+  Target-->>Caller: Response
+  Caller->>Target: storeLedger()
+  Target->>Dep: Check [canManageTreasury]
+  Target->>Dep: Query/Mutate [CashLedgerEntry]
+  Target-->>Caller: Response
+  Caller->>Target: destroyLedger()
+  Target->>Dep: Check [canManageTreasury]
+  Target-->>Caller: Response

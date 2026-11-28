@@ -1,0 +1,54 @@
+flowchart LR
+  CTRL_AccountRecoveryController["Controller: AccountRecoveryController"]
+  subgraph grp_m["Methods"]
+    M_requestReset["requestReset"]
+    M_confirmReset["confirmReset"]
+    M_pendingTickets["pendingTickets"]
+    M_issueTicketForUser["issueTicketForUser"]
+    M_startImpersonation["startImpersonation"]
+    M_stopImpersonation["stopImpersonation"]
+    M_mySecurityLogs["mySecurityLogs"]
+  end
+  subgraph grp_g["Guards"]
+    GRD_hasAdminAccess{{"hasAdminAccess?"}}
+    GRD_isGlobalGovernor{{"isGlobalGovernor?"}}
+    GRD_canVouchUnit{{"canVouchUnit?"}}
+    GRD_currentAccessToken{{"currentAccessToken?"}}
+    GRD_isPureSystemAdmin{{"isPureSystemAdmin?"}}
+    GRD_blocks_impersonation{{"blocks_impersonation?"}}
+  end
+  subgraph grp_d["Models"]
+    MDL_PasswordRecoveryTicket[("PasswordRecoveryTicket")]
+    MDL_AccountAuditLog[("AccountAuditLog")]
+    MDL_UnitMembership[("UnitMembership")]
+  end
+  CTRL_AccountRecoveryController -->|"exposes"| M_requestReset
+  M_requestReset -->|"touches"| MDL_PasswordRecoveryTicket
+  M_requestReset -->|"touches"| MDL_AccountAuditLog
+  CTRL_AccountRecoveryController -->|"exposes"| M_confirmReset
+  M_confirmReset -->|"touches"| MDL_PasswordRecoveryTicket
+  M_confirmReset -->|"touches"| MDL_AccountAuditLog
+  CTRL_AccountRecoveryController -->|"exposes"| M_pendingTickets
+  M_pendingTickets -->|"checks"| GRD_hasAdminAccess
+  M_pendingTickets -->|"checks"| GRD_isGlobalGovernor
+  M_pendingTickets -->|"checks"| GRD_canVouchUnit
+  M_pendingTickets -->|"touches"| MDL_PasswordRecoveryTicket
+  M_pendingTickets -->|"eager_loads"| REL_user
+  M_pendingTickets -->|"eager_loads"| REL_user_profile
+  M_pendingTickets -->|"eager_loads"| REL_user_unitMemberships_unit
+  CTRL_AccountRecoveryController -->|"exposes"| M_issueTicketForUser
+  M_issueTicketForUser -->|"checks"| GRD_isGlobalGovernor
+  M_issueTicketForUser -->|"checks"| GRD_canVouchUnit
+  M_issueTicketForUser -->|"touches"| MDL_UnitMembership
+  M_issueTicketForUser -->|"touches"| MDL_PasswordRecoveryTicket
+  M_issueTicketForUser -->|"touches"| MDL_AccountAuditLog
+  CTRL_AccountRecoveryController -->|"exposes"| M_startImpersonation
+  M_startImpersonation -->|"checks"| GRD_currentAccessToken
+  M_startImpersonation -->|"checks"| GRD_isPureSystemAdmin
+  M_startImpersonation -->|"checks"| GRD_blocks_impersonation
+  M_startImpersonation -->|"touches"| MDL_AccountAuditLog
+  CTRL_AccountRecoveryController -->|"exposes"| M_stopImpersonation
+  M_stopImpersonation -->|"checks"| GRD_blocks_impersonation
+  M_stopImpersonation -->|"touches"| MDL_AccountAuditLog
+  CTRL_AccountRecoveryController -->|"exposes"| M_mySecurityLogs
+  M_mySecurityLogs -->|"touches"| MDL_AccountAuditLog

@@ -1,0 +1,43 @@
+src: AspirationController.php
+namespace: App\Http\Controllers\Api\V1
+class: AspirationController
+models_touched:
+- Aspiration
+- AspirationSignature
+methods:
+- {name: index, params: Request $request, ret: JsonResponse}
+- name: store
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - category
+  - title
+  - description
+  - location_scope
+  - unit_id
+  - target_signatures
+  models:
+  - Aspiration
+  status:
+  - 201
+- name: sign
+  params: Request $request, Aspiration $aspiration
+  ret: JsonResponse
+  input_fields:
+  - unit_id
+  - note
+  models:
+  - AspirationSignature
+  status:
+  - 201
+  - 403
+  - 422
+- name: updateStatus
+  params: Request $request, Aspiration $aspiration
+  ret: JsonResponse
+  input_fields:
+  - status
+  - target_signatures
+  - developer_response
+  status:
+  - 403

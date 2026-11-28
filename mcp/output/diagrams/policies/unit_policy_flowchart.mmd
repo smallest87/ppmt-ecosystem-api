@@ -1,0 +1,15 @@
+flowchart LR
+  POL_UnitPolicy["Policy: UnitPolicy"]
+  subgraph grp_a["Abilities"]
+    ABL_inviteMember["inviteMember"]
+  end
+  subgraph grp_c["Checks"]
+    CHK_unitMemberships{{"unitMemberships?"}}
+  end
+  subgraph grp_m["Models"]
+    MDL_Unit[("Unit")]
+  end
+  POL_UnitPolicy -->|"defines"| ABL_inviteMember
+  USR_User -->|"requests"| ABL_inviteMember
+  ABL_inviteMember -->|"evaluates"| CHK_unitMemberships
+  ABL_inviteMember -->|"governs"| MDL_Unit

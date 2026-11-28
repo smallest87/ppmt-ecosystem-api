@@ -1,0 +1,27 @@
+src: SiteplanController.php
+namespace: App\Http\Controllers\Api\V1
+class: SiteplanController
+models_touched:
+- Unit
+methods:
+- name: index
+  params: Request $request
+  ret: JsonResponse
+  input_fields:
+  - viewer_context
+  - stats
+  models:
+  - Unit
+  with:
+  - memberships
+  - is_approved
+  - is_primary_contact
+  - memberships.user
+  - memberships.user.profile
+  - memberships.ownershipVerifications.verifier
+  - umkmStores
+  - status
+  - open
+  - open_po
+  status:
+  - 403

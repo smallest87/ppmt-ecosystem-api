@@ -1,0 +1,43 @@
+kind: policy
+source: UnitPolicy.php
+policy: UnitPolicy
+namespace: App\Policies
+target_models:
+- Unit
+nodes:
+- id: POL_UnitPolicy
+  type: policy
+  label: UnitPolicy
+- id: USR_User
+  type: actor
+  label: User
+- id: MDL_Unit
+  type: model
+  label: Unit
+- id: ABL_inviteMember
+  type: ability
+  label: inviteMember
+- id: CHK_unitMemberships
+  type: check
+  label: unitMemberships
+edges:
+- from: POL_UnitPolicy
+  to: ABL_inviteMember
+  label: defines
+- from: USR_User
+  to: ABL_inviteMember
+  label: requests
+- from: ABL_inviteMember
+  to: CHK_unitMemberships
+  label: evaluates
+- from: ABL_inviteMember
+  to: MDL_Unit
+  label: governs
+abilities:
+- ability: inviteMember
+  params: User $user, Unit $unit
+  ret: bool
+  checks:
+  - unitMemberships
+  target_attrs:
+  - id

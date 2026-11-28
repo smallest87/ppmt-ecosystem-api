@@ -1,0 +1,8 @@
+sequenceDiagram
+  autonumber
+  actor Caller as Caller
+  participant Target as UnitPolicy
+  participant Dep as Guard / Model / Repo
+  Caller->>Target: inviteMember()
+  Target->>Dep: Check [unitMemberships]
+  Target-->>Caller: Response

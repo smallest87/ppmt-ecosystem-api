@@ -1,0 +1,20 @@
+erDiagram
+  VerificationVoucher {
+    string target_user_id
+    string unit_id
+    string voucher_user_id
+    string method
+    string created_at
+  }
+  User {
+    string id
+  }
+  VerificationVoucher }o--o{ User : "targetUser"
+  User {
+    string id
+  }
+  VerificationVoucher }o--o{ User : "voucherUser"
+  Unit {
+    string id
+  }
+  VerificationVoucher }o--o{ Unit : "unit"

@@ -1,0 +1,12 @@
+src: EnsureActiveWargaPpmt.php
+namespace: App\Http\Middleware
+class: EnsureActiveWargaPpmt
+methods:
+- name: handle
+  params: Request $request, Closure $next
+  ret: Response
+  checks:
+  - unitMemberships
+  status:
+  - 403
+  passes_next: true

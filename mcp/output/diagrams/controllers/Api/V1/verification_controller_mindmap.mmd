@@ -1,0 +1,26 @@
+mindmap
+  root((VerificationController))
+    approve
+      models
+        (Unit)
+        (VerificationVoucher)
+      fx
+        (db_transaction)
+    pending
+      models
+        (UnitMembership)
+      with
+        (user)
+        (user.profile)
+        (guarantor)
+        (unit)
+    verifyOwnership
+      guards
+        (canViewPlainNibShm)
+        (resolveVerifierRoleForUnit)
+      models
+        (OwnershipVerification)
+        (UnitMembership)
+      fx
+        (db_transaction)
+        (update_or_create)

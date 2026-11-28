@@ -1,0 +1,6 @@
+flowchart LR
+  MDL_UserGovernanceRole["Model: UserGovernanceRole"]
+  subgraph grp_r["Relations"]
+    MDL_User[("User")]
+  end
+  MDL_UserGovernanceRole -->|"belongsTo"| MDL_User

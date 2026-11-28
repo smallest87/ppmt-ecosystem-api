@@ -1,0 +1,28 @@
+kind: model
+source: GovernanceRoleDefinition.php
+model: GovernanceRoleDefinition
+namespace: App\Models
+table: null
+fillable:
+- role_code
+- label
+- domain
+- domain_label
+- scope
+- appointed_by
+- permissions
+- restrictions
+- is_core
+- is_active
+casts:
+  permissions: array
+  restrictions: array
+  is_core: boolean
+  is_active: boolean
+nodes:
+- id: MDL_GovernanceRoleDefinition
+  type: model
+  label: GovernanceRoleDefinition
+  table: governance_role_definitions
+edges: []
+relations: []
