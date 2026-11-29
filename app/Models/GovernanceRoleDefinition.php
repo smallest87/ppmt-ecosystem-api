@@ -14,6 +14,7 @@ class GovernanceRoleDefinition extends Model
         'role_code',
         'label',
         'domain',
+        'entity_type',
         'domain_label',
         'scope',
         'appointed_by',

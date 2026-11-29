@@ -248,6 +248,57 @@ class AuthClaimController extends Controller
                 'name' => $user->name,
                 'is_verified' => $user->profile->is_verified,
                 'reputation_badge' => $user->profile->reputation_badge,
+                'requires_account_claim' => $user->requiresAccountClaim(),
+            ],
+        ]);
+    }
+
+    public function completePreseededClaim(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user->requiresAccountClaim()) {
+            return response()->json([
+                'message' => 'Akun Anda sudah diklaim dan tidak lagi menggunakan sandi bawaan.',
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:3', 'max:150'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_default'],
+        ], [
+            'name.required' => 'Masukkan nama lengkap Anda sesuai identitas warga.',
+            'name.min' => 'Nama lengkap minimal 3 karakter.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+        ]);
+
+        $cleanName = trim($validated['name']);
+
+        if (str_starts_with(strtolower($cleanName), 'warga ')) {
+            return response()->json([
+                'message' => 'Gunakan nama asli Anda, bukan label sementara "Warga ...".',
+            ], 422);
+        }
+
+        if (Hash::check($validated['password'], 'ppmt12345') || $validated['password'] === 'ppmt12345') {
+            return response()->json([
+                'message' => 'Kata sandi baru tidak boleh sama dengan sandi bawaan (ppmt12345).',
+            ], 422);
+        }
+
+        $user->update([
+            'name' => $cleanName,
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        return response()->json([
+            'message' => "Aktivasi akun berhasil. Selamat datang, {$user->name}!",
+            'data' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'is_verified' => (bool) $user->profile?->is_verified,
+                'requires_account_claim' => false,
             ],
         ]);
     }

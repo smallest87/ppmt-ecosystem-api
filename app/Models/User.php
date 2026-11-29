@@ -81,6 +81,11 @@ class User extends Authenticatable
         return $this->hasGovernanceRole('ketua_paguyuban');
     }
 
+    public function isKoordinatorFormatur(): bool
+    {
+        return $this->hasGovernanceRole('koordinator_formatur');
+    }
+
     public function isSekretarisPaguyuban(): bool
     {
         return $this->hasGovernanceRole('sekretaris_paguyuban');
@@ -136,9 +141,13 @@ class User extends Authenticatable
             'developer',
             'bpn',
             'ketua_paguyuban',
+            'koordinator_formatur',
             'koordinator_blok',
+            'korblok_formatur',
             'koordinator_zona',
+            'korzona_formatur',
             'sekretaris_paguyuban',
+            'sekretaris_formatur',
             'bendahara_paguyuban',
             'seksi_ekonomi',
             'keamanan_lingkungan',
@@ -193,6 +202,8 @@ class User extends Authenticatable
                 'bendahara_paguyuban',
                 'seksi_ekonomi',
                 'keamanan_lingkungan',
+                'koordinator_formatur',
+                'sekretaris_formatur',
             ])
             ->isNotEmpty();
     }
@@ -211,7 +222,7 @@ class User extends Authenticatable
         }
 
         $zones = $this->governanceRoles()
-            ->where('role_code', 'koordinator_zona')
+            ->whereIn('role_code', ['koordinator_zona', 'korzona_formatur'])
             ->where('scope_type', 'zone')
             ->pluck('scope_value')
             ->filter()
@@ -220,7 +231,7 @@ class User extends Authenticatable
             ->all();
 
         $blocks = $this->governanceRoles()
-            ->where('role_code', 'koordinator_blok')
+            ->whereIn('role_code', ['koordinator_blok', 'korblok_formatur'])
             ->where('scope_type', 'block')
             ->pluck('scope_value')
             ->filter()
@@ -260,9 +271,13 @@ class User extends Authenticatable
         $allDefs = GovernanceRoleDefinition::allActiveCached();
 
         if ($this->isSystemAdmin()) {
-            $roles = array_merge($roles, ['admin', 'operator_aplikasi', 'ketua_paguyuban']);
+            $roles = array_merge($roles, [
+                'admin',
+                'operator_aplikasi',
+                'ketua_paguyuban',
+                'koordinator_formatur',
+            ]);
 
-            // Sertakan role kustom bertipe 'system' jika ada
             $customSystemCodes = $allDefs
                 ->where('domain', 'system')
                 ->pluck('role_code')
@@ -271,22 +286,21 @@ class User extends Authenticatable
         }
 
         if ($this->isKetuaPaguyuban()) {
-            $roles = array_merge($roles, [
-                'sekretaris_paguyuban',
-                'bendahara_paguyuban',
-                'seksi_ekonomi',
-                'koordinator_zona',
-                'koordinator_blok',
-                'keamanan_lingkungan',
-            ]);
-
-            // Sertakan seluruh role organisasi aktif (termasuk role kustom baru yang dibuat Admin Sistem)
             $orgCodes = $allDefs
-                ->where('domain', 'organization')
+                ->where('entity_type', 'paguyuban')
                 ->where('role_code', '!=', 'ketua_paguyuban')
                 ->pluck('role_code')
                 ->all();
             $roles = array_merge($roles, $orgCodes);
+        }
+
+        if ($this->isKoordinatorFormatur()) {
+            $formaturCodes = $allDefs
+                ->where('entity_type', 'formatur')
+                ->where('role_code', '!=', 'koordinator_formatur')
+                ->pluck('role_code')
+                ->all();
+            $roles = array_merge($roles, $formaturCodes);
         }
 
         return array_values(array_unique($roles));
@@ -308,7 +322,9 @@ class User extends Authenticatable
 
     public function isGlobalGovernor(): bool
     {
-        return $this->isSystemAdmin() || $this->isKetuaPaguyuban();
+        return $this->isSystemAdmin()
+            || $this->isKetuaPaguyuban()
+            || $this->isKoordinatorFormatur();
     }
 
     public function hasAdminAccess(): bool
@@ -334,11 +350,13 @@ class User extends Authenticatable
             return true;
         }
 
-        if ($this->hasGovernanceRole('koordinator_zona', 'zone', $unit->zone)) {
+        if ($this->hasGovernanceRole('koordinator_zona', 'zone', $unit->zone)
+            || $this->hasGovernanceRole('korzona_formatur', 'zone', $unit->zone)) {
             return true;
         }
 
-        if ($this->hasGovernanceRole('koordinator_blok', 'block', $unit->block)) {
+        if ($this->hasGovernanceRole('koordinator_blok', 'block', $unit->block)
+            || $this->hasGovernanceRole('korblok_formatur', 'block', $unit->block)) {
             return true;
         }
 
@@ -373,5 +391,11 @@ class User extends Authenticatable
     public function isPureSystemAdmin(): bool
     {
         return $this->hasGovernanceRole('admin');
+    }
+
+    public function requiresAccountClaim(): bool
+    {
+        return \Illuminate\Support\Facades\Hash::check('ppmt12345', (string) $this->password)
+            || str_starts_with(trim((string) $this->name), 'Warga ');
     }
 }

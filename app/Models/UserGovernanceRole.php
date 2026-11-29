@@ -22,6 +22,7 @@ class UserGovernanceRole extends Model
     protected $fillable = [
         'user_id',
         'role_code',
+        'entity_type',
         'scope_type',
         'scope_value',
         'assigned_by_user_id',
@@ -85,6 +86,7 @@ class UserGovernanceRole extends Model
                 'code' => $def->role_code,
                 'label' => $def->label,
                 'domain' => $def->domain,
+                'entity_type' => $def->entity_type ?? self::entityTypeFor($def->role_code),
                 'domain_label' => $def->domain_label,
                 'scope' => $def->scope,
                 'appointed_by' => $def->appointed_by,
@@ -127,5 +129,23 @@ class UserGovernanceRole extends Model
         }
 
         return $label;
+    }
+
+    public static function entityTypeFor(string $roleCode): string
+    {
+        $dbDef = GovernanceRoleDefinition::allActiveCached()->get($roleCode);
+        if ($dbDef && ! empty($dbDef->entity_type)) {
+            return $dbDef->entity_type;
+        }
+
+        if (in_array($roleCode, ['admin', 'operator_aplikasi'], true)) {
+            return 'system';
+        }
+
+        if (str_ends_with($roleCode, '_formatur')) {
+            return 'formatur';
+        }
+
+        return 'paguyuban';
     }
 }

@@ -239,6 +239,7 @@ class GovernanceController extends Controller
                 'user_name' => $r->user->name,
                 'unit_codes' => $r->user->unitMemberships->pluck('unit.code')->join(', '),
                 'role_code' => $r->role_code,
+                'entity_type' => $r->entity_type ?? UserGovernanceRole::entityTypeFor($r->role_code),
                 'display_label' => $r->display_label,
                 'scope_type' => $r->scope_type,
                 'scope_value' => $r->scope_value,
@@ -309,6 +310,7 @@ class GovernanceController extends Controller
             [
                 'assigned_by_user_id' => $actor->id,
                 'is_active' => true,
+                'entity_type' => UserGovernanceRole::entityTypeFor($validated['role_code']),
             ]
         );
 
@@ -545,6 +547,7 @@ class GovernanceController extends Controller
                         'scope_value' => $r->scope_value,
                         'assigned_by' => $r->assignedBy?->name ?? 'Sistem Genesis',
                         'can_revoke' => $actor->canRevokeGovernanceRole($r),
+                        'entity_type' => $r->entity_type ?? UserGovernanceRole::entityTypeFor($r->role_code),
                     ])->values(),
                 ];
             })
@@ -587,23 +590,32 @@ class GovernanceController extends Controller
             'permissions.*' => ['required', 'string', 'max:300'],
             'restrictions' => ['required', 'array', 'min:1'],
             'restrictions.*' => ['required', 'string', 'max:300'],
+            'entity_type' => ['sometimes', Rule::in(['system', 'formatur', 'paguyuban'])]
         ], [
             'role_code.regex' => 'Kode role harus diawali huruf kecil dan hanya boleh berisi huruf kecil, angka, serta garis bawah (_).',
             'role_code.unique' => 'Kode role tersebut sudah terdaftar di sistem.',
         ]);
 
-        $defaultDomainLabel = $validated['domain'] === 'system'
-            ? 'Teknis & Infrastruktur Sistem'
-            : 'Kabinet / Bidang Operasional';
+        $entityType = $validated['entity_type']
+            ?? ($validated['domain'] === 'system' ? 'system' : 'paguyuban');
 
-        $defaultAppointedBy = $validated['domain'] === 'system'
-            ? 'Admin Sistem'
-            : 'Ketua Paguyuban';
+        $defaultDomainLabel = match ($entityType) {
+            'system' => 'Teknis & Infrastruktur Sistem',
+            'formatur' => 'Tim Formatur (Pra-Paguyuban)',
+            default => 'Kabinet / Bidang Operasional',
+        };
+
+        $defaultAppointedBy = match ($entityType) {
+            'system' => 'Admin Sistem',
+            'formatur' => 'Koordinator Tim Formatur',
+            default => 'Ketua Paguyuban',
+        };
 
         $def = \App\Models\GovernanceRoleDefinition::create([
             'role_code' => $validated['role_code'],
             'label' => trim($validated['label']),
             'domain' => $validated['domain'],
+            'entity_type' => $entityType,
             'domain_label' => trim($validated['domain_label'] ?? '') ?: $defaultDomainLabel,
             'scope' => $validated['scope'],
             'appointed_by' => trim($validated['appointed_by'] ?? '') ?: $defaultAppointedBy,

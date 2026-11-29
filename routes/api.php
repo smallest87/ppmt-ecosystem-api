@@ -46,6 +46,7 @@ Route::prefix('v1')->group(function () {
                     'phone' => $user->profile?->phone,
                     'global_role' => $user->profile?->global_role,
                     'is_verified' => $user->profile?->is_verified,
+                    'requires_account_claim' => $user->requiresAccountClaim(),
                     'is_impersonated' => $isImpersonated,
                     'reputation_badge' => $user->profile?->reputation_badge,
                     'is_pure_system_admin' => $user->isPureSystemAdmin(),
@@ -59,17 +60,20 @@ Route::prefix('v1')->group(function () {
                         'code' => $code,
                         'label' => \App\Models\UserGovernanceRole::labelFor($code),
                         'scope' => \App\Models\UserGovernanceRole::requiredScopeFor($code),
+                        'entity_type' => \App\Models\UserGovernanceRole::entityTypeFor($code),
                     ])->values(),
                     'can_manage_announcements' => $user->canManageAnnouncements(),
                     'can_manage_treasury' => $user->canManageTreasury(),
                     'can_view_treasury' => $user->canViewTreasury(),
                     'is_global_governor' => $user->isGlobalGovernor(),
+                    'is_koordinator_formatur' => $user->isKoordinatorFormatur(),
                     'has_admin_access' => $user->hasAdminAccess(),
                     'assignable_governance_roles' => $user->assignableGovernanceRoles(),
                     'governance_roles' => $user->governanceRoles->map(fn ($r) => [
                         'id' => $r->id,
                         'role_code' => $r->role_code,
                         'display_label' => $r->display_label,
+                        'entity_type' => $r->entity_type ?? \App\Models\UserGovernanceRole::entityTypeFor($r->role_code),
                     ]),
                     'vehicles' => $user->profile?->vehicles ?? [],
                     'privacy_settings' => array_merge([
@@ -87,6 +91,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/me/security-logs', [AccountRecoveryController::class, 'mySecurityLogs']);
         Route::post('/auth/stop-impersonation', [AccountRecoveryController::class, 'stopImpersonation']);
+        Route::post('/auth/claim-preseeded', [AuthClaimController::class, 'completePreseededClaim']);
 
         // 3. Endpoint Eksklusif Warga PPMT Terverifikasi & Aktif
         Route::middleware('warga.ppmt')->group(function () {
