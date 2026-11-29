@@ -44,7 +44,7 @@
      class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-5">
 
     <!-- Loading State -->
-    <div x-show="loading" class="bg-white rounded-2xl p-12 text-center text-sm text-slate-500 border border-slate-200">
+    <div x-show="loading" class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl p-12 text-center text-sm text-rumah-pebble dark:text-[#B5ADA0] border border-rumah-pebble/25 dark:border-[#38332C]">
         Memuat etalase Pasar Tetangga PPMT...
     </div>
 

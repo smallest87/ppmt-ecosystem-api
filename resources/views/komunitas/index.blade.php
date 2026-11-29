@@ -6,48 +6,48 @@
 <div x-data="ppmtCommunity()" x-init="init()" @keydown.escape.window="selectedMinute = null; signModalAspiration = null; reviewModalAspiration = null" class="max-w-6xl mx-auto px-4 py-8 space-y-6">
 
     <!-- Tab Switcher Utama (4 Tab Internal + 3 Tautan Halaman Mandiri) -->
-    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-rumah-white dark:bg-[#1D1B18] p-4 rounded-2xl border border-rumah-pebble/25 dark:border-[#38332C] shadow-sm">
         <div>
-            <h1 class="text-xl font-extrabold text-slate-900">Komunitas &amp; Peta Lingkungan PPMT</h1>
-            <p class="text-xs text-slate-500">Eksklusif bagi warga terverifikasi &bull; Aspirasi kolektif, transparansi kas, arsip musyawarah &amp; ekonomi tetangga.</p>
+            <h1 class="text-xl font-extrabold text-rumah-charcoal dark:text-[#F3EFE6]">Komunitas &amp; Peta Lingkungan PPMT</h1>
+            <p class="text-xs text-rumah-pebble dark:text-[#B5ADA0]">Eksklusif bagi warga terverifikasi &bull; Aspirasi kolektif, transparansi kas, arsip musyawarah &amp; ekonomi tetangga.</p>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 bg-slate-100 p-1 rounded-xl text-xs font-bold shrink-0 gap-1">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 bg-rumah-sand/70 dark:bg-[#26231F] p-1 rounded-xl text-xs font-bold shrink-0 gap-1 border border-rumah-pebble/20 dark:border-[#38332C]">
             <a href="/komunitas/pasar-tetangga"
-               class="px-2.5 py-2 rounded-lg transition text-center text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 flex items-center justify-center gap-1">
+               class="px-2.5 py-2 rounded-lg transition text-center text-rumah-charcoal dark:text-[#C5DC9E] bg-rumah-sage/20 dark:bg-[#242C1A] hover:bg-rumah-sage/30 border border-rumah-sage/35 flex items-center justify-center gap-1">
                 <span>Pasar Tetangga</span>
                 <span class="text-[10px]">&nearr;</span>
             </a>
             <a href="/komunitas/agenda"
-               class="px-2.5 py-2 rounded-lg transition text-center text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 flex items-center justify-center gap-1">
+               class="px-2.5 py-2 rounded-lg transition text-center text-rumah-charcoal dark:text-[#C5DC9E] bg-rumah-sage/20 dark:bg-[#242C1A] hover:bg-rumah-sage/30 border border-rumah-sage/35 flex items-center justify-center gap-1">
                 <span>Agenda</span>
                 <span class="text-[10px]">&nearr;</span>
             </a>
             <button type="button" @click="setTab('aspirasi')"
-                    :class="tab === 'aspirasi' ? 'bg-emerald-700 text-white shadow' : 'text-slate-600 hover:text-slate-900'"
+                    :class="tab === 'aspirasi' ? 'bg-rumah-charcoal dark:bg-rumah-amber text-white dark:text-rumah-charcoal shadow' : 'text-rumah-pebble dark:text-[#B5ADA0] hover:text-rumah-charcoal dark:hover:text-white'"
                     class="px-2.5 py-2 rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5">
                 <span>Aspirasi</span>
                 <span x-show="openAspirationsCount > 0"
-                      :class="tab === 'aspirasi' ? 'bg-amber-400 text-slate-950' : 'bg-emerald-100 text-emerald-800'"
+                      :class="tab === 'aspirasi' ? 'bg-rumah-amber text-rumah-charcoal' : 'bg-rumah-sage/25 text-rumah-charcoal dark:text-[#C5DC9E]'"
                       class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold"
                       x-text="openAspirationsCount"></span>
             </button>
             <button type="button" @click="setTab('kas')"
-                    :class="tab === 'kas' ? 'bg-emerald-700 text-white shadow' : 'text-slate-600 hover:text-slate-900'"
+                    :class="tab === 'kas' ? 'bg-rumah-charcoal dark:bg-rumah-amber text-white dark:text-rumah-charcoal shadow' : 'text-rumah-pebble dark:text-[#B5ADA0] hover:text-rumah-charcoal dark:hover:text-white'"
                     class="px-2.5 py-2 rounded-lg transition cursor-pointer">
                 Kas &amp; Iuran
             </button>
             <button type="button" @click="setTab('directory')"
-                    :class="tab === 'directory' ? 'bg-emerald-700 text-white shadow' : 'text-slate-600 hover:text-slate-900'"
+                    :class="tab === 'directory' ? 'bg-rumah-charcoal dark:bg-rumah-amber text-white dark:text-rumah-charcoal shadow' : 'text-rumah-pebble dark:text-[#B5ADA0] hover:text-rumah-charcoal dark:hover:text-white'"
                     class="px-2.5 py-2 rounded-lg transition cursor-pointer">
                 Direktori Warga
             </button>
             <button type="button" @click="setTab('minutes')"
-                    :class="tab === 'minutes' ? 'bg-emerald-700 text-white shadow' : 'text-slate-600 hover:text-slate-900'"
+                    :class="tab === 'minutes' ? 'bg-rumah-charcoal dark:bg-rumah-amber text-white dark:text-rumah-charcoal shadow' : 'text-rumah-pebble dark:text-[#B5ADA0] hover:text-rumah-charcoal dark:hover:text-white'"
                     class="px-2.5 py-2 rounded-lg transition cursor-pointer">
                 Notulensi &amp; Tatib
             </button>
             <a href="/peta-kavling"
-               class="px-2.5 py-2 rounded-lg transition text-center text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 flex items-center justify-center gap-1">
+               class="px-2.5 py-2 rounded-lg transition text-center text-rumah-charcoal dark:text-[#C5DC9E] bg-rumah-sage/20 dark:bg-[#242C1A] hover:bg-rumah-sage/30 border border-rumah-sage/35 flex items-center justify-center gap-1">
                 <span>Peta 91 Kavling</span>
                 <span class="text-[10px]">&nearr;</span>
             </a>
@@ -57,7 +57,9 @@
     <!-- Notifikasi -->
     <div x-show="toastMessage"
          x-cloak
-         :class="toastType === 'error' ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'"
+         :class="toastType === 'error'
+             ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 border-rose-200 dark:border-rose-800/60'
+             : 'bg-rumah-sage/15 dark:bg-[#242C1A] text-rumah-charcoal dark:text-[#C5DC9E] border-rumah-sage/40 dark:border-[#8FA66A]/35'"
          class="p-4 rounded-xl border text-xs font-medium flex justify-between items-center">
         <span x-text="toastMessage"></span>
         <button type="button" @click="toastMessage = ''" class="cursor-pointer">✕</button>
@@ -67,24 +69,24 @@
     <div x-show="tab === 'aspirasi'" x-cloak class="space-y-6">
 
         <!-- Banner Penjelasan Prinsip 1 Kavling = 1 Suara -->
-        <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="bg-rumah-charcoal dark:bg-[#26231F] text-white rounded-2xl p-5 sm:p-6 shadow-sm border border-rumah-pebble/20 dark:border-[#38332C] flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="space-y-1.5 max-w-2xl">
-                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/30 text-amber-200 text-[11px] font-bold">
+                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-rumah-amber/20 border border-rumah-amber/35 text-rumah-amber text-[11px] font-bold">
                     <span>Kanal Konsolidasi Warga &bull; 1 Kavling = 1 Dukungan Sah</span>
                 </div>
                 <h2 class="text-lg sm:text-xl font-extrabold">Aspirasi &amp; Petisi Kolektif Lingkungan PPMT</h2>
-                <p class="text-xs text-emerald-100/90 leading-relaxed">
+                <p class="text-xs text-rumah-sand/85 leading-relaxed">
                     Himpun keluhan fasilitas umum, drainase, maupun kualitas garapan unit secara terukur. Dukungan dicatat per nomor kavling resmi sebagai dasar audiensi satu pintu bersama pengembang maupun pemangku wilayah.
                 </p>
             </div>
             <div class="grid grid-cols-2 gap-3 shrink-0">
                 <div class="bg-white/10 border border-white/15 rounded-xl px-4 py-3 text-center">
-                    <div class="text-xl font-extrabold text-amber-300" x-text="aspirations.filter(a => ['open', 'submitted'].includes(a.status)).length"></div>
-                    <div class="text-[11px] text-emerald-100">Isu Dikawal</div>
+                    <div class="text-xl font-extrabold text-[#E6B85C]" x-text="aspirations.filter(a => ['open', 'submitted'].includes(a.status)).length"></div>
+                    <div class="text-[11px] text-rumah-sand/85">Isu Dikawal</div>
                 </div>
                 <div class="bg-white/10 border border-white/15 rounded-xl px-4 py-3 text-center">
-                    <div class="text-xl font-extrabold text-emerald-300" x-text="aspirations.filter(a => a.is_signed_by_me).length"></div>
-                    <div class="text-[11px] text-emerald-100">Didukung Kavlingmu</div>
+                    <div class="text-xl font-extrabold text-[#9CB576]" x-text="aspirations.filter(a => a.is_signed_by_me).length"></div>
+                    <div class="text-[11px] text-rumah-sand/85">Didukung Kavlingmu</div>
                 </div>
             </div>
         </div>
@@ -94,16 +96,16 @@
             <!-- Daftar Petisi & Aspirasi (8 Kolom) -->
             <div class="lg:col-span-8 space-y-4">
                 <!-- Filter Bar -->
-                <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-rumah-white dark:bg-[#1D1B18] p-3.5 rounded-2xl border border-rumah-pebble/25 dark:border-[#38332C] shadow-sm">
                     <div class="flex flex-wrap gap-2">
-                        <select x-model="filterAspirationStatus" class="rounded-xl border-slate-300 text-xs">
+                        <select x-model="filterAspirationStatus" class="rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#EAE4D7] border-rumah-pebble/35 dark:border-[#38332C] text-xs">
                             <option value="">Semua Status</option>
                             <option value="open">Sedang Digalang</option>
                             <option value="submitted">Diajukan ke Pengembang</option>
                             <option value="resolved">Selesai Ditangani</option>
                             <option value="pending" x-show="me?.has_admin_access">Menunggu Kurasi</option>
                         </select>
-                        <select x-model="filterAspirationCategory" class="rounded-xl border-slate-300 text-xs">
+                        <select x-model="filterAspirationCategory" class="rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#EAE4D7] border-rumah-pebble/35 dark:border-[#38332C] text-xs">
                             <option value="">Semua Kategori Isu</option>
                             <option value="Infrastruktur & Drainase">Infrastruktur &amp; Drainase</option>
                             <option value="Kualitas Bangunan">Kualitas Bangunan</option>
@@ -111,71 +113,71 @@
                             <option value="Keamanan & Tata Tertib">Keamanan &amp; Tata Tertib</option>
                         </select>
                     </div>
-                    <span class="text-[11px] text-slate-500 font-medium"
+                    <span class="text-[11px] text-rumah-pebble dark:text-[#B5ADA0] font-medium"
                           x-text="'Menampilkan ' + filteredAspirations.length + ' aspirasi'"></span>
                 </div>
 
                 <div x-show="filteredAspirations.length === 0"
-                     class="bg-white rounded-2xl p-10 text-center text-xs text-slate-400 border border-slate-200">
+                     class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl p-10 text-center text-xs text-rumah-pebble dark:text-[#B5ADA0] border border-rumah-pebble/25 dark:border-[#38332C]">
                     Belum ada daftar aspirasi warga pada filter yang dipilih.
                 </div>
 
                 <div class="space-y-4">
                     <template x-for="asp in filteredAspirations" :key="asp.id">
-                        <article class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+                        <article class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl p-5 sm:p-6 border border-rumah-pebble/25 dark:border-[#38332C] shadow-sm space-y-4">
 
                             <!-- Header Kartu: Kategori, Status, Tanggal -->
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200"
+                                    <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-rumah-sand/70 dark:bg-[#26231F] text-rumah-charcoal dark:text-[#EAE4D7] border border-rumah-pebble/25 dark:border-[#38332C]"
                                           x-text="asp.category"></span>
                                     <span :class="{
-                                            'bg-emerald-100 text-emerald-900 border-emerald-200': asp.status === 'open',
-                                            'bg-indigo-100 text-indigo-900 border-indigo-200': asp.status === 'submitted',
-                                            'bg-teal-100 text-teal-900 border-teal-200': asp.status === 'resolved',
-                                            'bg-amber-100 text-amber-900 border-amber-300': asp.status === 'pending',
-                                            'bg-rose-100 text-rose-800 border-rose-200': asp.status === 'rejected'
+                                            'bg-rumah-sage/20 dark:bg-[#242C1A] text-rumah-charcoal dark:text-[#C5DC9E] border-rumah-sage/40': asp.status === 'open',
+                                            'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-900 dark:text-indigo-200 border-indigo-200 dark:border-indigo-800/60': asp.status === 'submitted',
+                                            'bg-teal-50 dark:bg-teal-950/50 text-teal-900 dark:text-teal-200 border-teal-200 dark:border-teal-800/60': asp.status === 'resolved',
+                                            'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-800/60': asp.status === 'pending',
+                                            'bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 border-rose-200 dark:border-rose-800/60': asp.status === 'rejected'
                                           }"
                                           class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
                                           x-text="aspirationStatusLabel(asp.status)">
                                     </span>
                                 </div>
-                                <span class="text-[11px] text-slate-400"
+                                <span class="text-[11px] text-rumah-pebble dark:text-[#9E9587]"
                                       x-text="'Diajukan ' + asp.created_at + (asp.author_unit ? ' • Kav. ' + asp.author_unit : '')"></span>
                             </div>
 
                             <!-- Judul, Lokasi & Deskripsi -->
                             <div class="space-y-2">
-                                <h3 class="text-base font-extrabold text-slate-900 leading-snug" x-text="asp.title"></h3>
-                                <div x-show="asp.location_scope" class="text-xs font-semibold text-emerald-800">
-                                    Lokasi / Cakupan: <span class="font-normal text-slate-700" x-text="asp.location_scope"></span>
+                                <h3 class="text-base font-extrabold text-rumah-charcoal dark:text-[#F3EFE6] leading-snug" x-text="asp.title"></h3>
+                                <div x-show="asp.location_scope" class="text-xs font-semibold text-rumah-sage dark:text-[#9CB576]">
+                                    Lokasi / Cakupan: <span class="font-normal text-rumah-charcoal dark:text-[#EAE4D7]" x-text="asp.location_scope"></span>
                                 </div>
-                                <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line" x-text="asp.description"></p>
+                                <p class="text-xs text-rumah-pebble dark:text-[#B5ADA0] leading-relaxed whitespace-pre-line" x-text="asp.description"></p>
                             </div>
 
                             <!-- Progress Bar Dukungan Kavling -->
-                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                            <div class="p-3.5 rounded-xl bg-rumah-sand/55 dark:bg-[#26231F] border border-rumah-pebble/20 dark:border-[#38332C] space-y-2.5">
                                 <div class="flex items-center justify-between text-xs">
-                                    <span class="font-bold text-slate-800">
+                                    <span class="font-bold text-rumah-charcoal dark:text-[#F3EFE6]">
                                         Dukungan Kolektif:
-                                        <span class="text-emerald-700 text-sm font-extrabold" x-text="asp.signatures_count"></span>
-                                        <span class="text-slate-500 font-normal" x-text="' / ' + asp.target_signatures + ' kavling target'"></span>
+                                        <span class="text-rumah-sage dark:text-[#9CB576] text-sm font-extrabold" x-text="asp.signatures_count"></span>
+                                        <span class="text-rumah-pebble dark:text-[#B5ADA0] font-normal" x-text="' / ' + asp.target_signatures + ' kavling target'"></span>
                                     </span>
-                                    <span class="text-[11px] font-bold text-slate-600"
+                                    <span class="text-[11px] font-bold text-rumah-charcoal dark:text-[#EAE4D7]"
                                           x-text="Math.min(100, Math.round((asp.signatures_count / Math.max(1, asp.target_signatures)) * 100)) + '%'"></span>
                                 </div>
 
-                                <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
-                                    <div class="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                                <div class="w-full h-2.5 rounded-full bg-rumah-pebble/20 dark:bg-[#38332C] overflow-hidden">
+                                    <div class="h-full rounded-full bg-rumah-sage dark:bg-[#9CB576] transition-all duration-300"
                                          :style="'width: ' + Math.min(100, Math.round((asp.signatures_count / Math.max(1, asp.target_signatures)) * 100)) + '%'">
                                     </div>
                                 </div>
 
                                 <!-- Daftar Kode Kavling Pendukung -->
                                 <div x-show="asp.signed_unit_codes.length > 0" class="pt-1 flex flex-wrap items-center gap-1">
-                                    <span class="text-[10px] font-semibold text-slate-500 mr-1">Kavling pendukung:</span>
+                                    <span class="text-[10px] font-semibold text-rumah-pebble dark:text-[#B5ADA0] mr-1">Kavling pendukung:</span>
                                     <template x-for="code in asp.signed_unit_codes" :key="code">
-                                        <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-mono font-bold text-slate-700"
+                                        <span class="px-1.5 py-0.5 rounded bg-rumah-white dark:bg-[#1D1B18] border border-rumah-pebble/25 dark:border-[#38332C] text-[10px] font-mono font-bold text-rumah-charcoal dark:text-[#EAE4D7]"
                                               x-text="code"></span>
                                     </template>
                                 </div>
@@ -183,18 +185,18 @@
 
                             <!-- Catatan Tindak Lanjut / Hasil Audiensi Pengembang -->
                             <div x-show="asp.developer_response"
-                                 class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-200 text-xs space-y-1">
-                                <div class="font-bold text-indigo-950">Catatan Tindak Lanjut / Audiensi Pengembang:</div>
-                                <p class="text-indigo-900 leading-relaxed whitespace-pre-line" x-text="asp.developer_response"></p>
+                                 class="p-3.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200 dark:border-indigo-800/60 text-xs space-y-1">
+                                <div class="font-bold text-indigo-950 dark:text-indigo-200">Catatan Tindak Lanjut / Audiensi Pengembang:</div>
+                                <p class="text-indigo-900 dark:text-indigo-100/90 leading-relaxed whitespace-pre-line" x-text="asp.developer_response"></p>
                             </div>
 
                             <!-- Kesaksian Singkat Warga Terdampak -->
                             <div x-show="asp.testimonials.length > 0" class="space-y-1.5">
-                                <div class="text-[11px] font-bold text-slate-500">Kesaksian Lapangan Kavling (<span x-text="asp.testimonials.length"></span>):</div>
+                                <div class="text-[11px] font-bold text-rumah-pebble dark:text-[#B5ADA0]">Kesaksian Lapangan Kavling (<span x-text="asp.testimonials.length"></span>):</div>
                                 <div class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
                                     <template x-for="(t, idx) in asp.testimonials" :key="idx">
-                                        <div class="px-3 py-2 rounded-lg bg-amber-50/60 border border-amber-200/70 text-[11px] text-slate-700">
-                                            <span class="font-mono font-bold text-amber-900" x-text="'[' + t.unit_code + '] '"></span>
+                                        <div class="px-3 py-2 rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-[11px] text-rumah-charcoal dark:text-[#EAE4D7]">
+                                            <span class="font-mono font-bold text-amber-900 dark:text-amber-300" x-text="'[' + t.unit_code + '] '"></span>
                                             <span x-text="t.note"></span>
                                         </div>
                                     </template>
@@ -202,42 +204,40 @@
                             </div>
 
                             <!-- Tombol Aksi Warga & Kontrol Kurasi Pengurus -->
-                            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                                <!-- Aksi Warga -->
+                            <div class="pt-3 border-t border-rumah-pebble/15 dark:border-[#322E28] flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <template x-if="['open', 'submitted'].includes(asp.status) && !asp.is_signed_by_me">
                                         <button type="button"
                                                 @click="openSignModal(asp)"
-                                                class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                                                class="px-4 py-2 rounded-xl bg-rumah-amber hover:bg-rumah-amber/90 text-rumah-charcoal text-xs font-extrabold shadow-sm transition cursor-pointer">
                                             &#9997; Dukung Atas Nama Kavling
                                         </button>
                                     </template>
 
                                     <template x-if="asp.is_signed_by_me">
                                         <div class="flex items-center gap-2">
-                                            <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
+                                            <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rumah-sage/20 dark:bg-[#242C1A] text-rumah-charcoal dark:text-[#C5DC9E] border border-rumah-sage/40 text-xs font-bold">
                                                 &#10003; Kavling Anda Mendukung
                                             </span>
                                             <button type="button"
                                                     @click="openSignModal(asp)"
-                                                    class="text-[11px] font-semibold text-slate-500 hover:text-emerald-700 underline cursor-pointer">
+                                                    class="text-[11px] font-semibold text-rumah-pebble dark:text-[#B5ADA0] hover:text-rumah-charcoal dark:hover:text-white underline cursor-pointer">
                                                 + Tambah Kesaksian
                                             </button>
                                         </div>
                                     </template>
                                 </div>
 
-                                <!-- Kontrol Pengurus (Kurasi, Update Progres & Salin Rekap Audiensi) -->
                                 <div x-show="me?.has_admin_access" class="flex flex-wrap items-center gap-1.5">
                                     <button type="button"
                                             @click="copyAspirationBrief(asp)"
-                                            class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition cursor-pointer"
+                                            class="px-2.5 py-1.5 rounded-lg bg-rumah-sand/70 dark:bg-[#26231F] hover:bg-rumah-sand dark:hover:bg-[#2F2B26] text-rumah-charcoal dark:text-[#EAE4D7] text-[11px] font-bold transition cursor-pointer"
                                             title="Salin teks ringkasan untuk surat atau WhatsApp audiensi">
                                         Salin Rekap
                                     </button>
                                     <button type="button"
                                             @click="openReviewModal(asp)"
-                                            class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold transition cursor-pointer">
+                                            class="px-2.5 py-1.5 rounded-lg bg-rumah-white dark:bg-[#26231F] hover:bg-rumah-sand/70 dark:hover:bg-[#2F2B26] text-rumah-charcoal dark:text-[#F3EFE6] border border-rumah-pebble/30 dark:border-[#38332C] text-[11px] font-bold transition cursor-pointer">
                                         Kelola Status
                                     </button>
                                 </div>
@@ -248,16 +248,16 @@
             </div>
 
             <!-- Form Ajukan Aspirasi Baru (4 Kolom) -->
-            <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-                <div class="border-b border-slate-100 pb-3">
-                    <h3 class="text-base font-bold text-slate-900">Ajukan Aspirasi Lingkungan</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Laporkan masalah fasum, drainase, atau garapan bangunan yang berdampak kolektif.</p>
+            <div class="lg:col-span-4 bg-rumah-white dark:bg-[#1D1B18] rounded-2xl p-5 border border-rumah-pebble/25 dark:border-[#38332C] shadow-sm space-y-4">
+                <div class="border-b border-rumah-pebble/15 dark:border-[#322E28] pb-3">
+                    <h3 class="text-base font-bold text-rumah-charcoal dark:text-[#F3EFE6]">Ajukan Aspirasi Lingkungan</h3>
+                    <p class="text-xs text-rumah-pebble dark:text-[#B5ADA0] mt-0.5">Laporkan masalah fasum, drainase, atau garapan bangunan yang berdampak kolektif.</p>
                 </div>
 
                 <form @submit.prevent="createAspiration()" class="space-y-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kavling Pengusul *</label>
-                        <select x-model="aspirationForm.unit_id" required class="w-full rounded-xl border-slate-300 text-xs">
+                        <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Kavling Pengusul *</label>
+                        <select x-model="aspirationForm.unit_id" required class="w-full rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#EAE4D7] border-rumah-pebble/35 dark:border-[#38332C] text-xs">
                             <template x-for="m in (me?.memberships || [])" :key="m.id">
                                 <option :value="m.unit.id" x-text="'Kavling ' + m.unit.code"></option>
                             </template>
@@ -265,8 +265,8 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Isu *</label>
-                        <select x-model="aspirationForm.category" required class="w-full rounded-xl border-slate-300 text-xs">
+                        <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Kategori Isu *</label>
+                        <select x-model="aspirationForm.category" required class="w-full rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#EAE4D7] border-rumah-pebble/35 dark:border-[#38332C] text-xs">
                             <option value="Infrastruktur & Drainase">Infrastruktur &amp; Drainase</option>
                             <option value="Kualitas Bangunan">Kualitas Bangunan</option>
                             <option value="Lingkungan & Kebersihan">Lingkungan &amp; Kebersihan</option>
@@ -275,28 +275,28 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Aspirasi / Usulan *</label>
+                        <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Judul Aspirasi / Usulan *</label>
                         <input type="text" x-model="aspirationForm.title" required minlength="8"
                                placeholder="Contoh: Perbaikan Saluran Air Blok C yang Meluap"
-                               class="w-full rounded-xl border-slate-300 text-xs">
+                               class="w-full rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#F3EFE6] border-rumah-pebble/35 dark:border-[#38332C] text-xs">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Blok Terdampak</label>
+                        <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Lokasi / Blok Terdampak</label>
                         <input type="text" x-model="aspirationForm.location_scope"
                                placeholder="Contoh: Jalan Sisi Barat / Blok C-10 s/d C-20"
-                               class="w-full rounded-xl border-slate-300 text-xs">
+                               class="w-full rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#F3EFE6] border-rumah-pebble/35 dark:border-[#38332C] text-xs">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Uraian Masalah &amp; Harapan Solusi *</label>
+                        <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Uraian Masalah &amp; Harapan Solusi *</label>
                         <textarea x-model="aspirationForm.description" rows="4" required minlength="20"
                                   placeholder="Jelaskan kronologi kondisi lapangan dan solusi yang diharapkan dari pengembang atau paguyuban..."
-                                  class="w-full rounded-xl border-slate-300 text-xs"></textarea>
+                                  class="w-full rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#F3EFE6] border-rumah-pebble/35 dark:border-[#38332C] text-xs"></textarea>
                     </div>
 
                     <button type="submit" :disabled="submittingAspiration"
-                            class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition disabled:opacity-50 cursor-pointer">
+                            class="w-full py-2.5 px-4 rounded-xl bg-rumah-amber hover:bg-rumah-amber/90 text-rumah-charcoal text-xs font-extrabold shadow-sm transition disabled:opacity-50 cursor-pointer">
                         <span x-show="!submittingAspiration">Kirim Usulan Aspirasi</span>
                         <span x-show="submittingAspiration">Mengirim...</span>
                     </button>
@@ -308,51 +308,50 @@
     <!-- BAGIAN 2: TRANSPARANSI KAS PAGUYUBAN & KARTU IURAN SAMPAH -->
     <div x-show="tab === 'kas'" x-cloak class="space-y-6">
 
-        <!-- Header Saldo & Pemilih Periode -->
-        <div class="bg-emerald-950 text-white rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-800/80 pb-3">
+        <div class="bg-rumah-charcoal dark:bg-[#26231F] text-white rounded-2xl p-5 sm:p-6 shadow-sm border border-rumah-pebble/20 dark:border-[#38332C] space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
                 <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Laporan Transparansi Keuangan Paguyuban</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-rumah-amber">Laporan Transparansi Keuangan Paguyuban</div>
                     <h2 class="text-lg font-extrabold">Kas Lingkungan &amp; Iuran Sampah (Rp 20.000 / Tgl 1)</h2>
                 </div>
                 <div class="flex items-center gap-2">
-                    <label class="text-xs text-emerald-200 font-semibold">Bulan Laporan:</label>
+                    <label class="text-xs text-rumah-sand font-semibold">Bulan Laporan:</label>
                     <input type="month"
                            x-model="treasuryMonth"
                            @change="loadTreasuryReport()"
-                           class="rounded-xl border-emerald-700 bg-emerald-900 text-white text-xs font-bold focus:border-amber-400 focus:ring-amber-400">
+                           class="rounded-xl border-white/20 bg-white/10 text-white text-xs font-bold focus:border-rumah-amber focus:ring-rumah-amber">
                 </div>
             </div>
 
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
-                    <div class="text-[11px] text-emerald-300 font-semibold">Saldo Kas Paguyuban</div>
-                    <div class="text-lg sm:text-xl font-extrabold text-amber-300 mt-1"
+                <div class="bg-white/10 rounded-xl p-4 border border-white/15">
+                    <div class="text-[11px] text-rumah-sand/85 font-semibold">Saldo Kas Paguyuban</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-[#E6B85C] mt-1"
                          x-text="formatRupiah(treasuryReport?.summary?.current_balance ?? 0)"></div>
-                    <div class="text-[11px] text-emerald-200/80 mt-0.5">Total saldo bersih kas</div>
+                    <div class="text-[11px] text-rumah-sand/75 mt-0.5">Total saldo bersih kas</div>
                 </div>
 
-                <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
-                    <div class="text-[11px] text-emerald-300 font-semibold" x-text="'Pemasukan (' + (treasuryReport?.period_label || '') + ')'"></div>
+                <div class="bg-white/10 rounded-xl p-4 border border-white/15">
+                    <div class="text-[11px] text-rumah-sand/85 font-semibold" x-text="'Pemasukan (' + (treasuryReport?.period_label || '') + ')'"></div>
                     <div class="text-lg sm:text-xl font-extrabold text-white mt-1"
                          x-text="formatRupiah(treasuryReport?.summary?.month_income ?? 0)"></div>
-                    <div class="text-[11px] text-emerald-200/80 mt-0.5">Iuran &amp; pemasukan kas</div>
+                    <div class="text-[11px] text-rumah-sand/75 mt-0.5">Iuran &amp; pemasukan kas</div>
                 </div>
 
-                <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
-                    <div class="text-[11px] text-emerald-300 font-semibold" x-text="'Pengeluaran (' + (treasuryReport?.period_label || '') + ')'"></div>
+                <div class="bg-white/10 rounded-xl p-4 border border-white/15">
+                    <div class="text-[11px] text-rumah-sand/85 font-semibold" x-text="'Pengeluaran (' + (treasuryReport?.period_label || '') + ')'"></div>
                     <div class="text-lg sm:text-xl font-extrabold text-rose-300 mt-1"
                          x-text="formatRupiah(treasuryReport?.summary?.month_expense ?? 0)"></div>
-                    <div class="text-[11px] text-emerald-200/80 mt-0.5">Operasional lingkungan</div>
+                    <div class="text-[11px] text-rumah-sand/75 mt-0.5">Operasional lingkungan</div>
                 </div>
 
-                <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
-                    <div class="text-[11px] text-emerald-300 font-semibold">Partisipasi Iuran Sampah</div>
-                    <div class="text-lg sm:text-xl font-extrabold text-white mt-1">
+                <div class="bg-white/10 rounded-xl p-4 border border-white/15">
+                    <div class="text-[11px] text-rumah-sand/85 font-semibold">Partisipasi Iuran Sampah</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-[#9CB576] mt-1">
                         <span x-text="treasuryReport?.summary?.paid_units ?? 0"></span>
-                        <span class="text-xs font-normal text-emerald-300" x-text="'/ ' + (treasuryReport?.summary?.billable_units ?? 0) + ' rumah'"></span>
+                        <span class="text-xs font-normal text-rumah-sand/80" x-text="'/ ' + (treasuryReport?.summary?.billable_units ?? 0) + ' rumah'"></span>
                     </div>
-                    <div class="text-[11px] text-emerald-200/80 mt-0.5">Sudah melunasi bulan ini</div>
+                    <div class="text-[11px] text-rumah-sand/75 mt-0.5">Sudah melunasi bulan ini</div>
                 </div>
             </div>
         </div>
@@ -360,44 +359,44 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
             <!-- Kartu Iuran Sampah Kavling Pribadi (5 Kolom) -->
-            <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
-                <div class="border-b border-slate-100 pb-3">
-                    <h3 class="text-base font-bold text-slate-900">Kartu Iuran Sampah Kavling Anda</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Tagihan rutin <strong>Rp 20.000</strong> jatuh tempo setiap <strong>tanggal 1</strong>.</p>
+            <div class="lg:col-span-5 bg-rumah-white dark:bg-[#1D1B18] rounded-2xl p-5 sm:p-6 border border-rumah-pebble/25 dark:border-[#38332C] shadow-sm space-y-4">
+                <div class="border-b border-rumah-pebble/15 dark:border-[#322E28] pb-3">
+                    <h3 class="text-base font-bold text-rumah-charcoal dark:text-[#F3EFE6]">Kartu Iuran Sampah Kavling Anda</h3>
+                    <p class="text-xs text-rumah-pebble dark:text-[#B5ADA0] mt-0.5">Tagihan rutin <strong>Rp 20.000</strong> jatuh tempo setiap <strong>tanggal 1</strong>.</p>
                 </div>
 
                 <template x-for="uDues in (treasuryReport?.my_units_dues || [])" :key="uDues.unit_id">
-                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+                    <div class="p-4 rounded-xl border border-rumah-pebble/25 dark:border-[#38332C] bg-rumah-sand/50 dark:bg-[#26231F] space-y-3">
                         <div class="flex items-center justify-between">
-                            <span class="text-sm font-extrabold text-slate-900"
+                            <span class="text-sm font-extrabold text-rumah-charcoal dark:text-[#F3EFE6]"
                                   x-text="'Kavling ' + uDues.unit_code + ' (' + uDues.zone + ')'"></span>
                             <span :class="{
-                                    'bg-emerald-100 text-emerald-800 border-emerald-200': uDues.current?.status === 'paid',
-                                    'bg-amber-100 text-amber-900 border-amber-300': uDues.current?.status === 'unpaid',
-                                    'bg-slate-200 text-slate-700 border-slate-300': uDues.current?.status === 'exempt'
+                                    'bg-rumah-sage/20 dark:bg-[#242C1A] text-rumah-charcoal dark:text-[#C5DC9E] border-rumah-sage/40': uDues.current?.status === 'paid',
+                                    'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-800/60': uDues.current?.status === 'unpaid',
+                                    'bg-rumah-sand text-rumah-charcoal border-rumah-pebble/30': uDues.current?.status === 'exempt'
                                   }"
                                   class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
                                   x-text="uDues.current?.status === 'paid' ? 'Lunas' : (uDues.current?.status === 'exempt' ? 'Dibebaskan' : 'Belum Terbayar')">
                             </span>
                         </div>
 
-                        <div class="divide-y divide-slate-200/80 bg-white rounded-xl border border-slate-200 overflow-hidden">
+                        <div class="divide-y divide-rumah-pebble/15 dark:divide-[#322E28] bg-rumah-white dark:bg-[#1D1B18] rounded-xl border border-rumah-pebble/20 dark:border-[#38332C] overflow-hidden">
                             <template x-for="h in uDues.history" :key="h.period_month">
                                 <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
                                     <div>
-                                        <div class="font-bold text-slate-800" x-text="h.period_label"></div>
-                                        <div class="text-[11px] text-slate-400" x-text="'Jatuh tempo: ' + h.due_date"></div>
+                                        <div class="font-bold text-rumah-charcoal dark:text-[#F3EFE6]" x-text="h.period_label"></div>
+                                        <div class="text-[11px] text-rumah-pebble dark:text-[#9E9587]" x-text="'Jatuh tempo: ' + h.due_date"></div>
                                     </div>
                                     <div class="text-right">
                                         <span :class="{
-                                                'text-emerald-700': h.status === 'paid',
-                                                'text-amber-700': h.status === 'unpaid',
-                                                'text-slate-500': h.status === 'exempt'
+                                                'text-rumah-sage dark:text-[#9CB576]': h.status === 'paid',
+                                                'text-amber-700 dark:text-amber-300': h.status === 'unpaid',
+                                                'text-rumah-pebble dark:text-[#B5ADA0]': h.status === 'exempt'
                                               }"
                                               class="font-bold block"
                                               x-text="h.status === 'paid' ? '✓ Lunas (' + formatRupiah(h.amount) + ')' : (h.status === 'exempt' ? 'Dibebaskan' : 'Tagihan Rp 20.000')">
                                         </span>
-                                        <span x-show="h.paid_at" class="text-[10px] text-slate-400"
+                                        <span x-show="h.paid_at" class="text-[10px] text-rumah-pebble dark:text-[#9E9587]"
                                               x-text="(h.payment_method === 'transfer' ? 'Transfer' : 'Tunai') + ' • ' + h.paid_at"></span>
                                     </div>
                                 </div>
@@ -408,46 +407,44 @@
             </div>
 
             <!-- Rekap Pos & Mutasi Kas Bulanan (7 Kolom) -->
-            <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
-                <div class="border-b border-slate-100 pb-3">
-                    <h3 class="text-base font-bold text-slate-900"
+            <div class="lg:col-span-7 bg-rumah-white dark:bg-[#1D1B18] rounded-2xl p-5 sm:p-6 border border-rumah-pebble/25 dark:border-[#38332C] shadow-sm space-y-5">
+                <div class="border-b border-rumah-pebble/15 dark:border-[#322E28] pb-3">
+                    <h3 class="text-base font-bold text-rumah-charcoal dark:text-[#F3EFE6]"
                         x-text="'Rekapitulasi & Mutasi Kas — ' + (treasuryReport?.period_label || '')"></h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Rincian pemasukan dan penggunaan dana kas paguyuban per kategori.</p>
+                    <p class="text-xs text-rumah-pebble dark:text-[#B5ADA0] mt-0.5">Rincian pemasukan dan penggunaan dana kas paguyuban per kategori.</p>
                 </div>
 
-                <!-- Rekap Pengeluaran per Pos -->
                 <div x-show="(treasuryReport?.expense_by_category?.length || 0) > 0" class="space-y-2">
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Penggunaan Dana per Pos</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-rumah-pebble dark:text-[#B5ADA0]">Penggunaan Dana per Pos</div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <template x-for="exp in (treasuryReport?.expense_by_category || [])" :key="exp.category">
-                            <div class="p-3 rounded-xl bg-rose-50/60 border border-rose-200/80 flex items-center justify-between text-xs">
-                                <span class="font-semibold text-slate-700" x-text="exp.label"></span>
-                                <span class="font-extrabold text-rose-700" x-text="formatRupiah(exp.total)"></span>
+                            <div class="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/60 flex items-center justify-between text-xs">
+                                <span class="font-semibold text-rumah-charcoal dark:text-[#EAE4D7]" x-text="exp.label"></span>
+                                <span class="font-extrabold text-rose-700 dark:text-rose-300" x-text="formatRupiah(exp.total)"></span>
                             </div>
                         </template>
                     </div>
                 </div>
 
-                <!-- Daftar Mutasi Kas Bulan Terpilih -->
                 <div class="space-y-2">
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Catatan Mutasi Kas Bulan Ini</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-rumah-pebble dark:text-[#B5ADA0]">Catatan Mutasi Kas Bulan Ini</div>
 
                     <div x-show="(treasuryReport?.recent_transactions?.length || 0) === 0"
-                         class="p-8 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">
+                         class="p-8 rounded-xl bg-rumah-sand/50 dark:bg-[#26231F] border border-dashed border-rumah-pebble/30 dark:border-[#38332C] text-center text-xs text-rumah-pebble dark:text-[#B5ADA0]">
                         Belum ada mutasi kas yang tercatat pada bulan ini.
                     </div>
 
-                    <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden"
+                    <div class="divide-y divide-rumah-pebble/15 dark:divide-[#322E28] border border-rumah-pebble/25 dark:border-[#38332C] rounded-xl overflow-hidden"
                          x-show="(treasuryReport?.recent_transactions?.length || 0) > 0">
                         <template x-for="tx in (treasuryReport?.recent_transactions || [])" :key="tx.id">
                             <div class="px-4 py-3 flex items-center justify-between gap-3 text-xs">
                                 <div class="space-y-0.5 min-w-0">
-                                    <div class="font-bold text-slate-900 leading-snug" x-text="tx.description"></div>
-                                    <div class="text-[11px] text-slate-400"
+                                    <div class="font-bold text-rumah-charcoal dark:text-[#F3EFE6] leading-snug" x-text="tx.description"></div>
+                                    <div class="text-[11px] text-rumah-pebble dark:text-[#9E9587]"
                                          x-text="tx.entry_date_formatted + ' • ' + tx.category_label + ' (' + (tx.payment_method === 'transfer' ? 'Transfer' : 'Tunai') + ')'">
                                     </div>
                                 </div>
-                                <span :class="tx.type === 'income' ? 'text-emerald-700' : 'text-rose-600'"
+                                <span :class="tx.type === 'income' ? 'text-rumah-sage dark:text-[#9CB576]' : 'text-rose-600 dark:text-rose-300'"
                                       class="font-extrabold shrink-0"
                                       x-text="(tx.type === 'income' ? '+ ' : '- ') + formatRupiah(tx.amount)">
                                 </span>
@@ -460,24 +457,24 @@
     </div>
 
     <!-- BAGIAN 3: DIREKTORI WARGA TERFILTER PRIVASI -->
-    <div x-show="tab === 'directory'" x-cloak class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-        <div class="border-b border-slate-100 pb-3">
-            <h2 class="text-lg font-bold text-slate-900">Direktori Warga Terverifikasi</h2>
-            <p class="text-xs text-slate-500">Nomor WhatsApp dan status kepemilikan ditampilkan sesuai pengaturan privasi masing-masing warga (serta terbuka bagi pengurus wilayah pada blok binaannya).</p>
+    <div x-show="tab === 'directory'" x-cloak class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl p-6 border border-rumah-pebble/25 dark:border-[#38332C] shadow-sm space-y-4">
+        <div class="border-b border-rumah-pebble/15 dark:border-[#322E28] pb-3">
+            <h2 class="text-lg font-bold text-rumah-charcoal dark:text-[#F3EFE6]">Direktori Warga Terverifikasi</h2>
+            <p class="text-xs text-rumah-pebble dark:text-[#B5ADA0]">Nomor WhatsApp dan status kepemilikan ditampilkan sesuai pengaturan privasi masing-masing warga (serta terbuka bagi pengurus wilayah pada blok binaannya).</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <template x-for="resident in residents" :key="resident.id">
-                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                <div class="p-4 rounded-xl border border-rumah-pebble/25 dark:border-[#38332C] bg-rumah-sand/50 dark:bg-[#26231F] space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <div class="font-bold text-sm text-slate-900" x-text="resident.name"></div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800"
+                        <div class="font-bold text-sm text-rumah-charcoal dark:text-[#F3EFE6]" x-text="resident.name"></div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rumah-sage/20 dark:bg-[#242C1A] text-rumah-charcoal dark:text-[#C5DC9E]"
                               x-text="resident.reputation_badge?.label"></span>
                     </div>
 
                     <div class="flex flex-wrap gap-1.5">
                         <template x-for="u in resident.units" :key="u.unit_code">
-                            <span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-semibold text-slate-700"
+                            <span class="px-2 py-0.5 rounded bg-rumah-white dark:bg-[#1D1B18] border border-rumah-pebble/25 dark:border-[#38332C] text-[11px] font-semibold text-rumah-charcoal dark:text-[#EAE4D7]"
                                   x-text="u.unit_code + ' (' + u.zone + ')' + (u.sub_role ? ' • ' + u.sub_role : '')">
                             </span>
                         </template>
@@ -486,11 +483,11 @@
                     <div class="pt-1 text-xs">
                         <template x-if="resident.phone">
                             <a :href="'https://wa.me/' + resident.phone.replace(/^0/, '62')" target="_blank"
-                               class="text-emerald-700 font-semibold hover:underline"
+                               class="text-rumah-sage dark:text-[#9CB576] font-semibold hover:underline"
                                x-text="'WA: ' + resident.phone"></a>
                         </template>
                         <template x-if="!resident.phone">
-                            <span class="text-slate-400 italic">Nomor WhatsApp disamarkan (Privat)</span>
+                            <span class="text-rumah-pebble dark:text-[#9E9587] italic">Nomor WhatsApp disamarkan (Privat)</span>
                         </template>
                     </div>
                 </div>
@@ -499,19 +496,19 @@
     </div>
 
     <!-- BAGIAN 4: NOTULENSI MUSYAWARAH & TATA TERTIB PAGUYUBAN -->
-    <div x-show="tab === 'minutes'" x-cloak class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+    <div x-show="tab === 'minutes'" x-cloak class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl p-6 border border-rumah-pebble/25 dark:border-[#38332C] shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-rumah-pebble/15 dark:border-[#322E28] pb-4">
             <div>
-                <h2 class="text-lg font-bold text-slate-900">Arsip Notulensi Rapat &amp; Tata Tertib Lingkungan</h2>
-                <p class="text-xs text-slate-500">Dokumen kesepakatan musyawarah warga dan tata tertib yang berlaku di Perumahan Pesona Mandiri Turen.</p>
+                <h2 class="text-lg font-bold text-rumah-charcoal dark:text-[#F3EFE6]">Arsip Notulensi Rapat &amp; Tata Tertib Lingkungan</h2>
+                <p class="text-xs text-rumah-pebble dark:text-[#B5ADA0]">Dokumen kesepakatan musyawarah warga dan tata tertib yang berlaku di Perumahan Pesona Mandiri Turen.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <a href="/komunitas/agenda"
-                   class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold transition flex items-center gap-1">
+                   class="px-3 py-2 rounded-xl bg-rumah-sage/20 dark:bg-[#242C1A] text-rumah-charcoal dark:text-[#C5DC9E] border border-rumah-sage/40 hover:bg-rumah-sage/30 text-xs font-bold transition flex items-center gap-1">
                     <span>Jadwal &amp; Agenda</span>
                     <span class="text-[10px]">&nearr;</span>
                 </a>
-                <select x-model="filterMinuteCategory" class="rounded-xl border-slate-300 text-xs">
+                <select x-model="filterMinuteCategory" class="rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#EAE4D7] border-rumah-pebble/35 dark:border-[#38332C] text-xs">
                     <option value="">Semua Dokumen</option>
                     <option value="musyawarah_warga">Musyawarah Warga</option>
                     <option value="tata_tertib">Tata Tertib Lingkungan</option>
@@ -519,22 +516,22 @@
                 </select>
                 <a x-show="me?.can_manage_announcements"
                    href="/pengurus"
-                   class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 text-xs font-bold transition">
+                   class="px-3 py-2 rounded-xl bg-rumah-sand/70 dark:bg-[#26231F] text-rumah-charcoal dark:text-[#F3EFE6] border border-rumah-pebble/30 dark:border-[#38332C] hover:bg-rumah-sand dark:hover:bg-[#2F2B26] text-xs font-bold transition">
                     + Catat
                 </a>
             </div>
         </div>
 
         <div x-show="filteredMinutes.length === 0"
-             class="p-10 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">
+             class="p-10 rounded-xl bg-rumah-sand/50 dark:bg-[#26231F] border border-dashed border-rumah-pebble/30 dark:border-[#38332C] text-center text-xs text-rumah-pebble dark:text-[#B5ADA0]">
             Belum ada arsip notulensi musyawarah atau tata tertib pada kategori ini.
         </div>
 
-        <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden" x-show="filteredMinutes.length > 0">
+        <div class="divide-y divide-rumah-pebble/15 dark:divide-[#322E28] border border-rumah-pebble/25 dark:border-[#38332C] rounded-xl overflow-hidden" x-show="filteredMinutes.length > 0">
             <template x-for="m in filteredMinutes" :key="m.id">
                 <button type="button"
                         @click="selectedMinute = m"
-                        class="w-full px-5 py-4 flex items-start justify-between gap-4 text-left hover:bg-slate-50/90 transition cursor-pointer group">
+                        class="w-full px-5 py-4 flex items-start justify-between gap-4 text-left hover:bg-rumah-sand/45 dark:hover:bg-[#26231F] transition cursor-pointer group">
                     <div class="space-y-1.5 min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <span :class="m.badgeClass"
@@ -542,19 +539,19 @@
                                   x-text="m.category">
                             </span>
                             <span x-show="m.visibility === 'internal_pengurus'"
-                                  class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-300">
+                                  class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rumah-sand/70 dark:bg-[#26231F] text-rumah-charcoal dark:text-[#EAE4D7] border border-rumah-pebble/30 dark:border-[#38332C]">
                                 Internal Pengurus
                             </span>
-                            <span class="text-[11px] text-slate-400 font-medium"
+                            <span class="text-[11px] text-rumah-pebble dark:text-[#9E9587] font-medium"
                                   x-text="m.meeting_date_formatted + (m.location ? ' • ' + m.location : '')">
                             </span>
                         </div>
-                        <div class="text-sm font-bold text-slate-900 group-hover:text-emerald-800 transition leading-snug"
+                        <div class="text-sm font-bold text-rumah-charcoal dark:text-[#F3EFE6] group-hover:text-rumah-sage dark:group-hover:text-[#9CB576] transition leading-snug"
                              x-text="m.title">
                         </div>
-                        <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed" x-text="m.excerpt"></p>
+                        <p class="text-xs text-rumah-pebble dark:text-[#B5ADA0] line-clamp-2 leading-relaxed" x-text="m.excerpt"></p>
                     </div>
-                    <span class="text-slate-400 group-hover:text-emerald-700 group-hover:translate-x-0.5 transition text-lg font-medium shrink-0 mt-1">&rsaquo;</span>
+                    <span class="text-rumah-pebble dark:text-[#9E9587] group-hover:text-rumah-charcoal dark:group-hover:text-white group-hover:translate-x-0.5 transition text-lg font-medium shrink-0 mt-1">&rsaquo;</span>
                 </button>
             </template>
         </div>
@@ -565,23 +562,23 @@
     <!-- ===================================================================== -->
     <div x-show="signModalAspiration !== null"
          x-cloak
-         class="fixed inset-0 z-50 !mt-0 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-[1px] overflow-y-auto">
+         class="fixed inset-0 z-50 !mt-0 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs overflow-y-auto">
         <div @click.away="signModalAspiration = null"
-             class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[90dvh] flex flex-col overflow-hidden my-auto">
-            <div class="px-5 py-4 bg-emerald-950 text-white flex items-center justify-between gap-3 shrink-0">
+             class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl shadow-xl border border-rumah-pebble/25 dark:border-[#38332C] w-full max-w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[90dvh] flex flex-col overflow-hidden my-auto">
+            <div class="px-5 py-4 bg-rumah-charcoal dark:bg-[#1A1815] text-white flex items-center justify-between gap-3 shrink-0 border-b border-white/10 dark:border-[#38332C]">
                 <div>
                     <h3 class="text-sm font-extrabold">Dukungan Resmi Kavling</h3>
-                    <p class="text-[11px] text-emerald-200">1 Kavling = 1 Suara Sah dalam Rekap Audiensi</p>
+                    <p class="text-[11px] text-rumah-amber">1 Kavling = 1 Suara Sah dalam Rekap Audiensi</p>
                 </div>
-                <button type="button" @click="signModalAspiration = null" class="text-emerald-200 hover:text-white text-sm p-1 cursor-pointer">✕</button>
+                <button type="button" @click="signModalAspiration = null" class="text-white/80 hover:text-white text-sm p-1 cursor-pointer">✕</button>
             </div>
             <form @submit.prevent="submitSignature()" class="p-5 space-y-4 overflow-y-auto">
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 leading-snug"
+                <div class="p-3 rounded-xl bg-rumah-sand/55 dark:bg-[#26231F] border border-rumah-pebble/25 dark:border-[#38332C] text-xs font-bold text-rumah-charcoal dark:text-[#F3EFE6] leading-snug"
                      x-text="signModalAspiration?.title"></div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Kavling yang Mewakili *</label>
-                    <select x-model="signForm.unit_id" required class="w-full rounded-xl border-slate-300 text-xs">
+                    <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Pilih Kavling yang Mewakili *</label>
+                    <select x-model="signForm.unit_id" required class="w-full rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#EAE4D7] border-rumah-pebble/35 dark:border-[#38332C] text-xs">
                         <template x-for="m in (me?.memberships || [])" :key="m.id">
                             <option :value="m.unit.id" x-text="'Kavling ' + m.unit.code"></option>
                         </template>
@@ -589,22 +586,22 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">
-                        Catatan Kesaksian Lapangan <span class="text-slate-400 font-normal">(Opsional)</span>
+                    <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">
+                        Catatan Kesaksian Lapangan <span class="text-rumah-pebble dark:text-[#9E9587] font-normal">(Opsional)</span>
                     </label>
                     <textarea x-model="signForm.note" rows="3" maxlength="255"
                               placeholder="Contoh: Di kavling kami juga mengalami hal serupa di bagian plafon ruang belakang..."
-                              class="w-full rounded-xl border-slate-300 text-xs"></textarea>
-                    <p class="text-[10px] text-slate-400 mt-1">Kesaksian singkat akan dilampirkan bersama kode kavling Anda sebagai bukti lapangan.</p>
+                              class="w-full rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#F3EFE6] border-rumah-pebble/35 dark:border-[#38332C] text-xs"></textarea>
+                    <p class="text-[10px] text-rumah-pebble dark:text-[#9E9587] mt-1">Kesaksian singkat akan dilampirkan bersama kode kavling Anda sebagai bukti lapangan.</p>
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="signModalAspiration = null"
-                            class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">
+                            class="px-4 py-2 rounded-xl bg-rumah-sand/70 dark:bg-[#26231F] text-rumah-charcoal dark:text-[#EAE4D7] text-xs font-semibold cursor-pointer">
                         Batal
                     </button>
                     <button type="submit" :disabled="submittingSign"
-                            class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition disabled:opacity-50 cursor-pointer">
+                            class="px-4 py-2 rounded-xl bg-rumah-amber hover:bg-rumah-amber/90 text-rumah-charcoal text-xs font-extrabold shadow-sm transition disabled:opacity-50 cursor-pointer">
                         <span x-show="!submittingSign">Simpan Dukungan Kavling</span>
                         <span x-show="submittingSign">Menyimpan...</span>
                     </button>
@@ -618,22 +615,22 @@
     <!-- ===================================================================== -->
     <div x-show="reviewModalAspiration !== null"
          x-cloak
-         class="fixed inset-0 z-50 !mt-0 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-[1px] overflow-y-auto">
+         class="fixed inset-0 z-50 !mt-0 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs overflow-y-auto">
         <div @click.away="reviewModalAspiration = null"
-             class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[90dvh] flex flex-col overflow-hidden my-auto">
-            <div class="px-5 py-4 bg-indigo-950 text-white flex items-center justify-between gap-3 shrink-0">
+             class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl shadow-xl border border-rumah-pebble/25 dark:border-[#38332C] w-full max-w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[90dvh] flex flex-col overflow-hidden my-auto">
+            <div class="px-5 py-4 bg-rumah-charcoal dark:bg-[#1A1815] text-white flex items-center justify-between gap-3 shrink-0 border-b border-white/10 dark:border-[#38332C]">
                 <div>
                     <h3 class="text-sm font-extrabold">Kurasi &amp; Progres Tindak Lanjut</h3>
-                    <p class="text-[11px] text-indigo-200">Panel Pengurus Paguyuban PPMT</p>
+                    <p class="text-[11px] text-rumah-amber">Panel Pengurus Paguyuban PPMT</p>
                 </div>
-                <button type="button" @click="reviewModalAspiration = null" class="text-indigo-200 hover:text-white text-sm p-1 cursor-pointer">✕</button>
+                <button type="button" @click="reviewModalAspiration = null" class="text-white/80 hover:text-white text-sm p-1 cursor-pointer">✕</button>
             </div>
             <form @submit.prevent="submitAspirationReview()" class="p-5 space-y-4 overflow-y-auto">
-                <div class="text-xs font-bold text-slate-800 leading-snug" x-text="reviewModalAspiration?.title"></div>
+                <div class="text-xs font-bold text-rumah-charcoal dark:text-[#F3EFE6] leading-snug" x-text="reviewModalAspiration?.title"></div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Status Aspirasi *</label>
-                    <select x-model="reviewForm.status" required class="w-full rounded-xl border-slate-300 text-xs">
+                    <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Status Aspirasi *</label>
+                    <select x-model="reviewForm.status" required class="w-full rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#EAE4D7] border-rumah-pebble/35 dark:border-[#38332C] text-xs">
                         <option value="pending">Menunggu Kurasi (Draft)</option>
                         <option value="open">Buka Penggalangan Dukungan Warga</option>
                         <option value="submitted">Diajukan / Agenda Audiensi Pengembang</option>
@@ -643,25 +640,25 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Target Dukungan Kavling</label>
+                    <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Target Dukungan Kavling</label>
                     <input type="number" x-model.number="reviewForm.target_signatures" min="5" max="91"
-                           class="w-full rounded-xl border-slate-300 text-xs">
+                           class="w-full rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#F3EFE6] border-rumah-pebble/35 dark:border-[#38332C] text-xs">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Hasil Audiensi / Respons Pengembang</label>
+                    <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Catatan Hasil Audiensi / Respons Pengembang</label>
                     <textarea x-model="reviewForm.developer_response" rows="3"
                               placeholder="Catat perkembangan terbaru, jadwal survei teknis, atau kesepakatan dengan pengembang..."
-                              class="w-full rounded-xl border-slate-300 text-xs"></textarea>
+                              class="w-full rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#F3EFE6] border-rumah-pebble/35 dark:border-[#38332C] text-xs"></textarea>
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="reviewModalAspiration = null"
-                            class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">
+                            class="px-4 py-2 rounded-xl bg-rumah-sand/70 dark:bg-[#26231F] text-rumah-charcoal dark:text-[#EAE4D7] text-xs font-semibold cursor-pointer">
                         Batal
                     </button>
                     <button type="submit" :disabled="submittingReview"
-                            class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm transition disabled:opacity-50 cursor-pointer">
+                            class="px-4 py-2 rounded-xl bg-rumah-amber hover:bg-rumah-amber/90 text-rumah-charcoal text-xs font-extrabold shadow-sm transition disabled:opacity-50 cursor-pointer">
                         <span x-show="!submittingReview">Simpan Perubahan</span>
                         <span x-show="submittingReview">Menyimpan...</span>
                     </button>
@@ -675,30 +672,30 @@
     <!-- ===================================================================== -->
     <div x-show="selectedMinute !== null"
          x-cloak
-         class="fixed inset-0 z-50 !mt-0 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-[1px] overflow-y-auto">
+         class="fixed inset-0 z-50 !mt-0 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs overflow-y-auto">
         <div @click.away="selectedMinute = null"
-             class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-lg max-h-[90dvh] flex flex-col overflow-hidden my-auto">
-            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
+             class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl shadow-xl border border-rumah-pebble/25 dark:border-[#38332C] w-full max-w-[calc(100vw-1.5rem)] sm:max-w-lg max-h-[90dvh] flex flex-col overflow-hidden my-auto">
+            <div class="px-5 sm:px-6 py-4 border-b border-rumah-pebble/15 dark:border-[#322E28] flex items-center justify-between gap-3 shrink-0">
                 <div class="flex flex-wrap items-center gap-2">
                     <span :class="selectedMinute?.badgeClass"
                           class="px-2 py-0.5 rounded-md text-[10px] font-bold border"
                           x-text="selectedMinute?.category"></span>
-                    <span class="text-xs text-slate-400" x-text="selectedMinute?.meeting_date_formatted"></span>
+                    <span class="text-xs text-rumah-pebble dark:text-[#9E9587]" x-text="selectedMinute?.meeting_date_formatted"></span>
                 </div>
-                <button type="button" @click="selectedMinute = null" class="text-slate-400 hover:text-slate-700 text-sm p-1 cursor-pointer">✕</button>
+                <button type="button" @click="selectedMinute = null" class="text-rumah-pebble dark:text-[#9E9587] hover:text-rumah-charcoal dark:hover:text-white text-sm p-1 cursor-pointer">✕</button>
             </div>
             <div class="p-5 sm:p-6 space-y-3 overflow-y-auto">
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug" x-text="selectedMinute?.title"></h3>
-                <div class="text-xs text-slate-500 space-y-0.5">
+                <h3 class="text-base sm:text-lg font-extrabold text-rumah-charcoal dark:text-[#F3EFE6] leading-snug" x-text="selectedMinute?.title"></h3>
+                <div class="text-xs text-rumah-pebble dark:text-[#B5ADA0] space-y-0.5">
                     <div x-show="selectedMinute?.location" x-text="'Lokasi / Forum: ' + selectedMinute?.location"></div>
                     <div x-text="'Dicatat oleh: ' + (selectedMinute?.author || 'Sekretariat Paguyuban PPMT')"></div>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line pt-2 border-t border-slate-100"
+                <p class="text-xs sm:text-sm text-rumah-charcoal dark:text-[#EAE4D7] leading-relaxed whitespace-pre-line pt-2 border-t border-rumah-pebble/15 dark:border-[#322E28]"
                    x-text="selectedMinute?.decisions"></p>
             </div>
-            <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
+            <div class="px-5 sm:px-6 py-3.5 bg-rumah-sand/50 dark:bg-[#26231F] border-t border-rumah-pebble/15 dark:border-[#322E28] flex justify-end shrink-0">
                 <button type="button" @click="selectedMinute = null"
-                        class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">
+                        class="px-4 py-2 rounded-xl bg-rumah-charcoal dark:bg-rumah-amber text-white dark:text-rumah-charcoal text-xs font-bold cursor-pointer">
                     Tutup
                 </button>
             </div>
