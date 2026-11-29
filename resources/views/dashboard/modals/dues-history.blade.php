@@ -3,7 +3,7 @@
      x-cloak
      class="fixed inset-0 z-50 !mt-0 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-[1px] overflow-y-auto">
     <div @click.away="showDuesModal = false"
-         class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[90dvh] flex flex-col overflow-hidden my-auto">
+         class="bg-white dark:bg-[#26231F] rounded-2xl shadow-xl border border-slate-200 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[90dvh] flex flex-col overflow-hidden my-auto">
         <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
             <h3 class="text-base font-bold text-slate-900">Riwayat Iuran Sampah Kavling</h3>
             <button type="button" @click="showDuesModal = false" class="text-slate-400 hover:text-slate-700 text-sm p-1 cursor-pointer">✕</button>
@@ -15,7 +15,7 @@
                          x-text="'Kavling ' + uDues.unit_code + ' (' + uDues.zone + ')'"></div>
                     <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
                         <template x-for="row in uDues.history" :key="row.period_month">
-                            <div class="px-4 py-3 flex items-center justify-between text-xs bg-white">
+                            <div class="px-4 py-3 flex items-center justify-between text-xs bg-white dark:bg-[#26231F]">
                                 <div>
                                     <div class="font-bold text-slate-900" x-text="row.period_label"></div>
                                     <div class="text-slate-500 mt-0.5"

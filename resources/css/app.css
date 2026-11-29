@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
@@ -8,6 +10,12 @@
 @source inline("{bg,text,border}-{rose,amber,emerald,teal,indigo,sky,slate}-{50,100,200,300,700,800,900}");
 
 @theme {
+    --color-rumah-amber: #E6B85C;
+    --color-rumah-sand: #F4EBD0;
+    --color-rumah-charcoal: #3A3A3A;
+    --color-rumah-sage: #778C56;
+    --color-rumah-white: #FFFFFF;
+    --color-rumah-pebble: #5F5F5F;
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
@@ -42,7 +50,7 @@
     select,
     textarea {
         @apply border border-slate-300 bg-white px-3.5 py-2.5 text-base md:text-sm text-slate-800 shadow-xs transition
-               focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none;
+               focus:border-rumah-sage focus:ring-2 focus:ring-rumah-amber/40 focus:outline-none;
     }
 
     /* Sembunyikan ikon mata bawaan browser (Edge/IE) agar tidak dobel dengan tombol kustom */
@@ -52,6 +60,63 @@
     }
 
     input[type="checkbox"] {
-        @apply border border-slate-300 text-emerald-600 focus:ring-2 focus:ring-emerald-600/20;
+        @apply border border-slate-300 text-rumah-sage focus:ring-2 focus:ring-rumah-amber/40;
     }
+}
+
+:root {
+    --dark-canvas: #141311;
+    --dark-surface: #1D1B18;
+    --dark-surface-elevated: #26231F;
+    --dark-border: #38332C;
+    --dark-text: #F3EFE6;
+    --dark-muted: #B5ADA0;
+    --dark-amber: #E6B85C;
+    --dark-sage: #8FA66A;
+}
+
+.dark {
+    color-scheme: dark;
+}
+
+.dark body {
+    background-color: var(--dark-canvas);
+    color: var(--dark-text);
+}
+
+.dark input[type="text"],
+.dark input[type="tel"],
+.dark input[type="email"],
+.dark input[type="password"],
+.dark input[type="number"],
+.dark input[type="date"],
+.dark select,
+.dark textarea {
+    background-color: var(--dark-surface-elevated);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+/* Solid background & kontras untuk dropdown/drawer akun (mencegah tembus pandang di mode terang & gelap) */
+.ppmt-account-drawer {
+    background-color: #ffffff;
+    color: #1e293b;
+}
+.dark .ppmt-account-drawer {
+    background-color: #1D1B18;
+    color: #F3EFE6;
+    border-color: #38332C;
+}
+.ppmt-account-drawer-header {
+    background-color: #f8fafc;
+}
+.dark .ppmt-account-drawer-header {
+    background-color: #26231F;
+    border-color: #38332C;
+}
+.ppmt-account-drawer-footer {
+    background-color: #f8fafc;
+}
+.dark .ppmt-account-drawer-footer {
+    background-color: #181613;
 }

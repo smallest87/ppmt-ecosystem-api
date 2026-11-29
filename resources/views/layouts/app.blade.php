@@ -7,8 +7,36 @@
     @stack('meta')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        (function () {
+            const storageKey = 'ppmt_theme_mode';
+            const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+            function getSavedMode() {
+                try {
+                    const v = localStorage.getItem(storageKey);
+                    return (v === 'light' || v === 'dark' || v === 'system') ? v : 'system';
+                } catch (e) {
+                    return 'system';
+                }
+            }
+            function applyTheme(mode) {
+                const isDark = mode === 'dark' || (mode === 'system' && mq && mq.matches);
+                document.documentElement.classList.toggle('dark', Boolean(isDark));
+                document.documentElement.dataset.themeMode = mode;
+            }
+            const initialMode = getSavedMode();
+            applyTheme(initialMode);
+            if (mq && mq.addEventListener) {
+                mq.addEventListener('change', function () {
+                    if (getSavedMode() === 'system') {
+                        applyTheme('system');
+                    }
+                });
+            }
+        })();
+    </script>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
+<body class="bg-rumah-sand dark:bg-[#141311] text-rumah-charcoal dark:text-[#F3EFE6] antialiased min-h-screen flex flex-col overflow-x-hidden">
 
     <!-- BANNER PERINGATAN PERSISTEN SAAT SESI PINJAM AKUN (AUDITED IMPERSONATION) AKTIF -->
     <div x-data="{
@@ -77,7 +105,7 @@
             <button type="button"
                     @click="stopSession()"
                     :disabled="stopping"
-                    class="px-3 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-800 font-extrabold text-xs shadow-sm transition cursor-pointer">
+                    class="px-3 py-1 rounded-lg bg-white dark:bg-[#1D1B18] hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-800 dark:text-rose-300 font-extrabold text-xs shadow-sm transition cursor-pointer">
                 <span x-show="!stopping">Akhiri Sesi Bantuan &rarr;</span>
                 <span x-show="stopping">Mengakhiri...</span>
             </button>
@@ -86,19 +114,19 @@
 
     @hasSection('subpage_title')
         <!-- Sub-Page Header (Layar Penuh Terfokus tanpa Navbar Utama) -->
-        <header class="bg-white text-slate-900 border-b border-slate-200 sticky top-0 z-40">
+        <header class="bg-white dark:bg-[#1D1B18] text-slate-900 dark:text-[#F3EFE6] border-b border-slate-200 dark:border-[#38332C] sticky top-0 z-40">
             <div class="max-w-6xl mx-auto px-4 h-14 flex items-center gap-3">
                 <button type="button"
                         onclick="if (document.referrer && document.referrer.indexOf(window.location.origin) === 0) { window.history.back(); } else if (!localStorage.getItem('ppmt_token')) { window.location.href = '/'; } else { window.location.href = '{{ View::yieldContent('subpage_back_url', '/dashboard') }}'; }"
                         aria-label="Kembali"
                         title="Kembali"
-                        class="w-9 h-9 -ml-1.5 rounded-xl flex items-center justify-center text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer shrink-0">
+                        class="w-9 h-9 -ml-1.5 rounded-xl flex items-center justify-center text-slate-800 dark:text-[#F3EFE6] hover:bg-slate-100 dark:hover:bg-[#26231F] active:bg-slate-200 transition cursor-pointer shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
                 </button>
                 <div class="min-w-0 flex-1">
-                    <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-[#F3EFE6] tracking-tight truncate">
                         @yield('subpage_title')
                     </h1>
                 </div>
@@ -106,167 +134,225 @@
         </header>
     @else
         <!-- Navbar Utama -->
-        <header class="bg-emerald-950 text-white shadow-md sticky top-0 z-40"
+        <header class="bg-rumah-charcoal dark:bg-[#1A1815] text-white dark:border-b dark:border-[#38332C] shadow-md sticky top-0 z-40"
                 x-data="ppmtNavbar()"
                 x-init="init()"
                 @keydown.escape.window="mobileMenuOpen = false; accountMenuOpen = false">
             <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
                 <!-- Brand / Logo -->
                 <a href="/" class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-white shadow shrink-0">
+                    <div class="w-9 h-9 rounded-lg bg-rumah-sage text-white flex items-center justify-center font-bold shadow shrink-0">
                         PM
                     </div>
                     <div class="min-w-0">
                         <div class="font-bold text-base leading-tight tracking-wide truncate">PPMT Digital</div>
-                        <div class="text-[11px] text-emerald-200 truncate">Perumahan Pesona Mandiri Turen</div>
+                        <div class="text-[11px] text-rumah-amber truncate">Perumahan Pesona Mandiri Turen</div>
                     </div>
                 </a>
 
-                <!-- Navigasi Belum Login (Desktop & Mobile) -->
-                <template x-if="!hasToken">
-                    <nav class="flex items-center gap-3 text-sm font-medium shrink-0">
-                        <a href="#kegiatan-warga" class="hidden md:inline-block px-3 py-1.5 rounded-lg text-emerald-100 hover:bg-emerald-900 transition">
-                            Kegiatan Warga
-                        </a>
-                        <a href="#lingkungan" class="hidden md:inline-block px-3 py-1.5 rounded-lg text-emerald-100 hover:bg-emerald-900 transition">
-                            Profil Lingkungan
-                        </a>
+                <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                    <!-- Tombol tunggal: siklus system -> light -> dark -->
+                    <div x-data="{
+                            mode: (function () {
+                                try {
+                                    const m = localStorage.getItem('ppmt_theme_mode');
+                                    return (m === 'light' || m === 'dark' || m === 'system') ? m : 'system';
+                                } catch (e) { return 'system'; }
+                            })(),
+                            cycleMode() {
+                                const order = ['system', 'light', 'dark'];
+                                const next = order[(order.indexOf(this.mode) + 1) % order.length];
+                                this.mode = next;
+                                try { localStorage.setItem('ppmt_theme_mode', next); } catch (e) {}
+                                const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+                                const isDark = next === 'dark' || (next === 'system' && mq && mq.matches);
+                                document.documentElement.classList.toggle('dark', Boolean(isDark));
+                                document.documentElement.dataset.themeMode = next;
+                            },
+                            get label() {
+                                if (this.mode === 'light') return 'Terang';
+                                if (this.mode === 'dark') return 'Gelap';
+                                return 'Sistem';
+                            }
+                         }"
+                         class="shrink-0">
                         <button type="button"
-                                @click="window.dispatchEvent(new CustomEvent('open-warga-modal', { detail: 'login' }))"
-                                class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
-                            Masuk
+                                @click="cycleMode()"
+                                :title="'Mode tampilan: ' + label + ' (klik untuk mengganti)'"
+                                :aria-label="'Mode tampilan: ' + label + '. Klik untuk mengganti antara sistem, terang, dan gelap.'"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 transition cursor-pointer">
+                            <svg x-show="mode === 'light'" x-cloak class="w-3.5 h-3.5 text-rumah-amber shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                            </svg>
+                            <svg x-show="mode === 'dark'" x-cloak class="w-3.5 h-3.5 text-rumah-amber shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                            </svg>
+                            <svg x-show="mode === 'system'" x-cloak class="w-3.5 h-3.5 text-rumah-sand shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
+                            </svg>
+                            <span x-text="label"></span>
                         </button>
-                    </nav>
-                </template>
+                    </div>
 
-                <!-- Navigasi Sudah Login: Desktop (md ke atas) -->
-                <template x-if="hasToken">
-                    <div class="hidden md:flex items-center gap-3 shrink-0">
-                        <nav class="flex items-center gap-1.5 text-sm font-medium">
-                            <a href="/dashboard"
-                               class="px-3 py-1.5 rounded-lg hover:bg-emerald-900 transition {{ request()->is('dashboard') ? 'bg-emerald-900 text-white font-semibold' : 'text-emerald-100' }}">
-                                Beranda
+                    <!-- Navigasi Belum Login (Desktop & Mobile) -->
+                    <template x-if="!hasToken">
+                        <nav class="flex items-center gap-3 text-sm font-medium shrink-0">
+                            <a href="#kegiatan-warga" class="hidden md:inline-block px-3 py-1.5 rounded-lg text-rumah-sand hover:bg-white/10 transition">
+                                Kegiatan Warga
                             </a>
-                            <a href="/komunitas"
-                               class="px-3 py-1.5 rounded-lg hover:bg-emerald-900 transition {{ request()->is('komunitas') ? 'bg-emerald-900 text-white font-semibold' : 'text-emerald-100' }}">
-                                Komunitas
+                            <a href="#lingkungan" class="hidden md:inline-block px-3 py-1.5 rounded-lg text-rumah-sand hover:bg-white/10 transition">
+                                Profil Lingkungan
                             </a>
-                        </nav>
-
-                        <!-- Tombol Menu Akun Desktop (Paling Kanan) -->
-                        <div class="relative" @click.away="accountMenuOpen = false">
                             <button type="button"
-                                    @click="accountMenuOpen = !accountMenuOpen"
-                                    aria-label="Menu Akun"
-                                    title="Menu Akun"
-                                    class="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-emerald-900/90 hover:bg-emerald-800 border border-emerald-700/80 transition cursor-pointer focus:outline-none">
-                                <template x-if="profile.avatar_url">
-                                    <img :src="profile.avatar_url"
-                                         :alt="profile.name"
-                                         class="w-8 h-8 rounded-full object-cover border border-emerald-400/50">
-                                </template>
-                                <template x-if="!profile.avatar_url">
-                                    <span class="w-8 h-8 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center tracking-wider shadow-inner"
-                                          x-text="userInitials">
-                                    </span>
-                                </template>
-                                <svg class="w-3.5 h-3.5 text-emerald-200 transition-transform duration-150"
-                                     :class="accountMenuOpen ? 'rotate-180' : ''"
-                                     fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                                </svg>
+                                    @click="window.dispatchEvent(new CustomEvent('open-warga-modal', { detail: 'login' }))"
+                                    class="px-4 py-2 rounded-xl bg-rumah-amber hover:bg-rumah-amber/90 text-rumah-charcoal text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
+                                Masuk
                             </button>
+                        </nav>
+                    </template>
 
-                            <!-- Dropdown Menu Akun Desktop -->
-                            <div x-show="accountMenuOpen"
-                                 x-cloak
-                                 x-transition:enter="transition ease-out duration-100"
-                                 x-transition:enter-start="opacity-0 scale-95"
-                                 x-transition:enter-end="opacity-100 scale-100"
-                                 x-transition:leave="transition ease-in duration-75"
-                                 x-transition:leave-start="opacity-100 scale-100"
-                                 x-transition:leave-end="opacity-0 scale-95"
-                                 class="absolute right-0 mt-2 w-72 rounded-2xl bg-white text-slate-800 shadow-xl border border-slate-200 overflow-hidden z-50">
+                    <!-- Navigasi Sudah Login: Desktop (md ke atas) -->
+                    <template x-if="hasToken">
+                        <div class="hidden md:flex items-center gap-3 shrink-0">
+                            <nav class="flex items-center gap-1.5 text-sm font-medium">
+                                <a href="/dashboard"
+                                   class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition {{ request()->is('dashboard') ? 'bg-white/15 text-white font-semibold' : 'text-rumah-sand' }}">
+                                    Beranda
+                                </a>
+                                <a href="/komunitas"
+                                   class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition {{ request()->is('komunitas') ? 'bg-white/15 text-white font-semibold' : 'text-rumah-sand' }}">
+                                    Komunitas
+                                </a>
+                            </nav>
 
-                                <!-- Identitas: Nama Akun + Nomor Kavling, Level Warga, & Jabatan -->
-                                <div class="px-4 py-3.5 bg-slate-50/90 border-b border-slate-100 flex items-center gap-3">
+                            <!-- Tombol Menu Akun Desktop (Paling Kanan) -->
+                            <div class="relative" @click.away="accountMenuOpen = false">
+                                <button type="button"
+                                        @click="accountMenuOpen = !accountMenuOpen"
+                                        aria-label="Menu Akun"
+                                        title="Menu Akun"
+                                        class="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 transition cursor-pointer focus:outline-none">
                                     <template x-if="profile.avatar_url">
                                         <img :src="profile.avatar_url"
                                              :alt="profile.name"
-                                             class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0">
+                                             class="w-8 h-8 rounded-full object-cover border border-white/25">
                                     </template>
                                     <template x-if="!profile.avatar_url">
-                                        <span class="w-10 h-10 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center tracking-wider shrink-0"
+                                        <span class="w-8 h-8 rounded-full bg-rumah-sage text-white text-xs font-extrabold flex items-center justify-center tracking-wider shadow-inner"
                                               x-text="userInitials">
                                         </span>
                                     </template>
-                                    <div class="min-w-0 flex-1 space-y-1.5">
-                                        <div class="flex items-center gap-1.5 min-w-0">
-                                            <span class="text-xl font-bold text-slate-900 leading-snug truncate"
-                                                  x-text="profile.name || 'Warga PPMT'"></span>
-                                            <span x-show="profile.unit_codes"
-                                                  x-text="profile.unit_codes"
-                                                  class="px-2 py-0.5 rounded-md text-[14px] font-bold font-mono bg-slate-200/80 text-slate-800 border border-slate-300/80 shrink-0">
+                                    <svg class="w-3.5 h-3.5 text-rumah-amber transition-transform duration-150"
+                                         :class="accountMenuOpen ? 'rotate-180' : ''"
+                                         fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                    </svg>
+                                </button>
+
+                                <!-- Dropdown Menu Akun Desktop -->
+                                <div x-show="accountMenuOpen"
+                                     x-cloak
+                                     x-transition:enter="transition ease-out duration-100"
+                                     x-transition:enter-start="opacity-0 scale-95"
+                                     x-transition:enter-end="opacity-100 scale-100"
+                                     x-transition:leave="transition ease-in duration-75"
+                                     x-transition:leave-start="opacity-100 scale-100"
+                                     x-transition:leave-end="opacity-0 scale-95"
+                                     class="ppmt-account-drawer absolute right-0 mt-2 w-72 rounded-2xl shadow-2xl border border-slate-200 dark:border-[#38332C] overflow-hidden z-50">
+
+                                    <!-- Identitas: Nama Akun + Nomor Kavling, Level Warga, & Jabatan -->
+                                    <div class="ppmt-account-drawer-header px-4 py-3.5 border-b border-slate-100 dark:border-[#38332C] flex items-center gap-3">
+                                        <template x-if="profile.avatar_url">
+                                            <img :src="profile.avatar_url"
+                                                 :alt="profile.name"
+                                                 class="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-[#38332C] shrink-0">
+                                        </template>
+                                        <template x-if="!profile.avatar_url">
+                                            <span class="w-10 h-10 rounded-full bg-rumah-sage text-white text-xs font-extrabold flex items-center justify-center tracking-wider shrink-0"
+                                                  x-text="userInitials">
                                             </span>
-                                        </div>
-                                        <div class="flex flex-wrap items-center gap-1.5">
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200"
-                                                  x-text="'Lv. ' + profile.level + (profile.level_label ? ' • ' + profile.level_label : '')">
-                                            </span>
-                                            <span x-show="profile.governance_label"
-                                                  x-text="'★ ' + profile.governance_label"
-                                                  class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300/80">
-                                            </span>
+                                        </template>
+                                        <div class="min-w-0 flex-1 space-y-1.5">
+                                            <div class="flex items-center gap-1.5 min-w-0">
+                                                <span class="text-xl font-bold text-slate-900 dark:text-[#F3EFE6] leading-snug truncate"
+                                                      x-text="profile.name || 'Warga PPMT'"></span>
+                                                <span x-show="profile.unit_codes"
+                                                      x-text="profile.unit_codes"
+                                                      class="px-2 py-0.5 rounded-md text-[14px] font-bold font-mono bg-slate-200/80 dark:bg-[#1D1B18] text-slate-800 dark:text-[#F3EFE6] border border-slate-300/80 dark:border-[#38332C] shrink-0">
+                                                </span>
+                                            </div>
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 dark:bg-[#242C1A] text-emerald-900 dark:text-[#C5DC9E] border border-emerald-200 dark:border-[#8FA66A]/35"
+                                                      x-text="'Lv. ' + profile.level + (profile.level_label ? ' • ' + profile.level_label : '')">
+                                                </span>
+                                                <span x-show="profile.governance_label"
+                                                      x-text="'★ ' + profile.governance_label"
+                                                      class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 dark:bg-[#2E2514] text-amber-900 dark:text-[#F3D28A] border border-amber-300/80 dark:border-[#E6B85C]/35">
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                <!-- Item Menu Akun -->
-                                <div class="py-1.5 text-xs font-semibold divide-y divide-slate-100 border-b border-slate-100">
-                                    <a href="/pengaturan"
-                                       class="px-4 py-2.5 flex items-center justify-between transition {{ request()->is('pengaturan*') ? 'bg-emerald-50 text-emerald-900 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                        <span>Pengaturan</span>
-                                        <span class="text-slate-400 text-sm">&rsaquo;</span>
-                                    </a>
-                                    <a x-show="hasAdminAccess"
-                                       x-cloak
-                                       href="/pengurus"
-                                       class="px-4 py-2.5 flex items-center justify-between transition {{ request()->is('pengurus') ? 'bg-emerald-50 text-emerald-900 font-bold' : 'text-slate-700 hover:bg-slate-50' }}">
-                                        <span>Panel Pengurus</span>
-                                        <span class="text-slate-400 text-sm">&rsaquo;</span>
-                                    </a>
-                                </div>
+                                    <!-- Item Menu Akun -->
+                                    <div class="py-1.5 text-xs font-semibold divide-y divide-slate-100 dark:divide-[#322E28] border-b border-slate-100 dark:border-[#322E28]">
+                                        <a href="/pengaturan"
+                                           class="px-4 py-2.5 flex items-center justify-between transition {{ request()->is('pengaturan*') ? 'bg-amber-50 dark:bg-[#2A2315] text-slate-900 dark:text-[#F3EFE6] font-bold' : 'text-slate-800 dark:text-[#F3EFE6] hover:bg-slate-50 dark:hover:bg-[#26231F]' }}">
+                                            <span>Pengaturan</span>
+                                            <span class="text-slate-400 dark:text-[#9E9587] text-sm">&rsaquo;</span>
+                                        </a>
+                                        <button type="button"
+                                                x-show="profile.unit_codes"
+                                                x-cloak
+                                                @click="openInviteFromDrawer()"
+                                                class="w-full px-4 py-2.5 flex items-center justify-between text-left transition bg-transparent text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-[#26231F] cursor-pointer">
+                                            <span class="inline-flex items-center gap-2">
+                                                <svg class="w-4 h-4 text-rumah-sage dark:text-[#9CB576] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+                                                </svg>
+                                                <span>Undang Keluarga / Penyewa</span>
+                                            </span>
+                                            <span class="text-slate-400 dark:text-[#9E9587] text-sm">&rsaquo;</span>
+                                        </button>
+                                        <a x-show="hasAdminAccess"
+                                           x-cloak
+                                           href="/pengurus"
+                                           class="px-4 py-2.5 flex items-center justify-between transition {{ request()->is('pengurus') ? 'bg-amber-50 dark:bg-[#2A2315] text-slate-900 dark:text-[#F3EFE6] font-bold' : 'text-slate-800 dark:text-[#F3EFE6] hover:bg-slate-50 dark:hover:bg-[#26231F]' }}">
+                                            <span>Panel Pengurus</span>
+                                            <span class="text-slate-400 dark:text-[#9E9587] text-sm">&rsaquo;</span>
+                                        </a>
+                                    </div>
 
-                                <!-- Tombol Keluar (Rata Kanan + Ikon) -->
-                                <div class="p-2 bg-slate-50/50">
-                                    <button type="button"
-                                            @click="logout()"
-                                            class="w-full px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition flex items-center justify-end gap-2 cursor-pointer">
-                                        <span>Keluar</span>
-                                        <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-                                        </svg>
-                                    </button>
+                                    <!-- Tombol Keluar (Rata Kanan + Ikon) -->
+                                    <div class="ppmt-account-drawer-footer p-2">
+                                        <button type="button"
+                                                @click="logout()"
+                                                class="w-full px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition flex items-center justify-end gap-2 cursor-pointer">
+                                            <span>Keluar</span>
+                                            <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                                            </svg>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </template>
+                    </template>
 
-                <!-- Tombol Hamburger Tunggal: Mobile (< md) saat Sudah Login -->
-                <template x-if="hasToken">
-                    <button type="button"
-                            @click="mobileMenuOpen = !mobileMenuOpen"
-                            aria-label="Buka Menu Navigasi & Akun"
-                            class="md:hidden p-2 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 text-emerald-100 border border-emerald-800 cursor-pointer shrink-0">
-                        <svg x-show="!mobileMenuOpen" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-                        </svg>
-                        <svg x-show="mobileMenuOpen" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
-                    </button>
-                </template>
+                    <!-- Tombol Hamburger Tunggal: Mobile (< md) saat Sudah Login -->
+                    <template x-if="hasToken">
+                        <button type="button"
+                                @click="mobileMenuOpen = !mobileMenuOpen"
+                                aria-label="Buka Menu Navigasi & Akun"
+                                class="md:hidden p-2 rounded-lg bg-white/10 hover:bg-white/15 text-rumah-sand border border-white/15 cursor-pointer shrink-0">
+                            <svg x-show="!mobileMenuOpen" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                            </svg>
+                            <svg x-show="mobileMenuOpen" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </template>
+                </div>
             </div>
 
             <!-- Backdrop Redup saat Menu Mobile Terbuka -->
@@ -274,7 +360,7 @@
                  x-cloak
                  @click="mobileMenuOpen = false"
                  x-transition.opacity.duration.150ms
-                 class="md:hidden fixed inset-0 top-[64px] bg-slate-900/40 backdrop-blur-[1px] z-30">
+                 class="md:hidden fixed inset-0 top-[64px] bg-black/50 backdrop-blur-[1px] z-30">
             </div>
 
             <!-- Drawer Menu Terpadu Mobile (< md): Floating Overlay Sheet -->
@@ -286,36 +372,36 @@
                  x-transition:leave="transition ease-in duration-100"
                  x-transition:leave-start="opacity-100 translate-y-0"
                  x-transition:leave-end="opacity-0 -translate-y-2"
-                 class="md:hidden absolute inset-x-0 top-full bg-white text-slate-800 shadow-2xl border-b border-slate-200 z-40 divide-y divide-slate-100">
+                 class="ppmt-account-drawer md:hidden absolute inset-x-0 top-full shadow-2xl border-b border-slate-200 dark:border-[#38332C] z-40 divide-y divide-slate-100 dark:divide-[#322E28]">
 
                 <!-- Bagian Menu Akun: Foto/Inisial, Nama Lengkap + Kavling, Level Warga, & Jabatan -->
-                <div class="px-5 py-4 bg-slate-50/90 flex items-center gap-3.5">
+                <div class="ppmt-account-drawer-header px-5 py-4 flex items-center gap-3.5">
                     <template x-if="profile.avatar_url">
                         <img :src="profile.avatar_url"
                              :alt="profile.name"
-                             class="w-11 h-11 rounded-full object-cover border border-slate-200 shrink-0">
+                             class="w-11 h-11 rounded-full object-cover border border-slate-200 dark:border-[#38332C] shrink-0">
                     </template>
                     <template x-if="!profile.avatar_url">
-                        <span class="w-11 h-11 rounded-full bg-emerald-600 text-white text-sm font-extrabold flex items-center justify-center tracking-wider shrink-0 shadow-sm"
+                        <span class="w-11 h-11 rounded-full bg-rumah-sage text-white text-sm font-extrabold flex items-center justify-center tracking-wider shrink-0 shadow-sm"
                               x-text="userInitials">
                         </span>
                     </template>
                     <div class="min-w-0 flex-1 space-y-1.5">
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="text-xl font-bold text-slate-900 leading-snug truncate"
+                            <span class="text-xl font-bold text-slate-900 dark:text-[#F3EFE6] leading-snug truncate"
                                   x-text="profile.name || 'Warga PPMT'"></span>
                             <span x-show="profile.unit_codes"
                                   x-text="profile.unit_codes"
-                                  class="px-2 py-0.5 rounded-md text-[14px] font-bold font-mono bg-slate-200/80 text-slate-800 border border-slate-300/80 shrink-0">
+                                  class="px-2 py-0.5 rounded-md text-[14px] font-bold font-mono bg-slate-200/80 dark:bg-[#1D1B18] text-slate-800 dark:text-[#F3EFE6] border border-slate-300/80 dark:border-[#38332C] shrink-0">
                             </span>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200"
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 dark:bg-[#242C1A] text-emerald-900 dark:text-[#C5DC9E] border border-emerald-200 dark:border-[#8FA66A]/35"
                                   x-text="'Lv. ' + profile.level + (profile.level_label ? ' • ' + profile.level_label : '')">
                             </span>
                             <span x-show="profile.governance_label"
                                   x-text="'★ ' + profile.governance_label"
-                                  class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300/80">
+                                  class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 dark:bg-[#2E2514] text-amber-900 dark:text-[#F3D28A] border border-amber-300/80 dark:border-[#E6B85C]/35">
                             </span>
                         </div>
                     </div>
@@ -324,36 +410,62 @@
                 <!-- Tautan Navigasi Utama -->
                 <div class="py-1.5 text-sm font-semibold">
                     <a href="/dashboard"
-                       class="px-5 py-3 flex items-center justify-between transition {{ request()->is('dashboard') ? 'bg-emerald-50/80 text-emerald-900 font-bold border-l-4 border-emerald-600' : 'text-slate-700 hover:bg-slate-50' }}">
+                       class="px-5 py-3 flex items-center justify-between transition {{ request()->is('dashboard') ? 'bg-amber-50 dark:bg-[#2A2315] text-slate-900 dark:text-[#F3EFE6] font-bold border-l-4 border-rumah-amber' : 'text-slate-800 dark:text-[#F3EFE6] hover:bg-slate-50 dark:hover:bg-[#26231F]' }}">
                         <span>Beranda</span>
-                        <span class="text-slate-400 text-base">&rsaquo;</span>
+                        <span class="text-slate-400 dark:text-[#9E9587] text-base">&rsaquo;</span>
                     </a>
                     <a href="/komunitas"
-                       class="px-5 py-3 flex items-center justify-between transition {{ request()->is('komunitas') ? 'bg-emerald-50/80 text-emerald-900 font-bold border-l-4 border-emerald-600' : 'text-slate-700 hover:bg-slate-50' }}">
+                       class="px-5 py-3 flex items-center justify-between transition {{ request()->is('komunitas') ? 'bg-amber-50 dark:bg-[#2A2315] text-slate-900 dark:text-[#F3EFE6] font-bold border-l-4 border-rumah-amber' : 'text-slate-800 dark:text-[#F3EFE6] hover:bg-slate-50 dark:hover:bg-[#26231F]' }}">
                         <span>Komunitas</span>
-                        <span class="text-slate-400 text-base">&rsaquo;</span>
+                        <span class="text-slate-400 dark:text-[#9E9587] text-base">&rsaquo;</span>
                     </a>
                     <a href="/pengaturan"
-                       class="px-5 py-3 flex items-center justify-between transition {{ request()->is('pengaturan*') ? 'bg-emerald-50/80 text-emerald-900 font-bold border-l-4 border-emerald-600' : 'text-slate-700 hover:bg-slate-50' }}">
+                       class="px-5 py-3 flex items-center justify-between transition {{ request()->is('pengaturan*') ? 'bg-amber-50 dark:bg-[#2A2315] text-slate-900 dark:text-[#F3EFE6] font-bold border-l-4 border-rumah-amber' : 'text-slate-800 dark:text-[#F3EFE6] hover:bg-slate-50 dark:hover:bg-[#26231F]' }}">
                         <span>Pengaturan</span>
-                        <span class="text-slate-400 text-base">&rsaquo;</span>
+                        <span class="text-slate-400 dark:text-[#9E9587] text-base">&rsaquo;</span>
                     </a>
+                    <button type="button"
+                            x-show="profile.unit_codes"
+                            x-cloak
+                            @click="openInviteFromDrawer()"
+                            class="w-full px-5 py-3 flex items-center justify-between text-left transition bg-transparent text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-[#26231F] cursor-pointer">
+                        <span class="inline-flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-rumah-sage dark:text-[#9CB576] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+                            </svg>
+                            <span>Undang Keluarga / Penyewa</span>
+                        </span>
+                        <span class="text-slate-400 dark:text-[#9E9587] text-base">&rsaquo;</span>
+                    </button>
+                                        <button type="button"
+                                                x-show="profile.unit_codes"
+                                                x-cloak
+                                                @click="openInviteFromDrawer()"
+                                                class="w-full px-4 py-2.5 flex items-center justify-between text-left transition bg-transparent text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-[#26231F] cursor-pointer">
+                                            <span class="inline-flex items-center gap-2">
+                                                <svg class="w-4 h-4 text-rumah-sage dark:text-[#9CB576] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+                                                </svg>
+                                                <span>Undang Keluarga / Penyewa</span>
+                                            </span>
+                                            <span class="text-slate-400 dark:text-[#9E9587] text-sm">&rsaquo;</span>
+                                        </button>
                 </div>
 
                 <!-- Panel Pengurus (Gaya Seragam) -->
                 <div x-show="hasAdminAccess" x-cloak class="py-1.5 text-sm font-semibold">
                     <a href="/pengurus"
-                       class="px-5 py-3 flex items-center justify-between transition {{ request()->is('pengurus') ? 'bg-emerald-50/80 text-emerald-900 font-bold border-l-4 border-emerald-600' : 'text-slate-700 hover:bg-slate-50' }}">
+                       class="px-5 py-3 flex items-center justify-between transition {{ request()->is('pengurus') ? 'bg-amber-50 dark:bg-[#2A2315] text-slate-900 dark:text-[#F3EFE6] font-bold border-l-4 border-rumah-amber' : 'text-slate-800 dark:text-[#F3EFE6] hover:bg-slate-50 dark:hover:bg-[#26231F]' }}">
                         <span>Panel Pengurus</span>
-                        <span class="text-slate-400 text-base">&rsaquo;</span>
+                        <span class="text-slate-400 dark:text-[#9E9587] text-base">&rsaquo;</span>
                     </a>
                 </div>
 
                 <!-- Tombol Keluar (Rata Kanan + Ikon) -->
-                <div class="py-1.5 bg-slate-50/40">
+                <div class="ppmt-account-drawer-footer py-1.5">
                     <button type="button"
                             @click="logout()"
-                            class="w-full px-5 py-3 text-sm font-bold text-rose-600 hover:bg-rose-50/80 transition flex items-center justify-end gap-2 cursor-pointer">
+                            class="w-full px-5 py-3 text-sm font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition flex items-center justify-end gap-2 cursor-pointer">
                         <span>Keluar</span>
                         <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
@@ -370,7 +482,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-slate-900 text-slate-400 text-xs py-6 mt-12">
+    <footer class="bg-rumah-charcoal dark:bg-[#1A1815] text-rumah-sand/75 dark:text-[#9E9587] border-t border-white/10 dark:border-[#38332C] text-xs py-6 mt-12">
         <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-center sm:text-left">
             <div>&copy; {{ date('Y') }} Paguyuban Warga Perumahan Pesona Mandiri Turen (PPMT).</div>
             <div>Poncokusumo &bull; Turen, Kabupaten Malang</div>
@@ -478,6 +590,15 @@
                 }
             },
 
+                        openInviteFromDrawer() {
+                this.accountMenuOpen = false;
+                this.mobileMenuOpen = false;
+                if (window.location.pathname === '/dashboard') {
+                    window.dispatchEvent(new CustomEvent('ppmt-open-invite-modal'));
+                } else {
+                    window.location.href = '/dashboard?invite=1';
+                }
+            },
             logout() {
                 localStorage.removeItem('ppmt_token');
                 sessionStorage.removeItem('ppmt_has_admin');

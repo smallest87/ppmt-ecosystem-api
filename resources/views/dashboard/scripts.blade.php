@@ -11,6 +11,7 @@ function ppmtFamilyRoom() {
         selectedAnnouncement: null,
         copiedAnnouncement: false,
         showDuesModal: false,
+        showInviteModal: false,
         announcements: [],
         agendas: [],
         aspirations: [],
@@ -37,6 +38,15 @@ function ppmtFamilyRoom() {
         },
 
         async init() {
+        window.addEventListener('ppmt-open-invite-modal', () => {
+            this.generatedInviteUrl = '';
+            this.showInviteModal = true;
+        });
+        if (new URLSearchParams(window.location.search).get('invite') === '1') {
+            this.generatedInviteUrl = '';
+            this.showInviteModal = true;
+            window.history.replaceState({}, '', window.location.pathname);
+        }
             if (!this.token) {
                 window.location.href = '/';
                 return;
