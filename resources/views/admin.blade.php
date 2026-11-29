@@ -38,8 +38,16 @@
 
             <div class="flex flex-wrap gap-2">
                 <template x-for="gov in (user?.governance_roles || [])" :key="gov.id">
-                    <span class="px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-xs shadow-sm"
-                          x-text="gov.display_label">
+                    <span :class="{
+                                'bg-emerald-400 text-emerald-950 border-emerald-300': gov.entity_type === 'formatur',
+                                'bg-amber-400 text-slate-950 border-amber-300': gov.entity_type === 'paguyuban',
+                                'bg-rose-400 text-rose-950 border-rose-300': gov.entity_type === 'system'
+                            }"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-extrabold shadow-sm">
+                        <span x-text="gov.entity_type === 'formatur' ? '◆' : (gov.entity_type === 'system' ? '⚙' : '★')"></span>
+                        <span x-text="gov.display_label"></span>
+                        <span class="px-1.5 py-0.2 rounded bg-black/15 text-[10px] uppercase tracking-wider"
+                            x-text="gov.entity_type === 'formatur' ? 'Formatur' : (gov.entity_type === 'system' ? 'Sistem' : 'Paguyuban')"></span>
                     </span>
                 </template>
             </div>
@@ -363,7 +371,10 @@ function ppmtAdminHub() {
             if (!this.user) return false;
             if (this.user.is_global_governor) return true;
             const roles = (this.user.governance_roles || []).map(r => r.role_code);
-            return roles.includes('koordinator_zona') || roles.includes('koordinator_blok') || this.pendingApprovals.length > 0;
+            return roles.some(code => [
+                'koordinator_zona', 'koordinator_blok',
+                'korzona_formatur', 'korblok_formatur'
+            ].includes(code)) || this.pendingApprovals.length > 0;
         },
 
         async init() {

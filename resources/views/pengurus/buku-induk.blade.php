@@ -381,16 +381,16 @@
 
             <!-- Kolom Kiri (5 Kolom): Pendaftaran Langsung Tetangga Terkenal -->
             <section id="assisted-register"
-                     class="lg:col-span-5 bg-emerald-50/60 rounded-2xl p-5 sm:p-6 shadow-sm border border-emerald-200 space-y-4">
+                     class="lg:col-span-5 bg-emerald-50/60 rounded-2xl p-5 sm:p-6 shadow-sm border border-emerald-200 space-y-4 dark:bg-[#1D1B18] dark:border-[#38332C]">
                 <div class="border-b border-emerald-200/70 pb-3">
-                    <h2 class="text-base sm:text-lg font-bold text-emerald-950">Daftarkan Tetangga Terkenal</h2>
-                    <p class="text-xs sm:text-sm text-emerald-800 mt-0.5">Otomatis aktif sebagai <strong>Warga PPMT</strong> tanpa menunggu antrean verifikasi.</p>
+                    <h2 class="text-base sm:text-lg font-bold text-emerald-950 dark:text-[#9CB576]">Daftarkan Tetangga Terkenal</h2>
+                    <p class="text-xs sm:text-sm text-emerald-800 mt-0.5 dark:text-[#F3EFE6]">Otomatis aktif sebagai <strong>Warga PPMT</strong> tanpa menunggu antrean verifikasi.</p>
                 </div>
 
                 <form @submit.prevent="submitAssistedRegister()" class="space-y-3.5">
-                    <div class="space-y-3 p-3.5 rounded-xl bg-white/90 border border-emerald-200">
+                    <div class="space-y-3 p-3.5 rounded-xl bg-white/90 border border-emerald-200 dark:bg-[#1D1B18] dark:border-[#38332C]">
                         <div>
-                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Nomor WhatsApp</label>
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1 dark:text-[#F3EFE6]">Nomor WhatsApp</label>
                             <input type="tel" x-model="assistForm.phone" placeholder="0812xxxxxxxx"
                                    class="w-full rounded-xl border-slate-300 text-sm">
                         </div>
@@ -470,93 +470,139 @@
                 </form>
             </section>
 
-            <!-- Kolom Kanan (7 Kolom): Penyematan Jabatan & Hak Akses -->
-            <section class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
-                <div class="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
+            <!-- Kolom Kanan (7 Kolom): Struktur Jabatan & Hak Akses -->
+            <section class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+                <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <h2 class="text-base sm:text-lg font-bold text-slate-900">
-                            <span x-text="user?.is_ketua_paguyuban ? 'Susunan Kabinet Pengurus & Koordinator' : 'Penetapan Mandat & Jabatan'"></span>
-                        </h2>
-                        <p class="text-xs text-slate-500 mt-0.5"
-                        x-text="user?.is_ketua_paguyuban ? 'Hak prerogatif Ketua Paguyuban dalam menyusun sekretaris, bendahara, seksi bidang, dan koordinator wilayah.' : 'Mandat teknis Admin Sistem (Operator Aplikasi & pengukuhan Ketua Paguyuban).'"></p>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Struktur Jabatan &amp; Hak Akses</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            Pemisahan peran transisi <strong>Tim Formatur</strong> dan kepengurusan definitif <strong>Paguyuban</strong>.
+                        </p>
                     </div>
-                    <a x-show="user?.is_operator_aplikasi"
-                    href="/pengurus/hak-akses"
-                    class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition">
-                        Audit Matriks Hak Akses &rarr;
-                    </a>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold shrink-0"
+                          x-text="governanceList.length + ' Jabatan Aktif'"></span>
                 </div>
 
-                <div class="border-b border-slate-100 pb-3">
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Struktur Jabatan &amp; Hak Akses</h2>
+                <!-- Pemisahan 2 Kelompok Organisasi -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Kelompok 1: Tim Formatur -->
+                    <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">◆ Tim Formatur (Transisi)</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold"
+                                  x-text="formaturGovernanceList.length + ' aktif'"></span>
+                        </div>
+                        <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                            <template x-for="gov in formaturGovernanceList" :key="gov.id">
+                                <div class="p-2.5 rounded-lg bg-white border border-emerald-200 flex items-center justify-between gap-2 text-xs">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-900 truncate" x-text="gov.user_name"></div>
+                                        <div class="text-emerald-800 font-semibold" x-text="gov.display_label"></div>
+                                        <div class="text-[11px] text-slate-500" x-text="gov.unit_codes ? 'Kavling ' + gov.unit_codes : 'Warga PPMT'"></div>
+                                    </div>
+                                    <button x-show="availableRoleOptions.length > 0 && gov.can_revoke !== false"
+                                            type="button" @click="revokeGovernance(gov.id)"
+                                            class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold shrink-0 cursor-pointer">
+                                        Cabut
+                                    </button>
+                                </div>
+                            </template>
+                            <div x-show="formaturGovernanceList.length === 0" class="text-[11px] text-slate-500 italic py-2">
+                                Belum ada anggota Tim Formatur yang ditetapkan.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kelompok 2: Pengurus Paguyuban & Sistem -->
+                    <div class="p-3.5 rounded-xl bg-amber-50/40 border border-amber-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900">★ Paguyuban &amp; Sistem</span>
+                            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold"
+                                  x-text="paguyubanGovernanceList.length + ' aktif'"></span>
+                        </div>
+                        <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                            <template x-for="gov in paguyubanGovernanceList" :key="gov.id">
+                                <div class="p-2.5 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-900 truncate" x-text="gov.user_name"></div>
+                                        <div class="text-amber-800 font-semibold" x-text="gov.display_label"></div>
+                                        <div class="text-[11px] text-slate-500" x-text="gov.unit_codes ? 'Kavling ' + gov.unit_codes : 'Warga PPMT'"></div>
+                                    </div>
+                                    <button x-show="availableRoleOptions.length > 0 && gov.can_revoke !== false && !['admin', 'admin_sistem'].includes(gov.role_code)"
+                                            type="button" @click="revokeGovernance(gov.id)"
+                                            class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold shrink-0 cursor-pointer">
+                                        Cabut
+                                    </button>
+                                </div>
+                            </template>
+                            <div x-show="paguyubanGovernanceList.length === 0" class="text-[11px] text-slate-500 italic py-2">
+                                Struktur pengurus Paguyuban belum terbentuk.
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <form x-show="availableRoleOptions.length > 0"
-                      @submit.prevent="assignGovernance()"
-                      class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-200 space-y-3.5">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Form Penetapan Jabatan -->
+                <div x-show="availableRoleOptions.length > 0" class="pt-4 border-t border-slate-100 space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">+ Tetapkan Jabatan Baru</h3>
+                    <form @submit.prevent="assignGovernance()" class="space-y-3">
                         <div>
-                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Warga Terverifikasi *</label>
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Pilih Warga Terverifikasi</label>
                             <select x-model="govForm.target_user_id" required class="w-full rounded-xl border-slate-300 text-sm">
                                 <option value="">-- Pilih Warga --</option>
-                                <template x-for="r in verifiedResidents" :key="r.id">
-                                    <option :value="r.id" x-text="(r.display_name || r.name) + ' (' + r.units.map(u => u.unit_code).join(', ') + ')'"></option>
+                                <template x-for="u in verifiedResidents" :key="u.id">
+                                    <option :value="u.id"
+                                            x-text="(u.display_name || u.name) + ' (' + (Array.isArray(u.units) && u.units.length ? u.units.map(x => x.unit_code).join(', ') : (u.unit_codes || '-')) + ')'">
+                                    </option>
                                 </template>
                             </select>
                         </div>
 
                         <div>
-                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Jabatan *</label>
-                            <select x-model="govForm.role_code" @change="updateGovScopeDefault()" class="w-full rounded-xl border-slate-300 text-sm">
-                                <template x-for="opt in availableRoleOptions" :key="opt.code">
-                                    <option :value="opt.code" x-text="opt.label"></option>
-                                </template>
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Jabatan / Peran</label>
+                            <select x-model="govForm.role_code"
+                                    @change="updateGovScopeDefault()"
+                                    required
+                                    class="w-full rounded-xl border-slate-300 text-sm">
+                                <optgroup label="Tim Formatur (Masa Transisi)" x-show="formaturRoleOptions.length > 0">
+                                    <template x-for="opt in formaturRoleOptions" :key="opt.code">
+                                        <option :value="opt.code" x-text="opt.label"></option>
+                                    </template>
+                                </optgroup>
+                                <optgroup label="Pengurus Paguyuban &amp; Teknis Sistem" x-show="nonFormaturRoleOptions.length > 0">
+                                    <template x-for="opt in nonFormaturRoleOptions" :key="opt.code">
+                                        <option :value="opt.code" x-text="opt.label"></option>
+                                    </template>
+                                </optgroup>
                             </select>
                         </div>
-                    </div>
 
-                    <div x-show="govForm.role_code === 'koordinator_zona'">
-                        <select x-model="govForm.scope_value" class="w-full rounded-xl border-slate-300 text-sm">
-                            <option value="ZONA-1">ZONA-1 (R1-R2, A-1..16)</option>
-                            <option value="ZONA-2">ZONA-2 (B-1..24)</option>
-                            <option value="ZONA-3">ZONA-3 (A-17..25, C-1..14)</option>
-                            <option value="ZONA-4">ZONA-4 (C-15..22, D-1..17)</option>
-                        </select>
-                    </div>
-
-                    <div x-show="govForm.role_code === 'koordinator_blok'">
-                        <select x-model="govForm.scope_value" class="w-full rounded-xl border-slate-300 text-sm">
-                            <option value="R">Blok R (Ruko)</option>
-                            <option value="A">Blok A</option>
-                            <option value="B">Blok B</option>
-                            <option value="C">Blok C</option>
-                            <option value="D">Blok D</option>
-                        </select>
-                    </div>
-
-                    <button type="submit"
-                            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition cursor-pointer">
-                        + Sematkan Jabatan
-                    </button>
-                </form>
-
-                <!-- Daftar Jabatan Aktif -->
-                <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl">
-                    <template x-for="item in governanceList" :key="item.id">
-                        <div class="p-3.5 flex items-center justify-between gap-2 text-sm">
-                            <div>
-                                <span class="font-bold text-slate-900" x-text="item.user_name"></span>
-                                <span class="text-slate-500" x-text="' (' + item.unit_codes + ')'"></span>
-                                <div class="text-indigo-700 font-semibold text-xs mt-0.5" x-text="item.display_label"></div>
-                            </div>
-                            <button x-show="item.can_revoke"
-                                    type="button"
-                                    @click="revokeGovernance(item.id)"
-                                    class="px-3 py-1 rounded-lg text-xs text-rose-600 hover:bg-rose-50 font-semibold transition cursor-pointer">
-                                Cabut
-                            </button>
+                        <div x-show="govForm.scope_type === 'zone'">
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Cakupan Wilayah Zona</label>
+                            <select x-model="govForm.scope_value" class="w-full rounded-xl border-slate-300 text-sm">
+                                <option value="ZONA-1">ZONA-1</option>
+                                <option value="ZONA-2">ZONA-2</option>
+                                <option value="ZONA-3">ZONA-3</option>
+                                <option value="ZONA-4">ZONA-4</option>
+                            </select>
                         </div>
-                    </template>
+
+                        <div x-show="govForm.scope_type === 'block'">
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Cakupan Blok Spesifik</label>
+                            <select x-model="govForm.scope_value" class="w-full rounded-xl border-slate-300 text-sm">
+                                <option value="R">Blok R</option>
+                                <option value="A">Blok A</option>
+                                <option value="B">Blok B</option>
+                                <option value="C">Blok C</option>
+                                <option value="D">Blok D</option>
+                            </select>
+                        </div>
+
+                        <button type="submit"
+                                class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold transition cursor-pointer">
+                            Tetapkan Jabatan
+                        </button>
+                    </form>
                 </div>
             </section>
         </div>
@@ -567,15 +613,20 @@
 <script>
 function ppmtRegistryGovernancePanel() {
     const ALL_ROLE_OPTIONS = [
-        { code: 'admin', label: 'Admin Sistem' },
-        { code: 'operator_aplikasi', label: 'Operator Aplikasi' },
-        { code: 'ketua_paguyuban', label: 'Ketua Paguyuban' },
-        { code: 'sekretaris_paguyuban', label: 'Sekretaris Paguyuban' },
-        { code: 'bendahara_paguyuban', label: 'Bendahara Paguyuban' },
-        { code: 'seksi_ekonomi', label: 'Seksi Ekonomi & UMKM' },
-        { code: 'koordinator_zona', label: 'Koordinator Zona' },
-        { code: 'koordinator_blok', label: 'Koordinator Blok' },
-        { code: 'keamanan_lingkungan', label: 'Keamanan Lingkungan' }
+        { code: 'koordinator_formatur', label: 'Koordinator Tim Formatur', entity_type: 'formatur', scope_type: 'global' },
+        { code: 'sekretaris_formatur', label: 'Sekretaris Tim Formatur', entity_type: 'formatur', scope_type: 'global' },
+        { code: 'korzona_formatur', label: 'Koordinator Zona (Formatur)', entity_type: 'formatur', scope_type: 'zone' },
+        { code: 'korblok_formatur', label: 'Koordinator Blok (Formatur)', entity_type: 'formatur', scope_type: 'block' },
+        { code: 'admin_sistem', label: 'Admin Sistem', entity_type: 'system', scope_type: 'global' },
+        { code: 'admin', label: 'Admin Sistem', entity_type: 'system', scope_type: 'global' },
+        { code: 'operator_aplikasi', label: 'Operator Aplikasi', entity_type: 'system', scope_type: 'global' },
+        { code: 'ketua_paguyuban', label: 'Ketua Paguyuban', entity_type: 'paguyuban', scope_type: 'global' },
+        { code: 'sekretaris_paguyuban', label: 'Sekretaris Paguyuban', entity_type: 'paguyuban', scope_type: 'global' },
+        { code: 'bendahara_paguyuban', label: 'Bendahara Paguyuban', entity_type: 'paguyuban', scope_type: 'global' },
+        { code: 'seksi_ekonomi', label: 'Seksi Ekonomi & UMKM', entity_type: 'paguyuban', scope_type: 'global' },
+        { code: 'koordinator_zona', label: 'Koordinator Zona', entity_type: 'paguyuban', scope_type: 'zone' },
+        { code: 'koordinator_blok', label: 'Koordinator Blok', entity_type: 'paguyuban', scope_type: 'block' },
+        { code: 'keamanan_lingkungan', label: 'Keamanan Lingkungan', entity_type: 'paguyuban', scope_type: 'global' }
     ];
 
     return {
@@ -626,6 +677,22 @@ function ppmtRegistryGovernancePanel() {
                 ? this.user.assignable_governance_roles
                 : [];
             return ALL_ROLE_OPTIONS.filter(opt => allowed.includes(opt.code));
+        },
+
+        get formaturRoleOptions() {
+            return this.availableRoleOptions.filter(o => o.entity_type === 'formatur' || String(o.code).includes('formatur'));
+        },
+
+        get nonFormaturRoleOptions() {
+            return this.availableRoleOptions.filter(o => o.entity_type !== 'formatur' && !String(o.code).includes('formatur'));
+        },
+
+        get formaturGovernanceList() {
+            return this.governanceList.filter(g => g.entity_type === 'formatur' || String(g.role_code).includes('formatur'));
+        },
+
+        get paguyubanGovernanceList() {
+            return this.governanceList.filter(g => g.entity_type !== 'formatur' && !String(g.role_code).includes('formatur'));
         },
 
         get filteredRegistryUnits() {
@@ -856,14 +923,18 @@ function ppmtRegistryGovernancePanel() {
         },
 
         updateGovScopeDefault() {
-            if (this.govForm.role_code === 'koordinator_zona') {
-                this.govForm.scope_type = 'zone';
+            const selected = this.availableRoleOptions.find(o => o.code === this.govForm.role_code);
+            const scope = selected?.scope_type || (
+                ['koordinator_zona', 'korzona_formatur'].includes(this.govForm.role_code) ? 'zone' :
+                (['koordinator_blok', 'korblok_formatur'].includes(this.govForm.role_code) ? 'block' : 'global')
+            );
+
+            this.govForm.scope_type = scope;
+            if (scope === 'zone') {
                 this.govForm.scope_value = 'ZONA-1';
-            } else if (this.govForm.role_code === 'koordinator_blok') {
-                this.govForm.scope_type = 'block';
-                this.govForm.scope_value = 'A';
+            } else if (scope === 'block') {
+                this.govForm.scope_value = 'R';
             } else {
-                this.govForm.scope_type = 'global';
                 this.govForm.scope_value = '';
             }
         },

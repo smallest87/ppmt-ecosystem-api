@@ -60,6 +60,7 @@ Route::prefix('v1')->group(function () {
                         'code' => $code,
                         'label' => \App\Models\UserGovernanceRole::labelFor($code),
                         'scope' => \App\Models\UserGovernanceRole::requiredScopeFor($code),
+                        'scope_type' => \App\Models\UserGovernanceRole::requiredScopeFor($code),
                         'entity_type' => \App\Models\UserGovernanceRole::entityTypeFor($code),
                     ])->values(),
                     'can_manage_announcements' => $user->canManageAnnouncements(),
@@ -92,6 +93,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/me/security-logs', [AccountRecoveryController::class, 'mySecurityLogs']);
         Route::post('/auth/stop-impersonation', [AccountRecoveryController::class, 'stopImpersonation']);
         Route::post('/auth/claim-preseeded', [AuthClaimController::class, 'completePreseededClaim']);
+        Route::post('/auth/claim-account', [AuthClaimController::class, 'completePreseededClaim']);
 
         // 3. Endpoint Eksklusif Warga PPMT Terverifikasi & Aktif
         Route::middleware('warga.ppmt')->group(function () {

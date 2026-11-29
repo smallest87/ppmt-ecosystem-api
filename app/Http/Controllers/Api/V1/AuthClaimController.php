@@ -155,6 +155,7 @@ class AuthClaimController extends Controller
                 'gender' => $validated['gender'],
                 'global_role' => 'warga_ppmt',
                 'is_verified' => $isAutoVerified,
+                'claimed_at' => now(),
                 'privacy_settings' => [
                     'show_phone' => false,
                     'show_ownership' => false,
@@ -235,7 +236,7 @@ class AuthClaimController extends Controller
               ->orWhere('username', $lowerIdentifier);
         })->first();
 
-        if (! $user || ! Hash::check($validated['password'], $user->password)) {
+        if (! $user || ! (preg_match('/^\$2[aby]\$/', (string) ($user->password)) === 1 && \Illuminate\Support\Facades\Hash::check($validated['password'], (string) ($user->password)))) {
             return response()->json(['message' => 'Nomor WhatsApp / Username atau kata sandi salah.'], 401);
         }
 
@@ -255,9 +256,16 @@ class AuthClaimController extends Controller
 
     public function completePreseededClaim(Request $request): JsonResponse
     {
+        if ($request->filled('new_password') && ! $request->filled('password')) {
+            $request->merge([
+                'password' => $request->input('new_password'),
+                'password_confirmation' => $request->input('new_password_confirmation', $request->input('new_password')),
+            ]);
+        }
+
         $user = $request->user();
 
-        if (! $user->requiresAccountClaim()) {
+        if ($user->profile?->claimed_at !== null && ! $user->requiresAccountClaim()) {
             return response()->json([
                 'message' => 'Akun Anda sudah diklaim dan tidak lagi menggunakan sandi bawaan.',
             ], 422);
@@ -265,7 +273,9 @@ class AuthClaimController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:150'],
-            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_default'],
+            'display_name' => ['nullable', 'string', 'max:80'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'name.required' => 'Masukkan nama lengkap Anda sesuai identitas warga.',
             'name.min' => 'Nama lengkap minimal 3 karakter.',
@@ -275,13 +285,13 @@ class AuthClaimController extends Controller
 
         $cleanName = trim($validated['name']);
 
-        if (str_starts_with(strtolower($cleanName), 'warga ')) {
+        if (preg_match('/^(warga|keluarga|anggota)\s+/i', $cleanName) === 1) {
             return response()->json([
-                'message' => 'Gunakan nama asli Anda, bukan label sementara "Warga ...".',
+                'message' => 'Gunakan nama asli Anda, bukan label sementara.',
             ], 422);
         }
 
-        if (Hash::check($validated['password'], 'ppmt12345') || $validated['password'] === 'ppmt12345') {
+        if ($validated['password'] === 'ppmt12345') {
             return response()->json([
                 'message' => 'Kata sandi baru tidak boleh sama dengan sandi bawaan (ppmt12345).',
             ], 422);
@@ -289,8 +299,18 @@ class AuthClaimController extends Controller
 
         $user->update([
             'name' => $cleanName,
-            'password' => Hash::make($validated['password']),
+            'password' => $validated['password'],
         ]);
+
+        $profileUpdates = ['claimed_at' => now()];
+        if (! empty($validated['display_name'])) {
+            $profileUpdates['display_name'] = trim($validated['display_name']);
+        }
+        if (! empty($validated['phone'])) {
+            $profileUpdates['phone'] = preg_replace('/[^0-9+]/', '', $validated['phone']);
+        }
+
+        $user->profile()?->update($profileUpdates);
 
         return response()->json([
             'message' => "Aktivasi akun berhasil. Selamat datang, {$user->name}!",

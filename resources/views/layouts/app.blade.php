@@ -285,10 +285,18 @@
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 dark:bg-[#242C1A] text-emerald-900 dark:text-[#C5DC9E] border border-emerald-200 dark:border-[#8FA66A]/35"
                                                       x-text="'Lv. ' + profile.level + (profile.level_label ? ' • ' + profile.level_label : '')">
                                                 </span>
-                                                <span x-show="profile.governance_label"
-                                                      x-text="'★ ' + profile.governance_label"
-                                                      class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 dark:bg-[#2E2514] text-amber-900 dark:text-[#F3D28A] border border-amber-300/80 dark:border-[#E6B85C]/35">
-                                                </span>
+                                                <!-- Badge Terpisah: Tim Formatur vs Paguyuban vs Admin Sistem -->
+                                                <template x-for="g in profile.governance_badges" :key="g.label">
+                                                    <span :class="{
+                                                              'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800': g.entity_type === 'formatur',
+                                                              'bg-amber-100 dark:bg-[#2E2514] text-amber-900 dark:text-[#F3D28A] border-amber-300/80 dark:border-[#E6B85C]/35': g.entity_type === 'paguyuban',
+                                                              'bg-rose-100 dark:bg-rose-950/60 text-rose-900 dark:text-rose-300 border-rose-300 dark:border-rose-800': g.entity_type === 'system'
+                                                          }"
+                                                          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border">
+                                                        <span x-text="g.entity_type === 'formatur' ? '◆' : (g.entity_type === 'system' ? '⚙' : '★')"></span>
+                                                        <span x-text="g.label"></span>
+                                                    </span>
+                                                </template>
                                             </div>
                                         </div>
                                     </div>
@@ -399,10 +407,18 @@
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 dark:bg-[#242C1A] text-emerald-900 dark:text-[#C5DC9E] border border-emerald-200 dark:border-[#8FA66A]/35"
                                   x-text="'Lv. ' + profile.level + (profile.level_label ? ' • ' + profile.level_label : '')">
                             </span>
-                            <span x-show="profile.governance_label"
-                                  x-text="'★ ' + profile.governance_label"
-                                  class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 dark:bg-[#2E2514] text-amber-900 dark:text-[#F3D28A] border border-amber-300/80 dark:border-[#E6B85C]/35">
-                            </span>
+                            <!-- Badge Terpisah Mobile -->
+                            <template x-for="g in profile.governance_badges" :key="g.label">
+                                <span :class="{
+                                          'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800': g.entity_type === 'formatur',
+                                          'bg-amber-100 dark:bg-[#2E2514] text-amber-900 dark:text-[#F3D28A] border-amber-300/80 dark:border-[#E6B85C]/35': g.entity_type === 'paguyuban',
+                                          'bg-rose-100 dark:bg-rose-950/60 text-rose-900 dark:text-rose-300 border-rose-300 dark:border-rose-800': g.entity_type === 'system'
+                                      }"
+                                      class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold border">
+                                    <span x-text="g.entity_type === 'formatur' ? '◆' : (g.entity_type === 'system' ? '⚙' : '★')"></span>
+                                    <span x-text="g.label"></span>
+                                </span>
+                            </template>
                         </div>
                     </div>
                 </div>
@@ -437,22 +453,9 @@
                         </span>
                         <span class="text-slate-400 dark:text-[#9E9587] text-base">&rsaquo;</span>
                     </button>
-                                        <button type="button"
-                                                x-show="profile.unit_codes"
-                                                x-cloak
-                                                @click="openInviteFromDrawer()"
-                                                class="w-full px-4 py-2.5 flex items-center justify-between text-left transition bg-transparent text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-[#26231F] cursor-pointer">
-                                            <span class="inline-flex items-center gap-2">
-                                                <svg class="w-4 h-4 text-rumah-sage dark:text-[#9CB576] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
-                                                </svg>
-                                                <span>Undang Keluarga / Penyewa</span>
-                                            </span>
-                                            <span class="text-slate-400 dark:text-[#9E9587] text-sm">&rsaquo;</span>
-                                        </button>
                 </div>
 
-                <!-- Panel Pengurus (Gaya Seragam) -->
+                <!-- Panel Pengurus -->
                 <div x-show="hasAdminAccess" x-cloak class="py-1.5 text-sm font-semibold">
                     <a href="/pengurus"
                        class="px-5 py-3 flex items-center justify-between transition {{ request()->is('pengurus') ? 'bg-amber-50 dark:bg-[#2A2315] text-slate-900 dark:text-[#F3EFE6] font-bold border-l-4 border-rumah-amber' : 'text-slate-800 dark:text-[#F3EFE6] hover:bg-slate-50 dark:hover:bg-[#26231F]' }}">
@@ -489,7 +492,136 @@
         </div>
     </footer>
 
+    <!-- ===================================================================== -->
+    <!-- MODAL WAJIB AKTIVASI HUNIAN (KLAIM AKUN LOGIN PERTAMA ppmt12345)      -->
+    <!-- ===================================================================== -->
+    <div x-data="ppmtAccountClaimModal()"
+         x-init="init()"
+         x-show="open"
+         x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-rumah-white dark:bg-[#1D1B18] w-full max-w-lg rounded-2xl shadow-2xl border-2 border-rumah-amber overflow-hidden my-auto">
+            <div class="bg-rumah-charcoal dark:bg-[#1A1815] text-white px-5 sm:px-6 py-4 border-b border-white/10">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-rumah-amber text-rumah-charcoal text-[10px] font-extrabold uppercase tracking-wider mb-1">
+                    Aktivasi Keamanan Akun Warga
+                </span>
+                <h3 class="font-bold text-base sm:text-lg">Selamat Datang, <span x-text="userName"></span>!</h3>
+                <p class="text-xs text-rumah-sand/85 mt-0.5">
+                    Anda masuk menggunakan kata sandi bawaan sistem. Demi privasi &amp; keamanan data lingkungan, silakan lengkapi aktivasi akun Anda sekarang.
+                </p>
+            </div>
+
+            <form @submit.prevent="submitClaim()" class="p-5 sm:p-6 space-y-4">
+                <div x-show="errorMessage"
+                     class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200 font-medium"
+                     x-text="errorMessage"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Nama Lengkap Sesuai KTP *</label>
+                        <input type="text" x-model="form.name" required class="w-full rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Nama Panggilan Sehari-hari *</label>
+                        <input type="text" x-model="form.nickname" required placeholder="Contoh: Pak Budi / Mas Andi" class="w-full rounded-xl text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Nomor WhatsApp Aktif (Wajib) *</label>
+                    <input type="text" x-model="form.phone" required placeholder="0812xxxxxxxx" class="w-full rounded-xl text-sm font-mono">
+                    <p class="text-[11px] text-rumah-pebble dark:text-[#B5ADA0] mt-1">Digunakan untuk login berikutnya dan koordinasi resmi warga.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-rumah-pebble/15 dark:border-[#322E28]">
+                    <div>
+                        <label class="block text-xs font-bold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Kata Sandi Baru (Min. 8 Karakter) *</label>
+                        <input type="password" x-model="form.new_password" required minlength="8" placeholder="••••••••" class="w-full rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-rumah-charcoal dark:text-[#EAE4D7] mb-1">Ulangi Kata Sandi Baru *</label>
+                        <input type="password" x-model="form.new_password_confirmation" required minlength="8" placeholder="••••••••" class="w-full rounded-xl text-sm">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-between gap-3">
+                    <button type="button"
+                            @click="logoutNow()"
+                            class="px-3.5 py-2.5 rounded-xl border border-rumah-pebble/30 text-xs font-semibold text-rumah-pebble hover:text-rumah-charcoal dark:hover:text-white cursor-pointer">
+                        Keluar Dulu
+                    </button>
+                    <button type="submit"
+                            :disabled="submitting"
+                            class="flex-1 py-2.5 px-4 rounded-xl bg-rumah-sage hover:bg-rumah-sage/90 text-white font-extrabold text-sm shadow transition disabled:opacity-50 cursor-pointer">
+                        <span x-show="!submitting">Simpan &amp; Aktifkan Akun Saya &rarr;</span>
+                        <span x-show="submitting">Menyimpan Aktivasi...</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
+    function ppmtAccountClaimModal() {
+        return {
+            open: false,
+            submitting: false,
+            errorMessage: '',
+            userName: '',
+            form: {
+                name: '',
+                nickname: '',
+                phone: '',
+                new_password: '',
+                new_password_confirmation: ''
+            },
+            init() {
+                window.addEventListener('ppmt-require-claim', (e) => {
+                    const u = e.detail || {};
+                    this.userName = u.name || 'Warga PPMT';
+                    this.form.name = u.name || '';
+                    this.form.nickname = u.nickname || '';
+                    this.form.phone = u.phone || '';
+                    this.open = true;
+                });
+            },
+            async submitClaim() {
+                this.submitting = true;
+                this.errorMessage = '';
+                const token = localStorage.getItem('ppmt_token');
+                try {
+                    const res = await fetch('/api/v1/auth/claim-account', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Bearer ' + token,
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(this.form)
+                    });
+                    const json = await res.json();
+                    if (!res.ok) {
+                        const firstErr = json.errors ? Object.values(json.errors)[0]?.[0] : null;
+                        this.errorMessage = firstErr || json.message || 'Gagal mengaktifkan akun.';
+                        return;
+                    }
+                    sessionStorage.removeItem('ppmt_nav_profile');
+                    this.open = false;
+                    window.location.reload();
+                } catch (e) {
+                    this.errorMessage = 'Terjadi gangguan koneksi ke server.';
+                } finally {
+                    this.submitting = false;
+                }
+            },
+            logoutNow() {
+                localStorage.removeItem('ppmt_token');
+                sessionStorage.clear();
+                window.location.href = '/';
+            }
+        }
+    }
+
     function ppmtNavbar() {
         var cached = {};
         try {
@@ -509,7 +641,7 @@
                 level_label: cached.level_label || '',
                 avatar_url: cached.avatar_url || null,
                 unit_codes: cached.unit_codes || '',
-                governance_label: cached.governance_label || ''
+                governance_badges: Array.isArray(cached.governance_badges) ? cached.governance_badges : []
             },
 
             get userInitials() {
@@ -549,15 +681,24 @@
                     if (res.ok) {
                         var json = await res.json();
                         var data = json.data || {};
+
+                        // Trigger wajib aktivasi hunian jika masih memakai password default
+                        if (data.requires_account_claim && !data.is_impersonated) {
+                            window.dispatchEvent(new CustomEvent('ppmt-require-claim', { detail: data }));
+                        }
+
                         var memberships = Array.isArray(data.memberships) ? data.memberships : [];
                         var codes = memberships
                             .map(function (m) { return m.unit && m.unit.code ? m.unit.code : null; })
                             .filter(Boolean);
 
                         var govRoles = Array.isArray(data.governance_roles) ? data.governance_roles : [];
-                        var govLabels = govRoles
-                            .map(function (g) { return g.display_label || null; })
-                            .filter(Boolean);
+                        var govBadges = govRoles.map(function (g) {
+                            return {
+                                label: g.display_label || '',
+                                entity_type: g.entity_type || (g.role_code === 'admin_sistem' ? 'system' : 'paguyuban')
+                            };
+                        }).filter(function (g) { return Boolean(g.label); });
 
                         var badge = data.reputation_badge || {};
 
@@ -568,7 +709,7 @@
                             level_label: badge.label || '',
                             avatar_url: data.avatar_url || null,
                             unit_codes: Array.from(new Set(codes)).join(', '),
-                            governance_label: Array.from(new Set(govLabels)).join(' • ')
+                            governance_badges: govBadges
                         };
 
                         const isImp = Boolean(data.is_impersonated);
@@ -585,12 +726,10 @@
                         sessionStorage.setItem('ppmt_has_admin', this.hasAdminAccess ? '1' : '0');
                         sessionStorage.setItem('ppmt_nav_profile', JSON.stringify(this.profile));
                     }
-                } catch (e) {
-                    // Abaikan gangguan jaringan sementara
-                }
+                } catch (e) {}
             },
 
-                        openInviteFromDrawer() {
+            openInviteFromDrawer() {
                 this.accountMenuOpen = false;
                 this.mobileMenuOpen = false;
                 if (window.location.pathname === '/dashboard') {
@@ -599,6 +738,7 @@
                     window.location.href = '/dashboard?invite=1';
                 }
             },
+
             logout() {
                 localStorage.removeItem('ppmt_token');
                 sessionStorage.removeItem('ppmt_has_admin');

@@ -322,7 +322,7 @@ class ProfileController extends Controller
     public function directory(Request $request): AnonymousResourceCollection
     {
         $query = User::query()
-            ->whereHas('profile', fn ($q) => $q->where('is_verified', true))
+            ->whereHas('profile', fn ($q) => $q->where('is_verified', true)->whereNotNull('claimed_at'))
             ->whereHas('unitMemberships', fn ($q) => $q->where('is_approved', true))
             ->with([
                 'profile',

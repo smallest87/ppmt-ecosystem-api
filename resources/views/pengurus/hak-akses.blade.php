@@ -26,7 +26,7 @@
             <button type="button" @click="toastMessage = ''" class="text-xs opacity-70 hover:opacity-100 cursor-pointer">✕</button>
         </div>
 
-        <!-- Banner Pemisahan Tata Kelola Teknis vs Organisasi -->
+        <!-- Banner Pemisahan Tata Kelola Teknis vs Transisi Formatur vs Paguyuban -->
         <section class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="space-y-2 max-w-3xl">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs font-bold">
@@ -34,7 +34,7 @@
                 </div>
                 <h1 class="text-xl sm:text-2xl font-extrabold">Role Management &amp; Audit Hak Akses PPMT</h1>
                 <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    <strong>Admin Sistem</strong> mengelola skema role, matriks izin &amp; batasan, serta mandat teknis; <strong>Operator Aplikasi</strong> memiliki akses audit matriks (mode baca); dan <strong>Ketua Paguyuban</strong> menyusun kabinet organisasinya secara otonom.
+                    <strong>Admin Sistem</strong> mengelola skema role, mandat teknis, serta pelantikan <strong>Tim Formatur</strong> maupun <strong>Ketua Paguyuban</strong>; <strong>Operator Aplikasi</strong> memiliki akses audit matriks (mode baca); dan pimpinan organisasi menyusun kabinetnya secara otonom.
                 </p>
             </div>
 
@@ -59,7 +59,7 @@
                     @click="tab = 'holders'"
                     :class="tab === 'holders' ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'"
                     class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
-                Audit Pemegang Role &amp; Mandat Teknis (<span x-text="holders.length"></span>)
+                Audit Pemegang Role &amp; Mandat (<span x-text="holders.length"></span>)
             </button>
         </div>
 
@@ -76,16 +76,22 @@
                         Semua Role (<span x-text="matrix.length"></span>)
                     </button>
                     <button type="button"
+                            @click="domainFilter = 'formatur'"
+                            :class="domainFilter === 'formatur' ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-800'"
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+                        ◆ Tim Formatur (<span x-text="matrix.filter(r => getRoleEntityType(r) === 'formatur').length"></span>)
+                    </button>
+                    <button type="button"
+                            @click="domainFilter = 'paguyuban'"
+                            :class="domainFilter === 'paguyuban' ? 'bg-amber-500 text-slate-950' : 'bg-amber-50 text-amber-900'"
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+                        ★ Organisasi Paguyuban (<span x-text="matrix.filter(r => getRoleEntityType(r) === 'paguyuban').length"></span>)
+                    </button>
+                    <button type="button"
                             @click="domainFilter = 'system'"
                             :class="domainFilter === 'system' ? 'bg-rose-700 text-white' : 'bg-rose-50 text-rose-800'"
                             class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-                        Domain Teknis Sistem
-                    </button>
-                    <button type="button"
-                            @click="domainFilter = 'organization'"
-                            :class="domainFilter === 'organization' ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-800'"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-                        Domain Organisasi Paguyuban
+                        ⚙ Teknis Sistem (<span x-text="matrix.filter(r => getRoleEntityType(r) === 'system').length"></span>)
                     </button>
                 </div>
                 <span class="text-xs text-slate-500"
@@ -98,9 +104,15 @@
                         <!-- Header Role -->
                         <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span :class="role.domain === 'system' ? 'bg-rose-100 text-rose-800 border-rose-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'"
-                                      class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
-                                      x-text="role.domain_label"></span>
+                                <span :class="{
+                                          'bg-emerald-100 text-emerald-800 border-emerald-200': getRoleEntityType(role) === 'formatur',
+                                          'bg-amber-100 text-amber-900 border-amber-300': getRoleEntityType(role) === 'paguyuban',
+                                          'bg-rose-100 text-rose-800 border-rose-200': getRoleEntityType(role) === 'system'
+                                      }"
+                                      class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border">
+                                    <span x-text="getRoleEntityType(role) === 'formatur' ? '◆' : (getRoleEntityType(role) === 'system' ? '⚙' : '★')"></span>
+                                    <span x-text="role.domain_label || (getRoleEntityType(role) === 'formatur' ? 'Tim Formatur' : (getRoleEntityType(role) === 'system' ? 'Teknis Sistem' : 'Organisasi Paguyuban'))"></span>
+                                </span>
                                 <h2 class="text-base font-extrabold text-slate-900" x-text="role.label"></h2>
                                 <code class="px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 text-[11px] font-mono"
                                       x-text="role.code"></code>
@@ -188,7 +200,7 @@
                 <div class="border-b border-slate-100 pb-3">
                     <h2 class="text-base sm:text-lg font-bold text-slate-900">Audit Personel Pemegang Role Aktif</h2>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        Menampilkan seluruh warga yang memiliki hak akses khusus beserta kombinasi jabatan teknis maupun organisasinya.
+                        Menampilkan seluruh warga yang memiliki hak akses khusus beserta status entitasnya (Teknis Sistem, Tim Formatur, atau Paguyuban).
                     </p>
                 </div>
 
@@ -210,9 +222,13 @@
                                     <div class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
                                         <div class="space-y-0.5">
                                             <div class="flex items-center gap-1.5">
-                                                <span :class="r.domain === 'system' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'"
+                                                <span :class="{
+                                                          'bg-emerald-100 text-emerald-800': getRoleEntityType(r) === 'formatur',
+                                                          'bg-amber-100 text-amber-900': getRoleEntityType(r) === 'paguyuban',
+                                                          'bg-rose-100 text-rose-800': getRoleEntityType(r) === 'system'
+                                                      }"
                                                       class="px-1.5 py-0.2 rounded text-[10px] font-bold uppercase"
-                                                      x-text="r.domain === 'system' ? 'Teknis' : 'Organisasi'"></span>
+                                                      x-text="getRoleEntityType(r) === 'formatur' ? '◆ Formatur' : (getRoleEntityType(r) === 'system' ? '⚙ Teknis' : '★ Paguyuban')"></span>
                                                 <span class="font-bold text-slate-800" x-text="r.display_label"></span>
                                             </div>
                                             <div class="text-[11px] text-slate-400"
@@ -227,7 +243,7 @@
                                         </button>
                                         <span x-show="!r.can_revoke"
                                               class="text-[10px] text-slate-400 italic">
-                                            Ranah Ketua / Diri Sendiri
+                                            Ranah Pimpinan / Diri Sendiri
                                         </span>
                                     </div>
                                 </template>
@@ -237,12 +253,12 @@
                 </div>
             </section>
 
-            <!-- Panel Penetapan Role Teknis & Pengukuhan Ketua (5 Kolom) -->
+            <!-- Panel Penetapan Role Teknis, Formatur & Pengukuhan Ketua (5 Kolom) -->
             <section class="lg:col-span-5 bg-rose-50/50 rounded-2xl p-5 sm:p-6 border border-rose-200 shadow-sm space-y-4">
                 <div class="border-b border-rose-200/70 pb-3">
-                    <h2 class="text-base font-bold text-rose-950">Penetapan Mandat Teknis &amp; Ketua</h2>
+                    <h2 class="text-base font-bold text-rose-950">Penetapan Mandat &amp; Pelantikan Inti</h2>
                     <p class="text-xs text-rose-900/80 mt-0.5 leading-relaxed">
-                        Menetapkan <strong>Admin Sistem</strong>, <strong>Operator Aplikasi</strong>, serta mengukuhkan <strong>Ketua Paguyuban</strong> hasil musyawarah warga.
+                        Menetapkan <strong>Admin Sistem</strong>, <strong>Operator Aplikasi</strong>, <strong>Tim Formatur</strong>, serta mengukuhkan <strong>Ketua Paguyuban</strong> hasil musyawarah warga.
                     </p>
                 </div>
 
@@ -258,11 +274,42 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Role Teknis / Pimpinan Inti *</label>
-                        <select x-model="assignForm.role_code" required class="w-full rounded-xl border-slate-300 bg-white text-sm">
-                            <template x-for="opt in (user?.assignable_role_options || [])" :key="opt.code">
-                                <option :value="opt.code" x-text="opt.label"></option>
-                            </template>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan / Peran *</label>
+                        <select x-model="assignForm.role_code"
+                                @change="updateAssignScopeDefault()"
+                                required
+                                class="w-full rounded-xl border-slate-300 bg-white text-sm">
+                            <optgroup label="Tim Formatur (Transisi)">
+                                <template x-for="opt in formaturAssignableOptions" :key="opt.code">
+                                    <option :value="opt.code" x-text="opt.label"></option>
+                                </template>
+                            </optgroup>
+                            <optgroup label="Pengurus Paguyuban &amp; Teknis Sistem">
+                                <template x-for="opt in nonFormaturAssignableOptions" :key="opt.code">
+                                    <option :value="opt.code" x-text="opt.label"></option>
+                                </template>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div x-show="assignForm.scope_type === 'zone'">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Cakupan Wilayah Zona *</label>
+                        <select x-model="assignForm.scope_value" class="w-full rounded-xl border-slate-300 bg-white text-sm">
+                            <option value="ZONA-1">ZONA-1</option>
+                            <option value="ZONA-2">ZONA-2</option>
+                            <option value="ZONA-3">ZONA-3</option>
+                            <option value="ZONA-4">ZONA-4</option>
+                        </select>
+                    </div>
+
+                    <div x-show="assignForm.scope_type === 'block'">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Cakupan Blok Spesifik *</label>
+                        <select x-model="assignForm.scope_value" class="w-full rounded-xl border-slate-300 bg-white text-sm">
+                            <option value="R">Blok R</option>
+                            <option value="A">Blok A</option>
+                            <option value="B">Blok B</option>
+                            <option value="C">Blok C</option>
+                            <option value="D">Blok D</option>
                         </select>
                     </div>
 
@@ -289,7 +336,7 @@
                 <div>
                     <h3 class="text-base font-bold text-slate-900"
                         x-text="editingRoleId ? ('Edit Matriks Role: ' + roleForm.label) : 'Buat Nomenklatur Role & Matriks Baru'"></h3>
-                    <p class="text-xs text-slate-500">Tentukan nomenklatur jabatan, domain tata kelola, wewenang, dan batasan aksesnya.</p>
+                    <p class="text-xs text-slate-500">Tentukan nomenklatur jabatan, entitas organisasi, wewenang, dan batasan aksesnya.</p>
                 </div>
                 <button type="button" @click="showRoleModal = false" class="text-slate-400 hover:text-slate-700 text-sm p-1 cursor-pointer">✕</button>
             </div>
@@ -299,7 +346,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tampilan Jabatan *</label>
                         <input type="text" x-model="roleForm.label" required maxlength="100"
-                               placeholder="Contoh: Seksi Kebersihan & Lingkungan"
+                               placeholder="Contoh: Anggota Tim Formatur / Seksi Kebersihan"
                                class="w-full rounded-xl border-slate-300 text-sm">
                     </div>
 
@@ -311,18 +358,20 @@
                                @input="roleForm.role_code = (roleForm.role_code || '').toLowerCase().replace(/[^a-z0-9_]/g, '')"
                                required
                                maxlength="50"
-                               placeholder="contoh: seksi_kebersihan"
+                               placeholder="contoh: anggota_formatur"
                                class="w-full rounded-xl border-slate-300 text-sm font-mono disabled:bg-slate-100 disabled:text-slate-500">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Domain Tata Kelola *</label>
-                        <select x-model="roleForm.domain"
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Entitas / Kelompok *</label>
+                        <select x-model="roleForm.entity_type"
+                                @change="syncDomainFromEntityType()"
                                 :disabled="Boolean(editingRoleId)"
                                 class="w-full rounded-xl border-slate-300 text-sm disabled:bg-slate-100">
-                            <option value="organization">Organisasi (Kabinet Ketua)</option>
+                            <option value="formatur">Tim Formatur (Transisi)</option>
+                            <option value="paguyuban">Organisasi Paguyuban</option>
                             <option value="system">Teknis Sistem (Admin)</option>
                         </select>
                     </div>
@@ -341,7 +390,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Otoritas Pengangkat *</label>
                         <input type="text" x-model="roleForm.appointed_by" required maxlength="150"
-                               placeholder="Ketua Paguyuban"
+                               placeholder="Ketua Tim Formatur / Ketua Paguyuban"
                                class="w-full rounded-xl border-slate-300 text-sm">
                     </div>
                 </div>
@@ -349,7 +398,7 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Sub-Label Kelompok</label>
                     <input type="text" x-model="roleForm.domain_label" maxlength="100"
-                           placeholder="Contoh: Kabinet / Bidang Operasional"
+                           placeholder="Contoh: Tim Formatur Pembentukan / Kabinet Paguyuban"
                            class="w-full rounded-xl border-slate-300 text-sm">
                 </div>
 
@@ -361,7 +410,7 @@
                         <textarea x-model="roleForm.permissions_text"
                                   required
                                   rows="5"
-                                  placeholder="Memantau jadwal pengangkutan sampah&#10;Melihat status iuran sampah per kavling"
+                                  placeholder="Memverifikasi data penghuni kavling&#10;Menyiapkan musyawarah pembentukan pengurus"
                                   class="w-full rounded-xl border-emerald-300 focus:border-emerald-600 focus:ring-emerald-600 text-xs sm:text-sm leading-relaxed"></textarea>
                     </div>
 
@@ -415,10 +464,11 @@ function ppmtRoleAuditPanel() {
         roleForm: {
             role_code: '',
             label: '',
+            entity_type: 'formatur',
             domain: 'organization',
-            domain_label: 'Kabinet / Bidang Operasional',
+            domain_label: 'Tim Formatur (Transisi)',
             scope: 'global',
-            appointed_by: 'Ketua Paguyuban',
+            appointed_by: 'Admin Sistem / Ketua Tim Formatur',
             permissions_text: '',
             restrictions_text: '',
             is_core: false
@@ -428,6 +478,25 @@ function ppmtRoleAuditPanel() {
             role_code: 'operator_aplikasi',
             scope_type: 'global',
             scope_value: ''
+        },
+
+        getRoleEntityType(role) {
+            if (!role) return 'paguyuban';
+            if (role.entity_type) return role.entity_type;
+            const code = String(role.code || role.role_code || '');
+            if (code.includes('formatur')) return 'formatur';
+            if (role.domain === 'system' || ['admin', 'admin_sistem', 'operator_aplikasi'].includes(code)) return 'system';
+            return 'paguyuban';
+        },
+
+        get formaturAssignableOptions() {
+            const opts = this.user?.assignable_role_options || [];
+            return opts.filter(o => o.entity_type === 'formatur' || String(o.code).includes('formatur'));
+        },
+
+        get nonFormaturAssignableOptions() {
+            const opts = this.user?.assignable_role_options || [];
+            return opts.filter(o => o.entity_type !== 'formatur' && !String(o.code).includes('formatur'));
         },
 
         async init() {
@@ -448,6 +517,7 @@ function ppmtRoleAuditPanel() {
 
                 if (this.user.assignable_role_options?.length > 0) {
                     this.assignForm.role_code = this.user.assignable_role_options[0].code;
+                    this.updateAssignScopeDefault();
                 }
 
                 await Promise.all([this.loadAuditData(), this.loadResidents()]);
@@ -469,7 +539,7 @@ function ppmtRoleAuditPanel() {
 
         get filteredMatrix() {
             if (this.domainFilter === 'all') return this.matrix;
-            return this.matrix.filter(r => r.domain === this.domainFilter);
+            return this.matrix.filter(r => this.getRoleEntityType(r) === this.domainFilter);
         },
 
         countHoldersForRole(roleCode) {
@@ -493,15 +563,50 @@ function ppmtRoleAuditPanel() {
             }
         },
 
+        syncDomainFromEntityType() {
+            if (this.roleForm.entity_type === 'system') {
+                this.roleForm.domain = 'system';
+                this.roleForm.domain_label = 'Teknis Tata Kelola Sistem';
+                this.roleForm.appointed_by = 'Admin Sistem';
+            } else if (this.roleForm.entity_type === 'formatur') {
+                this.roleForm.domain = 'organization';
+                this.roleForm.domain_label = 'Tim Formatur (Transisi)';
+                this.roleForm.appointed_by = 'Admin Sistem / Ketua Tim Formatur';
+            } else {
+                this.roleForm.domain = 'organization';
+                this.roleForm.domain_label = 'Kabinet / Bidang Paguyuban';
+                this.roleForm.appointed_by = 'Ketua Paguyuban';
+            }
+        },
+
+        updateAssignScopeDefault() {
+            const opts = this.user?.assignable_role_options || [];
+            const selected = opts.find(o => o.code === this.assignForm.role_code);
+            const scope = selected?.scope_type || (
+                ['koordinator_zona', 'korzona_formatur'].includes(this.assignForm.role_code) ? 'zone' :
+                (['koordinator_blok', 'korblok_formatur'].includes(this.assignForm.role_code) ? 'block' : 'global')
+            );
+
+            this.assignForm.scope_type = scope;
+            if (scope === 'zone') {
+                this.assignForm.scope_value = 'ZONA-1';
+            } else if (scope === 'block') {
+                this.assignForm.scope_value = 'R';
+            } else {
+                this.assignForm.scope_value = '';
+            }
+        },
+
         openCreateRoleModal() {
             this.editingRoleId = null;
             this.roleForm = {
                 role_code: '',
                 label: '',
+                entity_type: 'formatur',
                 domain: 'organization',
-                domain_label: 'Kabinet / Bidang Operasional',
+                domain_label: 'Tim Formatur (Transisi)',
                 scope: 'global',
-                appointed_by: 'Ketua Paguyuban',
+                appointed_by: 'Admin Sistem / Ketua Tim Formatur',
                 permissions_text: '',
                 restrictions_text: 'Tertutup penuh dari angka mentah NIB SHM dan NIK/KK terenkripsi',
                 is_core: false
@@ -511,10 +616,12 @@ function ppmtRoleAuditPanel() {
 
         openEditRoleModal(role) {
             this.editingRoleId = role.id;
+            const entityType = this.getRoleEntityType(role);
             this.roleForm = {
                 role_code: role.code,
                 label: role.label,
-                domain: role.domain,
+                entity_type: entityType,
+                domain: role.domain || (entityType === 'system' ? 'system' : 'organization'),
                 domain_label: role.domain_label,
                 scope: role.scope,
                 appointed_by: role.appointed_by,
@@ -549,6 +656,7 @@ function ppmtRoleAuditPanel() {
                     body: JSON.stringify({
                         role_code: this.roleForm.role_code,
                         label: this.roleForm.label,
+                        entity_type: this.roleForm.entity_type,
                         domain: this.roleForm.domain,
                         domain_label: this.roleForm.domain_label,
                         scope: this.roleForm.scope,

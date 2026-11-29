@@ -41,6 +41,10 @@ class GovernanceController extends Controller
 
         $items = UnitMembership::query()
             ->where('is_owner', true)
+            ->whereNotNull('nib_shm_encrypted')
+            ->where('nib_shm_encrypted', '!=', '')
+            ->where('ownership_verification_status', '!=', 'verified_shm')
+            ->whereHas('user.profile', fn ($q) => $q->whereNotNull('claimed_at'))
             ->with([
                 'unit:id,code,block,zone',
                 'user:id,name',
@@ -283,9 +287,9 @@ class GovernanceController extends Controller
 
         $targetUser = User::with('profile')->findOrFail($validated['target_user_id']);
 
-        if (! $targetUser->profile?->is_verified) {
+        if (! $targetUser->profile?->is_verified || $targetUser->profile?->claimed_at === null) {
             return response()->json([
-                'message' => 'Jabatan pengurus hanya dapat disematkan kepada warga PPMT yang sudah terverifikasi.',
+                'message' => 'Jabatan pengurus hanya dapat disematkan kepada warga PPMT terverifikasi yang akunnya sudah diaktivasi/diklaim.',
             ], 422);
         }
 
@@ -448,6 +452,7 @@ class GovernanceController extends Controller
                 'username' => $validated['username'],
                 'global_role' => 'warga_ppmt',
                 'is_verified' => true,
+                'claimed_at' => now(),
                 'is_ownership_doc_verified' => $ownershipStatus === 'verified_shm',
                 'privacy_settings' => [
                     'show_phone' => false,

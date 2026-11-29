@@ -395,7 +395,18 @@ class User extends Authenticatable
 
     public function requiresAccountClaim(): bool
     {
-        return \Illuminate\Support\Facades\Hash::check('ppmt12345', (string) $this->password)
-            || str_starts_with(trim((string) $this->name), 'Warga ');
+        $this->loadMissing('profile');
+
+        if ($this->profile && $this->profile->claimed_at !== null) {
+            return false;
+        }
+
+        $pwd = (string) $this->password;
+        $isDefaultPwd = str_starts_with($pwd, '$2')
+            ? \Illuminate\Support\Facades\Hash::check('ppmt12345', $pwd)
+            : ($pwd === '' || $pwd === 'ppmt12345');
+
+        return $isDefaultPwd
+            || preg_match('/^(Warga|Keluarga|Anggota)\s+/i', trim((string) $this->name)) === 1;
     }
 }
