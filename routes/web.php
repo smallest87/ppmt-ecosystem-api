@@ -7,15 +7,15 @@ use Illuminate\Support\Facades\Route;
 // Halaman Publik & Beranda Utama
 Route::view('/', 'welcome')->name('home');
 Route::view('/register', 'register')->name('register');
-Route::view('/dashboard', 'dashboard')->name('dashboard');
+Route::view('/dashboard', 'dashboard.index')->name('dashboard');
 Route::view('/peta-kavling', 'siteplan')->name('siteplan');
 
 // Pengaturan Modular (Hub + Sub-halaman Terfokus)
 Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
     Route::view('/', 'pengaturan.index')->name('index');
-    Route::view('/akun', 'pengaturan.akun')->name('akun');
-    Route::view('/hunian', 'pengaturan.hunian')->name('hunian');
-    Route::view('/lapak', 'pengaturan.lapak')->name('lapak');
+    Route::view('/akun', 'pengaturan.akun.index')->name('akun');
+    Route::view('/hunian', 'pengaturan.hunian.index')->name('hunian');
+    Route::view('/lapak', 'pengaturan.lapak.index')->name('lapak');
 });
 
 // Panel Pengurus Modular (Hub + Sub-halaman Terfokus)
@@ -32,9 +32,9 @@ Route::redirect('/admin', '/pengurus');
 
 // Komunitas, Agenda & Pasar Tetangga
 Route::prefix('komunitas')->group(function () {
-    Route::view('/', 'komunitas')->name('komunitas');
+    Route::view('/', 'komunitas.index')->name('komunitas');
     Route::view('/agenda', 'komunitas.agenda')->name('komunitas.agenda');
-    Route::view('/pasar-tetangga', 'komunitas.pasar-tetangga')->name('komunitas.pasar-tetangga');
+    Route::view('/pasar-tetangga', 'komunitas.pasar-tetangga.index')->name('komunitas.pasar-tetangga');
     Route::view('/my-ppmt', 'komunitas.my-ppmt')->name('komunitas.my-ppmt');
 
     // Sharable Deep Link Produk / Jasa Pasar Tetangga (dengan Open Graph Preview WhatsApp)
@@ -116,7 +116,7 @@ Route::prefix('komunitas')->group(function () {
             }
         }
 
-        return view('komunitas.pasar-tetangga', [
+        return view('komunitas.pasar-tetangga.index', [
             'sharedItem' => $sharedItem,
         ]);
     })->where([

@@ -40,23 +40,25 @@
 
             <!-- KOLOM KIRI (7 Kolom): KABAR PAGUYUBAN & AGENDA LINGKUNGAN -->
             <div class="lg:col-span-7 space-y-6">
-                @include('partials.dashboard.announcements')
-                @include('partials.dashboard.agendas')
-                @include('partials.dashboard.news-feed')
+                @include('dashboard.sections.announcements')
+                @include('dashboard.sections.agendas')
+                @include('dashboard.sections.news-feed')
             </div>
 
             <!-- KOLOM KANAN (5 Kolom): VERIFIKASI, IURAN UNIT & UNDANGAN -->
-            @include('partials.dashboard.sidebar-actions')
+            @include('dashboard.sections.sidebar-actions')
 
         </div>
     </div>
 
     <!-- Modal Interaktif Beranda Warga -->
-    @include('partials.dashboard.modals')
+    @include('dashboard.modals.announcement-detail')
+    @include('dashboard.modals.dues-history')
+    @include('dashboard.modals.contribute-news')
 
 </div>
 @endsection
 
 @push('scripts')
-    @include('partials.dashboard.scripts')
+    @include('dashboard.scripts')
 @endpush
