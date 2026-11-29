@@ -12,28 +12,57 @@ class EnsureActiveWargaPpmt
     {
         $user = $request->user();
 
-        if (! $user || ! $user->profile?->is_verified) {
-            return response()->json([
-                'message' => 'Akses ditolak. Akun Anda belum terverifikasi sebagai Warga PPMT.',
-                'code' => 'UNVERIFIED_WARGA_PPMT',
-            ], 403);
+        if (! $user) {
+            return $this->deny(
+                $request,
+                'Akses ditolak. Silakan masuk terlebih dahulu.',
+                'UNAUTHENTICATED_WARGA_PPMT',
+                '/'
+            );
         }
+
+        $user->loadMissing('profile');
+
+        if (! $user->profile?->is_verified) {
+            return $this->deny(
+                $request,
+                'Akses ditolak. Akun Anda belum terverifikasi sebagai Warga PPMT.',
+                'UNVERIFIED_WARGA_PPMT',
+                '/dashboard'
+            );
+        }
+
+        $today = now()->toDateString();
 
         $hasActiveMembership = $user->unitMemberships()
             ->where('is_approved', true)
-            ->where(function ($query) {
+            ->where(function ($query) use ($today) {
                 $query->whereNull('valid_until')
-                      ->orWhereDate('valid_until', '>=', now()->toDateString());
+                    ->orWhereDate('valid_until', '>=', $today);
             })
             ->exists();
 
         if (! $hasActiveMembership) {
-            return response()->json([
-                'message' => 'Keanggotaan unit atau masa sewa Anda telah berakhir.',
-                'code' => 'MEMBERSHIP_EXPIRED',
-            ], 403);
+            return $this->deny(
+                $request,
+                'Keanggotaan unit atau masa sewa Anda telah berakhir.',
+                'MEMBERSHIP_EXPIRED',
+                '/dashboard'
+            );
         }
 
         return $next($request);
+    }
+
+    private function deny(Request $request, string $message, string $code, string $redirectTo): Response
+    {
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json([
+                'message' => $message,
+                'code' => $code,
+            ], 403);
+        }
+
+        return redirect($redirectTo)->with('status_error', $message);
     }
 }
