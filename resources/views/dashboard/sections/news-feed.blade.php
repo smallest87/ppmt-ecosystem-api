@@ -24,13 +24,7 @@
          class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl shadow-sm border border-rumah-pebble/25 dark:border-[#38332C] p-5 flex flex-col justify-between gap-4 h-full">
     <div class="space-y-3.5">
         <div class="flex items-center justify-between gap-2 border-b border-rumah-pebble/15 dark:border-[#322E28] pb-3">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-rumah-sage dark:text-[#9CB576]">Berita Warga</h2>
-            <button type="button"
-                    x-show="canPublishNews"
-                    @click="showContributeModal = true"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-rumah-amber hover:bg-rumah-amber/85 text-rumah-charcoal dark:text-[#141311] transition cursor-pointer shrink-0">
-                <span>+ Terbitkan</span>
-            </button>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-rumah-sage dark:text-[#9CB576]">Berita Warga</h2>
         </div>
 
         <ul class="space-y-2.5">

@@ -28,13 +28,8 @@
     <div class="space-y-3">
         <div class="border-b border-rumah-pebble/15 dark:border-[#322E28] pb-3 flex items-start justify-between gap-2">
             <div>
-                <h2 class="text-xs font-extrabold uppercase tracking-wider text-rumah-sage dark:text-[#9CB576]">Iuran Sampah Kavling</h2>
-                <p class="text-xs text-rumah-pebble dark:text-[#B5ADA0] mt-0.5"
-                   x-text="'Periode ' + (treasuryReport?.period_label || 'Bulan Ini') + ' • Jatuh Tempo Tgl 1'"></p>
+                <h2 class="text-sm font-extrabold uppercase tracking-wider text-rumah-sage dark:text-[#9CB576]">Iuran Sampah Kavling</h2>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rumah-sand dark:bg-[#26231F] text-rumah-charcoal dark:text-[#F3EFE6] border border-rumah-pebble/25 dark:border-[#38332C] shrink-0">
-                Rp 20.000 / bln
-            </span>
         </div>
 
         <div class="space-y-2.5">
@@ -130,8 +125,7 @@
     <div class="space-y-3">
         <div class="border-b border-rumah-pebble/15 dark:border-[#322E28] pb-3 flex items-start justify-between gap-2">
             <div>
-                <h2 class="text-xs font-extrabold uppercase tracking-wider text-rumah-sage dark:text-[#9CB576]">Aspirasi &amp; Petisi</h2>
-                <p class="text-xs text-rumah-pebble dark:text-[#B5ADA0] mt-0.5">Suara kolektif kavling warga.</p>
+                <h2 class="text-sm font-extrabold uppercase tracking-wider text-rumah-sage dark:text-[#9CB576]">Aspirasi &amp; Petisi</h2>
             </div>
             <span x-show="unsignedOpenAspirations.length > 0"
                   class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rumah-amber/25 dark:bg-[#E6B85C]/20 text-rumah-charcoal dark:text-[#F3EFE6] border border-rumah-amber shrink-0"

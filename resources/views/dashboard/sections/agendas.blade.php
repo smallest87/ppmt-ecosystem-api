@@ -24,12 +24,7 @@
          class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl shadow-sm border border-rumah-pebble/25 dark:border-[#38332C] p-5 flex flex-col justify-between gap-4 h-full">
     <div class="space-y-3">
         <div class="flex items-center justify-between gap-2 border-b border-rumah-pebble/15 dark:border-[#322E28] pb-3">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-rumah-sage dark:text-[#9CB576]">Agenda Lingkungan</h2>
-            <a x-show="canPublishNews"
-               href="/pengurus/publikasi#agenda"
-               class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-rumah-sand dark:bg-[#26231F] text-rumah-charcoal dark:text-[#F3EFE6] border border-rumah-pebble/30 dark:border-[#433D35] hover:bg-rumah-amber/25 dark:bg-[#E6B85C]/20 transition">
-                + Kelola
-            </a>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-rumah-sage dark:text-[#9CB576]">Agenda Lingkungan</h2>
         </div>
 
         <div class="space-y-2.5">

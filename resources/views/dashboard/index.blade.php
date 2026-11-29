@@ -64,8 +64,8 @@
              x-cloak
              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             @include('dashboard.sections.agendas')
-            @include('dashboard.sections.news-feed')
             @include('dashboard.sections.sidebar-actions')
+            @include('dashboard.sections.news-feed')
         </div>
     </div>
 
