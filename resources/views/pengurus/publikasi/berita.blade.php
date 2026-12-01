@@ -27,16 +27,39 @@
             <button type="button" @click="toastMessage = ''" class="text-sm opacity-70 hover:opacity-100 cursor-pointer">✕</button>
         </div>
 
-        <!-- Kartu Manajemen Kabar & Berita Warga -->
-        <section class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl shadow-sm border border-rumah-pebble/25 dark:border-[#38332C]">
-            <div class="p-4 sm:px-6 border-b border-rumah-pebble/20 dark:border-[#38332C] bg-slate-50/70 dark:bg-[#26231F]/60 rounded-t-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Bar Aksi Massal (Saat Ada Item Tercetak / Terpilih) -->
+        <div x-show="selectedIds.length > 0"
+             x-cloak
+             class="bg-rumah-white dark:bg-[#1D1B18] rounded-xl border border-slate-200 dark:border-[#38332C] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm shadow-xs">
+            <div class="font-semibold text-slate-700 dark:text-[#F3EFE6]">
+                <span x-text="selectedIds.length"></span> berita dipilih
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button"
+                        @click="bulkDeleteNews()"
+                        :disabled="bulkDeleting"
+                        class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition disabled:opacity-50 cursor-pointer">
+                    <span x-show="!bulkDeleting">Hapus Terpilih</span>
+                    <span x-show="bulkDeleting">Menghapus...</span>
+                </button>
+                <button type="button"
+                        @click="selectedIds = []"
+                        class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-[#38332C] text-slate-600 dark:text-[#B5ADA0] text-xs font-semibold cursor-pointer">
+                    Batal
+                </button>
+            </div>
+        </div>
+
+        <!-- Kartu Utama Daftar Berita -->
+        <section class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl shadow-sm border border-rumah-pebble/25 dark:border-[#38332C] overflow-hidden">
+            <div class="p-4 sm:px-6 border-b border-rumah-pebble/20 dark:border-[#38332C] bg-slate-50/70 dark:bg-[#26231F]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-base sm:text-lg font-bold text-rumah-charcoal dark:text-[#F3EFE6]">Kabar &amp; Berita Warga</h1>
                         <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[#1D1B18] text-slate-700 dark:text-[#B5ADA0] border border-slate-200 dark:border-[#38332C] text-xs font-bold"
                               x-text="newsArticles.length + ' Berita'"></span>
                     </div>
-                    <p class="text-xs sm:text-sm text-rumah-pebble dark:text-[#B5ADA0] mt-0.5">Atur tanggal terbit, tata letak di Beranda Warga, atau sunting isi berita.</p>
+                    <p class="text-xs sm:text-sm text-rumah-pebble dark:text-[#B5ADA0] mt-0.5">Kelola artikel berita, penulis, rubrik, tata letak, dan tanggal publikasi.</p>
                 </div>
 
                 <button type="button"
@@ -51,40 +74,102 @@
                 Belum ada berita warga yang diterbitkan. Klik tombol <strong>+ Tambahkan Kabar Warga</strong> untuk membuat berita baru.
             </div>
 
-            <!-- Tabel Desktop -->
-            <div x-show="newsArticles.length > 0" class="hidden md:block">
+            <!-- TABEL DESKTOP (>= md) -->
+            <div x-show="newsArticles.length > 0" class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
-                        <tr class="bg-slate-50 dark:bg-[#26231F] border-b border-slate-200 dark:border-[#38332C] text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">
-                            <th class="py-3 px-5">Judul Berita</th>
-                            <th class="py-3 px-4 w-44">Rubrik</th>
-                            <th class="py-3 px-4 w-36">Tata Letak</th>
-                            <th class="py-3 px-4 w-36">Tanggal Terbit</th>
-                            <th class="py-3 px-5 w-16 text-right">Aksi</th>
+                        <tr class="bg-slate-50 dark:bg-[#26231F] border-b border-slate-200 dark:border-[#38332C] text-xs font-semibold text-slate-700 dark:text-[#F3EFE6]">
+                            <th class="py-3 pl-5 pr-2 w-10">
+                                <input type="checkbox"
+                                       :checked="allSelected"
+                                       @change="toggleSelectAll($event.target.checked)"
+                                       aria-label="Pilih semua berita"
+                                       class="rounded border-slate-300 dark:border-[#4A433A] text-emerald-700 focus:ring-emerald-600 cursor-pointer">
+                            </th>
+                            <th class="py-3 px-3">
+                                <button type="button" @click="sortBy('title')" class="inline-flex items-center gap-1 hover:text-emerald-700 dark:hover:text-[#9CB576] cursor-pointer">
+                                    <span>Judul</span>
+                                    <span class="text-[10px] text-slate-400" x-text="sortIndicator('title')"></span>
+                                </button>
+                            </th>
+                            <th class="py-3 px-3 w-40">
+                                <button type="button" @click="sortBy('author')" class="inline-flex items-center gap-1 hover:text-emerald-700 dark:hover:text-[#9CB576] cursor-pointer">
+                                    <span>Penulis</span>
+                                    <span class="text-[10px] text-slate-400" x-text="sortIndicator('author')"></span>
+                                </button>
+                            </th>
+                            <th class="py-3 px-3 w-44">
+                                <button type="button" @click="sortBy('category')" class="inline-flex items-center gap-1 hover:text-emerald-700 dark:hover:text-[#9CB576] cursor-pointer">
+                                    <span>Kategori</span>
+                                    <span class="text-[10px] text-slate-400" x-text="sortIndicator('category')"></span>
+                                </button>
+                            </th>
+                            <th class="py-3 px-3 w-36">Tata Letak</th>
+                            <th class="py-3 px-3 w-44">
+                                <button type="button" @click="sortBy('published_at')" class="inline-flex items-center gap-1 hover:text-emerald-700 dark:hover:text-[#9CB576] cursor-pointer">
+                                    <span>Tanggal</span>
+                                    <span class="text-[10px] text-slate-400" x-text="sortIndicator('published_at')"></span>
+                                </button>
+                            </th>
+                            <th class="py-3 pl-2 pr-5 w-14 text-right" aria-label="Aksi"></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-[#322E28]">
-                        <template x-for="art in newsArticles" :key="'dt-news-' + art.id">
-                            <tr class="hover:bg-slate-50/80 dark:hover:bg-[#26231F]/60 align-middle">
-                                <td class="py-3 px-5">
-                                    <div class="flex items-center gap-3">
+                    <tbody class="divide-y divide-slate-200/80 dark:divide-[#322E28]">
+                        <template x-for="art in sortedArticles" :key="'dt-news-' + art.id">
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-[#26231F]/50 align-top">
+                                <td class="py-3.5 pl-5 pr-2">
+                                    <input type="checkbox"
+                                           :value="art.id"
+                                           x-model="selectedIds"
+                                           aria-label="Pilih berita"
+                                           class="mt-0.5 rounded border-slate-300 dark:border-[#4A433A] text-emerald-700 focus:ring-emerald-600 cursor-pointer">
+                                </td>
+                                <td class="py-3.5 px-3">
+                                    <div class="flex items-start gap-2.5">
                                         <template x-if="art.thumbnail">
                                             <img :src="art.thumbnail" :alt="art.title"
-                                                 class="w-12 h-9 rounded-lg object-cover border border-slate-200 dark:border-[#38332C] shrink-0 bg-slate-100 dark:bg-[#26231F]">
+                                                 class="w-11 h-8 rounded object-cover border border-slate-200 dark:border-[#38332C] shrink-0 mt-0.5 bg-slate-100 dark:bg-[#26231F]">
                                         </template>
-                                        <div class="font-bold text-slate-900 dark:text-[#F3EFE6] line-clamp-2" x-text="art.title"></div>
+                                        <div class="space-y-1 min-w-0">
+                                            <a :href="'/berita/' + art.slug"
+                                               target="_blank"
+                                               class="font-semibold text-emerald-800 dark:text-[#9CB576] hover:underline leading-snug block"
+                                               x-text="art.title"></a>
+                                            <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-[#B5ADA0]">
+                                                <button type="button"
+                                                        @click="openNewsEditModal(art)"
+                                                        class="hover:text-emerald-700 dark:hover:text-[#9CB576] font-medium cursor-pointer">
+                                                    Sunting
+                                                </button>
+                                                <span>&bull;</span>
+                                                <button type="button"
+                                                        @click="deleteNewsArticle(art)"
+                                                        class="text-rose-600 dark:text-rose-400 hover:underline font-medium cursor-pointer">
+                                                    Buang
+                                                </button>
+                                                <span>&bull;</span>
+                                                <a :href="'/berita/' + art.slug"
+                                                   target="_blank"
+                                                   class="hover:text-emerald-700 dark:hover:text-[#9CB576] font-medium">
+                                                    Lihat
+                                                </a>
+                                            </div>
+                                        </div>
                                     </div>
                                 </td>
-                                <td class="py-3 px-4 whitespace-nowrap">
-                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-[#242C1A] text-emerald-700 dark:text-[#C5DC9E] border border-emerald-200 dark:border-[#8FA66A]/35"
-                                          x-text="art.category"></span>
+                                <td class="py-3.5 px-3 text-xs text-emerald-800 dark:text-[#9CB576] font-medium"
+                                    x-text="art.author || 'Pengurus PPMT'"></td>
+                                <td class="py-3.5 px-3 text-xs text-emerald-800 dark:text-[#9CB576] font-medium"
+                                    x-text="art.category"></td>
+                                <td class="py-3.5 px-3 text-xs text-slate-700 dark:text-[#E5DFD3]"
+                                    x-text="formatNewsLayout(art.layout)"></td>
+                                <td class="py-3.5 px-3 text-xs leading-relaxed">
+                                    <div class="text-slate-500 dark:text-[#B5ADA0]"
+                                         x-text="art.status === 'published' ? 'Telah Terbit' : 'Draf'"></div>
+                                    <div class="text-slate-700 dark:text-[#E5DFD3] font-medium"
+                                         x-text="art.published_date_id || art.published_at"></div>
                                 </td>
-                                <td class="py-3 px-4 whitespace-nowrap">
-                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700/40"
-                                          x-text="formatNewsLayout(art.layout)"></span>
-                                </td>
-                                <td class="py-3 px-4 text-xs font-medium text-slate-600 dark:text-[#B5ADA0] whitespace-nowrap" x-text="art.published_at"></td>
-                                <td class="py-3 px-5 text-right whitespace-nowrap">
+                                <td class="py-3.5 pl-2 pr-5 text-right">
                                     <div :class="openMenuKey === 'dt-news-' + art.id ? 'z-40' : ''"
                                          class="relative inline-block text-left"
                                          @click.away="closeMenu('dt-news-' + art.id)">
@@ -126,65 +211,97 @@
                 </table>
             </div>
 
-            <!-- Daftar Mobile (< md) -->
-            <div x-show="newsArticles.length > 0" class="md:hidden divide-y divide-slate-100 dark:divide-[#322E28]">
-                <template x-for="art in newsArticles" :key="'mb-news-' + art.id">
-                    <div class="p-4 space-y-2 text-sm">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-                                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-[#242C1A] text-emerald-700 dark:text-[#C5DC9E] border border-emerald-200 dark:border-[#8FA66A]/35"
-                                      x-text="art.category"></span>
-                                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700/40"
-                                      x-text="formatNewsLayout(art.layout)"></span>
-                            </div>
+            <!-- DAFTAR AKORDION MOBILE (< md) -->
+            <div x-show="newsArticles.length > 0" class="md:hidden">
+                <!-- Header Baris Judul Mobile -->
+                <div class="px-4 py-3 bg-slate-50 dark:bg-[#26231F] border-b border-slate-200 dark:border-[#38332C] flex items-center gap-3 text-xs font-semibold text-slate-700 dark:text-[#F3EFE6]">
+                    <input type="checkbox"
+                           :checked="allSelected"
+                           @change="toggleSelectAll($event.target.checked)"
+                           aria-label="Pilih semua berita"
+                           class="w-4 h-4 rounded border-slate-300 dark:border-[#4A433A] text-emerald-700 focus:ring-emerald-600 cursor-pointer shrink-0">
+                    <button type="button"
+                            @click="sortBy('title')"
+                            class="inline-flex items-center gap-1 hover:text-emerald-700 dark:hover:text-[#9CB576] cursor-pointer">
+                        <span>Judul</span>
+                        <span class="text-[10px] text-slate-400" x-text="sortIndicator('title')"></span>
+                    </button>
+                </div>
 
-                            <div :class="openMenuKey === 'mb-news-' + art.id ? 'z-40' : ''"
-                                 class="relative shrink-0 -mr-1 -mt-1"
-                                 @click.away="closeMenu('mb-news-' + art.id)">
-                                <button type="button"
-                                        @click.stop="toggleMenu('mb-news-' + art.id)"
-                                        aria-label="Menu Aksi Berita"
-                                        class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 dark:text-[#B5ADA0] hover:text-slate-900 dark:hover:text-[#F3EFE6] hover:bg-slate-100 dark:hover:bg-[#26231F] transition cursor-pointer">
-                                    <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                        <path d="M10 6a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 5.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 5.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" />
-                                    </svg>
-                                </button>
-
-                                <div x-show="openMenuKey === 'mb-news-' + art.id"
-                                     x-cloak
-                                     class="ppmt-account-drawer absolute right-0 top-full mt-1 w-40 rounded-xl shadow-xl border border-slate-200 dark:border-[#38332C] py-1.5 z-50 text-xs text-left">
-                                    <a :href="'/berita/' + art.slug"
-                                       target="_blank"
-                                       @click="openMenuKey = null"
-                                       class="block w-full px-3.5 py-2 text-left font-semibold text-emerald-700 dark:text-[#C5DC9E] hover:bg-emerald-50 dark:hover:bg-[#242C1A]">
-                                        Lihat Berita ↗
-                                    </a>
+                <div class="divide-y divide-slate-200/80 dark:divide-[#322E28]">
+                    <template x-for="art in sortedArticles" :key="'mb-news-' + art.id">
+                        <div class="bg-rumah-white dark:bg-[#1D1B18]">
+                            <!-- Baris Utama Akordion -->
+                            <div class="px-4 py-3.5 flex items-start justify-between gap-3">
+                                <div class="flex items-start gap-3 min-w-0 flex-1">
+                                    <input type="checkbox"
+                                           :value="art.id"
+                                           x-model="selectedIds"
+                                           aria-label="Pilih berita"
+                                           class="mt-1 w-4 h-4 rounded border-slate-300 dark:border-[#4A433A] text-emerald-700 focus:ring-emerald-600 cursor-pointer shrink-0">
                                     <button type="button"
-                                            @click="openMenuKey = null; openNewsEditModal(art)"
-                                            class="w-full px-3.5 py-2 text-left font-semibold text-slate-700 dark:text-[#F3EFE6] hover:bg-slate-50 dark:hover:bg-[#26231F] cursor-pointer">
-                                        Edit
-                                    </button>
-                                    <div class="my-1 border-t border-slate-100 dark:border-[#322E28]"></div>
-                                    <button type="button"
-                                            @click="openMenuKey = null; deleteNewsArticle(art)"
-                                            class="w-full px-3.5 py-2 text-left font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
-                                        Hapus
+                                            @click="toggleAccordion(art.id)"
+                                            class="text-left font-semibold text-sm sm:text-base text-emerald-800 dark:text-[#9CB576] leading-snug cursor-pointer flex-1">
+                                        <span x-text="art.title"></span>
                                     </button>
                                 </div>
+
+                                <button type="button"
+                                        @click="toggleAccordion(art.id)"
+                                        :aria-expanded="isExpanded(art.id)"
+                                        aria-label="Buka atau tutup detail berita"
+                                        class="w-7 h-7 rounded-full flex items-center justify-center text-emerald-800 dark:text-[#9CB576] hover:bg-slate-100 dark:hover:bg-[#26231F] shrink-0 transition cursor-pointer">
+                                    <span class="text-[11px] leading-none" x-text="isExpanded(art.id) ? '▲' : '▼'"></span>
+                                </button>
+                            </div>
+
+                            <!-- Panel Detail Akordion Saat Terbuka -->
+                            <div x-show="isExpanded(art.id)"
+                                 x-cloak
+                                 class="px-4 pb-4 pl-11 space-y-3 text-xs sm:text-sm">
+                                <!-- Aksi Cepat -->
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium">
+                                    <button type="button"
+                                            @click="openNewsEditModal(art)"
+                                            class="text-emerald-800 dark:text-[#9CB576] hover:underline cursor-pointer">
+                                        Sunting
+                                    </button>
+                                    <button type="button"
+                                            @click="deleteNewsArticle(art)"
+                                            class="text-rose-600 dark:text-rose-400 hover:underline cursor-pointer">
+                                        Buang
+                                    </button>
+                                    <a :href="'/berita/' + art.slug"
+                                       target="_blank"
+                                       class="text-emerald-800 dark:text-[#9CB576] hover:underline">
+                                        Lihat
+                                    </a>
+                                </div>
+
+                                <!-- Rincian Kolom -->
+                                <dl class="grid grid-cols-[6.5rem_1fr] gap-y-2 gap-x-2 text-xs">
+                                    <dt class="text-slate-500 dark:text-[#B5ADA0]">Penulis</dt>
+                                    <dd class="text-emerald-800 dark:text-[#9CB576] font-medium"
+                                        x-text="art.author || 'Pengurus PPMT'"></dd>
+
+                                    <dt class="text-slate-500 dark:text-[#B5ADA0]">Kategori</dt>
+                                    <dd class="text-emerald-800 dark:text-[#9CB576] font-medium"
+                                        x-text="art.category"></dd>
+
+                                    <dt class="text-slate-500 dark:text-[#B5ADA0]">Tata Letak</dt>
+                                    <dd class="text-slate-700 dark:text-[#E5DFD3]"
+                                        x-text="formatNewsLayout(art.layout)"></dd>
+
+                                    <dt class="text-slate-500 dark:text-[#B5ADA0]">Tanggal</dt>
+                                    <dd class="text-slate-700 dark:text-[#E5DFD3] leading-relaxed">
+                                        <div x-text="art.status === 'published' ? 'Telah Terbit' : 'Draf'"></div>
+                                        <div x-text="art.published_date_id || art.published_at"></div>
+                                    </dd>
+                                </dl>
                             </div>
                         </div>
-
-                        <div class="flex items-center gap-3">
-                            <template x-if="art.thumbnail">
-                                <img :src="art.thumbnail" :alt="art.title"
-                                     class="w-14 h-11 rounded-lg object-cover border border-slate-200 dark:border-[#38332C] shrink-0 bg-slate-100 dark:bg-[#26231F]">
-                            </template>
-                            <div class="font-bold text-slate-900 dark:text-[#F3EFE6] leading-snug" x-text="art.title"></div>
-                        </div>
-
-                        <div class="text-xs text-slate-500 dark:text-[#B5ADA0]" x-text="art.published_at"></div>
-                    </div>
-                </template>
+                    </template>
+                </div>
             </div>
         </section>
     </div>
@@ -384,6 +501,11 @@ function ppmtNewsManager() {
         user: null,
         loading: true,
         openMenuKey: null,
+        expandedIds: [],
+        selectedIds: [],
+        bulkDeleting: false,
+        sortField: 'published_at',
+        sortDirection: 'desc',
         toastMessage: '',
         toastType: 'success',
         newsArticles: [],
@@ -404,6 +526,58 @@ function ppmtNewsManager() {
             layout: 'thumbnail',
             published_at: todayStr,
             body: ''
+        },
+
+        get sortedArticles() {
+            const items = [...this.newsArticles];
+            const dir = this.sortDirection === 'asc' ? 1 : -1;
+            const field = this.sortField;
+
+            return items.sort((a, b) => {
+                if (field === 'published_at') {
+                    const da = a.published_date_iso || '';
+                    const db = b.published_date_iso || '';
+                    if (da !== db) return da.localeCompare(db) * dir;
+                    return (a.id - b.id) * dir;
+                }
+                const va = String(a[field] || '').toLowerCase();
+                const vb = String(b[field] || '').toLowerCase();
+                return va.localeCompare(vb, 'id') * dir;
+            });
+        },
+
+        get allSelected() {
+            return this.newsArticles.length > 0 && this.selectedIds.length === this.newsArticles.length;
+        },
+
+        sortBy(field) {
+            if (this.sortField === field) {
+                this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                this.sortField = field;
+                this.sortDirection = field === 'published_at' ? 'desc' : 'asc';
+            }
+        },
+
+        sortIndicator(field) {
+            if (this.sortField !== field) return '⇅';
+            return this.sortDirection === 'asc' ? '▲' : '▼';
+        },
+
+        isExpanded(id) {
+            return this.expandedIds.includes(id);
+        },
+
+        toggleAccordion(id) {
+            if (this.expandedIds.includes(id)) {
+                this.expandedIds = this.expandedIds.filter(item => item !== id);
+            } else {
+                this.expandedIds = [...this.expandedIds, id];
+            }
+        },
+
+        toggleSelectAll(checked) {
+            this.selectedIds = checked ? this.newsArticles.map(art => art.id) : [];
         },
 
         toggleMenu(key) {
@@ -486,6 +660,9 @@ function ppmtNewsManager() {
             if (res.ok) {
                 const json = await res.json();
                 this.newsArticles = json.data || [];
+                const validIds = new Set(this.newsArticles.map(a => a.id));
+                this.selectedIds = this.selectedIds.filter(id => validIds.has(id));
+                this.expandedIds = this.expandedIds.filter(id => validIds.has(id));
             }
         },
 
@@ -580,6 +757,30 @@ function ppmtNewsManager() {
             } else {
                 this.toastType = 'error';
                 this.toastMessage = json.message || 'Gagal menghapus berita.';
+            }
+        },
+
+        async bulkDeleteNews() {
+            if (this.selectedIds.length === 0) return;
+            if (!confirm(`Hapus ${this.selectedIds.length} berita terpilih?`)) return;
+
+            this.bulkDeleting = true;
+            try {
+                for (const id of this.selectedIds) {
+                    await fetch(`/api/v1/admin/news/${id}`, {
+                        method: 'DELETE',
+                        headers: this.headers()
+                    });
+                }
+                this.toastType = 'success';
+                this.toastMessage = `${this.selectedIds.length} berita berhasil dihapus.`;
+                this.selectedIds = [];
+                await this.loadNewsArticles();
+            } catch (e) {
+                this.toastType = 'error';
+                this.toastMessage = 'Sebagian berita gagal dihapus.';
+            } finally {
+                this.bulkDeleting = false;
             }
         }
     };

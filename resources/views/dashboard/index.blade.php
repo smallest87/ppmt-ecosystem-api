@@ -17,23 +17,25 @@
     <div x-show="!loading && user" x-cloak class="space-y-6">
 
         <!-- Notifikasi Global -->
-        <div x-show="toastMessage"
-             x-cloak
-             :class="toastType === 'error' ? 'bg-rose-50 text-rose-900 border-rose-200' : 'bg-rumah-white dark:bg-[#1D1B18] text-rumah-charcoal dark:text-[#F3EFE6] border-rumah-sage/40'"
-             class="p-4 rounded-xl border text-sm font-medium flex justify-between items-center shadow-sm">
+        <x-alert x-show="toastMessage"
+                x-cloak
+                ::variant="toastType === 'error' ? 'error' : 'info'"
+                class="p-4 text-sm font-medium flex justify-between items-center shadow-sm">
             <span x-text="toastMessage"></span>
             <button type="button" @click="toastMessage = ''" class="text-xs opacity-70 hover:opacity-100 cursor-pointer">✕</button>
-        </div>
+        </x-alert>
 
         <!-- Banner Peringatan Akun Pending -->
-        <div x-show="!user?.is_verified"
-             x-cloak
-             class="bg-rumah-white dark:bg-[#1D1B18] border-l-4 border-rumah-amber p-5 rounded-r-2xl shadow-sm space-y-1">
+        <x-alert variant="warning"
+                :accentBorder="true"
+                x-show="!user?.is_verified"
+                x-cloak
+                class="p-5 shadow-sm space-y-1">
             <h2 class="font-bold text-rumah-charcoal dark:text-[#F3EFE6] text-base">⏳ Akun Anda Menunggu Verifikasi Sosial Tetangga</h2>
             <p class="text-xs sm:text-sm text-rumah-pebble dark:text-[#B5ADA0] leading-relaxed">
                 Demi keamanan lingkungan PPMT, akses ke Direktori Warga, Peta Kavling, dan Pasar Tetangga baru dibuka setelah klaim kavling Anda disahkan oleh <strong>Koordinator Zona/Blok</strong> terkait atau <strong>Pemilik Utama</strong> unit Anda.
             </p>
-        </div>
+        </x-alert>
 
         <!-- Area Notifikasi & Baris Aksi Cepat di Atas Grid (Hanya aktif jika sudah terverifikasi) -->
         <div x-show="user?.is_verified" x-cloak class="space-y-3">

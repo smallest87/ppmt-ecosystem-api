@@ -4,9 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Paguyuban Warga PPMT — Perumahan Pesona Mandiri Turen')</title>
-    @stack('meta')
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script>
         (function () {
             const storageKey = 'ppmt_theme_mode';
@@ -26,6 +23,9 @@
             applyTheme(getSavedMode());
         })();
     </script>
+    @stack('meta')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body class="bg-rumah-sand dark:bg-[#141311] text-rumah-charcoal dark:text-[#F3EFE6] antialiased min-h-screen flex flex-col overflow-x-hidden">
 
@@ -304,34 +304,19 @@
                                         </a>
 
                                         <!-- Theme Switcher (Light / Dark) Setelah Pengaturan -->
-                                        <div x-data="{
-                                                mode: (function () {
-                                                    try {
-                                                        const m = localStorage.getItem('ppmt_theme_mode');
-                                                        return m === 'dark' ? 'dark' : 'light';
-                                                    } catch (e) { return 'light'; }
-                                                })(),
-                                                toggleMode() {
-                                                    const next = this.mode === 'dark' ? 'light' : 'dark';
-                                                    this.mode = next;
-                                                    try { localStorage.setItem('ppmt_theme_mode', next); } catch (e) {}
-                                                    document.documentElement.classList.toggle('dark', next === 'dark');
-                                                    document.documentElement.dataset.themeMode = next;
-                                                }
-                                             }"
-                                             class="px-4 py-2.5 flex items-center justify-between text-slate-800 dark:text-[#F3EFE6]">
+                                        <div class="px-4 py-2.5 flex items-center justify-between text-slate-800 dark:text-[#F3EFE6]">
                                             <span>Tema</span>
                                             <button type="button"
-                                                    @click="toggleMode()"
-                                                    :aria-label="'Tema saat ini: ' + (mode === 'dark' ? 'Gelap' : 'Terang') + '. Klik untuk mengganti.'"
+                                                    @click="toggleThemeMode()"
+                                                    :aria-label="'Tema saat ini: ' + (themeMode === 'dark' ? 'Gelap' : 'Terang') + '. Klik untuk mengganti.'"
                                                     class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#2A2622] hover:bg-slate-200/80 dark:hover:bg-[#34302B] text-[11px] font-bold text-slate-800 dark:text-[#F3EFE6] border border-slate-200 dark:border-[#38332C] transition cursor-pointer">
-                                                <svg x-show="mode === 'light'" x-cloak class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <svg x-show="themeMode === 'light'" x-cloak class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
                                                 </svg>
-                                                <svg x-show="mode === 'dark'" x-cloak class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <svg x-show="themeMode === 'dark'" x-cloak class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
                                                 </svg>
-                                                <span x-text="mode === 'dark' ? 'Gelap' : 'Terang'"></span>
+                                                <span x-text="themeMode === 'dark' ? 'Gelap' : 'Terang'"></span>
                                             </button>
                                         </div>
 
@@ -469,34 +454,19 @@
                     </a>
 
                     <!-- Theme Switcher (Light / Dark) Setelah Pengaturan (Mobile) -->
-                    <div x-data="{
-                            mode: (function () {
-                                try {
-                                    const m = localStorage.getItem('ppmt_theme_mode');
-                                    return m === 'dark' ? 'dark' : 'light';
-                                } catch (e) { return 'light'; }
-                            })(),
-                            toggleMode() {
-                                const next = this.mode === 'dark' ? 'light' : 'dark';
-                                this.mode = next;
-                                try { localStorage.setItem('ppmt_theme_mode', next); } catch (e) {}
-                                document.documentElement.classList.toggle('dark', next === 'dark');
-                                document.documentElement.dataset.themeMode = next;
-                            }
-                         }"
-                         class="px-5 py-3 flex items-center justify-between text-slate-800 dark:text-[#F3EFE6]">
+                    <div class="px-5 py-3 flex items-center justify-between text-slate-800 dark:text-[#F3EFE6]">
                         <span>Tema</span>
                         <button type="button"
-                                @click="toggleMode()"
-                                :aria-label="'Tema saat ini: ' + (mode === 'dark' ? 'Gelap' : 'Terang') + '. Klik untuk mengganti.'"
+                                @click="toggleThemeMode()"
+                                :aria-label="'Tema saat ini: ' + (themeMode === 'dark' ? 'Gelap' : 'Terang') + '. Klik untuk mengganti.'"
                                 class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 dark:bg-[#2A2622] hover:bg-slate-200/80 dark:hover:bg-[#34302B] text-xs font-bold text-slate-800 dark:text-[#F3EFE6] border border-slate-200 dark:border-[#38332C] transition cursor-pointer">
-                            <svg x-show="mode === 'light'" x-cloak class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <svg x-show="themeMode === 'light'" x-cloak class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
                             </svg>
-                            <svg x-show="mode === 'dark'" x-cloak class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <svg x-show="themeMode === 'dark'" x-cloak class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
                             </svg>
-                            <span x-text="mode === 'dark' ? 'Gelap' : 'Terang'"></span>
+                            <span x-text="themeMode === 'dark' ? 'Gelap' : 'Terang'"></span>
                         </button>
                     </div>
 
@@ -682,6 +652,25 @@
         }
     }
 
+    function ppmtReadSavedThemeMode() {
+        try {
+            const m = localStorage.getItem('ppmt_theme_mode');
+            return m === 'dark' ? 'dark' : 'light';
+        } catch (e) {
+            return 'light';
+        }
+    }
+
+    function ppmtApplyThemeMode(mode) {
+        const resolved = mode === 'dark' ? 'dark' : 'light';
+        try {
+            localStorage.setItem('ppmt_theme_mode', resolved);
+        } catch (e) {}
+        document.documentElement.classList.toggle('dark', resolved === 'dark');
+        document.documentElement.dataset.themeMode = resolved;
+        return resolved;
+    }
+
     function ppmtNavbar() {
         var cached = {};
         try {
@@ -695,6 +684,7 @@
             hasAdminAccess: sessionStorage.getItem('ppmt_has_admin') === '1',
             mobileMenuOpen: false,
             accountMenuOpen: false,
+            themeMode: ppmtReadSavedThemeMode(),
             profile: {
                 name: cached.name || '',
                 level: typeof cached.level === 'number' ? cached.level : 0,
@@ -702,6 +692,11 @@
                 avatar_url: cached.avatar_url || null,
                 unit_codes: cached.unit_codes || '',
                 governance_badges: Array.isArray(cached.governance_badges) ? cached.governance_badges : []
+            },
+
+            toggleThemeMode() {
+                const next = this.themeMode === 'dark' ? 'light' : 'dark';
+                this.themeMode = ppmtApplyThemeMode(next);
             },
 
             get userInitials() {
@@ -715,6 +710,7 @@
             },
 
             async init() {
+                this.themeMode = ppmtReadSavedThemeMode();
                 var token = localStorage.getItem('ppmt_token');
                 if (!token) {
                     this.hasToken = false;

@@ -9,6 +9,7 @@ Route::view('/', 'welcome')->name('home');
 Route::view('/register', 'register')->name('register');
 Route::view('/dashboard', 'dashboard.index')->name('dashboard');
 Route::view('/peta-kavling', 'siteplan')->name('siteplan');
+Route::view('/publikasi/berita', 'publikasi.berita')->name('publikasi.berita');
 
 // Pengaturan Modular (Hub + Sub-halaman Terfokus)
 Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
