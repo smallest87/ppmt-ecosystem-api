@@ -27,6 +27,16 @@
 
     <!-- Konten Artikel Utama -->
     <article x-show="!loading && article" class="space-y-6">
+
+        <!-- Navigasi Kembali Dinamis -->
+        <div class="ppmt-news-meta">
+            <a :href="backUrl"
+               class="inline-flex items-center gap-1.5 text-xs font-bold text-rumah-sage dark:text-[#9CB576] hover:underline">
+                <span aria-hidden="true">&larr;</span>
+                <span x-text="backLabel"></span>
+            </a>
+        </div>
+
         <!-- Kategori, Tanggal Terbit & Salin Tautan -->
         <div class="ppmt-news-meta flex items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
@@ -74,8 +84,8 @@
         <h2 class="text-base font-bold text-slate-900 dark:text-[#F3EFE6]" x-text="errorTitle"></h2>
         <p class="text-sm text-slate-500 dark:text-[#B5ADA0]" x-text="errorMessage"></p>
         <div class="pt-2">
-            <a href="/dashboard" class="inline-block px-4 py-2 rounded-xl bg-emerald-700 dark:bg-[#778C56] text-white dark:text-[#141311] text-xs sm:text-sm font-bold">
-                Kembali ke Beranda
+            <a href="/publikasi/berita" class="inline-block px-4 py-2 rounded-xl bg-emerald-700 dark:bg-[#778C56] text-white dark:text-[#141311] text-xs sm:text-sm font-bold">
+                Kembali ke Kabar Warga
             </a>
         </div>
     </div>
@@ -114,6 +124,18 @@ function ppmtNewsReader(slug) {
         relatedNews: [],
         errorTitle: 'Artikel Tidak Ditemukan',
         errorMessage: 'Tautan berita mungkin sudah diperbarui atau dihapus oleh pengurus.',
+
+        get isFromPublikasi() {
+            const fromParam = new URLSearchParams(window.location.search).get('from') === 'publikasi';
+            const fromRef = document.referrer && new URL(document.referrer).pathname === '/publikasi/berita';
+            return Boolean(fromParam || fromRef);
+        },
+        get backUrl() {
+            return this.isFromPublikasi ? '/publikasi/berita' : '/dashboard';
+        },
+        get backLabel() {
+            return this.isFromPublikasi ? 'Kembali ke Kabar Warga' : 'Kembali ke Beranda Warga';
+        },
 
         async init() {
             if (!this.token) {

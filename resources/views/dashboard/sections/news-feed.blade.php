@@ -43,8 +43,8 @@
     </ul>
 
     <x-slot:footer>
-        <a href="/komunitas"
-           class="inline-flex items-center gap-1.5 text-xs font-bold text-rumah-sage dark:text-[#9CB576] hover:text-rumah-charcoal dark:hover:text-white transition">
+        <a href="/publikasi/berita"
+        class="inline-flex items-center gap-1.5 text-xs font-bold text-rumah-sage dark:text-[#9CB576] hover:text-rumah-charcoal dark:hover:text-white transition">
             <span>Berita selengkapnya</span>
             <span aria-hidden="true">&rarr;</span>
         </a>
