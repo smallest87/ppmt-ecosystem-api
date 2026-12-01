@@ -10,29 +10,20 @@
     <script>
         (function () {
             const storageKey = 'ppmt_theme_mode';
-            const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
             function getSavedMode() {
                 try {
                     const v = localStorage.getItem(storageKey);
-                    return (v === 'light' || v === 'dark' || v === 'system') ? v : 'system';
+                    return (v === 'light' || v === 'dark') ? v : 'light';
                 } catch (e) {
-                    return 'system';
+                    return 'light';
                 }
             }
             function applyTheme(mode) {
-                const isDark = mode === 'dark' || (mode === 'system' && mq && mq.matches);
-                document.documentElement.classList.toggle('dark', Boolean(isDark));
-                document.documentElement.dataset.themeMode = mode;
+                const resolved = (mode === 'dark') ? 'dark' : 'light';
+                document.documentElement.classList.toggle('dark', resolved === 'dark');
+                document.documentElement.dataset.themeMode = resolved;
             }
-            const initialMode = getSavedMode();
-            applyTheme(initialMode);
-            if (mq && mq.addEventListener) {
-                mq.addEventListener('change', function () {
-                    if (getSavedMode() === 'system') {
-                        applyTheme('system');
-                    }
-                });
-            }
+            applyTheme(getSavedMode());
         })();
     </script>
 </head>
@@ -151,49 +142,6 @@
                 </a>
 
                 <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                    <!-- Tombol tunggal: siklus system -> light -> dark -->
-                    <div x-data="{
-                            mode: (function () {
-                                try {
-                                    const m = localStorage.getItem('ppmt_theme_mode');
-                                    return (m === 'light' || m === 'dark' || m === 'system') ? m : 'system';
-                                } catch (e) { return 'system'; }
-                            })(),
-                            cycleMode() {
-                                const order = ['system', 'light', 'dark'];
-                                const next = order[(order.indexOf(this.mode) + 1) % order.length];
-                                this.mode = next;
-                                try { localStorage.setItem('ppmt_theme_mode', next); } catch (e) {}
-                                const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-                                const isDark = next === 'dark' || (next === 'system' && mq && mq.matches);
-                                document.documentElement.classList.toggle('dark', Boolean(isDark));
-                                document.documentElement.dataset.themeMode = next;
-                            },
-                            get label() {
-                                if (this.mode === 'light') return 'Terang';
-                                if (this.mode === 'dark') return 'Gelap';
-                                return 'Sistem';
-                            }
-                         }"
-                         class="shrink-0">
-                        <button type="button"
-                                @click="cycleMode()"
-                                :title="'Mode tampilan: ' + label + ' (klik untuk mengganti)'"
-                                :aria-label="'Mode tampilan: ' + label + '. Klik untuk mengganti antara sistem, terang, dan gelap.'"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 transition cursor-pointer">
-                            <svg x-show="mode === 'light'" x-cloak class="w-3.5 h-3.5 text-rumah-amber shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-                            </svg>
-                            <svg x-show="mode === 'dark'" x-cloak class="w-3.5 h-3.5 text-rumah-amber shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
-                            </svg>
-                            <svg x-show="mode === 'system'" x-cloak class="w-3.5 h-3.5 text-rumah-sand shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
-                            </svg>
-                            <span x-text="label"></span>
-                        </button>
-                    </div>
-
                     <!-- Navigasi Belum Login (Desktop & Mobile) -->
                     <template x-if="!hasToken">
                         <nav class="flex items-center gap-3 text-sm font-medium shrink-0">
@@ -225,28 +173,74 @@
                                 </a>
                             </nav>
 
+                            <!-- Mockup Tombol Notifikasi (Ikon Bel di Sebelah Kiri Menu Akun) -->
+                            <div class="relative" x-data="{ notifOpen: false }" @click.away="notifOpen = false">
+                                <button type="button"
+                                        @click="notifOpen = !notifOpen"
+                                        aria-label="Notifikasi"
+                                        title="Notifikasi (Mockup)"
+                                        class="relative w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-rumah-sand hover:text-white flex items-center justify-center transition cursor-pointer focus:outline-none">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                                    </svg>
+                                    <!-- Badge Angka Mockup -->
+                                    <span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none flex items-center justify-center shadow">
+                                        3
+                                    </span>
+                                </button>
+
+                                <!-- Dropdown Mockup Notifikasi -->
+                                <div x-show="notifOpen"
+                                     x-cloak
+                                     x-transition:enter="transition ease-out duration-100"
+                                     x-transition:enter-start="opacity-0 scale-95"
+                                     x-transition:enter-end="opacity-100 scale-100"
+                                     x-transition:leave="transition ease-in duration-75"
+                                     x-transition:leave-start="opacity-100 scale-100"
+                                     x-transition:leave-end="opacity-0 scale-95"
+                                     class="ppmt-account-drawer absolute right-0 mt-2 w-72 rounded-2xl shadow-2xl border border-slate-200 dark:border-[#38332C] overflow-hidden z-50">
+                                    <div class="px-4 py-2.5 border-b border-slate-100 dark:border-[#38332C] flex items-center justify-between">
+                                        <span class="text-xs font-extrabold text-slate-900 dark:text-[#F3EFE6]">Notifikasi</span>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-[#2E2514] text-amber-900 dark:text-[#F3D28A]">Mockup</span>
+                                    </div>
+                                    <div class="divide-y divide-slate-100 dark:divide-[#322E28] text-xs">
+                                        <div class="px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-[#26231F] transition">
+                                            <p class="font-semibold text-slate-800 dark:text-[#F3EFE6]">Info iuran &amp; kegiatan warga terbaru</p>
+                                            <p class="text-[11px] text-slate-500 dark:text-[#9E9587] mt-0.5">Baru saja &bull; Pratinjau UI</p>
+                                        </div>
+                                        <div class="px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-[#26231F] transition">
+                                            <p class="font-semibold text-slate-800 dark:text-[#F3EFE6]">Balasan diskusi di Komunitas PPMT</p>
+                                            <p class="text-[11px] text-slate-500 dark:text-[#9E9587] mt-0.5">15 menit lalu &bull; Pratinjau UI</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!-- Tombol Menu Akun Desktop (Paling Kanan) -->
                             <div class="relative" @click.away="accountMenuOpen = false">
                                 <button type="button"
                                         @click="accountMenuOpen = !accountMenuOpen"
                                         aria-label="Menu Akun"
                                         title="Menu Akun"
-                                        class="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 transition cursor-pointer focus:outline-none">
+                                        class="relative w-9 h-9 rounded-full flex items-center justify-center hover:brightness-105 active:scale-95 transition cursor-pointer focus:outline-none">
                                     <template x-if="profile.avatar_url">
                                         <img :src="profile.avatar_url"
                                              :alt="profile.name"
-                                             class="w-8 h-8 rounded-full object-cover border border-white/25">
+                                             class="w-9 h-9 rounded-full object-cover border border-white/25 shadow-sm">
                                     </template>
                                     <template x-if="!profile.avatar_url">
-                                        <span class="w-8 h-8 rounded-full bg-rumah-sage text-white text-xs font-extrabold flex items-center justify-center tracking-wider shadow-inner"
+                                        <span class="w-9 h-9 rounded-full bg-rumah-sage text-white text-xs font-extrabold flex items-center justify-center tracking-wider border border-white/20 shadow-sm"
                                               x-text="userInitials">
                                         </span>
                                     </template>
-                                    <svg class="w-3.5 h-3.5 text-rumah-amber transition-transform duration-150"
-                                         :class="accountMenuOpen ? 'rotate-180' : ''"
-                                         fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                                    </svg>
+
+                                    <!-- Badge Panah Kecil Pojok Kanan Bawah -->
+                                    <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-rumah-charcoal dark:bg-[#2A2622] text-white border border-white/25 dark:border-[#38332C] shadow flex items-center justify-center transition-transform duration-150"
+                                          :class="accountMenuOpen ? 'rotate-180' : ''">
+                                        <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </span>
                                 </button>
 
                                 <!-- Dropdown Menu Akun Desktop -->
@@ -308,6 +302,39 @@
                                             <span>Pengaturan</span>
                                             <span class="text-slate-400 dark:text-[#9E9587] text-sm">&rsaquo;</span>
                                         </a>
+
+                                        <!-- Theme Switcher (Light / Dark) Setelah Pengaturan -->
+                                        <div x-data="{
+                                                mode: (function () {
+                                                    try {
+                                                        const m = localStorage.getItem('ppmt_theme_mode');
+                                                        return m === 'dark' ? 'dark' : 'light';
+                                                    } catch (e) { return 'light'; }
+                                                })(),
+                                                toggleMode() {
+                                                    const next = this.mode === 'dark' ? 'light' : 'dark';
+                                                    this.mode = next;
+                                                    try { localStorage.setItem('ppmt_theme_mode', next); } catch (e) {}
+                                                    document.documentElement.classList.toggle('dark', next === 'dark');
+                                                    document.documentElement.dataset.themeMode = next;
+                                                }
+                                             }"
+                                             class="px-4 py-2.5 flex items-center justify-between text-slate-800 dark:text-[#F3EFE6]">
+                                            <span>Tema</span>
+                                            <button type="button"
+                                                    @click="toggleMode()"
+                                                    :aria-label="'Tema saat ini: ' + (mode === 'dark' ? 'Gelap' : 'Terang') + '. Klik untuk mengganti.'"
+                                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#2A2622] hover:bg-slate-200/80 dark:hover:bg-[#34302B] text-[11px] font-bold text-slate-800 dark:text-[#F3EFE6] border border-slate-200 dark:border-[#38332C] transition cursor-pointer">
+                                                <svg x-show="mode === 'light'" x-cloak class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                                                </svg>
+                                                <svg x-show="mode === 'dark'" x-cloak class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                                                </svg>
+                                                <span x-text="mode === 'dark' ? 'Gelap' : 'Terang'"></span>
+                                            </button>
+                                        </div>
+
                                         <button type="button"
                                                 x-show="profile.unit_codes"
                                                 x-cloak
@@ -440,6 +467,39 @@
                         <span>Pengaturan</span>
                         <span class="text-slate-400 dark:text-[#9E9587] text-base">&rsaquo;</span>
                     </a>
+
+                    <!-- Theme Switcher (Light / Dark) Setelah Pengaturan (Mobile) -->
+                    <div x-data="{
+                            mode: (function () {
+                                try {
+                                    const m = localStorage.getItem('ppmt_theme_mode');
+                                    return m === 'dark' ? 'dark' : 'light';
+                                } catch (e) { return 'light'; }
+                            })(),
+                            toggleMode() {
+                                const next = this.mode === 'dark' ? 'light' : 'dark';
+                                this.mode = next;
+                                try { localStorage.setItem('ppmt_theme_mode', next); } catch (e) {}
+                                document.documentElement.classList.toggle('dark', next === 'dark');
+                                document.documentElement.dataset.themeMode = next;
+                            }
+                         }"
+                         class="px-5 py-3 flex items-center justify-between text-slate-800 dark:text-[#F3EFE6]">
+                        <span>Tema</span>
+                        <button type="button"
+                                @click="toggleMode()"
+                                :aria-label="'Tema saat ini: ' + (mode === 'dark' ? 'Gelap' : 'Terang') + '. Klik untuk mengganti.'"
+                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 dark:bg-[#2A2622] hover:bg-slate-200/80 dark:hover:bg-[#34302B] text-xs font-bold text-slate-800 dark:text-[#F3EFE6] border border-slate-200 dark:border-[#38332C] transition cursor-pointer">
+                            <svg x-show="mode === 'light'" x-cloak class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                            </svg>
+                            <svg x-show="mode === 'dark'" x-cloak class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                            </svg>
+                            <span x-text="mode === 'dark' ? 'Gelap' : 'Terang'"></span>
+                        </button>
+                    </div>
+
                     <button type="button"
                             x-show="profile.unit_codes"
                             x-cloak

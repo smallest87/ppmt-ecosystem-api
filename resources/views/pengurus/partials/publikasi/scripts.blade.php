@@ -18,6 +18,7 @@ function ppmtEditorialPanel() {
         residentOptions: [],
         agendaInviteSearch: '',
         editAgendaInviteSearch: '',
+        showCreateNews: false,
         showCreateAnnouncement: false,
         showCreateAgenda: false,
         showCreateMinute: false,
@@ -29,6 +30,12 @@ function ppmtEditorialPanel() {
         editingAgenda: null,
         savingMinute: false,
         editingMinute: null,
+        newsForm: {
+            title: '',
+            category: 'Kegiatan Warga',
+            layout: 'text',
+            body: ''
+        },
         announcementForm: {
             title: '',
             category: 'info',
@@ -101,6 +108,7 @@ function ppmtEditorialPanel() {
         },
 
         closeAllModals() {
+            this.showCreateNews = false;
             this.showCreateAnnouncement = false;
             this.showCreateAgenda = false;
             this.showCreateMinute = false;
@@ -115,6 +123,17 @@ function ppmtEditorialPanel() {
             this.openMenuKey = null;
             this.activeTab = tab;
             window.history.replaceState({}, '', '#' + tab);
+        },
+
+        openCreateNewsModal() {
+            this.openMenuKey = null;
+            this.newsForm = {
+                title: '',
+                category: 'Kegiatan Warga',
+                layout: 'text',
+                body: ''
+            };
+            this.showCreateNews = true;
         },
 
         openCreateAnnouncementModal() {
@@ -349,6 +368,36 @@ function ppmtEditorialPanel() {
             if (res.ok) {
                 const json = await res.json();
                 this.newsArticles = json.data || [];
+            }
+        },
+
+        async createNews() {
+            this.savingNews = true;
+            try {
+                const res = await fetch('/api/v1/news', {
+                    method: 'POST',
+                    headers: this.headers(),
+                    body: JSON.stringify(this.newsForm)
+                });
+                const json = await res.json();
+                if (res.ok) {
+                    this.showCreateNews = false;
+                    this.toastType = 'success';
+                    this.toastMessage = json.message || 'Berita warga berhasil diterbitkan.';
+                    this.newsForm = {
+                        title: '',
+                        category: 'Kegiatan Warga',
+                        layout: 'text',
+                        body: ''
+                    };
+                    await this.loadNewsArticles();
+                } else {
+                    const firstError = json.errors ? Object.values(json.errors)[0]?.[0] : null;
+                    this.toastType = 'error';
+                    this.toastMessage = firstError || json.message || 'Gagal menerbitkan berita.';
+                }
+            } finally {
+                this.savingNews = false;
             }
         },
 

@@ -112,7 +112,7 @@
         </a>
         <a x-show="Array.isArray(approvedUnits) && approvedUnits.length > 0"
            :href="'/peta-kavling?unit=' + encodeURIComponent(approvedUnits?.[0]?.unit?.code || '')"
-           class="py-2 px-3 rounded-xl bg-rumah-white dark:bg-[#1D1B18]/10 hover:bg-rumah-white dark:bg-[#1D1B18]/20 border border-rumah-white/20 text-rumah-white text-xs font-bold text-center transition">
+           class="py-2 px-3 rounded-xl bg-rumah-white dark:bg-[#1D1B18]/10 dark:text-rumah-white text-rumah-charcoal hover:bg-rumah-white dark:bg-[#1D1B18]/20 border border-rumah-white/20 text-xs font-bold text-center transition">
             Sorot <span x-text="approvedUnits?.[0]?.unit?.code || ''"></span> &rarr;
         </a>
     </div>

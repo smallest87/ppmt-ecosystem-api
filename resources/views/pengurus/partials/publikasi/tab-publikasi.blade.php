@@ -182,10 +182,11 @@
                 <p class="text-xs sm:text-sm text-rumah-pebble dark:text-[#B5ADA0] mt-0.5">Atur tata letak berita di Beranda Warga atau sunting isi berita.</p>
             </div>
 
-            <a href="/dashboard"
-               class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-[#778C56] dark:hover:bg-[#8FA66A] text-white dark:text-[#141311] text-xs sm:text-sm font-bold shadow-xs transition shrink-0">
+            <button type="button"
+                    @click="openCreateNewsModal()"
+                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-[#778C56] dark:hover:bg-[#8FA66A] text-white dark:text-[#141311] text-xs sm:text-sm font-bold shadow-xs transition shrink-0 cursor-pointer">
                 <span>+ Tambahkan Kabar Warga</span>
-            </a>
+            </button>
         </div>
 
         <div x-show="newsArticles.length === 0"

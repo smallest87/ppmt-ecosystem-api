@@ -297,3 +297,80 @@
         </form>
     </div>
 </div>
+
+<!-- MODAL TAMBAH KABAR & BERITA WARGA -->
+<div x-show="showCreateNews"
+     x-cloak
+     class="fixed inset-0 z-50 !mt-0 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 dark:bg-black/70 backdrop-blur-[1px] overflow-y-auto">
+    <div @click.away="showCreateNews = false"
+         class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl shadow-xl border border-slate-200 dark:border-[#38332C] w-full max-w-[calc(100vw-1.5rem)] sm:max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden my-auto">
+        <div class="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-[#38332C] flex items-center justify-between gap-3 shrink-0">
+            <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-[#F3EFE6]">Terbitkan Kabar &amp; Berita Warga</h3>
+                <p class="text-xs text-slate-500 dark:text-[#B5ADA0]">Artikel akan tersimpan dan tampil sesuai tata letak yang dipilih.</p>
+            </div>
+            <button type="button" @click="showCreateNews = false" class="text-slate-400 dark:text-[#B5ADA0] hover:text-slate-700 dark:hover:text-[#F3EFE6] text-sm p-1 cursor-pointer">✕</button>
+        </div>
+
+        <form @submit.prevent="createNews()" class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+            <div>
+                <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-[#F3EFE6] mb-1">Judul Berita *</label>
+                <input type="text"
+                       x-model="newsForm.title"
+                       required
+                       minlength="8"
+                       maxlength="180"
+                       placeholder="Contoh: Dari Teras Kavling Genesis: Kenapa Kita Mulai Butuh Ruang Obrolan Bersama?"
+                       class="w-full rounded-xl border-slate-300 text-sm">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-[#F3EFE6] mb-1">Rubrik / Kategori *</label>
+                    <select x-model="newsForm.category"
+                            class="w-full rounded-xl border-slate-300 text-sm">
+                        <option value="Kegiatan Warga">Kegiatan Warga</option>
+                        <option value="Keamanan & Lingkungan">Keamanan &amp; Lingkungan</option>
+                        <option value="Fasilitas Umum">Fasilitas Umum</option>
+                        <option value="Sosial & Kekeluargaan">Sosial &amp; Kekeluargaan</option>
+                        <option value="Info UMKM">Info UMKM</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-[#F3EFE6] mb-1">Posisi Tampilan di Beranda *</label>
+                    <select x-model="newsForm.layout"
+                            class="w-full rounded-xl border-slate-300 text-sm">
+                        <option value="hero">Berita Utama (Hero Headline)</option>
+                        <option value="thumbnail">Kartu Foto (Thumbnail)</option>
+                        <option value="grid">Grid 2 Kolom</option>
+                        <option value="text">Daftar Berita Teks</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-[#F3EFE6] mb-1">Isi Lengkap Berita *</label>
+                <textarea x-model="newsForm.body"
+                          required
+                          minlength="20"
+                          rows="7"
+                          placeholder="Tuliskan isi kabar warga di sini..."
+                          class="w-full rounded-xl border-slate-300 text-sm leading-relaxed"></textarea>
+            </div>
+
+            <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-[#38332C]">
+                <button type="button"
+                        @click="showCreateNews = false"
+                        class="px-4 py-2 rounded-xl border border-slate-300 dark:border-[#38332C] text-slate-700 dark:text-[#F3EFE6] hover:bg-slate-50 dark:hover:bg-[#26231F] text-xs sm:text-sm font-semibold cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit"
+                        :disabled="savingNews"
+                        class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-[#778C56] dark:hover:bg-[#8FA66A] text-white dark:text-[#141311] text-xs sm:text-sm font-bold shadow-sm transition disabled:opacity-50 cursor-pointer">
+                    <span x-show="!savingNews">Terbitkan Berita</span>
+                    <span x-show="savingNews">Menerbitkan...</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

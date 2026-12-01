@@ -7,7 +7,7 @@
 @section('content')
 <div x-data="ppmtEditorialPanel()"
      x-init="init()"
-     x-effect="document.body.classList.toggle('overflow-hidden', Boolean(showCreateAnnouncement || showCreateAgenda || showCreateMinute || editingAnnouncement || editingNews || editingAgenda || editingMinute))"
+     x-effect="document.body.classList.toggle('overflow-hidden', Boolean(showCreateNews || showCreateAnnouncement || showCreateAgenda || showCreateMinute || editingAnnouncement || editingNews || editingAgenda || editingMinute))"
      @keydown.escape.window="closeAllModals(); openMenuKey = null"
      class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6">
 
