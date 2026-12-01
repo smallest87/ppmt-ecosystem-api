@@ -1,6 +1,14 @@
 <script>
 function ppmtEditorialPanel() {
-    const todayStr = new Date().toISOString().slice(0, 10);
+    function localTodayStr() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    const todayStr = localTodayStr();
     const validTabs = ['publikasi', 'agenda', 'notulensi'];
 
     return {
@@ -33,7 +41,8 @@ function ppmtEditorialPanel() {
         newsForm: {
             title: '',
             category: 'Kegiatan Warga',
-            layout: 'text',
+            layout: 'thumbnail',
+            published_at: todayStr,
             body: ''
         },
         announcementForm: {
@@ -54,6 +63,7 @@ function ppmtEditorialPanel() {
             title: '',
             category: 'Kegiatan Warga',
             layout: 'thumbnail',
+            published_at: todayStr,
             body: ''
         },
         agendaForm: {
@@ -131,6 +141,7 @@ function ppmtEditorialPanel() {
                 title: '',
                 category: 'Kegiatan Warga',
                 layout: 'text',
+                published_at: localTodayStr(),
                 body: ''
             };
             this.showCreateNews = true;
@@ -148,7 +159,7 @@ function ppmtEditorialPanel() {
             this.agendaForm = {
                 title: '',
                 category: 'kegiatan',
-                event_date: todayStr,
+                event_date: localTodayStr(),
                 time_label: '',
                 location: '',
                 notes: '',
@@ -163,7 +174,7 @@ function ppmtEditorialPanel() {
             this.openMenuKey = null;
             this.minuteForm = {
                 title: '',
-                meeting_date: todayStr,
+                meeting_date: localTodayStr(),
                 location: '',
                 category: 'musyawarah_warga',
                 decisions: '',
@@ -176,6 +187,10 @@ function ppmtEditorialPanel() {
             if (!this.token) {
                 window.location.href = '/';
                 return;
+            }
+
+            if (!this.newsForm.published_at) {
+                this.newsForm.published_at = localTodayStr();
             }
 
             const initialHash = (window.location.hash || '').replace('#', '').toLowerCase();
@@ -374,10 +389,14 @@ function ppmtEditorialPanel() {
         async createNews() {
             this.savingNews = true;
             try {
+                const payload = {
+                    ...this.newsForm,
+                    published_at: this.newsForm.published_at || localTodayStr()
+                };
                 const res = await fetch('/api/v1/news', {
                     method: 'POST',
                     headers: this.headers(),
-                    body: JSON.stringify(this.newsForm)
+                    body: JSON.stringify(payload)
                 });
                 const json = await res.json();
                 if (res.ok) {
@@ -388,6 +407,7 @@ function ppmtEditorialPanel() {
                         title: '',
                         category: 'Kegiatan Warga',
                         layout: 'text',
+                        published_at: localTodayStr(),
                         body: ''
                     };
                     await this.loadNewsArticles();
@@ -407,6 +427,7 @@ function ppmtEditorialPanel() {
                 title: art.title,
                 category: art.category,
                 layout: art.layout,
+                published_at: art.published_date_iso || localTodayStr(),
                 body: art.body || ''
             };
             this.editingNews = art;
@@ -423,6 +444,7 @@ function ppmtEditorialPanel() {
                         title: this.editNewsForm.title,
                         category: this.editNewsForm.category,
                         layout: this.editNewsForm.layout,
+                        published_at: this.editNewsForm.published_at || localTodayStr(),
                         body: this.editNewsForm.body
                     })
                 });
@@ -489,7 +511,7 @@ function ppmtEditorialPanel() {
                     this.agendaForm = {
                         title: '',
                         category: 'kegiatan',
-                        event_date: todayStr,
+                        event_date: localTodayStr(),
                         time_label: '',
                         location: '',
                         notes: '',
@@ -601,7 +623,7 @@ function ppmtEditorialPanel() {
                     this.toastMessage = json.message;
                     this.minuteForm = {
                         title: '',
-                        meeting_date: todayStr,
+                        meeting_date: localTodayStr(),
                         location: '',
                         category: 'musyawarah_warga',
                         decisions: '',

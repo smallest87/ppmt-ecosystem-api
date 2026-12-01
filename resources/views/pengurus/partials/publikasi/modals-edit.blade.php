@@ -51,6 +51,19 @@
             </div>
 
             <div>
+                <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-[#F3EFE6] mb-1">
+                    Tanggal Publikasi *
+                </label>
+                <input type="date"
+                       x-model="editNewsForm.published_at"
+                       required
+                       class="w-full rounded-xl border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] text-slate-900 dark:text-[#F3EFE6] text-sm">
+                <p class="mt-1 text-[11px] text-slate-500 dark:text-[#B5ADA0]">
+                    Sesuaikan tanggal jika berita perlu dikaitkan dengan tanggal kejadian atau arsip tertentu.
+                </p>
+            </div>
+
+            <div>
                 <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-[#F3EFE6] mb-1">Isi Lengkap Berita *</label>
                 <textarea x-model="editNewsForm.body" required minlength="20" rows="7"
                           class="w-full rounded-xl border-slate-300 text-sm leading-relaxed"></textarea>

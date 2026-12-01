@@ -11,7 +11,9 @@
                  const normalizedReal = realList.map((n, i) => ({
                      id: n?.id ?? n?.slug ?? ('real-' + i),
                      title: n?.title || 'Judul Berita Belum Tersedia',
-                     url: (n && n.date_path && n.slug) ? this.newsUrl(n) : '#'
+                     url: (n && n.slug)
+                         ? (typeof this.newsUrl === 'function' ? this.newsUrl(n) : `/berita/${n.slug}`)
+                         : '#'
                  }));
                  const targetMin = 4;
                  if (normalizedReal.length >= targetMin) {

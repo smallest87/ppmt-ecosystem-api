@@ -23,6 +23,7 @@ Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/', 'admin')->name('index');
     Route::view('/keuangan', 'pengurus.keuangan')->name('keuangan');
     Route::view('/publikasi', 'pengurus.publikasi')->name('publikasi');
+    Route::view('/publikasi/berita', 'pengurus.publikasi.berita')->name('publikasi.berita');
     Route::view('/pasar-tetangga', 'pengurus.pasar-tetangga')->name('pasar-tetangga');
     Route::view('/buku-induk', 'pengurus.buku-induk')->name('buku-induk');
     Route::view('/hak-akses', 'pengurus.hak-akses')->name('hak-akses');
@@ -131,12 +132,17 @@ Route::get('/agenda', function (Request $request) {
     return redirect('/komunitas/agenda' . ($query ? '?' . $query : ''), 301);
 });
 
-// Permalink Berita Warga: /berita/2026/11/17/judul-berita-slug
-Route::get('/berita/{year}/{month}/{day}/{slug}', function ($year, $month, $day, $slug) {
-    return view('news.show', compact('year', 'month', 'day', 'slug'));
+// Permalink Berita Warga: /berita/{slug}
+Route::get('/berita/{slug}', function (string $slug) {
+    return view('news.show', ['slug' => $slug]);
+});
+
+// Redirect permanen permalink lama /berita/YYYY/MM/DD/slug ke /berita/slug
+Route::get('/berita/{year}/{month}/{day}/{slug}', function (string $year, string $month, string $day, string $slug) {
+    return redirect()->route('news.show', ['slug' => $slug], 301);
 })->where([
-    'year'  => '[0-9]{4}',
-    'month' => '[0-9]{2}',
-    'day'   => '[0-9]{2}',
-    'slug'  => '[a-z0-9\-]+'
-])->name('news.show');
+    'year'  => '\d{4}',
+    'month' => '\d{2}',
+    'day'   => '\d{2}',
+    'slug'  => '[A-Za-z0-9\-]+',
+]);

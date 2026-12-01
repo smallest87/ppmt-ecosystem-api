@@ -166,8 +166,7 @@ Route::prefix('v1')->group(function () {
             Route::patch('/aspirations/{aspiration}/status', [AspirationController::class, 'updateStatus']);
 
             Route::get('/news', [NewsController::class, 'index']);
-            Route::get('/news/{year}/{month}/{day}/{slug}', [NewsController::class, 'show'])
-                ->where(['year' => '\d{4}', 'month' => '\d{2}', 'day' => '\d{2}']);
+            Route::get('/news/{slug}', [NewsController::class, 'show']);
             Route::post('/news', [NewsController::class, 'store']);
 
             Route::get('/admin/news', [NewsController::class, 'adminIndex']);

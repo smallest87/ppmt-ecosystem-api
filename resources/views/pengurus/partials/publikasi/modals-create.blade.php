@@ -349,6 +349,19 @@
             </div>
 
             <div>
+                <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-[#F3EFE6] mb-1">
+                    Tanggal Publikasi *
+                </label>
+                <input type="date"
+                       x-model="newsForm.published_at"
+                       required
+                       class="w-full rounded-xl border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] text-slate-900 dark:text-[#F3EFE6] text-sm">
+                <p class="mt-1 text-[11px] text-slate-500 dark:text-[#B5ADA0]">
+                    Otomatis terisi tanggal hari ini. Ubah jika menerbitkan arsip kejadian yang sudah berlalu.
+                </p>
+            </div>
+
+            <div>
                 <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-[#F3EFE6] mb-1">Isi Lengkap Berita *</label>
                 <textarea x-model="newsForm.body"
                           required

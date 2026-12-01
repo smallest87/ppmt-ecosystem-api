@@ -68,24 +68,23 @@ class NewsArticle extends Model
     }
 
     /**
-     * Hasilkan slug unik per tanggal terbit agar permalink tidak pernah bertabrakan.
+     * Hasilkan slug unik secara global agar permalink /berita/{slug} tidak pernah bertabrakan.
      */
-    public static function generateUniqueSlug(string $title, string $dateString, ?int $ignoreId = null): string
-{
-    $baseSlug = Str::slug($title) ?: 'kabar-warga';
-    $slug = $baseSlug;
-    $counter = 2;
+    public static function generateUniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $baseSlug = Str::slug($title) ?: 'kabar-warga';
+        $slug = $baseSlug;
+        $counter = 2;
 
-    while (
-        static::whereDate('published_date', $dateString)
-            ->where('slug', $slug)
-            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
-            ->exists()
-    ) {
-        $slug = "{$baseSlug}-{$counter}";
-        $counter++;
+        while (
+            static::where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
     }
-
-    return $slug;
-}
 }

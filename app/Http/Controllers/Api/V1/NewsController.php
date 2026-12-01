@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\NewsArticle;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -37,20 +38,17 @@ class NewsController extends Controller
     }
 
     /**
-     * Detail satu berita berdasarkan permalink /YYYY/MM/DD/slug (Wajib terverifikasi).
+     * Detail satu berita berdasarkan permalink /berita/{slug} (Wajib terverifikasi).
      */
-    public function show(Request $request, string $year, string $month, string $day, string $slug)
+    public function show(Request $request, string $slug)
     {
         $user = $request->user();
         if (! $user || ! $user->profile?->is_verified) {
             return response()->json(['message' => 'Akses khusus warga terverifikasi.'], 403);
         }
 
-        $dateString = "{$year}-{$month}-{$day}";
-
         $article = NewsArticle::with(self::AUTHOR_RELATIONS)
             ->where('status', 'published')
-            ->whereDate('published_date', $dateString)
             ->where('slug', $slug)
             ->first();
 
@@ -105,12 +103,13 @@ class NewsController extends Controller
         }
 
         $validated = $request->validate([
-            'title'    => ['required', 'string', 'min:8', 'max:180'],
-            'category' => ['required', 'string', 'max:60'],
-            'layout'   => ['nullable', 'in:hero,thumbnail,grid,text'],
-            'body'     => ['required', 'string', 'min:20'],
-            'unit_id'  => ['nullable', 'integer', 'exists:units,id'],
-            'photo'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'title'        => ['required', 'string', 'min:8', 'max:180'],
+            'category'     => ['required', 'string', 'max:60'],
+            'layout'       => ['nullable', 'in:hero,thumbnail,grid,text'],
+            'published_at' => ['nullable', 'date'],
+            'body'         => ['required', 'string', 'min:20'],
+            'unit_id'      => ['nullable', 'integer', 'exists:units,id'],
+            'photo'        => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ]);
 
         $unitId = $validated['unit_id'] ?? $user->unitMemberships()
@@ -123,7 +122,8 @@ class NewsController extends Controller
         }
 
         $now = now();
-        $dateString = $now->toDateString();
+        $publishedAt = $this->resolvePublishedAt($validated['published_at'] ?? null, $now);
+        $dateString = $publishedAt->toDateString();
         $layout = $validated['layout'] ?? ($thumbnailPath ? 'thumbnail' : 'text');
 
         // Pastikan hanya ada 1 berita Hero Utama yang aktif
@@ -138,14 +138,14 @@ class NewsController extends Controller
             'unit_id'        => $unitId,
             'reviewed_by'    => $user->id,
             'title'          => trim($validated['title']),
-            'slug'           => NewsArticle::generateUniqueSlug($validated['title'], $dateString),
+            'slug'           => NewsArticle::generateUniqueSlug($validated['title']),
             'category'       => $validated['category'],
             'layout'         => $layout,
             'excerpt'        => Str::limit(strip_tags(trim($validated['body'])), 150),
             'body'           => trim($validated['body']),
             'thumbnail_path' => $thumbnailPath,
             'status'         => 'published',
-            'published_at'   => $now,
+            'published_at'   => $publishedAt,
             'published_date' => $dateString,
         ]);
 
@@ -156,7 +156,7 @@ class NewsController extends Controller
     }
 
     /**
-     * Sunting isi, kategori, atau posisi tata letak berita (Khusus Pengurus).
+     * Sunting isi, kategori, posisi tata letak, atau tanggal publikasi berita (Khusus Pengurus).
      */
     public function update(Request $request, NewsArticle $newsArticle)
     {
@@ -166,16 +166,16 @@ class NewsController extends Controller
         }
 
         $validated = $request->validate([
-            'title'    => ['sometimes', 'string', 'min:8', 'max:180'],
-            'category' => ['sometimes', 'string', 'max:60'],
-            'layout'   => ['sometimes', 'in:hero,thumbnail,grid,text'],
-            'body'     => ['sometimes', 'string', 'min:20'],
+            'title'        => ['sometimes', 'string', 'min:8', 'max:180'],
+            'category'     => ['sometimes', 'string', 'max:60'],
+            'layout'       => ['sometimes', 'in:hero,thumbnail,grid,text'],
+            'published_at' => ['sometimes', 'nullable', 'date'],
+            'body'         => ['sometimes', 'string', 'min:20'],
         ]);
 
         if (isset($validated['title'])) {
             $newsArticle->title = trim($validated['title']);
-            $dateString = ($newsArticle->published_at ?? now())->toDateString();
-            $newsArticle->slug = NewsArticle::generateUniqueSlug($newsArticle->title, $dateString, $newsArticle->id);
+            $newsArticle->slug = NewsArticle::generateUniqueSlug($newsArticle->title, $newsArticle->id);
         }
         if (isset($validated['category'])) {
             $newsArticle->category = $validated['category'];
@@ -195,7 +195,17 @@ class NewsController extends Controller
         }
 
         $newsArticle->status = 'published';
-        $newsArticle->published_at = $newsArticle->published_at ?? now();
+        if (array_key_exists('published_at', $validated) && ! empty($validated['published_at'])) {
+            $existing = $newsArticle->published_at ?? now();
+            $parsed = Carbon::parse($validated['published_at'], config('app.timezone'));
+            $newsArticle->published_at = $parsed->setTime(
+                $existing->hour,
+                $existing->minute,
+                $existing->second
+            );
+        } else {
+            $newsArticle->published_at = $newsArticle->published_at ?? now();
+        }
         $newsArticle->published_date = $newsArticle->published_at->toDateString();
         $newsArticle->reviewed_by = $user->id;
         $newsArticle->save();
@@ -223,6 +233,19 @@ class NewsController extends Controller
         $newsArticle->delete();
 
         return response()->json(['message' => 'Berita berhasil dihapus.']);
+    }
+
+    private function resolvePublishedAt(?string $rawDate, Carbon $now): Carbon
+    {
+        if (! $rawDate) {
+            return $now;
+        }
+
+        $parsed = Carbon::parse($rawDate, config('app.timezone'));
+
+        return $parsed->isSameDay($now)
+            ? $parsed->setTime($now->hour, $now->minute, $now->second)
+            : $parsed->setTime(12, 0, 0);
     }
 
     private function canPublishNews($user): bool
@@ -263,21 +286,22 @@ class NewsController extends Controller
         $pubDate = $item->published_at ?? $item->created_at;
 
         return [
-            'id'                => $item->id,
-            'layout'            => $item->layout,
-            'date_path'         => $item->date_path,
-            'slug'              => $item->slug,
-            'category'          => $item->category,
-            'title'             => $item->title,
-            'excerpt'           => $item->excerpt,
-            'body'              => $withFullBody ? $item->body : null,
-            'thumbnail'         => $item->thumbnail_url,
-            'author'            => $item->author?->name ?? 'Pengurus PPMT',
-            'author_role'       => $this->resolveAuthorRole($item),
-            'unit'              => $item->unit?->code ?? '-',
-            'status'            => $item->status,
-            'published_at'      => $pubDate?->diffForHumans() ?? 'Baru saja',
-            'published_date_id' => $pubDate?->translatedFormat('d F Y'),
+            'id'                 => $item->id,
+            'layout'             => $item->layout,
+            'slug'               => $item->slug,
+            'url'                => '/berita/' . $item->slug,
+            'category'           => $item->category,
+            'title'              => $item->title,
+            'excerpt'            => $item->excerpt,
+            'body'               => $withFullBody ? $item->body : null,
+            'thumbnail'          => $item->thumbnail_url,
+            'author'             => $item->author?->name ?? 'Pengurus PPMT',
+            'author_role'        => $this->resolveAuthorRole($item),
+            'unit'               => $item->unit?->code ?? '-',
+            'status'             => $item->status,
+            'published_at'       => $pubDate?->diffForHumans() ?? 'Baru saja',
+            'published_date_id'  => $pubDate?->translatedFormat('d F Y'),
+            'published_date_iso' => $pubDate?->toDateString(),
         ];
     }
 }

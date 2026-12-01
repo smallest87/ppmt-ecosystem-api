@@ -184,8 +184,8 @@ function ppmtFamilyRoom() {
         },
 
         newsUrl(item) {
-            if (!item) return '#';
-            return `/berita/${item.date_path}/${item.slug}`;
+            if (!item?.slug) return '#';
+            return `/berita/${item.slug}`;
         },
 
         handleNewsPhotoChange(event) {
