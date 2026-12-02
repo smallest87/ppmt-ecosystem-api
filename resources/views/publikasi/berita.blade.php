@@ -24,8 +24,9 @@
     <header class="pb-6 border-b border-rumah-pebble/25 dark:border-[#38332C] space-y-5">
         <div class="ppmt-news-meta flex flex-wrap items-center justify-between gap-2">
             <x-badge variant="sage" size="sm">Kabar Internal Warga</x-badge>
-            <a href="/dashboard" class="text-xs font-bold text-rumah-sage dark:text-[#9CB576] hover:underline">
-                &larr; Kembali ke Beranda Warga
+            <a :href="gateMode === 'guest' ? '/' : '/dashboard'"
+               class="text-xs font-bold text-rumah-sage dark:text-[#9CB576] hover:underline">
+                <span x-text="gateMode === 'guest' ? '← Ke Halaman Utama' : '← Kembali ke Beranda Warga'"></span>
             </a>
         </div>
 
@@ -38,7 +39,7 @@
             </p>
         </div>
 
-        <div x-show="!accessDenied" class="ppmt-news-meta flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+        <div x-show="!loading && !gateMode" x-cloak class="ppmt-news-meta flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
             <input type="search"
                    x-model="searchQuery"
                    placeholder="Cari judul atau isi kabar warga..."
@@ -65,26 +66,65 @@
         Memuat kabar warga PPMT...
     </div>
 
-    <!-- State Penolakan Akses (Akun Pending / Belum Terverifikasi 403) -->
-    <div x-show="!loading && accessDenied" x-cloak class="ppmt-news-meta py-12 text-center space-y-3">
-        <h2 class="text-base font-bold text-rumah-charcoal dark:text-[#F3EFE6]" x-text="errorTitle"></h2>
-        <p class="text-sm text-rumah-pebble dark:text-[#B5ADA0] max-w-lg mx-auto leading-relaxed" x-text="errorMessage"></p>
-        <div class="pt-2">
-            <a href="/dashboard" class="inline-block px-4 py-2 rounded-xl bg-rumah-sage text-white text-xs sm:text-sm font-bold">
-                Kembali ke Beranda
-            </a>
+    <!-- Soft-Wall: Informasi Sopan untuk Pengunjung Belum Login / Belum Terverifikasi -->
+    <section x-show="!loading && gateMode"
+             x-cloak
+             class="py-6 sm:py-10">
+        <div class="max-w-2xl mx-auto rounded-2xl bg-rumah-white dark:bg-[#1D1B18] border border-rumah-pebble/25 dark:border-[#38332C] border-l-4 border-l-rumah-amber p-6 sm:p-8 shadow-sm space-y-5">
+            <div class="ppmt-news-meta flex items-center gap-2">
+                <x-badge variant="amber" size="sm">
+                    <span x-text="gateMode === 'guest' ? 'Khusus Warga PPMT' : (gateMode === 'pending' ? 'Menunggu Verifikasi' : 'Gangguan Koneksi')"></span>
+                </x-badge>
+            </div>
+
+            <div class="space-y-2.5">
+                <h2 class="ppmt-news-editorial text-2xl sm:text-3xl font-bold text-rumah-charcoal dark:text-[#F5F0E6] leading-snug"
+                    x-text="gateTitle"></h2>
+                <p class="ppmt-news-meta text-xs sm:text-sm text-rumah-pebble dark:text-[#B5ADA0] leading-relaxed"
+                   x-text="gateMessage"></p>
+            </div>
+
+            <!-- Aksi untuk Pengunjung Belum Login (guest) -->
+            <div x-show="gateMode === 'guest'" class="ppmt-news-meta pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <button type="button"
+                        @click="goToLogin()"
+                        class="px-5 py-2.5 rounded-xl bg-rumah-sage hover:bg-rumah-sage/90 text-white text-xs sm:text-sm font-extrabold text-center shadow-sm transition cursor-pointer">
+                    Masuk sebagai Warga &rarr;
+                </button>
+                <a href="/register"
+                   class="px-5 py-2.5 rounded-xl border border-rumah-pebble/30 dark:border-[#38332C] hover:bg-rumah-sand/50 dark:hover:bg-[#26231F] text-rumah-charcoal dark:text-[#F3EFE6] text-xs sm:text-sm font-bold text-center transition">
+                    Daftar / Klaim Kavling
+                </a>
+            </div>
+
+            <!-- Aksi untuk Akun Pending Verifikasi (pending) -->
+            <div x-show="gateMode === 'pending'" class="ppmt-news-meta pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <a href="/dashboard"
+                   class="px-5 py-2.5 rounded-xl bg-rumah-amber hover:bg-rumah-amber/85 text-rumah-charcoal dark:text-[#141311] text-xs sm:text-sm font-extrabold text-center shadow-sm transition">
+                    Cek Status Verifikasi di Beranda &rarr;
+                </a>
+            </div>
+
+            <!-- Aksi Coba Lagi jika Gangguan Jaringan (error) -->
+            <div x-show="gateMode === 'error'" class="ppmt-news-meta pt-2">
+                <button type="button"
+                        @click="window.location.reload()"
+                        class="px-5 py-2.5 rounded-xl bg-rumah-sage hover:bg-rumah-sage/90 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                    Muat Ulang Halaman
+                </button>
+            </div>
         </div>
-    </div>
+    </section>
 
     <!-- State Kosong (Belum Ada Berita atau Tidak Cocok Filter) -->
-    <template x-if="!loading && !accessDenied && filteredArticles.length === 0">
+    <template x-if="!loading && !gateMode && filteredArticles.length === 0">
         <x-alert variant="info" class="ppmt-news-meta p-6 text-center text-sm text-rumah-pebble dark:text-[#B5ADA0]">
             <span x-text="articles.length === 0 ? 'Belum ada kabar warga yang diterbitkan oleh pengurus.' : 'Tidak ada kabar yang cocok dengan kata kunci atau rubrik yang dipilih.'"></span>
         </x-alert>
     </template>
 
     <!-- Konten Magazine Tanpa Card -->
-    <div x-show="!loading && !accessDenied && filteredArticles.length > 0" x-cloak class="space-y-10">
+    <div x-show="!loading && !gateMode && filteredArticles.length > 0" x-cloak class="space-y-10">
 
         <!-- Bagian 2: HERO (Berita Utama) -->
         <template x-if="heroArticle">
@@ -246,9 +286,9 @@ function ppmtNewsMagazine() {
     return {
         token: localStorage.getItem('ppmt_token'),
         loading: true,
-        accessDenied: false,
-        errorTitle: 'Akses Khusus Warga Terverifikasi',
-        errorMessage: 'Akun Anda harus terverifikasi sebagai warga PPMT untuk membaca kabar internal lingkungan.',
+        gateMode: null, // null | 'guest' | 'pending' | 'error'
+        gateTitle: '',
+        gateMessage: '',
         searchQuery: '',
         selectedCategory: 'Semua',
         categories: [
@@ -260,6 +300,17 @@ function ppmtNewsMagazine() {
             'Info UMKM'
         ],
         articles: [],
+
+        setGuestGate() {
+            this.gateMode = 'guest';
+            this.gateTitle = 'Kabar Internal Khusus Warga PPMT';
+            this.gateMessage = 'Demi menjaga privasi dan keamanan informasi lingkungan, kabar warga Perumahan Pesona Mandiri Turen hanya dapat diakses oleh penghuni yang telah masuk ke akunnya.';
+        },
+
+        goToLogin() {
+            localStorage.setItem('ppmt_intended_url', window.location.pathname + window.location.search);
+            window.location.href = '/?login=1';
+        },
 
         normalizeArticle(n, idx) {
             const rawBody = String(n?.excerpt || n?.summary || n?.body || '').trim();
@@ -312,9 +363,9 @@ function ppmtNewsMagazine() {
         },
 
         async init() {
-            // Wajib login: jika belum ada token, langsung arahkan ke beranda login
             if (!this.token) {
-                window.location.href = '/';
+                this.setGuestGate();
+                this.loading = false;
                 return;
             }
 
@@ -328,15 +379,17 @@ function ppmtNewsMagazine() {
 
                 if (res.status === 401) {
                     localStorage.removeItem('ppmt_token');
-                    window.location.href = '/';
+                    this.token = null;
+                    this.setGuestGate();
                     return;
                 }
 
                 const json = await res.json();
 
                 if (res.status === 403) {
-                    this.accessDenied = true;
-                    this.errorMessage = json.message || this.errorMessage;
+                    this.gateMode = 'pending';
+                    this.gateTitle = 'Akun Menunggu Verifikasi Sosial Tetangga';
+                    this.gateMessage = json.message || 'Akun Anda sudah terdaftar, namun akses Kabar Warga baru terbuka setelah klaim kavling disahkan oleh Koordinator Blok atau Pemilik Utama unit Anda.';
                     return;
                 }
 
@@ -345,9 +398,9 @@ function ppmtNewsMagazine() {
                     this.articles = rawList.map((n, idx) => this.normalizeArticle(n, idx));
                 }
             } catch (e) {
-                this.accessDenied = true;
-                this.errorTitle = 'Gagal Memuat Kabar Warga';
-                this.errorMessage = 'Terjadi gangguan koneksi saat mengambil daftar berita internal.';
+                this.gateMode = 'error';
+                this.gateTitle = 'Gagal Memuat Kabar Warga';
+                this.gateMessage = 'Terjadi gangguan koneksi saat mengambil daftar berita internal.';
             } finally {
                 this.loading = false;
             }

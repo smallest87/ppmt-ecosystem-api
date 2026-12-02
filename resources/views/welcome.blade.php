@@ -432,7 +432,14 @@ function ppmtPublicHome() {
             const intended = localStorage.getItem('ppmt_intended_url');
             localStorage.removeItem('ppmt_intended_url');
             if (intended && intended.startsWith('/') && !intended.startsWith('//')) {
-                return intended;
+                try {
+                    const url = new URL(intended, window.location.origin);
+                    url.searchParams.delete('login');
+                    const cleanSearch = url.searchParams.toString();
+                    return url.pathname + (cleanSearch ? '?' + cleanSearch : '');
+                } catch (e) {
+                    return intended;
+                }
             }
             return '/dashboard';
         },
