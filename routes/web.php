@@ -19,6 +19,12 @@ Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
     Route::view('/lapak', 'pengaturan.lapak.index')->name('lapak');
 });
 
+// Ruang Detail & Partisipasi Warga (Mockup Bertahap)
+Route::prefix('warga')->name('warga.')->group(function () {
+    Route::view('/', 'warga.index')->name('index');
+    Route::view('/keuangan', 'warga.keuangan')->name('keuangan');
+});
+
 // Panel Pengurus Modular (Hub + Sub-halaman Terfokus)
 Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/', 'admin')->name('index');

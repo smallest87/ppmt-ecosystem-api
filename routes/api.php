@@ -16,8 +16,20 @@ use App\Http\Controllers\Api\V1\UmkmStoreController;
 use App\Http\Controllers\Api\V1\UnitInviteController;
 use App\Http\Controllers\Api\V1\VerificationController;
 use App\Http\Controllers\Api\V1\WhatsappContactReconciliationController;
+use App\Http\Controllers\Api\V1\BudgetController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth:sanctum')->prefix('v1/budget')->group(function () {
+    Route::get('/overview', [BudgetController::class, 'overview']);
+    Route::post('/positions', [BudgetController::class, 'storePosition']);
+    Route::patch('/positions/{position}', [BudgetController::class, 'updatePosition']);
+    Route::delete('/positions/{position}', [BudgetController::class, 'destroyPosition']);
+    Route::delete('/position-items/{item}', [BudgetController::class, 'destroyPositionItem']);
+    Route::post('/plans/{plan}/establish', [BudgetController::class, 'establish']);
+    Route::post('/plans/{plan}/reopen', [BudgetController::class, 'reopen']);
+    Route::post('/ledger', [BudgetController::class, 'storeLedgerEntry']);
+});
 
 Route::prefix('v1')->group(function () {
     // 1. Endpoint Publik (Warga Umum, Form Registrasi & Pemulihan Sandi)

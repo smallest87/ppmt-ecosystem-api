@@ -167,6 +167,10 @@
                                    class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition {{ request()->is('dashboard') ? 'bg-white/15 text-white font-semibold' : 'text-rumah-sand' }}">
                                     Beranda
                                 </a>
+                                <a href="/warga"
+                                class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition {{ request()->is('warga*') ? 'bg-white/15 text-white font-semibold' : 'text-rumah-sand' }}">
+                                    Warga
+                                </a>
                                 <a href="/komunitas"
                                    class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition {{ request()->is('komunitas') ? 'bg-white/15 text-white font-semibold' : 'text-rumah-sand' }}">
                                     Komunitas
