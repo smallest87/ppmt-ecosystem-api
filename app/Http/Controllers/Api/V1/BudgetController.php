@@ -7,6 +7,7 @@ use App\Models\BudgetPlan;
 use App\Models\BudgetPosition;
 use App\Models\BudgetPositionItem;
 use App\Models\LedgerEntry;
+use App\Models\BudgetReferencePosition;
 use App\Services\BudgetPlanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,48 +22,27 @@ class BudgetController extends Controller
 
     private function referencePool(): array
     {
-        return [
-            [
-                'code' => 'ref_operasional',
-                'name' => 'Operasional Lingkungan',
-                'purpose' => 'Rincian tagihan rutin fasilitas & penerangan bersama lingkungan.',
-                'suggested_amount' => 1650000,
-                'sub_items' => [
-                    [
-                        'id' => 'listrik_masjid',
-                        'name' => 'Tagihan Listrik Masjid',
-                        'note' => 'Beban listrik bulanan masjid/mushola lingkungan',
-                        'suggested_amount' => 650000,
-                    ],
-                    [
-                        'id' => 'pdam_masjid',
-                        'name' => 'Tagihan PDAM Masjid',
-                        'note' => 'Tagihan air bersih rutin untuk wudu & kebersihan masjid',
-                        'suggested_amount' => 350000,
-                    ],
-                    [
-                        'id' => 'listrik_pju',
-                        'name' => 'Tagihan Listrik PJU',
-                        'note' => 'Tagihan listrik penerangan jalan umum / lampu lingkungan',
-                        'suggested_amount' => 650000,
-                    ],
-                ],
-            ],
-            [
-                'code' => 'ref_pemeliharaan',
-                'name' => 'Pemeliharaan Fasilitas, Keamanan & Kebersihan',
-                'purpose' => 'Perawatan fasos, dukungan keamanan lingkungan, dan kebersihan bersama.',
-                'suggested_amount' => 13500000,
-                'sub_items' => [],
-            ],
-            [
-                'code' => 'ref_cadangan',
-                'name' => 'Cadangan Tak Terduga',
-                'purpose' => 'Dana penyangga kebutuhan mendesak lingkungan sesuai ketentuan TATIB.',
-                'suggested_amount' => 4500000,
-                'sub_items' => [],
-            ],
-        ];
+        return BudgetReferencePosition::with('items')
+            ->orderBy('sort_order')
+            ->get()
+            ->map(function (BudgetReferencePosition $ref) {
+                return [
+                    'code' => $ref->code,
+                    'name' => $ref->name,
+                    'purpose' => $ref->purpose,
+                    'suggested_amount' => (int) ($ref->suggested_amount ?? 0),
+                    'sub_items' => $ref->items->map(function ($sub) {
+                        return [
+                            'id' => $sub->item_code ?? (string) $sub->id,
+                            'name' => $sub->name,
+                            'note' => $sub->note,
+                            'suggested_amount' => (int) ($sub->suggested_amount ?? 0),
+                        ];
+                    })->values()->all(),
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     private function canManage(Request $request): bool
@@ -142,11 +122,45 @@ class BudgetController extends Controller
             }
         }
 
+        $positionsData = $plan->positions->map(function (BudgetPosition $pos) {
+            $itemsData = $pos->items->map(function (BudgetPositionItem $sub) {
+                return [
+                    'id' => $sub->id,
+                    'budget_position_id' => $sub->budget_position_id,
+                    'item_code' => $sub->item_code,
+                    'name' => $sub->name,
+                    'note' => $sub->note,
+                    'amount' => $sub->amount,
+                    'suggested_amount' => $sub->suggested_amount,
+                    'realized_amount' => $sub->total_realized,
+                    'remaining_pagu' => $sub->remaining_pagu,
+                    'last_realized_at' => $sub->last_realized_at,
+                    'ledger_entries_count' => $sub->ledgerEntries()->count(),
+                ];
+            });
+
+            return [
+                'id' => $pos->id,
+                'budget_plan_id' => $pos->budget_plan_id,
+                'reference_code' => $pos->reference_code,
+                'name' => $pos->name,
+                'purpose' => $pos->purpose,
+                'origin' => $pos->origin,
+                'initial_source' => $pos->initial_source,
+                'pagu_amount' => $pos->pagu_amount,
+                'suggested_amount' => $pos->suggested_amount,
+                'effective_pagu' => $pos->effective_pagu,
+                'realized_amount' => $pos->total_realized,
+                'remaining_pagu' => $pos->remaining_pagu,
+                'items' => $itemsData,
+            ];
+        });
+
         return response()->json([
             'data' => [
                 'plan' => $plan,
                 'reference_pool' => $this->referencePool(),
-                'positions' => $plan->positions,
+                'positions' => $positionsData,
                 'budget_items_flat' => $budgetItemsFlat,
                 'ledger_entries' => $plan->ledgerEntries,
                 'summary' => [
@@ -212,7 +226,7 @@ class BudgetController extends Controller
         });
 
         return response()->json([
-            'message' => 'Pos anggaran berhasil ditambahkan.',
+            'message' => 'Kategori anggaran berhasil ditambahkan.',
             'data' => $position,
         ], 201);
     }
@@ -247,7 +261,7 @@ class BudgetController extends Controller
         });
 
         return response()->json([
-            'message' => 'Nominal pos anggaran diperbarui.',
+            'message' => 'Nominal kategori anggaran diperbarui.',
             'data' => $position->fresh('items'),
         ]);
     }
@@ -261,13 +275,70 @@ class BudgetController extends Controller
         try {
             $this->budgetPlanService->deletePositionSafely($position);
 
-            return response()->json(['message' => 'Pos anggaran dihapus.']);
+            return response()->json(['message' => 'Kategori anggaran dihapus.']);
         } catch (ValidationException $e) {
             return response()->json([
-                'message' => collect($e->errors())->flatten()->first() ?? 'Pos tidak dapat dihapus.',
+                'message' => collect($e->errors())->flatten()->first() ?? 'Kategori tidak dapat dihapus.',
                 'errors' => $e->errors(),
             ], 422);
         }
+    }
+
+    public function storePositionItem(Request $request, BudgetPosition $position): JsonResponse
+    {
+        if (! $this->canManage($request)) {
+            return response()->json(['message' => 'Akses ditolak untuk peran jabatan Anda.'], 403);
+        }
+
+        $validated = $request->validate([
+            'item_code' => ['nullable', 'string', 'max:60'],
+            'name' => ['required', 'string', 'max:150'],
+            'note' => ['nullable', 'string', 'max:255'],
+            'amount' => ['nullable', 'integer', 'min:0'],
+            'suggested_amount' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        $nextOrder = ((int) $position->items()->max('sort_order')) + 1;
+
+        $item = $position->items()->create([
+            'item_code' => $validated['item_code'] ?? null,
+            'name' => $validated['name'],
+            'note' => $validated['note'] ?? null,
+            'amount' => $validated['amount'] ?? null,
+            'suggested_amount' => $validated['suggested_amount'] ?? null,
+            'sort_order' => $nextOrder,
+        ]);
+
+        return response()->json([
+            'message' => 'Rincian pos item berhasil ditambahkan.',
+            'data' => $item,
+        ], 201);
+    }
+
+    public function updatePositionItem(Request $request, BudgetPositionItem $item): JsonResponse
+    {
+        if (! $this->canManage($request)) {
+            return response()->json(['message' => 'Akses ditolak untuk peran jabatan Anda.'], 403);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'note' => ['nullable', 'string', 'max:255'],
+            'amount' => ['nullable', 'integer', 'min:0'],
+            'suggested_amount' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        $item->update([
+            'name' => $validated['name'],
+            'note' => $validated['note'] ?? null,
+            'amount' => $validated['amount'] ?? null,
+            'suggested_amount' => $validated['suggested_amount'] ?? null,
+        ]);
+
+        return response()->json([
+            'message' => 'Rincian pos item diperbarui.',
+            'data' => $item->fresh(),
+        ]);
     }
 
     public function destroyPositionItem(Request $request, BudgetPositionItem $item): JsonResponse
@@ -352,7 +423,7 @@ class BudgetController extends Controller
 
         if ($validated['type'] === 'expense' && empty($validated['budget_position_id']) && empty($validated['budget_position_item_id'])) {
             return response()->json([
-                'message' => 'Pengeluaran harus dikaitkan ke pos atau sub-pos anggaran.',
+                'message' => 'Pengeluaran harus dikaitkan ke kategori atau item anggaran.',
             ], 422);
         }
 

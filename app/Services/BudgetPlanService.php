@@ -79,14 +79,17 @@ class BudgetPlanService
      */
     public function deletePositionSafely(BudgetPosition $position): void
     {
-        $hasDirectLedger = $position->ledgerEntries()->exists();
-        $hasItemLedger = $position->items()
-            ->whereHas('ledgerEntries')
-            ->exists();
+        $directCount = $position->ledgerEntries()->count();
+        $itemCount = (int) $position->items()
+            ->withCount('ledgerEntries')
+            ->get()
+            ->sum('ledger_entries_count');
 
-        if ($hasDirectLedger || $hasItemLedger) {
+        $totalEntries = $directCount + $itemCount;
+
+        if ($totalEntries > 0) {
             throw ValidationException::withMessages([
-                'position' => "Pos \"{$position->name}\" tidak dapat dihapus karena sudah memiliki catatan realisasi di Buku Besar.",
+                'position' => "Kategori \"{$position->name}\" tidak dapat dihapus karena sudah terikat pada {$totalEntries} catatan realisasi di Buku Besar (demi menjaga integritas riwayat & sisa pagu).",
             ]);
         }
 
@@ -101,9 +104,12 @@ class BudgetPlanService
      */
     public function deletePositionItemSafely(BudgetPositionItem $item): void
     {
-        if ($item->ledgerEntries()->exists()) {
+        $entryCount = $item->ledgerEntries()->count();
+
+        if ($entryCount > 0) {
+            $realized = number_format((int) ($item->total_realized ?? 0), 0, ',', '.');
             throw ValidationException::withMessages([
-                'item' => "Rincian \"{$item->name}\" tidak dapat dihapus karena sudah memiliki catatan realisasi di Buku Besar.",
+                'item' => "Rincian \"{$item->name}\" tidak dapat dihapus karena sudah memiliki {$entryCount} catatan realisasi di Buku Besar (total realisasi: Rp {$realized}). Jika ada perubahan rincian, gunakan tombol Edit.",
             ]);
         }
 
