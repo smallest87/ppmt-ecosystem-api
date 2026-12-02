@@ -36,7 +36,7 @@
                         ? 'bg-slate-900 text-white shadow-xs'
                         : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'"
                     class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
-                <span>Publikasi (Pengumuman &amp; Berita)</span>
+                <span>Pengumuman</span>
                 <span :class="activeTab === 'publikasi' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'"
                       class="px-2 py-0.5 rounded-full text-xs font-extrabold"
                       x-text="announcements.length + newsArticles.length"></span>
