@@ -808,6 +808,8 @@
     }
     </script>
 
+    <x-login-modal />
+
     @stack('scripts')
 </body>
 </html>

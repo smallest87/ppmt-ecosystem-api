@@ -299,7 +299,7 @@ function ppmtNewsReader(slug) {
 
         goToLogin() {
             localStorage.setItem('ppmt_intended_url', window.location.pathname + window.location.search);
-            window.location.href = '/?login=1';
+            window.dispatchEvent(new CustomEvent('open-warga-modal', { detail: 'login' }));
         },
 
         async init() {
