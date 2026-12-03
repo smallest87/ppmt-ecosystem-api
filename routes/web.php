@@ -29,6 +29,7 @@ Route::prefix('warga')->name('warga.')->group(function () {
 Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/', 'admin')->name('index');
     Route::view('/keuangan', 'pengurus.keuangan')->name('keuangan');
+    Route::view('/keuangan/buku-besar', 'pengurus.keuangan-buku-besar')->name('pengurus.keuangan.buku-besar');
     Route::view('/publikasi', 'pengurus.publikasi')->name('publikasi');
     Route::view('/publikasi/berita', 'pengurus.publikasi.berita')->name('publikasi.berita');
     Route::view('/pasar-tetangga', 'pengurus.pasar-tetangga')->name('pasar-tetangga');
