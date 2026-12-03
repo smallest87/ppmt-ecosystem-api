@@ -31,6 +31,8 @@ Route::middleware('auth:sanctum')->prefix('v1/budget')->group(function () {
     Route::post('/ledger', [BudgetController::class, 'storeLedgerEntry']);
     Route::post('/positions/{position}/items', [BudgetController::class, 'storePositionItem']);
     Route::patch('/position-items/{item}', [BudgetController::class, 'updatePositionItem']);
+    Route::put('/ledger/{entry}', [BudgetController::class, 'updateLedgerEntry']);
+Route::patch('/ledger/{entry}', [BudgetController::class, 'updateLedgerEntry']);
 });
 
 Route::prefix('v1')->group(function () {

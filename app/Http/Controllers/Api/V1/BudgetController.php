@@ -510,4 +510,64 @@ class BudgetController extends Controller
             'data' => $entry,
         ], 201);
     }
+
+    public function updateLedgerEntry(Request $request, LedgerEntry $entry): JsonResponse
+    {
+        if (! $this->canManage($request)) {
+            return response()->json(['message' => 'Akses ditolak untuk mengubah Buku Besar.'], 403);
+        }
+
+        $validated = $request->validate([
+            'budget_plan_id' => ['nullable', 'integer', 'exists:budget_plans,id'],
+            'budget_position_id' => ['nullable', 'integer', 'exists:budget_positions,id'],
+            'budget_position_item_id' => ['nullable', 'integer', 'exists:budget_position_items,id'],
+            'type' => ['required', 'string', 'in:expense,income'],
+            'amount' => ['required', 'integer', 'min:100'],
+            'payment_method' => ['nullable', 'string', 'max:50'],
+            'reference_code' => ['nullable', 'string', 'max:80'],
+            'cash_category' => ['nullable', 'string', 'max:150'],
+            'mandate_holder' => ['nullable', 'string', 'max:150'],
+            'proof_status' => ['nullable', 'string', 'in:verified,pending_proof'],
+            'description' => ['required', 'string', 'max:255'],
+            'realized_at' => ['required', 'date'],
+        ]);
+
+        $positionId = $validated['budget_position_id'] ?? null;
+        $planId = $validated['budget_plan_id'] ?? $entry->budget_plan_id;
+
+        if (! empty($validated['budget_position_item_id'])) {
+            $item = BudgetPositionItem::with('position')->find($validated['budget_position_item_id']);
+            if ($item) {
+                $positionId = $positionId ?: $item->budget_position_id;
+                $planId = $planId ?: $item->position?->budget_plan_id;
+            }
+        } elseif (! empty($positionId) && ! $planId) {
+            $pos = BudgetPosition::find($positionId);
+            $planId = $pos?->budget_plan_id;
+        }
+
+        $updatePayload = [
+            'budget_plan_id' => $planId,
+            'budget_position_id' => $positionId,
+            'budget_position_item_id' => $validated['budget_position_item_id'] ?? null,
+            'type' => $validated['type'],
+            'amount' => $validated['amount'],
+            'description' => $validated['description'],
+            'realized_at' => $validated['realized_at'],
+        ];
+
+        // Isi kolom opsional hanya jika kolom tersebut tersedia di skema tabel ledger_entries
+        foreach (['payment_method', 'reference_code', 'cash_category', 'mandate_holder', 'proof_status'] as $col) {
+            if (array_key_exists($col, $validated) && \Illuminate\Support\Facades\Schema::hasColumn($entry->getTable(), $col)) {
+                $updatePayload[$col] = $validated[$col];
+            }
+        }
+
+        $entry->update($updatePayload);
+
+        return response()->json([
+            'message' => 'Perubahan transaksi Buku Besar berhasil disimpan.',
+            'data' => $entry->fresh(),
+        ]);
+    }
 }
