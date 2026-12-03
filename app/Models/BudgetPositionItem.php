@@ -19,6 +19,7 @@ class BudgetPositionItem extends Model
         'note',
         'amount',
         'suggested_amount',
+        'is_agreed',
         'sort_order',
     ];
 
@@ -27,6 +28,7 @@ class BudgetPositionItem extends Model
         return [
             'amount' => 'integer',
             'suggested_amount' => 'integer',
+            'is_agreed' => 'boolean',
             'sort_order' => 'integer',
         ];
     }

@@ -73,4 +73,83 @@ class BudgetFlowTest extends TestCase
         $this->assertEquals(620000, $check->json('data.summary.total_realized'));
         $this->assertEquals(1030000, $check->json('data.summary.remaining_pagu'));
     }
+
+    public function test_zero_base_draft_item_agreement_and_established_lock_flow(): void
+    {
+        /** @var \App\Models\User $user */
+        $user = User::factory()->create();
+
+        $overview = $this->actingAs($user)
+            ->getJson('/api/v1/budget/overview?month=2027-01')
+            ->assertOk();
+
+        $planId = $overview->json('data.plan.id');
+
+        // 1. Buat kategori baru dari nol (tanpa nominal awal)
+        $posRes = $this->actingAs($user)
+            ->postJson('/api/v1/budget/positions', [
+                'budget_plan_id' => $planId,
+                'name' => 'Operasional Lingkungan',
+                'origin' => 'board_proposal',
+                'pagu_amount' => null,
+                'sub_items' => [],
+            ])
+            ->assertCreated();
+
+        $posId = $posRes->json('data.id');
+
+        // 2. Tambah rincian item baru tanpa nominal & belum disepakati (is_agreed = false)
+        $itemRes = $this->actingAs($user)
+            ->postJson("/api/v1/budget/positions/{$posId}/items", [
+                'name' => 'Tagihan Listrik Masjid',
+                'amount' => null,
+                'is_agreed' => false,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.is_agreed', false);
+
+        $itemId = $itemRes->json('data.id');
+
+        // 3. Tetapkan nominal pagu item via musyawarah (is_agreed = true)
+        $this->actingAs($user)
+            ->patchJson("/api/v1/budget/position-items/{$itemId}", [
+                'amount' => 650000,
+                'note' => 'Disepakati musyawarah bulanan',
+                'is_agreed' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.amount', 650000)
+            ->assertJsonPath('data.is_agreed', true);
+
+        // 4. Tetapkan rencana via musyawarah
+        $this->actingAs($user)
+            ->postJson("/api/v1/budget/plans/{$planId}/establish", [
+                'agenda_id' => 1,
+                'meeting_minute_id' => 1,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'established');
+
+        // 5. Saat status established, perubahan pagu item harus ditolak (422)
+        $this->actingAs($user)
+            ->patchJson("/api/v1/budget/position-items/{$itemId}", [
+                'amount' => 700000,
+                'is_agreed' => true,
+            ])
+            ->assertStatus(422);
+
+        // 6. Buka draf revisi lalu ubah nominal item kembali diperbolehkan
+        $this->actingAs($user)
+            ->postJson("/api/v1/budget/plans/{$planId}/reopen")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'draft');
+
+        $this->actingAs($user)
+            ->patchJson("/api/v1/budget/position-items/{$itemId}", [
+                'amount' => 700000,
+                'is_agreed' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.amount', 700000);
+    }
 }

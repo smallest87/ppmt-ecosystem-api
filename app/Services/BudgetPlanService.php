@@ -115,4 +115,13 @@ class BudgetPlanService
 
         $item->delete();
     }
+
+    public function ensureDraftEditable(BudgetPlan $plan): void
+    {
+        if ($plan->isEstablished()) {
+            throw ValidationException::withMessages([
+                'plan' => 'Rencana anggaran periode ini sudah ditetapkan via musyawarah. Klik "Buka Draf Revisi" terlebih dahulu untuk mengubah struktur atau pagu.',
+            ]);
+        }
+    }
 }

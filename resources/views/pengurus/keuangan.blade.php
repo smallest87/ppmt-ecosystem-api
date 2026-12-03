@@ -26,7 +26,7 @@
                             /pengurus/keuangan
                         </span>
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/40">
-                            Mockup Musyawarah Pagu Aktif
+                            Musyawarah Pagu Aktif
                         </span>
                         <span :class="plan?.status === 'established'
                                 ? 'bg-emerald-100 dark:bg-[#242C1A] text-emerald-900 dark:text-[#C5DC9E]'
@@ -278,15 +278,42 @@
                                 </tr>
                             </template>
 
-                            <!-- Baris Mockup di Bawah Item Terakhir Setiap Kategori -->
+                            <!-- Baris Tambah Item Cepat di Bawah Item Terakhir Setiap Kategori -->
                             <tr x-show="permissions.can_manage_budget && plan?.status !== 'established'"
                                 class="bg-white/60 dark:bg-[#1D1B18]/60">
                                 <td colspan="5" class="py-1.5 pl-7 pr-4">
-                                    <button type="button"
-                                            @click="openQuickMockupItem(pos)"
-                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-dashed border-slate-300 dark:border-[#4A4339] hover:border-emerald-600 dark:hover:border-[#9CB576] hover:bg-emerald-50/50 dark:hover:bg-[#242C1A]/50 text-[11px] font-medium text-slate-500 dark:text-[#B5ADA0] hover:text-emerald-800 dark:hover:text-[#C5DC9E] transition cursor-pointer">
-                                        <span>+ klik untuk menambahkan item lainnya</span>
-                                    </button>
+                                    <template x-if="quickAddPosId !== pos.id">
+                                        <button type="button"
+                                                @click="startQuickAddItem(pos)"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-dashed border-slate-300 dark:border-[#4A4339] hover:border-emerald-600 dark:hover:border-[#9CB576] hover:bg-emerald-50/50 dark:hover:bg-[#242C1A]/50 text-[11px] font-medium text-slate-500 dark:text-[#B5ADA0] hover:text-emerald-800 dark:hover:text-[#C5DC9E] transition cursor-pointer">
+                                            <span>+ klik untuk menambahkan item lainnya</span>
+                                        </button>
+                                    </template>
+
+                                    <template x-if="quickAddPosId === pos.id">
+                                        <div class="flex flex-wrap items-center gap-2 py-0.5">
+                                            <span class="text-slate-400 dark:text-[#6E6558] font-mono text-[11px] select-none">&lfloor;</span>
+                                            <input type="text"
+                                                x-model="quickAddName"
+                                                :disabled="busy"
+                                                placeholder="Nama pos item baru, lalu tekan Enter..."
+                                                @keydown.enter.prevent="submitQuickAddItem(pos)"
+                                                @keydown.escape.prevent="cancelQuickAddItem()"
+                                                class="rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs py-1 px-2.5 w-64 sm:w-72">
+                                            <button type="button"
+                                                    @click="submitQuickAddItem(pos)"
+                                                    :disabled="busy"
+                                                    class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition cursor-pointer">
+                                                Simpan
+                                            </button>
+                                            <button type="button"
+                                                    @click="cancelQuickAddItem()"
+                                                    :disabled="busy"
+                                                    class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-[#38332C] text-[11px] font-semibold text-slate-600 dark:text-[#B5ADA0] hover:bg-slate-100 dark:hover:bg-[#26231F] transition cursor-pointer">
+                                                Batal
+                                            </button>
+                                        </div>
+                                    </template>
                                 </td>
                             </tr>
                         </tbody>
@@ -651,6 +678,8 @@ function ppmtBudgetPlanningPage() {
         showItemModal: false,
         showMusyawarahModal: false,
         itemFilterPosId: '',
+        quickAddPosId: null,
+        quickAddName: '',
 
         plan: null,
         posList: [],
@@ -856,11 +885,11 @@ function ppmtBudgetPlanningPage() {
                 this.posList = (data.positions || []).map(pos => ({
                     ...pos,
                     pagu_amount: pos.pagu_amount ?? '',
-                    _agreed: Boolean(pos.pagu_amount && Number(pos.pagu_amount) > 0),
+                    _agreed: Boolean(pos.is_agreed),
                     items: (pos.items || []).map(sub => ({
                         ...sub,
                         amount: sub.amount ?? '',
-                        _agreed: Boolean(sub.amount && Number(sub.amount) > 0)
+                        _agreed: Boolean(sub.is_agreed)
                     }))
                 }));
                 this.budgetItemsFlat = data.budget_items_flat || [];
@@ -874,25 +903,40 @@ function ppmtBudgetPlanningPage() {
             }
         },
 
-        // --- Mockup Tambah Item Cepat per Kategori ---
-        openQuickMockupItem(pos) {
-            if (!Array.isArray(pos.items)) {
-                pos.items = [];
+        startQuickAddItem(pos) {
+            this.quickAddPosId = pos.id;
+            this.quickAddName = '';
+        },
+
+        cancelQuickAddItem() {
+            this.quickAddPosId = null;
+            this.quickAddName = '';
+        },
+
+        async submitQuickAddItem(pos) {
+            const name = (this.quickAddName || '').trim();
+            if (!name) {
+                this.notify('Nama pos item tidak boleh kosong.', 'error');
+                return;
             }
-            const nextNumber = pos.items.length + 1;
-            const draftSub = {
-                id: 'mockup-' + pos.id + '-' + Date.now(),
-                name: `Item Tambahan ${nextNumber} (${pos.name})`,
-                note: 'Draf mockup di klien',
-                amount: '',
-                suggested_amount: 300000,
-                realized_amount: 0,
-                remaining_pagu: null,
-                ledger_entries_count: 0,
-                _agreed: false
-            };
-            pos.items.push(draftSub);
-            this.notify(`Baris mockup "${draftSub.name}" ditambahkan ke ${pos.name}. Klik nominal pagunya untuk musyawarah.`);
+
+            await this.runBusyAction(async () => {
+                const { ok, json } = await this.apiRequest(`/api/v1/budget/positions/${pos.id}/items`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        name,
+                        amount: null,
+                        is_agreed: false
+                    })
+                });
+                if (ok) {
+                    this.cancelQuickAddItem();
+                    await this.loadOverview();
+                    this.notify(json.message || `Item "${name}" ditambahkan ke ${pos.name}. Klik nominal pagunya untuk musyawarah.`);
+                } else {
+                    this.notify(json.message || 'Gagal menambahkan pos item.', 'error');
+                }
+            });
         },
 
         // --- Mockup Modal Musyawarah Nominal PAGU ---
@@ -919,33 +963,45 @@ function ppmtBudgetPlanningPage() {
             this.showMusyawarahModal = false;
         },
 
-        applyMusyawarahModal() {
-            const pos = this.posList.find(p => String(p.id) === String(this.musyawarahForm.posId));
-            if (!pos) {
-                this.closeMusyawarahModal();
-                return;
-            }
-
+        async applyMusyawarahModal() {
             const parsedNominal = Math.max(0, Number(this.musyawarahForm.nominal || 0));
-            const trimmedNote = (this.musyawarahForm.note || '').trim();
+            const trimmedNote = (this.musyawarahForm.note || '').trim() || null;
+            const targetItemId = this.musyawarahForm.itemId ?? this.musyawarahForm.subId ?? null;
 
-            if (this.musyawarahForm.subId !== null) {
-                const sub = (pos.items || []).find(s => String(s.id) === String(this.musyawarahForm.subId));
-                if (sub) {
-                    sub.amount = parsedNominal;
-                    sub._agreed = true;
-                    if (trimmedNote) sub.note = trimmedNote;
-                    this.syncPosAmountFromItems(pos);
+            await this.runBusyAction(async () => {
+                if (targetItemId !== null) {
+                    const { ok, json } = await this.apiRequest(`/api/v1/budget/position-items/${targetItemId}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({
+                            name: this.musyawarahForm.itemLabel,
+                            amount: parsedNominal,
+                            note: trimmedNote,
+                            is_agreed: true
+                        })
+                    });
+                    if (!ok) {
+                        this.notify(json.message || 'Gagal menetapkan nominal pagu item.', 'error');
+                        return;
+                    }
+                } else {
+                    const { ok, json } = await this.apiRequest(`/api/v1/budget/positions/${this.musyawarahForm.posId}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({
+                            pagu_amount: parsedNominal,
+                            purpose: trimmedNote,
+                            is_agreed: true
+                        })
+                    });
+                    if (!ok) {
+                        this.notify(json.message || 'Gagal menetapkan nominal pagu kategori.', 'error');
+                        return;
+                    }
                 }
-            } else {
-                pos.pagu_amount = parsedNominal;
-                pos._agreed = true;
-                if (trimmedNote) pos.purpose = trimmedNote;
-            }
 
-            this.recalculateMockSummary();
-            this.closeMusyawarahModal();
-            this.notify(`Nominal pagu "${this.musyawarahForm.itemLabel}" ditetapkan di mockup sebesar ${this.formatRupiah(parsedNominal)}.`);
+                this.closeMusyawarahModal();
+                await this.loadOverview();
+                this.notify(`Nominal pagu "${this.musyawarahForm.itemLabel}" ditetapkan sebesar ${this.formatRupiah(parsedNominal)}.`);
+            });
         },
 
         syncPosAmountFromItems(pos) {

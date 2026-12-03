@@ -21,6 +21,7 @@ class BudgetPosition extends Model
         'initial_source',
         'pagu_amount',
         'suggested_amount',
+        'is_agreed',
         'budget_user_id',
         'sort_order',
     ];
@@ -30,6 +31,7 @@ class BudgetPosition extends Model
         return [
             'pagu_amount' => 'integer',
             'suggested_amount' => 'integer',
+            'is_agreed' => 'boolean',
             'sort_order' => 'integer',
         ];
     }

@@ -56,9 +56,8 @@ class BudgetPlan extends Model
             ->where('type', 'expense')
             ->sum('amount');
     }
-
     public function getRemainingPaguAttribute(): int
     {
-        return max(0, $this->total_pagu - $this->total_realized);
+        return $this->total_pagu - $this->total_realized;
     }
 }

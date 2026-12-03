@@ -132,6 +132,7 @@ class BudgetController extends Controller
                     'note' => $sub->note,
                     'amount' => $sub->amount,
                     'suggested_amount' => $sub->suggested_amount,
+                    'is_agreed' => (bool) $sub->is_agreed,
                     'realized_amount' => $sub->total_realized,
                     'remaining_pagu' => $sub->remaining_pagu,
                     'last_realized_at' => $sub->last_realized_at,
@@ -149,6 +150,7 @@ class BudgetController extends Controller
                 'initial_source' => $pos->initial_source,
                 'pagu_amount' => $pos->pagu_amount,
                 'suggested_amount' => $pos->suggested_amount,
+                'is_agreed' => (bool) $pos->is_agreed,
                 'effective_pagu' => $pos->effective_pagu,
                 'realized_amount' => $pos->total_realized,
                 'remaining_pagu' => $pos->remaining_pagu,
@@ -191,16 +193,18 @@ class BudgetController extends Controller
             'initial_source' => ['nullable', 'string', 'max:150'],
             'pagu_amount' => ['nullable', 'integer', 'min:0'],
             'suggested_amount' => ['nullable', 'integer', 'min:0'],
+            'is_agreed' => ['nullable', 'boolean'],
             'sub_items' => ['nullable', 'array'],
             'sub_items.*.item_code' => ['nullable', 'string', 'max:60'],
             'sub_items.*.name' => ['required_with:sub_items', 'string', 'max:150'],
             'sub_items.*.note' => ['nullable', 'string', 'max:255'],
             'sub_items.*.amount' => ['nullable', 'integer', 'min:0'],
             'sub_items.*.suggested_amount' => ['nullable', 'integer', 'min:0'],
+            'sub_items.*.is_agreed' => ['nullable', 'boolean'],
         ]);
 
         $position = DB::transaction(function () use ($validated) {
-            $pos = BudgetPosition::create([
+           $pos = BudgetPosition::create([
                 'budget_plan_id' => $validated['budget_plan_id'],
                 'reference_code' => $validated['reference_code'] ?? null,
                 'name' => $validated['name'],
@@ -209,6 +213,7 @@ class BudgetController extends Controller
                 'initial_source' => $validated['initial_source'] ?? null,
                 'pagu_amount' => $validated['pagu_amount'] ?? null,
                 'suggested_amount' => $validated['suggested_amount'] ?? null,
+                'is_agreed' => (bool) ($validated['is_agreed'] ?? false),
             ]);
 
             foreach (($validated['sub_items'] ?? []) as $index => $sub) {
@@ -218,6 +223,7 @@ class BudgetController extends Controller
                     'note' => $sub['note'] ?? null,
                     'amount' => $sub['amount'] ?? null,
                     'suggested_amount' => $sub['suggested_amount'] ?? null,
+                    'is_agreed' => (bool) ($sub['is_agreed'] ?? false),
                     'sort_order' => $index,
                 ]);
             }
@@ -237,26 +243,54 @@ class BudgetController extends Controller
             return response()->json(['message' => 'Akses ditolak untuk peran jabatan Anda.'], 403);
         }
 
+        $position->loadMissing('plan');
+        try {
+            $this->budgetPlanService->ensureDraftEditable($position->plan);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'message' => collect($e->errors())->flatten()->first() ?? 'Rencana sudah ditetapkan.',
+                'errors' => $e->errors(),
+            ], 422);
+        }
+
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:150'],
             'purpose' => ['nullable', 'string', 'max:500'],
             'pagu_amount' => ['nullable', 'integer', 'min:0'],
+            'is_agreed' => ['nullable', 'boolean'],
             'items' => ['nullable', 'array'],
             'items.*.id' => ['required_with:items', 'integer', 'exists:budget_position_items,id'],
             'items.*.amount' => ['nullable', 'integer', 'min:0'],
+            'items.*.is_agreed' => ['nullable', 'boolean'],
         ]);
 
         DB::transaction(function () use ($validated, $position) {
-            $position->update(array_filter([
-                'name' => $validated['name'] ?? null,
-                'purpose' => array_key_exists('purpose', $validated) ? $validated['purpose'] : null,
-                'pagu_amount' => array_key_exists('pagu_amount', $validated) ? $validated['pagu_amount'] : null,
-            ], fn ($v) => $v !== null));
+            $updateData = [];
+            if (array_key_exists('name', $validated)) {
+                $updateData['name'] = $validated['name'];
+            }
+            if (array_key_exists('purpose', $validated)) {
+                $updateData['purpose'] = $validated['purpose'];
+            }
+            if (array_key_exists('pagu_amount', $validated)) {
+                $updateData['pagu_amount'] = $validated['pagu_amount'];
+            }
+            if (array_key_exists('is_agreed', $validated)) {
+                $updateData['is_agreed'] = (bool) $validated['is_agreed'];
+            }
+
+            if (! empty($updateData)) {
+                $position->update($updateData);
+            }
 
             foreach (($validated['items'] ?? []) as $itemData) {
+                $itemUpdate = ['amount' => $itemData['amount'] ?? null];
+                if (array_key_exists('is_agreed', $itemData)) {
+                    $itemUpdate['is_agreed'] = (bool) $itemData['is_agreed'];
+                }
                 $position->items()
                     ->where('id', $itemData['id'])
-                    ->update(['amount' => $itemData['amount'] ?? null]);
+                    ->update($itemUpdate);
             }
         });
 
@@ -296,6 +330,7 @@ class BudgetController extends Controller
             'note' => ['nullable', 'string', 'max:255'],
             'amount' => ['nullable', 'integer', 'min:0'],
             'suggested_amount' => ['nullable', 'integer', 'min:0'],
+            'is_agreed' => ['nullable', 'boolean'],
         ]);
 
         $nextOrder = ((int) $position->items()->max('sort_order')) + 1;
@@ -306,12 +341,13 @@ class BudgetController extends Controller
             'note' => $validated['note'] ?? null,
             'amount' => $validated['amount'] ?? null,
             'suggested_amount' => $validated['suggested_amount'] ?? null,
+            'is_agreed' => (bool) ($validated['is_agreed'] ?? false),
             'sort_order' => $nextOrder,
         ]);
 
         return response()->json([
             'message' => 'Rincian pos item berhasil ditambahkan.',
-            'data' => $item,
+            'data' => $item->fresh(),
         ], 201);
     }
 
@@ -321,19 +357,35 @@ class BudgetController extends Controller
             return response()->json(['message' => 'Akses ditolak untuk peran jabatan Anda.'], 403);
         }
 
+        $item->loadMissing('position.plan');
+        try {
+            $this->budgetPlanService->ensureDraftEditable($item->position->plan);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'message' => collect($e->errors())->flatten()->first() ?? 'Rencana sudah ditetapkan.',
+                'errors' => $e->errors(),
+            ], 422);
+        }
+
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
+            'name' => ['sometimes', 'required', 'string', 'max:150'],
             'note' => ['nullable', 'string', 'max:255'],
             'amount' => ['nullable', 'integer', 'min:0'],
             'suggested_amount' => ['nullable', 'integer', 'min:0'],
+            'is_agreed' => ['nullable', 'boolean'],
         ]);
 
-        $item->update([
-            'name' => $validated['name'],
-            'note' => $validated['note'] ?? null,
-            'amount' => $validated['amount'] ?? null,
-            'suggested_amount' => $validated['suggested_amount'] ?? null,
-        ]);
+        $updateData = [];
+        foreach (['name', 'note', 'amount', 'suggested_amount'] as $field) {
+            if (array_key_exists($field, $validated)) {
+                $updateData[$field] = $validated[$field];
+            }
+        }
+        if (array_key_exists('is_agreed', $validated)) {
+            $updateData['is_agreed'] = (bool) $validated['is_agreed'];
+        }
+
+        $item->update($updateData);
 
         return response()->json([
             'message' => 'Rincian pos item diperbarui.',
@@ -428,13 +480,21 @@ class BudgetController extends Controller
         }
 
         $positionId = $validated['budget_position_id'] ?? null;
-        if (! empty($validated['budget_position_item_id']) && ! $positionId) {
-            $item = BudgetPositionItem::find($validated['budget_position_item_id']);
-            $positionId = $item?->budget_position_id;
+        $planId = $validated['budget_plan_id'] ?? null;
+
+        if (! empty($validated['budget_position_item_id'])) {
+            $item = BudgetPositionItem::with('position')->find($validated['budget_position_item_id']);
+            if ($item) {
+                $positionId = $positionId ?: $item->budget_position_id;
+                $planId = $planId ?: $item->position?->budget_plan_id;
+            }
+        } elseif (! empty($positionId) && ! $planId) {
+            $pos = BudgetPosition::find($positionId);
+            $planId = $pos?->budget_plan_id;
         }
 
         $entry = LedgerEntry::create([
-            'budget_plan_id' => $validated['budget_plan_id'] ?? null,
+            'budget_plan_id' => $planId,
             'budget_position_id' => $positionId,
             'budget_position_item_id' => $validated['budget_position_item_id'] ?? null,
             'type' => $validated['type'],
