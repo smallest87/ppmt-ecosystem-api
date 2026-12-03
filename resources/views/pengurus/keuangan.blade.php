@@ -5,10 +5,13 @@
 @section('subpage_back_url', '/pengurus')
 
 @section('content')
-<div x-data="ppmtBudgetPlanningPage()" x-init="init()" class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+<div x-data="ppmtBudgetPlanningPage()"
+     x-init="init()"
+     class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6">
 
     <!-- Loading State -->
-    <div x-show="loading" class="bg-white dark:bg-[#1D1B18] rounded-2xl p-12 text-center text-slate-500 dark:text-[#B5ADA0] border border-slate-200 dark:border-[#38332C]">
+    <div x-show="loading"
+         class="bg-white dark:bg-[#1D1B18] rounded-2xl p-12 text-center text-slate-500 dark:text-[#B5ADA0] border border-slate-200 dark:border-[#38332C]">
         Memuat rencana anggaran...
     </div>
 
@@ -22,6 +25,9 @@
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-[#242C1A] text-emerald-900 dark:text-[#C5DC9E]">
                             /pengurus/keuangan
                         </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/40">
+                            Mockup Musyawarah Pagu Aktif
+                        </span>
                         <span :class="plan?.status === 'established'
                                 ? 'bg-emerald-100 dark:bg-[#242C1A] text-emerald-900 dark:text-[#C5DC9E]'
                                 : 'bg-amber-50 dark:bg-[#2E2514]/80 text-amber-900 dark:text-[#F3D28A] border border-amber-200 dark:border-[#E6B85C]/35'"
@@ -32,7 +38,7 @@
                         Perancangan Kategori &amp; Pagu Anggaran
                     </h1>
                     <p class="text-xs text-slate-500 dark:text-[#B5ADA0]">
-                        Susun kategori anggaran dan rincian itemnya serta tetapkan pagu via musyawarah; pencatatan realisasi dilakukan di halaman Buku Besar.
+                        Klik isian / nominal pagu pada baris anggaran untuk membuka modal <strong>Musyawarah Nominal PAGU</strong> (mockup interaktif).
                     </p>
                 </div>
 
@@ -135,13 +141,12 @@
         </section>
 
         <!-- Section 1: Tabel Anggaran Terintegrasi -->
-        <section class="bg-white dark:bg-[#1D1B18] rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-[#38332C] space-y-5">
-
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-[#322E28] pb-3.5">
+        <section class="bg-white dark:bg-[#1D1B18] rounded-2xl shadow-sm border border-slate-200 dark:border-[#38332C] overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 sm:px-5 border-b border-slate-200 dark:border-[#38332C]">
                 <div>
                     <h3 class="text-base font-bold text-slate-900 dark:text-[#F3EFE6]">Tabel Anggaran Terintegrasi</h3>
                     <p class="text-xs text-slate-500 dark:text-[#B5ADA0] mt-0.5">
-                        Kategori &amp; rincian item serta pagu ditetapkan melalui musyawarah; realisasi &amp; sisa pagu ter-update otomatis dari Buku Besar.
+                        Klik isian / nilai Pagu pada baris manapun untuk membuka modal <strong>Musyawarah Nominal PAGU</strong>.
                     </p>
                 </div>
 
@@ -167,255 +172,135 @@
                 </div>
             </div>
 
-            <!-- Referensi Kategori Periode Sebelumnya -->
-            <div x-show="permissions.can_manage_budget && plan?.status !== 'established' && referencePool.length > 0"
-                 class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#26231F]/80 border border-slate-200/80 dark:border-[#38332C] space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">
-                        Referensi Kategori Periode Sebelumnya (Klik untuk masuk ke tabel)
-                    </span>
-                    <span class="text-[11px] text-slate-400 dark:text-[#9E9587]"
-                          x-text="availableReferencePos.length + ' referensi tersedia'"></span>
-                </div>
-
-                <div class="flex flex-wrap gap-2">
-                    <template x-for="ref in referencePool" :key="ref.code">
-                        <button type="button"
-                                @click="addFromReference(ref)"
-                                :disabled="isReferenceAdded(ref.code) || busy"
-                                :class="isReferenceAdded(ref.code)
-                                    ? 'bg-slate-100 dark:bg-[#1D1B18] text-slate-400 dark:text-[#787064] border-slate-200 dark:border-[#322E28] cursor-not-allowed'
-                                    : 'bg-white dark:bg-[#1D1B18] hover:border-emerald-500 dark:hover:border-[#9CB576] text-slate-800 dark:text-[#F3EFE6] border-slate-300 dark:border-[#38332C] shadow-2xs cursor-pointer'"
-                                class="px-3 py-2 rounded-xl border text-left transition flex items-center gap-2.5">
-                            <span class="text-xs font-bold" x-text="isReferenceAdded(ref.code) ? '✓ ' + ref.name : '+ ' + ref.name"></span>
-                            <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#26231F] font-mono text-[10px] font-semibold text-slate-500 dark:text-[#B5ADA0]"
-                                  x-text="'Ref: ' + formatRupiah(ref.suggested_amount)"></span>
-                        </button>
-                    </template>
-                </div>
-            </div>
-
-            <!-- Tabel Terintegrasi -->
-            <div class="overflow-x-auto border border-slate-200 dark:border-[#38332C] rounded-xl">
+            <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
-                        <tr class="bg-slate-50 dark:bg-[#26231F] border-b border-slate-200 dark:border-[#38332C] text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">
-                            <th class="py-3 px-4 min-w-[230px]">
-                                <div>Kategori &amp; Rincian Item</div>
-                                <div class="text-[10px] font-normal normal-case text-slate-400">Keputusan Musyawarah</div>
-                            </th>
-                            <th class="py-3 px-3 text-right whitespace-nowrap">
-                                <div>Pagu Anggaran (Rp)</div>
-                                <div class="text-[10px] font-normal normal-case text-slate-400">Penetapan Musyawarah</div>
-                            </th>
-                            <th class="py-3 px-3 text-right whitespace-nowrap">
-                                <div>Realisasi (Rp)</div>
-                                <div class="text-[10px] font-normal normal-case text-slate-400">Otomatis Buku Besar</div>
-                            </th>
-                            <th class="py-3 px-3 text-right whitespace-nowrap">
-                                <div>Sisa Pagu (Rp)</div>
-                                <div class="text-[10px] font-normal normal-case text-slate-400">Otomatis Sistem</div>
-                            </th>
-                            <th class="py-3 px-3 min-w-[200px]">
-                                <div>Dasar Rujukan / Ketetapan</div>
-                                <div class="text-[10px] font-normal normal-case text-slate-400">Aturan &amp; Keputusan</div>
-                            </th>
-                            <th class="py-3 px-4 text-right whitespace-nowrap">Aksi</th>
+                        <tr class="bg-slate-100/90 dark:bg-[#26231F] border-b border-slate-200 dark:border-[#38332C] text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">
+                            <th class="py-2.5 pl-4 pr-3 min-w-[240px]">URAIAN / POS ANGGARAN</th>
+                            <th class="py-2.5 px-3.5 text-right whitespace-nowrap w-28">PAGU</th>
+                            <th class="py-2.5 px-3.5 text-right whitespace-nowrap w-28">REALISASI</th>
+                            <th class="py-2.5 px-3.5 text-right whitespace-nowrap w-28">SISA PAGU</th>
+                            <th class="py-2.5 pl-5 pr-4 min-w-[170px] border-l border-slate-200/70 dark:border-[#38332C]/70">RUJUKAN / CATATAN</th>
                         </tr>
                     </thead>
 
                     <tbody x-show="posList.length === 0">
                         <tr>
-                            <td colspan="6" class="py-10 px-4 text-center space-y-1.5">
+                            <td colspan="5" class="py-8 px-4 text-center space-y-1">
                                 <div class="text-sm font-bold text-slate-700 dark:text-[#EAE4D7]">Belum Ada Kategori Anggaran</div>
                                 <p class="text-xs text-slate-500 dark:text-[#B5ADA0] max-w-md mx-auto">
-                                    Tekan <strong>+ Tambah Kategori Baru</strong> untuk membuat kategori dari nol sesuai konteks Anda, atau pilih referensi periode lalu di atas.
+                                    Tekan <strong>+ Tambah Kategori Baru</strong> untuk membuat kategori dari nol sesuai konteks Anda.
                                 </p>
                             </td>
                         </tr>
                     </tbody>
 
                     <template x-for="pos in posList" :key="pos.id">
-                        <tbody class="divide-y divide-slate-100 dark:divide-[#322E28] border-b border-slate-200/80 dark:border-[#38332C]">
+                        <tbody class="divide-y divide-slate-100 dark:divide-[#322E28] border-b border-slate-200 dark:border-[#38332C]">
 
-                            <!-- BARIS KATEGORI (INDUK) -->
-                            <tr class="bg-slate-50/80 dark:bg-[#26231F]/70 align-middle">
-                                <td class="py-3 px-4">
-                                    <div class="flex flex-wrap items-center gap-1.5">
-                                        <span class="font-extrabold text-sm text-slate-900 dark:text-[#F3EFE6] uppercase tracking-tight"
+                            <!-- Heading Kelompok Kategori (Indentasi Level 1) -->
+                            <tr class="bg-slate-50/95 dark:bg-[#26231F]/85">
+                                <td colspan="5" class="py-2 pl-4 pr-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="font-extrabold text-[11px] sm:text-xs tracking-wide uppercase text-slate-900 dark:text-[#F3EFE6]"
                                               x-text="pos.name"></span>
-                                        <span class="px-1.5 py-0.5 rounded bg-white dark:bg-[#1D1B18] border border-slate-200 dark:border-[#38332C] text-[10px] font-semibold text-slate-600 dark:text-[#B5ADA0]"
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/80 dark:bg-[#1D1B18] text-slate-600 dark:text-[#B5ADA0]"
                                               x-text="originLabel(pos.origin)"></span>
                                     </div>
-                                    <div x-show="permissions.can_manage_budget && plan?.status !== 'established' && pos.items && pos.items.length > 0 && pos.items.some(s => (s.suggested_amount || 0) > 0)"
-                                         class="mt-1">
-                                        <button type="button"
-                                                @click="applyAllSubSuggestions(pos)"
-                                                class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-[#242C1A] hover:bg-emerald-100 text-emerald-800 dark:text-[#C5DC9E] border border-emerald-200 dark:border-[#8FA66A]/35 text-[10px] font-bold cursor-pointer">
-                                            Pakai Semua Saran Item
-                                        </button>
-                                    </div>
-                                </td>
-
-                                <!-- Pagu Kategori -->
-                                <td class="py-3 px-3 text-right whitespace-nowrap">
-                                    <template x-if="permissions.can_manage_budget && plan?.status !== 'established' && (!pos.items || pos.items.length === 0)">
-                                        <div class="space-y-1">
-                                            <div class="inline-flex items-center gap-1">
-                                                <span class="text-[10px] text-slate-400">Rp</span>
-                                                <input type="number"
-                                                       x-model="pos.pagu_amount"
-                                                       min="0"
-                                                       step="10000"
-                                                       placeholder="Isi pagu..."
-                                                       class="w-36 text-right rounded-lg border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] text-xs font-extrabold font-mono text-slate-900 dark:text-[#F3EFE6] py-1 px-2">
-                                            </div>
-                                            <div x-show="pos.suggested_amount > 0">
-                                                <button type="button"
-                                                        @click="applySuggestedAmount(pos)"
-                                                        class="text-[10px] font-bold text-emerald-700 dark:text-[#9CB576] hover:underline cursor-pointer"
-                                                        x-text="'Gunakan Saran: ' + formatRupiah(pos.suggested_amount)"></button>
-                                            </div>
-                                        </div>
-                                    </template>
-                                    <template x-if="!(permissions.can_manage_budget && plan?.status !== 'established' && (!pos.items || pos.items.length === 0))">
-                                        <div>
-                                            <div class="font-mono font-extrabold text-sm text-slate-900 dark:text-[#F3EFE6]"
-                                                 x-text="formatRupiah(pos.effective_pagu ?? pos.pagu_amount ?? 0)"></div>
-                                            <div x-show="pos.items && pos.items.length > 0"
-                                                 class="text-[10px] text-slate-400">Total <span x-text="pos.items.length"></span> item</div>
-                                        </div>
-                                    </template>
-                                </td>
-
-                                <!-- Realisasi Kategori -->
-                                <td class="py-3 px-3 text-right whitespace-nowrap font-mono font-bold text-rose-600 dark:text-rose-400"
-                                    x-text="formatRupiah(pos.realized_amount || 0)"></td>
-
-                                <!-- Sisa Pagu Kategori -->
-                                <td class="py-3 px-3 text-right whitespace-nowrap font-mono font-extrabold"
-                                    :class="(pos.remaining_pagu ?? 0) < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-[#9CB576]'"
-                                    x-text="formatRupiah(pos.remaining_pagu ?? ((pos.effective_pagu ?? pos.pagu_amount ?? 0) - (pos.realized_amount || 0)))"></td>
-
-                                <!-- Dasar Rujukan Kategori -->
-                                <td class="py-3 px-3 text-[11px] text-slate-600 dark:text-[#B5ADA0]">
-                                    <span x-text="pos.purpose || '-'"></span>
-                                </td>
-
-                                <!-- Aksi Kategori -->
-                                <td class="py-3 px-4 text-right whitespace-nowrap">
-                                    <div x-show="permissions.can_manage_budget && plan?.status !== 'established'" class="inline-flex items-center gap-1.5">
-                                        <button type="button"
-                                                @click="savePositionAmounts(pos)"
-                                                class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition cursor-pointer">
-                                            Simpan
-                                        </button>
-                                        <button type="button"
-                                                @click="deletePosition(pos)"
-                                                :title="(pos.realized_amount || 0) > 0 ? 'Tidak dapat dihapus: sudah memiliki realisasi di Buku Besar' : 'Hapus kategori'"
-                                                class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#38332C] hover:bg-rose-50 dark:hover:bg-rose-950/30 text-[11px] font-semibold text-rose-600 dark:text-rose-400 transition cursor-pointer">
-                                            Hapus
-                                        </button>
-                                    </div>
-                                    <span x-show="plan?.status === 'established'"
-                                          class="px-2 py-0.5 rounded-full bg-emerald-100/80 dark:bg-[#242C1A] text-emerald-900 dark:text-[#C5DC9E] text-[10px] font-bold">
-                                        Sah
-                                    </span>
                                 </td>
                             </tr>
 
-                            <!-- BARIS RINCIAN ITEM DI BAWAH KATEGORI -->
+                            <!-- Baris Rincian Item (Indentasi Level 2) -->
                             <template x-for="sub in (pos.items || [])" :key="sub.id">
-                                <tr class="align-middle hover:bg-slate-50/60 dark:hover:bg-[#26231F]/40 transition">
-                                    <td class="py-2.5 pl-9 pr-4">
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <span class="text-slate-300 dark:text-[#4A443B]">&lfloor;</span>
-                                            <span class="font-semibold text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></span>
+                                <tr class="align-middle hover:bg-slate-50/70 dark:hover:bg-[#26231F]/40 transition">
+                                    <td class="py-2 pl-7 pr-3">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-slate-400 dark:text-[#6E6558] font-mono text-[11px] select-none">&lfloor;</span>
+                                            <span class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></span>
                                             <span x-show="(sub.ledger_entries_count || 0) > 0 || (sub.realized_amount || 0) > 0"
-                                                  class="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-[#2E2514] text-amber-800 dark:text-[#F3D28A] border border-amber-200 dark:border-[#E6B85C]/35 text-[10px] font-semibold"
-                                                  title="Item ini terkunci dari penghapusan karena sudah memiliki catatan realisasi di Buku Besar">
+                                                  class="px-1.5 py-0.5 rounded bg-amber-100/80 dark:bg-[#2E2514] text-amber-900 dark:text-[#F3D28A] text-[10px] font-semibold leading-none">
                                                 Terkait Buku Besar
                                             </span>
                                         </div>
                                     </td>
 
-                                    <!-- Pagu Item -->
-                                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                                        <template x-if="permissions.can_manage_budget && plan?.status !== 'established'">
-                                            <div class="space-y-1">
-                                                <div class="inline-flex items-center gap-1">
-                                                    <span class="text-[10px] text-slate-400">Rp</span>
-                                                    <input type="number"
-                                                           x-model="sub.amount"
-                                                           @input="syncPosAmountFromItems(pos)"
-                                                           min="0"
-                                                           step="5000"
-                                                           placeholder="0"
-                                                           class="w-32 text-right rounded-md border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] text-[11px] font-bold font-mono text-slate-900 dark:text-[#F3EFE6] py-1 px-2">
-                                                </div>
-                                                <div x-show="sub.suggested_amount > 0">
-                                                    <button type="button"
-                                                            @click="applySubSuggestion(pos, sub)"
-                                                            class="text-[10px] font-semibold text-emerald-700 dark:text-[#9CB576] hover:underline cursor-pointer"
-                                                            x-text="'Saran: ' + formatRupiah(sub.suggested_amount)"></button>
-                                                </div>
-                                            </div>
-                                        </template>
-                                        <template x-if="!(permissions.can_manage_budget && plan?.status !== 'established')">
-                                            <span class="font-mono font-bold text-slate-800 dark:text-[#EAE4D7]"
-                                                  x-text="formatRupiah(sub.amount || 0)"></span>
-                                        </template>
+                                    <td class="py-2 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-xs">
+                                        <button type="button"
+                                                @click="openMusyawarahModal(pos, sub)"
+                                                :class="paguCellClass(sub)"
+                                                class="hover:underline cursor-pointer font-mono tabular-nums"
+                                                x-text="paguCellText(sub)"></button>
                                     </td>
 
-                                    <!-- Realisasi Item -->
-                                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                                        <div class="font-mono font-semibold text-rose-600 dark:text-rose-400"
-                                             x-text="formatRupiah(sub.realized_amount || 0)"></div>
-                                        <div x-show="sub.last_realized_at"
-                                             class="text-[10px] text-slate-400"
-                                             x-text="sub.last_realized_at"></div>
-                                    </td>
+                                    <td class="py-2 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-xs"
+                                        :class="realizedCellClass(sub)"
+                                        x-text="realizedCellText(sub)"></td>
 
-                                    <!-- Sisa Pagu Item -->
-                                    <td class="py-2.5 px-3 text-right whitespace-nowrap font-mono font-bold"
-                                        :class="(sub.remaining_pagu ?? 0) < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-[#9CB576]'"
-                                        x-text="formatRupiah(sub.remaining_pagu ?? ((Number(sub.amount) || 0) - (sub.realized_amount || 0)))"></td>
+                                    <td class="py-2 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-xs"
+                                        :class="remainingCellClass(sub)"
+                                        x-text="remainingCellText(sub)"></td>
 
-                                    <!-- Dasar Rujukan / Catatan Item -->
-                                    <td class="py-2.5 px-3 text-[11px] text-slate-500 dark:text-[#9E9587]">
-                                        <span x-text="sub.note || '-'"></span>
-                                    </td>
-
-                                    <!-- Aksi Item -->
-                                    <td class="py-2.5 px-4 text-right whitespace-nowrap">
-                                        <div x-show="permissions.can_manage_budget && plan?.status !== 'established'" class="inline-flex items-center gap-1">
-                                            <button type="button"
-                                                    @click="openEditItemModal(sub)"
-                                                    class="px-2 py-0.5 rounded border border-slate-300 dark:border-[#38332C] hover:bg-slate-100 dark:hover:bg-[#26231F] text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7] cursor-pointer">
-                                                Edit
-                                            </button>
-                                            <button type="button"
-                                                    @click="deletePositionItem(sub)"
-                                                    :title="((sub.ledger_entries_count || 0) > 0 || (sub.realized_amount || 0) > 0) ? 'Tidak dapat dihapus karena sudah tercatat di Buku Besar' : 'Hapus rincian item'"
-                                                    class="px-2 py-0.5 rounded border border-slate-200 dark:border-[#38332C] hover:bg-rose-50 text-[10px] font-semibold text-rose-600 cursor-pointer">
-                                                Hapus
-                                            </button>
-                                        </div>
+                                    <td class="py-2 pl-5 pr-4 text-[11px] italic text-slate-500 dark:text-[#9E9587] border-l border-slate-100 dark:border-[#322E28]">
+                                        <span x-text="sub.note || pos.purpose || '—'"></span>
                                     </td>
                                 </tr>
                             </template>
+
+                            <!-- Kategori Tanpa Rincian Item (Indentasi Level 2) -->
+                            <template x-if="!pos.items || pos.items.length === 0">
+                                <tr class="align-middle hover:bg-slate-50/70 dark:hover:bg-[#26231F]/40 transition">
+                                    <td class="py-2 pl-7 pr-3">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-slate-400 dark:text-[#6E6558] font-mono text-[11px] select-none">&lfloor;</span>
+                                            <span class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="pos.name"></span>
+                                        </div>
+                                    </td>
+
+                                    <td class="py-2 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-xs">
+                                        <button type="button"
+                                                @click="openMusyawarahModal(pos, null)"
+                                                :class="paguCellClass({ amount: pos.pagu_amount, _agreed: pos._agreed })"
+                                                class="hover:underline cursor-pointer font-mono tabular-nums"
+                                                x-text="paguCellText({ amount: pos.pagu_amount, _agreed: pos._agreed })"></button>
+                                    </td>
+
+                                    <td class="py-2 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-xs"
+                                        :class="realizedCellClass({ amount: pos.pagu_amount, realized_amount: pos.realized_amount })"
+                                        x-text="realizedCellText({ amount: pos.pagu_amount, realized_amount: pos.realized_amount })"></td>
+
+                                    <td class="py-2 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-xs"
+                                        :class="remainingCellClass({ amount: pos.pagu_amount, realized_amount: pos.realized_amount, remaining_pagu: pos.remaining_pagu })"
+                                        x-text="remainingCellText({ amount: pos.pagu_amount, realized_amount: pos.realized_amount, remaining_pagu: pos.remaining_pagu })"></td>
+
+                                    <td class="py-2 pl-5 pr-4 text-[11px] italic text-slate-500 dark:text-[#9E9587] border-l border-slate-100 dark:border-[#322E28]">
+                                        <span x-text="pos.purpose || '—'"></span>
+                                    </td>
+                                </tr>
+                            </template>
+
+                            <!-- Baris Mockup di Bawah Item Terakhir Setiap Kategori -->
+                            <tr x-show="permissions.can_manage_budget && plan?.status !== 'established'"
+                                class="bg-white/60 dark:bg-[#1D1B18]/60">
+                                <td colspan="5" class="py-1.5 pl-7 pr-4">
+                                    <button type="button"
+                                            @click="openQuickMockupItem(pos)"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-dashed border-slate-300 dark:border-[#4A4339] hover:border-emerald-600 dark:hover:border-[#9CB576] hover:bg-emerald-50/50 dark:hover:bg-[#242C1A]/50 text-[11px] font-medium text-slate-500 dark:text-[#B5ADA0] hover:text-emerald-800 dark:hover:text-[#C5DC9E] transition cursor-pointer">
+                                        <span>+ klik untuk menambahkan item lainnya</span>
+                                    </button>
+                                </td>
+                            </tr>
                         </tbody>
                     </template>
 
                     <tfoot x-show="posList.length > 0">
-                        <tr class="bg-slate-100/90 dark:bg-[#26231F] border-t-2 border-slate-300 dark:border-[#38332C] font-extrabold text-slate-900 dark:text-[#F3EFE6]">
-                            <td class="py-3 px-4 text-[11px] uppercase tracking-wider">
-                                Total Keseluruhan (<span x-text="posList.length"></span> Kategori &bull; <span x-text="unfilledPosCount"></span> belum diisi)
+                        <tr class="bg-slate-100/95 dark:bg-[#26231F] border-t-2 border-slate-300 dark:border-[#38332C] font-extrabold text-slate-900 dark:text-[#F3EFE6]">
+                            <td class="py-2.5 pl-4 pr-3 text-[11px] uppercase tracking-wider">
+                                TOTAL KESELURUHAN (<span x-text="posList.length"></span> KATEGORI &bull; <span x-text="unfilledPosCount"></span> BELUM DIISI)
                             </td>
-                            <td class="py-3 px-3 text-right font-mono text-sm whitespace-nowrap" x-text="formatRupiah(summary.total_pagu)"></td>
-                            <td class="py-3 px-3 text-right font-mono text-sm whitespace-nowrap text-rose-600 dark:text-rose-400" x-text="formatRupiah(summary.total_realized)"></td>
-                            <td class="py-3 px-3 text-right font-mono text-sm whitespace-nowrap text-emerald-700 dark:text-[#9CB576]" x-text="formatRupiah(summary.remaining_pagu)"></td>
-                            <td colspan="2" class="py-3 px-4 text-right">
+                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap" x-text="formatRupiah(summary.total_pagu)"></td>
+                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap text-rose-600 dark:text-rose-400" x-text="formatRupiah(summary.total_realized)"></td>
+                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap text-emerald-700 dark:text-[#9CB576]" x-text="formatRupiah(summary.remaining_pagu)"></td>
+                            <td class="py-2.5 pl-5 pr-4 text-right whitespace-nowrap border-l border-slate-200/80 dark:border-[#38332C]">
                                 <a :href="ledgerPageUrl"
                                    class="text-xs font-bold text-emerald-700 dark:text-[#9CB576] hover:underline">
                                     Lanjut ke Buku Besar &amp; Realisasi &rarr;
@@ -429,7 +314,6 @@
 
         <!-- Section 2: Manajemen Rincian Pos Items Terdaftar -->
         <section class="bg-white dark:bg-[#1D1B18] rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-[#38332C] space-y-5">
-
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-[#322E28] pb-3.5">
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -438,7 +322,7 @@
                               x-text="registeredPosItems.length + ' Item Terdaftar'"></span>
                     </div>
                     <p class="text-xs text-slate-500 dark:text-[#B5ADA0] mt-0.5">
-                        Daftarkan nama pos item pada tiap kategori anggaran selama musyawarah; nominal pagunya dapat diisi langsung di tabel atas setelah disepakati.
+                        Daftarkan nama pos item pada tiap kategori anggaran selama musyawarah; nominal pagunya dapat diisi dan dimusyawarahkan di tabel atas.
                     </p>
                 </div>
 
@@ -501,7 +385,7 @@
                                 </td>
 
                                 <td class="py-3 px-3 text-right whitespace-nowrap font-mono font-extrabold text-slate-900 dark:text-[#F3EFE6]"
-                                    x-text="row.amount !== '' && row.amount !== null ? formatRupiah(row.amount) : 'Menunggu musyawarah'"></td>
+                                    x-text="row.amount !== '' && row.amount !== null ? formatRupiah(row.amount) : 'Belum ada'"></td>
 
                                 <td class="py-3 px-4 text-right whitespace-nowrap">
                                     <div x-show="permissions.can_manage_budget && plan?.status !== 'established'" class="inline-flex items-center gap-1.5">
@@ -525,6 +409,92 @@
             </div>
         </section>
 
+        <!-- MOCKUP MODAL: Musyawarah Nominal PAGU -->
+        <div x-show="showMusyawarahModal"
+             x-cloak
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="musyawarah-pagu-title"
+             @keydown.escape.window="closeMusyawarahModal()"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-slate-950/60 backdrop-blur-xs">
+            <div @click.outside="closeMusyawarahModal()"
+                 class="w-full max-w-lg my-auto bg-white dark:bg-[#1D1B18] rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-[#38332C] shadow-2xl space-y-5">
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 id="musyawarah-pagu-title"
+                            class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-[#F3EFE6] tracking-tight">
+                            Musyawarah Nominal PAGU
+                        </h3>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/40">
+                            Mockup
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-800 dark:text-[#EAE4D7]">
+                        <span class="font-bold">Item:</span>
+                        <span class="italic" x-text="musyawarahForm.itemLabel"></span>
+                    </p>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 dark:border-[#38332C] bg-white dark:bg-[#23201C] p-4 sm:p-5 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-[#9E9587]">
+                            PENETAPAN
+                        </span>
+                        <div class="text-xs text-slate-500 dark:text-[#B5ADA0]">
+                            <span>Usulan:</span>
+                            <button type="button"
+                                    @click="musyawarahForm.nominal = musyawarahForm.suggestedAmount > 0 ? musyawarahForm.suggestedAmount : musyawarahForm.nominal"
+                                    class="font-bold text-slate-700 dark:text-[#EAE4D7] hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer"
+                                    x-text="musyawarahForm.suggestedAmount > 0 ? formatRupiah(musyawarahForm.suggestedAmount) : '-'"></button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-baseline justify-end gap-2 py-1">
+                        <span class="text-sm font-mono font-bold text-slate-400 dark:text-[#8E8577]">Rp</span>
+                        <input type="number"
+                               x-model="musyawarahForm.nominal"
+                               min="0"
+                               step="5000"
+                               class="w-full text-right bg-transparent border-0 focus:ring-0 p-0 font-mono text-2xl sm:text-3xl font-bold tracking-wider text-slate-900 dark:text-[#F3EFE6]"
+                               @keydown.enter.prevent="applyMusyawarahModal()">
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <div class="text-xs leading-snug">
+                            <div class="font-bold text-slate-800 dark:text-[#EAE4D7]">Status:</div>
+                            <div :class="musyawarahForm.isEstablished
+                                    ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+                                    : 'text-amber-600 dark:text-amber-400 font-bold'"
+                                 x-text="musyawarahForm.isEstablished ? 'Ditetapkan (Mockup)' : 'Belum ditetapkan'"></div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5">
+                            <button type="button"
+                                    @click="closeMusyawarahModal()"
+                                    class="px-5 py-2 rounded-xl border border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] hover:bg-slate-50 dark:hover:bg-[#2A2622] text-xs font-extrabold text-slate-900 dark:text-[#F3EFE6] transition cursor-pointer">
+                                Batal
+                            </button>
+                            <button type="button"
+                                    @click="applyMusyawarahModal()"
+                                    class="px-5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
+                                Tetapkan
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 dark:border-[#322E28] space-y-2">
+                        <label class="block text-xs font-extrabold text-slate-900 dark:text-[#F3EFE6]">
+                            Catatan Penetapan (Opsional):
+                        </label>
+                        <textarea x-model="musyawarahForm.note"
+                                  rows="2"
+                                  placeholder="Contoh: Disepakati dalam musyawarah warga / rujukan proposal..."
+                                  class="w-full rounded-xl border-slate-200 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] text-xs text-slate-800 dark:text-[#EAE4D7] focus:border-indigo-400 focus:ring-indigo-400"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Modal Tambah Kategori Baru -->
         <div x-show="showAddPosModal"
              x-cloak
@@ -545,31 +515,6 @@
                 </div>
 
                 <form @submit.prevent="addManualPosition()" class="p-5 space-y-3.5">
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#26231F]/80 border border-slate-200/80 dark:border-[#38332C] space-y-1.5 text-[11px]">
-                        <div class="font-bold text-slate-700 dark:text-[#EAE4D7]">Panduan Membuat Kategori dari Nol:</div>
-                        <p class="text-slate-500 dark:text-[#B5ADA0] leading-relaxed">
-                            Kelompokkan anggaran ke wadah besar yang mudah dipantau—misalnya <strong>Kebutuhan Rutin / Operasional</strong>, <strong>Kegiatan / Agenda Khusus</strong>, <strong>Perawatan &amp; Perlengkapan</strong>, atau <strong>Dana Cadangan</strong>. Klik inspirasi di bawah jika ingin mengisi cepat:
-                        </p>
-                        <div class="flex flex-wrap gap-1.5 pt-1">
-                            <button type="button" @click="newPos.name = 'Kebutuhan Rutin & Operasional'"
-                                    class="px-2 py-0.5 rounded-md bg-white dark:bg-[#1D1B18] border border-slate-200 dark:border-[#38332C] text-[10px] font-semibold text-slate-700 dark:text-[#EAE4D7] hover:border-emerald-500 cursor-pointer">
-                                + Kebutuhan Rutin
-                            </button>
-                            <button type="button" @click="newPos.name = 'Kegiatan & Agenda Khusus'"
-                                    class="px-2 py-0.5 rounded-md bg-white dark:bg-[#1D1B18] border border-slate-200 dark:border-[#38332C] text-[10px] font-semibold text-slate-700 dark:text-[#EAE4D7] hover:border-emerald-500 cursor-pointer">
-                                + Kegiatan Khusus
-                            </button>
-                            <button type="button" @click="newPos.name = 'Perawatan & Perlengkapan'"
-                                    class="px-2 py-0.5 rounded-md bg-white dark:bg-[#1D1B18] border border-slate-200 dark:border-[#38332C] text-[10px] font-semibold text-slate-700 dark:text-[#EAE4D7] hover:border-emerald-500 cursor-pointer">
-                                + Perawatan / Perlengkapan
-                            </button>
-                            <button type="button" @click="newPos.name = 'Dana Cadangan'"
-                                    class="px-2 py-0.5 rounded-md bg-white dark:bg-[#1D1B18] border border-slate-200 dark:border-[#38332C] text-[10px] font-semibold text-slate-700 dark:text-[#EAE4D7] hover:border-emerald-500 cursor-pointer">
-                                + Dana Cadangan
-                            </button>
-                        </div>
-                    </div>
-
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-[#EAE4D7] mb-1">Nama Kategori *</label>
                         <input type="text"
@@ -624,7 +569,7 @@
             </div>
         </div>
 
-        <!-- Modal Tambah / Edit Pos Item (Sederhana: Kategori & Nama Pos Item) -->
+        <!-- Modal Tambah / Edit Pos Item -->
         <div x-show="showItemModal"
              x-cloak
              @keydown.escape.window="closeItemModal()"
@@ -636,7 +581,7 @@
                         <h3 class="text-base font-bold text-slate-900 dark:text-[#F3EFE6]"
                             x-text="itemForm.id ? 'Edit Rincian Pos Item' : 'Tambah Rincian Pos Item'"></h3>
                         <p class="text-xs text-slate-500 dark:text-[#B5ADA0] mt-0.5">
-                            Daftarkan nama pos item; nominal pagunya diisi di tabel setelah disepakati musyawarah.
+                            Daftarkan nama pos item; nominal pagunya diisi dan dimusyawarahkan di tabel atas.
                         </p>
                     </div>
                     <button type="button"
@@ -665,7 +610,7 @@
                         <input type="text"
                                x-model="itemForm.name"
                                required
-                               placeholder="Contoh: Tagihan Listrik Masjid atau Tagihan PDAM Masjid"
+                               placeholder="Contoh: Beban Listrik Masjid Baitus Sujud"
                                class="w-full rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs">
                     </div>
 
@@ -704,21 +649,24 @@ function ppmtBudgetPlanningPage() {
         treasuryMonth: initialMonth,
         showAddPosModal: false,
         showItemModal: false,
+        showMusyawarahModal: false,
         itemFilterPosId: '',
 
         plan: null,
-        referencePool: [],
         posList: [],
         budgetItemsFlat: [],
         ledgerEntries: [],
-        summary: {
-            total_pagu: 0,
-            total_realized: 0,
-            remaining_pagu: 0
-        },
-        permissions: {
-            can_manage_budget: true,
-            can_establish_budget: true
+        summary: { total_pagu: 0, total_realized: 0, remaining_pagu: 0 },
+        permissions: { can_manage_budget: true, can_establish_budget: true },
+
+        musyawarahForm: {
+            posId: null,
+            subId: null,
+            itemLabel: '',
+            suggestedAmount: 0,
+            nominal: 0,
+            isEstablished: false,
+            note: ''
         },
 
         newPos: {
@@ -745,16 +693,12 @@ function ppmtBudgetPlanningPage() {
             return '/pengurus/keuangan/buku-besar?month=' + encodeURIComponent(this.treasuryMonth);
         },
 
-        get availableReferencePos() {
-            return this.referencePool.filter(ref => !this.isReferenceAdded(ref.code));
-        },
-
         get unfilledPosCount() {
             return this.posList.filter(item => {
                 if (item.items && item.items.length > 0) {
-                    return item.items.some(sub => sub.amount === '' || sub.amount === null || Number(sub.amount) <= 0);
+                    return item.items.some(sub => !this.hasNumericPagu(sub.amount));
                 }
-                return item.pagu_amount === '' || item.pagu_amount === null || Number(item.pagu_amount) <= 0;
+                return !this.hasNumericPagu(item.pagu_amount);
             }).length;
         },
 
@@ -779,14 +723,10 @@ function ppmtBudgetPlanningPage() {
             );
         },
 
+        // --- Helper Umum & API ---
         headers() {
-            const h = {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            };
-            if (this.token) {
-                h['Authorization'] = 'Bearer ' + this.token;
-            }
+            const h = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+            if (this.token) h['Authorization'] = 'Bearer ' + this.token;
             return h;
         },
 
@@ -801,16 +741,97 @@ function ppmtBudgetPlanningPage() {
 
         originLabel(origin) {
             const map = {
-                'reference_previous': 'Referensi Periode Lalu',
-                'resident_input': 'Masukan Anggota / Warga',
-                'board_proposal': 'Usulan Pengurus / Pengelola',
-                'manual': 'Input Manual'
+                reference_previous: 'Referensi Periode Lalu',
+                resident_input: 'Masukan Anggota / Warga',
+                board_proposal: 'Usulan Pengurus / Pengelola',
+                manual: 'Input Manual'
             };
             return map[origin] || origin;
         },
 
-        isReferenceAdded(refCode) {
-            return this.posList.some(item => item.reference_code === refCode);
+        parseOptionalInt(val) {
+            return (val === '' || val === null) ? null : Number(val);
+        },
+
+        async apiRequest(url, options = {}) {
+            const res = await fetch(url, {
+                ...options,
+                headers: { ...this.headers(), ...(options.headers || {}) }
+            });
+            if (res.status === 401) {
+                localStorage.removeItem('ppmt_token');
+                window.location.href = '/';
+                return { ok: false, unauthorized: true, json: {} };
+            }
+            const json = await res.json().catch(() => ({}));
+            return { ok: res.ok, unauthorized: false, json };
+        },
+
+        async runBusyAction(fn) {
+            if (this.busy) return;
+            this.busy = true;
+            this.blockedLedgerUrl = '';
+            try {
+                await fn();
+            } finally {
+                this.busy = false;
+            }
+        },
+
+        // --- Format & Status Sel Tabel ---
+        hasNumericPagu(amount) {
+            return amount !== '' && amount !== null && Number.isFinite(Number(amount)) && Number(amount) > 0;
+        },
+
+        paguCellText(row) {
+            if (!this.hasNumericPagu(row.amount)) return 'Belum ada';
+            if (!row._agreed && this.plan?.status !== 'established') return 'Proses';
+            return this.formatRupiah(row.amount);
+        },
+
+        paguCellClass(row) {
+            if (!this.hasNumericPagu(row.amount)) return 'text-rose-500/90 dark:text-rose-400/90 font-medium';
+            if (!row._agreed && this.plan?.status !== 'established') return 'text-amber-600 dark:text-amber-400 font-semibold';
+            return 'text-slate-800 dark:text-[#EAE4D7] font-semibold';
+        },
+
+        realizedCellText(row) {
+            const rel = Number(row.realized_amount || 0);
+            if (!this.hasNumericPagu(row.amount)) return 'Menunggu';
+            if (rel <= 0) return 'Proses';
+            return this.formatRupiah(rel);
+        },
+
+        realizedCellClass(row) {
+            const rel = Number(row.realized_amount || 0);
+            if (!this.hasNumericPagu(row.amount)) return 'text-slate-400 dark:text-[#8E8577] font-medium';
+            if (rel <= 0) return 'text-amber-600 dark:text-amber-400 font-medium';
+            return 'text-slate-700 dark:text-[#CFC8BA] font-medium';
+        },
+
+        remainingCellText(row) {
+            const rel = Number(row.realized_amount || 0);
+            if (!this.hasNumericPagu(row.amount) || rel <= 0) return 'Menunggu';
+            const rem = row.remaining_pagu ?? (Number(row.amount) - rel);
+            return this.formatRupiah(rem);
+        },
+
+        remainingCellClass(row) {
+            const rel = Number(row.realized_amount || 0);
+            if (!this.hasNumericPagu(row.amount) || rel <= 0) return 'text-slate-400 dark:text-[#8E8577] font-medium';
+            const rem = row.remaining_pagu ?? (Number(row.amount) - rel);
+            return rem < 0
+                ? 'text-rose-600 dark:text-rose-400 font-bold'
+                : 'text-emerald-700 dark:text-[#9CB576] font-bold';
+        },
+
+        // --- Pemuatan Data & Periode ---
+        async init() {
+            if (!this.token) {
+                window.location.href = '/';
+                return;
+            }
+            await this.loadOverview();
         },
 
         async onMonthChange() {
@@ -820,40 +841,26 @@ function ppmtBudgetPlanningPage() {
             await this.loadOverview();
         },
 
-        async init() {
-            if (!this.token) {
-                window.location.href = '/';
-                return;
-            }
-            await this.loadOverview();
-        },
-
         async loadOverview() {
             this.loading = true;
             try {
                 const params = new URLSearchParams({ month: this.treasuryMonth });
-                const res = await fetch('/api/v1/budget/overview?' + params.toString(), {
-                    headers: this.headers()
-                });
-                if (res.status === 401) {
-                    localStorage.removeItem('ppmt_token');
-                    window.location.href = '/';
-                    return;
-                }
-                const json = await res.json();
-                if (!res.ok) {
+                const { ok, unauthorized, json } = await this.apiRequest('/api/v1/budget/overview?' + params.toString());
+                if (unauthorized) return;
+                if (!ok) {
                     this.notify(json.message || 'Gagal memuat data anggaran.', 'error');
                     return;
                 }
                 const data = json.data || {};
                 this.plan = data.plan || null;
-                this.referencePool = data.reference_pool || [];
                 this.posList = (data.positions || []).map(pos => ({
                     ...pos,
                     pagu_amount: pos.pagu_amount ?? '',
+                    _agreed: Boolean(pos.pagu_amount && Number(pos.pagu_amount) > 0),
                     items: (pos.items || []).map(sub => ({
                         ...sub,
-                        amount: sub.amount ?? ''
+                        amount: sub.amount ?? '',
+                        _agreed: Boolean(sub.amount && Number(sub.amount) > 0)
                     }))
                 }));
                 this.budgetItemsFlat = data.budget_items_flat || [];
@@ -867,108 +874,118 @@ function ppmtBudgetPlanningPage() {
             }
         },
 
-        async addFromReference(ref) {
-            if (!this.plan?.id || this.isReferenceAdded(ref.code) || this.busy) return;
-            this.busy = true;
-            this.blockedLedgerUrl = '';
-            try {
-                const res = await fetch('/api/v1/budget/positions', {
-                    method: 'POST',
-                    headers: this.headers(),
-                    body: JSON.stringify({
-                        budget_plan_id: this.plan.id,
-                        reference_code: ref.code,
-                        name: ref.name,
-                        purpose: ref.purpose,
-                        origin: 'reference_previous',
-                        pagu_amount: null,
-                        suggested_amount: ref.suggested_amount,
-                        sub_items: (ref.sub_items || []).map(sub => ({
-                            item_code: sub.id,
-                            name: sub.name,
-                            note: sub.note,
-                            amount: null,
-                            suggested_amount: sub.suggested_amount
-                        }))
-                    })
-                });
-                const json = await res.json();
-                if (res.ok) {
-                    await this.loadOverview();
-                    this.notify(`Kategori "${ref.name}" ditambahkan ke tabel.`);
-                } else {
-                    this.notify(json.message || 'Gagal menambahkan kategori referensi.', 'error');
-                }
-            } finally {
-                this.busy = false;
+        // --- Mockup Tambah Item Cepat per Kategori ---
+        openQuickMockupItem(pos) {
+            if (!Array.isArray(pos.items)) {
+                pos.items = [];
             }
+            const nextNumber = pos.items.length + 1;
+            const draftSub = {
+                id: 'mockup-' + pos.id + '-' + Date.now(),
+                name: `Item Tambahan ${nextNumber} (${pos.name})`,
+                note: 'Draf mockup di klien',
+                amount: '',
+                suggested_amount: 300000,
+                realized_amount: 0,
+                remaining_pagu: null,
+                ledger_entries_count: 0,
+                _agreed: false
+            };
+            pos.items.push(draftSub);
+            this.notify(`Baris mockup "${draftSub.name}" ditambahkan ke ${pos.name}. Klik nominal pagunya untuk musyawarah.`);
+        },
+
+        // --- Mockup Modal Musyawarah Nominal PAGU ---
+        openMusyawarahModal(pos, sub) {
+            const target = sub || pos;
+            const suggested = Number(target.suggested_amount || 300000);
+            const currentAmount = (target.amount !== '' && target.amount !== null)
+                ? Number(target.amount)
+                : (pos.pagu_amount !== '' && pos.pagu_amount !== null && !sub ? Number(pos.pagu_amount) : suggested);
+
+            this.musyawarahForm = {
+                posId: pos.id,
+                subId: sub ? sub.id : null,
+                itemLabel: sub ? sub.name : pos.name,
+                suggestedAmount: suggested,
+                nominal: currentAmount,
+                isEstablished: Boolean(target._agreed) || this.plan?.status === 'established',
+                note: sub ? (sub.note || '') : (pos.purpose || '')
+            };
+            this.showMusyawarahModal = true;
+        },
+
+        closeMusyawarahModal() {
+            this.showMusyawarahModal = false;
+        },
+
+        applyMusyawarahModal() {
+            const pos = this.posList.find(p => String(p.id) === String(this.musyawarahForm.posId));
+            if (!pos) {
+                this.closeMusyawarahModal();
+                return;
+            }
+
+            const parsedNominal = Math.max(0, Number(this.musyawarahForm.nominal || 0));
+            const trimmedNote = (this.musyawarahForm.note || '').trim();
+
+            if (this.musyawarahForm.subId !== null) {
+                const sub = (pos.items || []).find(s => String(s.id) === String(this.musyawarahForm.subId));
+                if (sub) {
+                    sub.amount = parsedNominal;
+                    sub._agreed = true;
+                    if (trimmedNote) sub.note = trimmedNote;
+                    this.syncPosAmountFromItems(pos);
+                }
+            } else {
+                pos.pagu_amount = parsedNominal;
+                pos._agreed = true;
+                if (trimmedNote) pos.purpose = trimmedNote;
+            }
+
+            this.recalculateMockSummary();
+            this.closeMusyawarahModal();
+            this.notify(`Nominal pagu "${this.musyawarahForm.itemLabel}" ditetapkan di mockup sebesar ${this.formatRupiah(parsedNominal)}.`);
         },
 
         syncPosAmountFromItems(pos) {
             if (!pos.items || pos.items.length === 0) return;
-            const hasAny = pos.items.some(sub => sub.amount !== '' && sub.amount !== null && Number(sub.amount) > 0);
+            const hasAny = pos.items.some(sub => this.hasNumericPagu(sub.amount));
             if (!hasAny) {
                 pos.pagu_amount = '';
                 return;
             }
-            pos.pagu_amount = pos.items.reduce((sum, sub) => {
-                const n = Number(sub.amount);
-                return sum + (Number.isFinite(n) && n > 0 ? n : 0);
-            }, 0);
+            pos.pagu_amount = pos.items.reduce((sum, sub) => sum + Math.max(0, Number(sub.amount || 0)), 0);
         },
 
-        applySubSuggestion(pos, sub) {
-            sub.amount = Number(sub.suggested_amount || 0);
-            this.syncPosAmountFromItems(pos);
-        },
+        recalculateMockSummary() {
+            let totalPagu = 0;
+            let totalRealized = 0;
 
-        applyAllSubSuggestions(pos) {
-            if (!pos.items) return;
-            pos.items.forEach(sub => {
-                sub.amount = Number(sub.suggested_amount || 0);
+            (this.posList || []).forEach(pos => {
+                const hasItems = pos.items && pos.items.length > 0;
+                const posPagu = hasItems
+                    ? pos.items.reduce((s, sub) => s + Number(sub.amount || 0), 0)
+                    : Number(pos.pagu_amount || 0);
+                const posRealized = hasItems
+                    ? pos.items.reduce((s, sub) => s + Number(sub.realized_amount || 0), 0)
+                    : Number(pos.realized_amount || 0);
+
+                pos.effective_pagu = posPagu;
+                if (hasItems) pos.realized_amount = posRealized;
+                pos.remaining_pagu = posPagu - posRealized;
+                totalPagu += posPagu;
+                totalRealized += posRealized;
             });
-            this.syncPosAmountFromItems(pos);
+
+            this.summary = {
+                total_pagu: totalPagu,
+                total_realized: totalRealized,
+                remaining_pagu: totalPagu - totalRealized
+            };
         },
 
-        applySuggestedAmount(pos) {
-            if (!pos.suggested_amount) return;
-            pos.pagu_amount = Number(pos.suggested_amount);
-        },
-
-        async savePositionAmounts(pos) {
-            if (this.busy) return;
-            this.busy = true;
-            this.blockedLedgerUrl = '';
-            try {
-                const payload = {};
-                if (pos.items && pos.items.length > 0) {
-                    payload.items = pos.items.map(sub => ({
-                        id: sub.id,
-                        amount: (sub.amount === '' || sub.amount === null) ? null : Number(sub.amount)
-                    }));
-                    const sumVal = pos.items.reduce((s, sub) => s + Number(sub.amount || 0), 0);
-                    payload.pagu_amount = sumVal > 0 ? sumVal : null;
-                } else {
-                    payload.pagu_amount = (pos.pagu_amount === '' || pos.pagu_amount === null) ? null : Number(pos.pagu_amount);
-                }
-
-                const res = await fetch(`/api/v1/budget/positions/${pos.id}`, {
-                    method: 'PATCH',
-                    headers: this.headers(),
-                    body: JSON.stringify(payload)
-                });
-                const json = await res.json();
-                if (res.ok) {
-                    await this.loadOverview();
-                    this.notify(`Nominal kategori "${pos.name}" disimpan.`);
-                } else {
-                    this.notify(json.message || 'Gagal menyimpan nominal kategori.', 'error');
-                }
-            } finally {
-                this.busy = false;
-            }
-        },
-
+        // --- Aksi Kategori & Pos Item ---
         openAddPosModal() {
             this.showAddPosModal = true;
         },
@@ -978,31 +995,24 @@ function ppmtBudgetPlanningPage() {
         },
 
         async addManualPosition() {
-            if (!this.plan?.id || this.busy) return;
+            if (!this.plan?.id) return;
             const name = (this.newPos.name || '').trim();
             if (!name) return;
 
-            this.busy = true;
-            this.blockedLedgerUrl = '';
-            try {
-                const rawAmount = this.newPos.pagu_amount;
-                const parsedAmount = (rawAmount === '' || rawAmount === null) ? null : Number(rawAmount);
-
-                const res = await fetch('/api/v1/budget/positions', {
+            await this.runBusyAction(async () => {
+                const { ok, json } = await this.apiRequest('/api/v1/budget/positions', {
                     method: 'POST',
-                    headers: this.headers(),
                     body: JSON.stringify({
                         budget_plan_id: this.plan.id,
-                        name: name,
+                        name,
                         purpose: (this.newPos.purpose || '').trim() || null,
                         origin: this.newPos.origin,
-                        pagu_amount: parsedAmount,
+                        pagu_amount: this.parseOptionalInt(this.newPos.pagu_amount),
                         suggested_amount: null,
                         sub_items: []
                     })
                 });
-                const json = await res.json();
-                if (res.ok) {
+                if (ok) {
                     this.newPos.name = '';
                     this.newPos.pagu_amount = '';
                     this.newPos.purpose = '';
@@ -1012,46 +1022,12 @@ function ppmtBudgetPlanningPage() {
                 } else {
                     this.notify(json.message || 'Gagal menambah kategori.', 'error');
                 }
-            } finally {
-                this.busy = false;
-            }
-        },
-
-        async deletePosition(pos) {
-            if (this.busy) return;
-            this.busy = true;
-            this.blockedLedgerUrl = '';
-            try {
-                const res = await fetch(`/api/v1/budget/positions/${pos.id}`, {
-                    method: 'DELETE',
-                    headers: this.headers()
-                });
-                const json = await res.json();
-                if (res.ok) {
-                    await this.loadOverview();
-                    this.notify(`Kategori "${pos.name}" dihapus.`);
-                } else {
-                    const matched = this.budgetItemsFlat.find(i => Number(i.budget_position_id) === Number(pos.id));
-                    if (matched) {
-                        this.blockedLedgerUrl = this.ledgerPageUrl + '&item=' + encodeURIComponent(matched.key);
-                    }
-                    this.notify(json.message || `Kategori "${pos.name}" tidak dapat dihapus karena sudah terikat pada catatan realisasi di Buku Besar.`, 'error');
-                }
-            } finally {
-                this.busy = false;
-            }
+            });
         },
 
         openItemModal() {
             const defaultPosId = this.itemFilterPosId || (this.posList[0]?.id ? String(this.posList[0].id) : '');
-            this.itemForm = {
-                id: null,
-                budget_position_id: defaultPosId,
-                name: '',
-                note: '',
-                amount: '',
-                suggested_amount: ''
-            };
+            this.itemForm = { id: null, budget_position_id: defaultPosId, name: '', note: '', amount: '', suggested_amount: '' };
             this.showItemModal = true;
         },
 
@@ -1072,13 +1048,10 @@ function ppmtBudgetPlanningPage() {
         },
 
         async savePositionItemForm() {
-            if (this.busy) return;
             const name = (this.itemForm.name || '').trim();
             if (!name || !this.itemForm.budget_position_id) return;
 
-            this.busy = true;
-            this.blockedLedgerUrl = '';
-            try {
+            await this.runBusyAction(async () => {
                 const isEdit = Boolean(this.itemForm.id);
                 const url = isEdit
                     ? `/api/v1/budget/position-items/${this.itemForm.id}`
@@ -1086,44 +1059,33 @@ function ppmtBudgetPlanningPage() {
 
                 const payload = isEdit
                     ? {
-                        name: name,
+                        name,
                         note: (this.itemForm.note || '').trim() || null,
-                        amount: (this.itemForm.amount === '' || this.itemForm.amount === null) ? null : Number(this.itemForm.amount),
-                        suggested_amount: (this.itemForm.suggested_amount === '' || this.itemForm.suggested_amount === null) ? null : Number(this.itemForm.suggested_amount)
+                        amount: this.parseOptionalInt(this.itemForm.amount),
+                        suggested_amount: this.parseOptionalInt(this.itemForm.suggested_amount)
                     }
-                    : {
-                        name: name
-                    };
+                    : { name };
 
-                const res = await fetch(url, {
+                const { ok, json } = await this.apiRequest(url, {
                     method: isEdit ? 'PATCH' : 'POST',
-                    headers: this.headers(),
                     body: JSON.stringify(payload)
                 });
-                const json = await res.json();
-                if (res.ok) {
+                if (ok) {
                     this.showItemModal = false;
                     await this.loadOverview();
                     this.notify(json.message || (isEdit ? 'Pos item diperbarui.' : 'Pos item ditambahkan.'));
                 } else {
                     this.notify(json.message || 'Gagal menyimpan rincian pos item.', 'error');
                 }
-            } finally {
-                this.busy = false;
-            }
+            });
         },
 
         async deletePositionItem(row) {
-            if (this.busy) return;
-            this.busy = true;
-            this.blockedLedgerUrl = '';
-            try {
-                const res = await fetch(`/api/v1/budget/position-items/${row.id}`, {
-                    method: 'DELETE',
-                    headers: this.headers()
+            await this.runBusyAction(async () => {
+                const { ok, json } = await this.apiRequest(`/api/v1/budget/position-items/${row.id}`, {
+                    method: 'DELETE'
                 });
-                const json = await res.json();
-                if (res.ok) {
+                if (ok) {
                     await this.loadOverview();
                     this.notify(json.message || `Rincian "${row.name}" dihapus.`);
                 } else {
@@ -1133,55 +1095,41 @@ function ppmtBudgetPlanningPage() {
                     }
                     this.notify(json.message || `Rincian "${row.name}" tidak dapat dihapus karena sudah memiliki catatan realisasi di Buku Besar.`, 'error');
                 }
-            } finally {
-                this.busy = false;
-            }
+            });
         },
 
         async establishPlan() {
-            if (!this.plan?.id || this.busy) return;
-            this.busy = true;
-            this.blockedLedgerUrl = '';
-            try {
-                const res = await fetch(`/api/v1/budget/plans/${this.plan.id}/establish`, {
+            if (!this.plan?.id) return;
+            await this.runBusyAction(async () => {
+                const { ok, json } = await this.apiRequest(`/api/v1/budget/plans/${this.plan.id}/establish`, {
                     method: 'POST',
-                    headers: this.headers(),
                     body: JSON.stringify({})
                 });
-                const json = await res.json();
-                if (res.ok) {
+                if (ok) {
                     await this.loadOverview();
                     this.notify(json.message || 'Pagu ditetapkan via musyawarah.');
                 } else {
                     this.notify(json.message || 'Gagal menetapkan pagu.', 'error');
                 }
-            } finally {
-                this.busy = false;
-            }
+            });
         },
 
         async reopenPlan() {
-            if (!this.plan?.id || this.busy) return;
-            this.busy = true;
-            this.blockedLedgerUrl = '';
-            try {
-                const res = await fetch(`/api/v1/budget/plans/${this.plan.id}/reopen`, {
+            if (!this.plan?.id) return;
+            await this.runBusyAction(async () => {
+                const { ok, json } = await this.apiRequest(`/api/v1/budget/plans/${this.plan.id}/reopen`, {
                     method: 'POST',
-                    headers: this.headers(),
                     body: JSON.stringify({})
                 });
-                const json = await res.json();
-                if (res.ok) {
+                if (ok) {
                     await this.loadOverview();
                     this.notify(json.message || 'Rencana dikembalikan ke draf.');
                 } else {
                     this.notify(json.message || 'Gagal membuka draf revisi.', 'error');
                 }
-            } finally {
-                this.busy = false;
-            }
+            });
         }
-    }
+    };
 }
 </script>
 @endpush
