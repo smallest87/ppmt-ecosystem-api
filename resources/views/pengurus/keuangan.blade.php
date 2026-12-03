@@ -38,7 +38,7 @@
                         Perancangan Kategori &amp; Pagu Anggaran
                     </h1>
                     <p class="text-xs text-slate-500 dark:text-[#B5ADA0]">
-                        Klik isian / nominal pagu pada baris anggaran untuk membuka modal <strong>Musyawarah Nominal PAGU</strong> (mockup interaktif).
+                        Klik isian / nominal pagu pada baris anggaran untuk membuka modal <strong>Musyawarah Nominal PAGU</strong>.
                     </p>
                 </div>
 
@@ -172,7 +172,8 @@
                 </div>
             </div>
 
-            <div class="overflow-x-auto">
+            <!-- Tampilan Desktop 5 Kolom -->
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-slate-100/90 dark:bg-[#26231F] border-b border-slate-200 dark:border-[#38332C] text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">
@@ -294,12 +295,12 @@
                                         <div class="flex flex-wrap items-center gap-2 py-0.5">
                                             <span class="text-slate-400 dark:text-[#6E6558] font-mono text-[11px] select-none">&lfloor;</span>
                                             <input type="text"
-                                                x-model="quickAddName"
-                                                :disabled="busy"
-                                                placeholder="Nama pos item baru, lalu tekan Enter..."
-                                                @keydown.enter.prevent="submitQuickAddItem(pos)"
-                                                @keydown.escape.prevent="cancelQuickAddItem()"
-                                                class="rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs py-1 px-2.5 w-64 sm:w-72">
+                                                   x-model="quickAddName"
+                                                   :disabled="busy"
+                                                   placeholder="Nama pos item baru, lalu tekan Enter..."
+                                                   @keydown.enter.prevent="submitQuickAddItem(pos)"
+                                                   @keydown.escape.prevent="cancelQuickAddItem()"
+                                                   class="rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs py-1 px-2.5 w-64 sm:w-72">
                                             <button type="button"
                                                     @click="submitQuickAddItem(pos)"
                                                     :disabled="busy"
@@ -336,6 +337,203 @@
                         </tr>
                     </tfoot>
                 </table>
+            </div>
+
+            <!-- Tampilan Mobile Ringkas + Dropdown Metrik + Akordion Detail Item -->
+            <div class="md:hidden divide-y divide-slate-200 dark:divide-[#38332C] text-xs">
+                <div x-show="posList.length === 0" class="py-8 px-4 text-center space-y-1">
+                    <div class="text-sm font-bold text-slate-700 dark:text-[#EAE4D7]">Belum Ada Kategori Anggaran</div>
+                    <p class="text-xs text-slate-500 dark:text-[#B5ADA0]">
+                        Tekan <strong>+ Tambah Kategori Baru</strong> untuk membuat kategori dari nol sesuai konteks Anda.
+                    </p>
+                </div>
+
+                <template x-for="pos in posList" :key="'mob-pos-' + pos.id">
+                    <div class="divide-y divide-slate-100 dark:divide-[#322E28]">
+                        <!-- Heading Kategori -->
+                        <div class="bg-slate-50/95 dark:bg-[#26231F]/85 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-extrabold text-xs uppercase tracking-wide text-slate-900 dark:text-[#F3EFE6]"
+                                  x-text="pos.name"></span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/80 dark:bg-[#1D1B18] text-slate-600 dark:text-[#B5ADA0]"
+                                  x-text="originLabel(pos.origin)"></span>
+                        </div>
+
+                        <!-- Header Kolom Item & Dropdown Metrik Aktif -->
+                        <div class="bg-slate-100/70 dark:bg-[#26231F]/50 px-4 py-2 flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">
+                            <span>ITEM</span>
+                            <label class="inline-flex items-center gap-1 cursor-pointer">
+                                <span class="sr-only">Pilih metrik kolom</span>
+                                <select x-model="mobileMetric"
+                                        class="rounded-lg border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] text-slate-700 dark:text-[#EAE4D7] text-[10px] font-extrabold py-0.5 pl-2 pr-6 focus:border-emerald-600 focus:ring-emerald-600">
+                                    <option value="pagu">PAGU</option>
+                                    <option value="realized">REALISASI</option>
+                                    <option value="remaining">SISA PAGU</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <!-- Baris Rincian Item + Akordion Detail -->
+                        <template x-for="sub in (pos.items || [])" :key="'mob-sub-' + sub.id">
+                            <div class="bg-white dark:bg-[#1D1B18]">
+                                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                                    <button type="button"
+                                            @click="toggleMobileItem('sub_' + sub.id)"
+                                            class="flex items-center gap-1.5 text-left min-w-0 flex-1 cursor-pointer">
+                                        <span class="text-slate-400 dark:text-[#8E8577] font-mono text-[11px] shrink-0"
+                                              x-text="isMobileItemExpanded('sub_' + sub.id) ? 'v' : '>'"></span>
+                                        <span class="font-medium text-slate-800 dark:text-[#EAE4D7] leading-snug"
+                                              x-text="sub.name"></span>
+                                    </button>
+
+                                    <button type="button"
+                                            @click="openMusyawarahModal(pos, sub)"
+                                            :class="mobileSubRowClass(sub)"
+                                            class="font-mono tabular-nums text-xs whitespace-nowrap shrink-0 hover:underline cursor-pointer"
+                                            x-text="mobileSubRowValue(sub, pos)"></button>
+                                </div>
+
+                                <!-- Panel Akordion Detail Item -->
+                                <div x-show="isMobileItemExpanded('sub_' + sub.id)"
+                                     x-cloak
+                                     class="px-4 pb-3 pt-1.5 ml-4 border-l-2 border-slate-200 dark:border-[#38332C] bg-slate-50/60 dark:bg-[#23201C]/60 space-y-2 text-[11px]">
+                                    <div class="grid grid-cols-3 gap-2 font-mono tabular-nums">
+                                        <div>
+                                            <div class="text-[10px] text-slate-400 dark:text-[#9E9587] font-sans">Pagu</div>
+                                            <div :class="paguCellClass(sub)" x-text="paguCellText(sub)"></div>
+                                        </div>
+                                        <div>
+                                            <div class="text-[10px] text-slate-400 dark:text-[#9E9587] font-sans">Realisasi</div>
+                                            <div :class="realizedCellClass(sub)" x-text="realizedCellText(sub)"></div>
+                                        </div>
+                                        <div>
+                                            <div class="text-[10px] text-slate-400 dark:text-[#9E9587] font-sans">Sisa Pagu</div>
+                                            <div :class="remainingCellClass(sub)" x-text="remainingCellText(sub)"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-slate-500 dark:text-[#9E9587] italic">
+                                        <span class="not-italic font-semibold text-slate-600 dark:text-[#CFC8BA]">Rujukan / Catatan: </span>
+                                        <span x-text="sub.note || pos.purpose || '—'"></span>
+                                    </div>
+
+                                    <div x-show="(sub.ledger_entries_count || 0) > 0 || (sub.realized_amount || 0) > 0">
+                                        <span class="px-1.5 py-0.5 rounded bg-amber-100/80 dark:bg-[#2E2514] text-amber-900 dark:text-[#F3D28A] text-[10px] font-semibold">
+                                            Terkait Buku Besar
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Kategori Tanpa Rincian Item + Akordion Detail -->
+                        <template x-if="!pos.items || pos.items.length === 0">
+                            <div class="bg-white dark:bg-[#1D1B18]">
+                                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                                    <button type="button"
+                                            @click="toggleMobileItem('pos_' + pos.id)"
+                                            class="flex items-center gap-1.5 text-left min-w-0 flex-1 cursor-pointer">
+                                        <span class="text-slate-400 dark:text-[#8E8577] font-mono text-[11px] shrink-0"
+                                              x-text="isMobileItemExpanded('pos_' + pos.id) ? 'v' : '>'"></span>
+                                        <span class="font-medium text-slate-800 dark:text-[#EAE4D7] leading-snug"
+                                              x-text="pos.name"></span>
+                                    </button>
+
+                                    <button type="button"
+                                            @click="openMusyawarahModal(pos, null)"
+                                            :class="mobileSubRowClass({ amount: pos.pagu_amount, _agreed: pos._agreed, realized_amount: pos.realized_amount, remaining_pagu: pos.remaining_pagu })"
+                                            class="font-mono tabular-nums text-xs whitespace-nowrap shrink-0 hover:underline cursor-pointer"
+                                            x-text="mobileSubRowValue({ amount: pos.pagu_amount, _agreed: pos._agreed, realized_amount: pos.realized_amount, remaining_pagu: pos.remaining_pagu }, pos)"></button>
+                                </div>
+
+                                <div x-show="isMobileItemExpanded('pos_' + pos.id)"
+                                     x-cloak
+                                     class="px-4 pb-3 pt-1.5 ml-4 border-l-2 border-slate-200 dark:border-[#38332C] bg-slate-50/60 dark:bg-[#23201C]/60 space-y-2 text-[11px]">
+                                    <div class="grid grid-cols-3 gap-2 font-mono tabular-nums">
+                                        <div>
+                                            <div class="text-[10px] text-slate-400 dark:text-[#9E9587] font-sans">Pagu</div>
+                                            <div :class="paguCellClass({ amount: pos.pagu_amount, _agreed: pos._agreed })"
+                                                 x-text="paguCellText({ amount: pos.pagu_amount, _agreed: pos._agreed })"></div>
+                                        </div>
+                                        <div>
+                                            <div class="text-[10px] text-slate-400 dark:text-[#9E9587] font-sans">Realisasi</div>
+                                            <div :class="realizedCellClass({ amount: pos.pagu_amount, realized_amount: pos.realized_amount })"
+                                                 x-text="realizedCellText({ amount: pos.pagu_amount, realized_amount: pos.realized_amount })"></div>
+                                        </div>
+                                        <div>
+                                            <div class="text-[10px] text-slate-400 dark:text-[#9E9587] font-sans">Sisa Pagu</div>
+                                            <div :class="remainingCellClass({ amount: pos.pagu_amount, realized_amount: pos.realized_amount, remaining_pagu: pos.remaining_pagu })"
+                                                 x-text="remainingCellText({ amount: pos.pagu_amount, realized_amount: pos.realized_amount, remaining_pagu: pos.remaining_pagu })"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-slate-500 dark:text-[#9E9587] italic">
+                                        <span class="not-italic font-semibold text-slate-600 dark:text-[#CFC8BA]">Rujukan / Catatan: </span>
+                                        <span x-text="pos.purpose || '—'"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Tambah Item Cepat Mobile -->
+                        <div x-show="permissions.can_manage_budget && plan?.status !== 'established'"
+                             class="px-4 py-2 bg-white/70 dark:bg-[#1D1B18]/70">
+                            <template x-if="quickAddPosId !== pos.id">
+                                <button type="button"
+                                        @click="startQuickAddItem(pos)"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-dashed border-slate-300 dark:border-[#4A4339] text-[11px] font-medium text-slate-500 dark:text-[#B5ADA0] cursor-pointer">
+                                    <span>+ klik untuk menambahkan item lainnya</span>
+                                </button>
+                            </template>
+
+                            <template x-if="quickAddPosId === pos.id">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <input type="text"
+                                           x-model="quickAddName"
+                                           :disabled="busy"
+                                           placeholder="Nama pos item baru..."
+                                           @keydown.enter.prevent="submitQuickAddItem(pos)"
+                                           @keydown.escape.prevent="cancelQuickAddItem()"
+                                           class="rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs py-1 px-2.5 flex-1 min-w-[160px]">
+                                    <button type="button"
+                                            @click="submitQuickAddItem(pos)"
+                                            :disabled="busy"
+                                            class="px-3 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">
+                                        Simpan
+                                    </button>
+                                    <button type="button"
+                                            @click="cancelQuickAddItem()"
+                                            :disabled="busy"
+                                            class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-[#38332C] text-[11px] font-semibold cursor-pointer">
+                                        Batal
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Subtotal Kategori di Mobile -->
+                        <div class="bg-slate-50 dark:bg-[#26231F]/80 px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-[#EAE4D7]">
+                            <span>SUBTOTAL <span class="text-[10px] font-semibold text-slate-500 dark:text-[#9E9587]" x-text="'(' + mobileMetricLabel() + ')'"></span></span>
+                            <span :class="mobilePosSubtotalClass(pos)" x-text="mobilePosSubtotalValue(pos)"></span>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Ringkasan Akhir Mobile -->
+                <div x-show="posList.length > 0"
+                     class="bg-slate-100/95 dark:bg-[#26231F] px-4 py-3 space-y-1.5 text-xs font-extrabold text-slate-900 dark:text-[#F3EFE6]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] uppercase">TOTAL PAGU</span>
+                        <span class="font-mono tabular-nums" x-text="formatRupiah(summary.total_pagu)"></span>
+                    </div>
+                    <div class="flex items-center justify-between text-rose-600 dark:text-rose-400">
+                        <span class="text-[11px] uppercase">TOTAL REALISASI</span>
+                        <span class="font-mono tabular-nums" x-text="formatRupiah(summary.total_realized)"></span>
+                    </div>
+                    <div class="flex items-center justify-between text-emerald-700 dark:text-[#9CB576]">
+                        <span class="text-[11px] uppercase">SISA PAGU</span>
+                        <span class="font-mono tabular-nums" x-text="formatRupiah(summary.remaining_pagu)"></span>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -436,7 +634,7 @@
             </div>
         </section>
 
-        <!-- MOCKUP MODAL: Musyawarah Nominal PAGU -->
+        <!-- Modal Musyawarah Nominal PAGU -->
         <div x-show="showMusyawarahModal"
              x-cloak
              role="dialog"
@@ -453,7 +651,7 @@
                             Musyawarah Nominal PAGU
                         </h3>
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/40">
-                            Mockup
+                            Musyawarah
                         </span>
                     </div>
                     <p class="text-xs sm:text-sm text-slate-800 dark:text-[#EAE4D7]">
@@ -492,7 +690,7 @@
                             <div :class="musyawarahForm.isEstablished
                                     ? 'text-emerald-600 dark:text-emerald-400 font-bold'
                                     : 'text-amber-600 dark:text-amber-400 font-bold'"
-                                 x-text="musyawarahForm.isEstablished ? 'Ditetapkan (Mockup)' : 'Belum ditetapkan'"></div>
+                                 x-text="musyawarahForm.isEstablished ? 'Ditetapkan' : 'Belum ditetapkan'"></div>
                         </div>
 
                         <div class="flex items-center gap-2.5">
@@ -680,6 +878,8 @@ function ppmtBudgetPlanningPage() {
         itemFilterPosId: '',
         quickAddPosId: null,
         quickAddName: '',
+        mobileMetric: 'pagu',
+        expandedMobileItems: {},
 
         plan: null,
         posList: [],
@@ -752,7 +952,6 @@ function ppmtBudgetPlanningPage() {
             );
         },
 
-        // --- Helper Umum & API ---
         headers() {
             const h = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
             if (this.token) h['Authorization'] = 'Bearer ' + this.token;
@@ -807,7 +1006,6 @@ function ppmtBudgetPlanningPage() {
             }
         },
 
-        // --- Format & Status Sel Tabel ---
         hasNumericPagu(amount) {
             return amount !== '' && amount !== null && Number.isFinite(Number(amount)) && Number(amount) > 0;
         },
@@ -854,7 +1052,80 @@ function ppmtBudgetPlanningPage() {
                 : 'text-emerald-700 dark:text-[#9CB576] font-bold';
         },
 
-        // --- Pemuatan Data & Periode ---
+        toggleMobileItem(key) {
+            this.expandedMobileItems[key] = !this.expandedMobileItems[key];
+        },
+
+        isMobileItemExpanded(key) {
+            return Boolean(this.expandedMobileItems[key]);
+        },
+
+        mobileMetricLabel() {
+            if (this.mobileMetric === 'realized') return 'REALISASI';
+            if (this.mobileMetric === 'remaining') return 'SISA PAGU';
+            return 'PAGU';
+        },
+
+        mobileSubRowValue(sub) {
+            if (this.mobileMetric === 'realized') {
+                return this.realizedCellText(sub);
+            }
+            if (this.mobileMetric === 'remaining') {
+                return this.remainingCellText(sub);
+            }
+            return this.paguCellText(sub);
+        },
+
+        mobileSubRowClass(sub) {
+            if (this.mobileMetric === 'realized') {
+                return this.realizedCellClass(sub);
+            }
+            if (this.mobileMetric === 'remaining') {
+                return this.remainingCellClass(sub);
+            }
+            return this.paguCellClass(sub);
+        },
+
+        mobilePosSubtotalValue(pos) {
+            const items = pos.items || [];
+            const paguTotal = items.length > 0
+                ? items.reduce((s, sub) => s + Number(sub.amount || 0), 0)
+                : Number(pos.pagu_amount || 0);
+            const realizedTotal = items.length > 0
+                ? items.reduce((s, sub) => s + Number(sub.realized_amount || 0), 0)
+                : Number(pos.realized_amount || 0);
+            const remainingTotal = paguTotal - realizedTotal;
+
+            if (this.mobileMetric === 'realized') {
+                return this.formatRupiah(realizedTotal);
+            }
+            if (this.mobileMetric === 'remaining') {
+                return this.formatRupiah(remainingTotal);
+            }
+            return this.formatRupiah(paguTotal);
+        },
+
+        mobilePosSubtotalClass(pos) {
+            const items = pos.items || [];
+            const paguTotal = items.length > 0
+                ? items.reduce((s, sub) => s + Number(sub.amount || 0), 0)
+                : Number(pos.pagu_amount || 0);
+            const realizedTotal = items.length > 0
+                ? items.reduce((s, sub) => s + Number(sub.realized_amount || 0), 0)
+                : Number(pos.realized_amount || 0);
+            const remainingTotal = paguTotal - realizedTotal;
+
+            if (this.mobileMetric === 'realized') {
+                return 'text-rose-600 dark:text-rose-400 font-mono font-extrabold';
+            }
+            if (this.mobileMetric === 'remaining') {
+                return remainingTotal < 0
+                    ? 'text-rose-600 dark:text-rose-400 font-mono font-extrabold'
+                    : 'text-emerald-700 dark:text-[#9CB576] font-mono font-extrabold';
+            }
+            return 'text-slate-900 dark:text-[#F3EFE6] font-mono font-extrabold';
+        },
+
         async init() {
             if (!this.token) {
                 window.location.href = '/';
@@ -939,7 +1210,6 @@ function ppmtBudgetPlanningPage() {
             });
         },
 
-        // --- Mockup Modal Musyawarah Nominal PAGU ---
         openMusyawarahModal(pos, sub) {
             const target = sub || pos;
             const suggested = Number(target.suggested_amount || 300000);
@@ -966,11 +1236,10 @@ function ppmtBudgetPlanningPage() {
         async applyMusyawarahModal() {
             const parsedNominal = Math.max(0, Number(this.musyawarahForm.nominal || 0));
             const trimmedNote = (this.musyawarahForm.note || '').trim() || null;
-            const targetItemId = this.musyawarahForm.itemId ?? this.musyawarahForm.subId ?? null;
 
             await this.runBusyAction(async () => {
-                if (targetItemId !== null) {
-                    const { ok, json } = await this.apiRequest(`/api/v1/budget/position-items/${targetItemId}`, {
+                if (this.musyawarahForm.subId !== null) {
+                    const { ok, json } = await this.apiRequest(`/api/v1/budget/position-items/${this.musyawarahForm.subId}`, {
                         method: 'PATCH',
                         body: JSON.stringify({
                             name: this.musyawarahForm.itemLabel,
@@ -1004,44 +1273,6 @@ function ppmtBudgetPlanningPage() {
             });
         },
 
-        syncPosAmountFromItems(pos) {
-            if (!pos.items || pos.items.length === 0) return;
-            const hasAny = pos.items.some(sub => this.hasNumericPagu(sub.amount));
-            if (!hasAny) {
-                pos.pagu_amount = '';
-                return;
-            }
-            pos.pagu_amount = pos.items.reduce((sum, sub) => sum + Math.max(0, Number(sub.amount || 0)), 0);
-        },
-
-        recalculateMockSummary() {
-            let totalPagu = 0;
-            let totalRealized = 0;
-
-            (this.posList || []).forEach(pos => {
-                const hasItems = pos.items && pos.items.length > 0;
-                const posPagu = hasItems
-                    ? pos.items.reduce((s, sub) => s + Number(sub.amount || 0), 0)
-                    : Number(pos.pagu_amount || 0);
-                const posRealized = hasItems
-                    ? pos.items.reduce((s, sub) => s + Number(sub.realized_amount || 0), 0)
-                    : Number(pos.realized_amount || 0);
-
-                pos.effective_pagu = posPagu;
-                if (hasItems) pos.realized_amount = posRealized;
-                pos.remaining_pagu = posPagu - posRealized;
-                totalPagu += posPagu;
-                totalRealized += posRealized;
-            });
-
-            this.summary = {
-                total_pagu: totalPagu,
-                total_realized: totalRealized,
-                remaining_pagu: totalPagu - totalRealized
-            };
-        },
-
-        // --- Aksi Kategori & Pos Item ---
         openAddPosModal() {
             this.showAddPosModal = true;
         },
