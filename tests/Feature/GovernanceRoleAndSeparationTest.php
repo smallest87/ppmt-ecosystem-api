@@ -189,6 +189,7 @@ class GovernanceRoleAndSeparationTest extends TestCase
             'phone' => $phone,
             'global_role' => 'warga_ppmt',
             'is_verified' => true,
+            'claimed_at' => now(),
             'privacy_settings' => ['show_phone' => false, 'show_ownership' => false],
         ]);
 

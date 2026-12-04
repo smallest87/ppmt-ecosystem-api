@@ -106,6 +106,7 @@ class CabinetDomainIsolationTest extends TestCase
         $membershipA->update([
             'is_owner' => true,
             'owner_role' => 'primary_owner',
+            'ownership_verification_status' => 'unverified_claim',
             'nib_shm_encrypted' => '12.05.04.01.1.00123',
         ]);
 
@@ -155,6 +156,7 @@ class CabinetDomainIsolationTest extends TestCase
             'phone' => $phone,
             'global_role' => 'warga_ppmt',
             'is_verified' => true,
+            'claimed_at' => now(),
             'privacy_settings' => ['show_phone' => false, 'show_ownership' => false],
         ]);
 

@@ -15,6 +15,7 @@ class ResidentProfile extends Model
         'phone',
         'global_role',
         'is_verified',
+        'claimed_at',
         'nik_encrypted',
         'kk_encrypted',
         'is_ownership_doc_verified',
@@ -26,6 +27,7 @@ class ResidentProfile extends Model
     {
         return [
             'is_verified' => 'boolean',
+            'claimed_at' => 'datetime',
             'is_ownership_doc_verified' => 'boolean',
             'nik_encrypted' => 'encrypted',
             'kk_encrypted' => 'encrypted',

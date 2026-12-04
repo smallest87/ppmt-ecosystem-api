@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\UnitInviteController;
 use App\Http\Controllers\Api\V1\VerificationController;
 use App\Http\Controllers\Api\V1\WhatsappContactReconciliationController;
 use App\Http\Controllers\Api\V1\BudgetController;
+use App\Http\Controllers\Api\V1\AssetController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -113,6 +114,12 @@ Route::prefix('v1')->group(function () {
 
         // 3. Endpoint Eksklusif Warga PPMT Terverifikasi & Aktif
         Route::middleware('warga.ppmt')->group(function () {
+            // Inventaris Aset (Mushola, Paguyuban & Fasum/PSU)
+            Route::get('/assets', [AssetController::class, 'index']);
+            Route::post('/assets', [AssetController::class, 'store']);
+            Route::patch('/assets/{asset}', [AssetController::class, 'update']);
+            Route::delete('/assets/{asset}', [AssetController::class, 'destroy']);
+
             Route::get('/verifications/pending', [VerificationController::class, 'pending']);
             Route::post('/verifications/approve', [VerificationController::class, 'approve']);
             Route::get('/verifications/ownership-pending', [GovernanceController::class, 'pendingOwnershipVerifications']);

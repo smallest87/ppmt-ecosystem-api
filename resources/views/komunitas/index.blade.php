@@ -85,6 +85,20 @@
                         <span class="hidden lg:inline text-[11px] shrink-0">&nearr;</span>
                     </a>
 
+                    <a href="/publikasi/pengumuman"
+                    class="relative w-[68px] h-[68px] lg:w-full lg:h-auto shrink-0 p-1 lg:px-3 lg:py-2 rounded-lg lg:rounded-xl transition flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-1 lg:gap-2 text-center lg:text-left text-rumah-charcoal dark:text-[#C5DC9E] hover:bg-rumah-sand/60 dark:hover:bg-[#26231F] lg:bg-rumah-sage/15 lg:dark:bg-[#242C1A]/70 lg:hover:bg-rumah-sage/25 lg:border lg:border-rumah-sage/30">
+                        <span class="flex flex-col lg:flex-row items-center gap-1 lg:gap-2.5 min-w-0 w-full">
+                            <span class="w-8 h-8 lg:w-auto lg:h-auto rounded-lg bg-rumah-sage/15 dark:bg-[#242C1A] lg:bg-transparent flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4 text-rumah-sage dark:text-[#9CB576]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                </svg>
+                            </span>
+                            <span class="text-[10px] lg:text-xs font-semibold lg:font-bold leading-none truncate w-full">Pengumuman</span>
+                        </span>
+                        <span class="hidden lg:inline text-[11px] shrink-0">&nearr;</span>
+                    </a>
+
                     <div class="hidden lg:block my-2 border-t border-rumah-pebble/15 dark:border-[#322E28]"></div>
 
                     <!-- Grup Tab Internal -->

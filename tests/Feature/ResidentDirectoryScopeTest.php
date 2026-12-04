@@ -48,6 +48,7 @@ class ResidentDirectoryScopeTest extends TestCase
                 'phone' => $phone,
                 'global_role' => $globalRole,
                 'is_verified' => true,
+                'claimed_at' => now(),
                 'privacy_settings' => array_merge([
                     'show_phone' => false,
                     'show_ownership' => false,

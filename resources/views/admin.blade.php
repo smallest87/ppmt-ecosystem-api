@@ -105,6 +105,51 @@
         <!-- Menu Ruang Kerja Pengurus (Modular Hub - Ringkas) -->
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden divide-y divide-slate-100">
 
+            <!-- Menu Ruang Kerja Pengurus (Modular Hub - Ringkas) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden divide-y divide-slate-100">
+
+            <!-- 0. Ruang Kerja Paguyuban PPMT -->
+            <a href="/pengurus/paguyuban"
+               class="px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-4 hover:bg-slate-50/90 transition group">
+                <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-950 text-amber-300 border border-emerald-800 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <span class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-emerald-800 transition">
+                            Wadah Kerja Paguyuban PPMT
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                            Transisi &amp; Definitif
+                        </span>
+                    </div>
+                </div>
+                <span class="text-slate-400 group-hover:text-emerald-700 group-hover:translate-x-0.5 transition text-xl font-medium shrink-0">&rsaquo;</span>
+            </a>
+
+            <!-- 0b. Ruang Kerja Takmir Mushola -->
+            <a href="/pengurus/takmir"
+               class="px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-4 hover:bg-slate-50/90 transition group">
+                <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-950 text-indigo-200 border border-indigo-800 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 6.5V21h-5v-6H9v6H4V9.5L12 3z"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <span class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-indigo-800 transition">
+                            Wadah Kerja Takmir Mushola
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">
+                            Mushola Baitus Sujud
+                        </span>
+                    </div>
+                </div>
+                <span class="text-slate-400 group-hover:text-indigo-700 group-hover:translate-x-0.5 transition text-xl font-medium shrink-0">&rsaquo;</span>
+            </a>
+
             <!-- 1. Keuangan & Iuran Sampah -->
             <a x-show="user?.can_view_treasury"
                x-cloak
