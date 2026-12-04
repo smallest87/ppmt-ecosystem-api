@@ -11,7 +11,7 @@
                 x-text="announcements?.[0]?.title || 'Informasi terbaru lingkungan warga'"></button>
     </div>
 
-    <a href="/komunitas"
+    <a href="/publikasi/pengumuman"
        class="px-3 py-1.5 rounded-xl bg-rumah-amber hover:bg-rumah-amber/85 text-rumah-charcoal dark:text-[#141311] text-xs font-extrabold inline-flex items-center justify-center gap-1 shrink-0 transition">
         <span>Lihat Pengumuman</span>
         <span aria-hidden="true">&rarr;</span>

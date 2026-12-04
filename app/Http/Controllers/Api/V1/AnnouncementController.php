@@ -45,6 +45,8 @@ class AnnouncementController extends Controller
                 'is_published' => $item->is_published,
                 'date' => $item->created_at?->translatedFormat('d M Y'),
                 'author' => $authorName,
+                'month_key' => $item->created_at?->format('Y-m'),
+                'date_iso' => $item->created_at?->format('Y-m-d'),
             ];
         });
 

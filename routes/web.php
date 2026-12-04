@@ -8,8 +8,9 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'welcome')->name('home');
 Route::view('/register', 'register')->name('register');
 Route::view('/dashboard', 'dashboard.index')->name('dashboard');
-Route::view('/peta-kavling', 'siteplan')->name('siteplan');
 Route::view('/publikasi/berita', 'publikasi.berita')->name('publikasi.berita');
+Route::view('/publikasi/pengumuman', 'publikasi.pengumuman')->name('publikasi.pengumuman');
+Route::view('/peta-kavling', 'siteplan')->name('siteplan');
 
 // Pengaturan Modular (Hub + Sub-halaman Terfokus)
 Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
@@ -28,10 +29,10 @@ Route::prefix('warga')->name('warga.')->group(function () {
 // Panel Pengurus Modular (Hub + Sub-halaman Terfokus)
 Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/', 'admin')->name('index');
+    Route::view('/publikasi/berita', 'pengurus.publikasi.berita')->name('publikasi.berita');
+    Route::view('/publikasi', 'pengurus.publikasi')->name('publikasi');
     Route::view('/keuangan', 'pengurus.keuangan')->name('keuangan');
     Route::view('/keuangan/buku-besar', 'pengurus.keuangan-buku-besar')->name('pengurus.keuangan.buku-besar');
-    Route::view('/publikasi', 'pengurus.publikasi')->name('publikasi');
-    Route::view('/publikasi/berita', 'pengurus.publikasi.berita')->name('publikasi.berita');
     Route::view('/pasar-tetangga', 'pengurus.pasar-tetangga')->name('pasar-tetangga');
     Route::view('/buku-induk', 'pengurus.buku-induk')->name('buku-induk');
     Route::view('/hak-akses', 'pengurus.hak-akses')->name('hak-akses');
