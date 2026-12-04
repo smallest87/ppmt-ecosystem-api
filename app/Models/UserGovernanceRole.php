@@ -8,15 +8,87 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class UserGovernanceRole extends Model
 {
     public const ROLES = [
-        'admin' => ['label' => 'Admin Sistem', 'domain' => 'system', 'domain_label' => 'Teknis & Infrastruktur Sistem', 'scope' => 'global', 'appointed_by' => 'Admin Sistem Aktif / Genesis', 'permissions' => [], 'restrictions' => []],
-        'operator_aplikasi' => ['label' => 'Operator Aplikasi', 'domain' => 'system', 'domain_label' => 'Teknis & Infrastruktur Sistem', 'scope' => 'global', 'appointed_by' => 'Admin Sistem', 'permissions' => [], 'restrictions' => []],
-        'ketua_paguyuban' => ['label' => 'Ketua Paguyuban', 'domain' => 'organization', 'domain_label' => 'Pimpinan Inti Organisasi', 'scope' => 'global', 'appointed_by' => 'Admin Sistem / Operator Aplikasi', 'permissions' => [], 'restrictions' => []],
-        'sekretaris_paguyuban' => ['label' => 'Sekretaris Paguyuban', 'domain' => 'organization', 'domain_label' => 'Pimpinan Inti Organisasi', 'scope' => 'global', 'appointed_by' => 'Ketua Paguyuban', 'permissions' => [], 'restrictions' => []],
-        'bendahara_paguyuban' => ['label' => 'Bendahara Paguyuban', 'domain' => 'organization', 'domain_label' => 'Pimpinan Inti Organisasi', 'scope' => 'global', 'appointed_by' => 'Ketua Paguyuban', 'permissions' => [], 'restrictions' => []],
-        'seksi_ekonomi' => ['label' => 'Seksi Ekonomi & UMKM', 'domain' => 'organization', 'domain_label' => 'Kabinet / Bidang Operasional', 'scope' => 'global', 'appointed_by' => 'Ketua Paguyuban', 'permissions' => [], 'restrictions' => []],
-        'keamanan_lingkungan' => ['label' => 'Keamanan Lingkungan', 'domain' => 'organization', 'domain_label' => 'Kabinet / Bidang Operasional', 'scope' => 'global', 'appointed_by' => 'Ketua Paguyuban', 'permissions' => [], 'restrictions' => []],
-        'koordinator_zona' => ['label' => 'Koordinator Zona', 'domain' => 'organization', 'domain_label' => 'Koordinator Wilayah', 'scope' => 'zone', 'appointed_by' => 'Ketua Paguyuban', 'permissions' => [], 'restrictions' => []],
-        'koordinator_blok' => ['label' => 'Koordinator Blok', 'domain' => 'organization', 'domain_label' => 'Koordinator Wilayah', 'scope' => 'block', 'appointed_by' => 'Ketua Paguyuban', 'permissions' => [], 'restrictions' => []],
+        'admin' => [
+            'label' => 'Admin Sistem', 
+            'domain' => 'system', 
+            'domain_label' => 'Teknis & Infrastruktur Sistem', 
+            'scope' => 'global', 
+            'appointed_by' => 'Admin Sistem Aktif / Genesis', 
+            'permissions' => [], 
+            'restrictions' => []
+            ],
+        'operator_aplikasi' => [
+            'label' => 'Operator Aplikasi', 
+            'domain' => 'system', 
+            'domain_label' => 'Teknis & Infrastruktur Sistem', 
+            'scope' => 'global', 
+            'appointed_by' => 'Admin Sistem', 
+            'permissions' => [], 
+            'restrictions' => []
+            ],
+        'ketua_paguyuban' => [
+            'label' => 'Ketua Paguyuban', 
+            'domain' => 'organization', 
+            'domain_label' => 'Pimpinan Inti Organisasi', 
+            'scope' => 'global', 
+            'appointed_by' => 'Admin Sistem / Operator Aplikasi', 
+            'permissions' => [], 
+            'restrictions' => []
+            ],
+        'sekretaris_paguyuban' => [
+            'label' => 'Sekretaris Paguyuban', 
+            'domain' => 'organization', 
+            'domain_label' => 'Pimpinan Inti Organisasi', 
+            'scope' => 'global', 
+            'appointed_by' => 'Ketua Paguyuban', 
+            'permissions' => [], 
+            'restrictions' => []
+            ],
+        'bendahara_paguyuban' => [
+            'label' => 'Bendahara Paguyuban', 
+            'domain' => 'organization', 
+            'domain_label' => 'Pimpinan Inti Organisasi', 
+            'scope' => 'global', 
+            'appointed_by' => 'Ketua Paguyuban', 
+            'permissions' => [], 
+            'restrictions' => []
+            ],
+        'seksi_ekonomi' => [
+            'label' => 'Seksi Ekonomi & UMKM', 
+            'domain' => 'organization', 
+            'domain_label' => 'Kabinet / Bidang Operasional', 
+            'scope' => 'global', 
+            'appointed_by' => 'Ketua Paguyuban', 
+            'permissions' => [], 
+            'restrictions' => []
+            ],
+        'keamanan_lingkungan' => [
+            'label' => 'Keamanan Lingkungan', 
+            'domain' => 'organization', 
+            'domain_label' => 'Kabinet / Bidang Operasional', 
+            'scope' => 'global', 
+            'appointed_by' => 'Ketua Paguyuban', 
+            'permissions' => [], 
+            'restrictions' => []
+            ],
+        'koordinator_zona' => [
+            'label' => 'Koordinator Zona', 
+            'domain' => 'organization', 
+            'domain_label' => 'Koordinator Wilayah', 
+            'scope' => 'zone', 
+            'appointed_by' => 'Ketua Paguyuban', 
+            'permissions' => [], 
+            'restrictions' => []
+            ],
+        'koordinator_blok' => [
+            'label' => 'Koordinator Blok', 
+            'domain' => 'organization', 
+            'domain_label' => 'Koordinator Wilayah', 
+            'scope' => 'block', 'appointed_by' => 
+            'Ketua Paguyuban', 
+            'permissions' => [], 
+            'restrictions' => []
+            ],
     ];
 
     protected $fillable = [

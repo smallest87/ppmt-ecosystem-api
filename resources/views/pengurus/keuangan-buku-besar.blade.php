@@ -158,16 +158,15 @@
                 </template>
             </datalist>
 
-            <!-- Tampilan Desktop 9 Kolom -->
+            <!-- Tampilan Desktop 8 Kolom -->
             <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-slate-100/90 dark:bg-[#26231F] border-b border-slate-200 dark:border-[#38332C] text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">
                             <th class="py-2.5 pl-4 pr-3 whitespace-nowrap">TANGGAL</th>
                             <th class="py-2.5 px-3 whitespace-nowrap">NO. BUKTI / REF</th>
-                            <th class="py-2.5 px-3 min-w-[200px]">URAIAN TRANSAKSI</th>
+                            <th class="py-2.5 px-3 min-w-[230px]">URAIAN TRANSAKSI</th>
                             <th class="py-2.5 px-3 whitespace-nowrap">POS / KATEGORI KAS</th>
-                            <th class="py-2.5 px-3 whitespace-nowrap">TAUTAN POS PAGU</th>
                             <th class="py-2.5 px-3.5 text-right whitespace-nowrap w-28">KAS MASUK</th>
                             <th class="py-2.5 px-3.5 text-right whitespace-nowrap w-28">KAS KELUAR</th>
                             <th class="py-2.5 px-3.5 text-right whitespace-nowrap w-32">SALDO</th>
@@ -177,7 +176,7 @@
 
                     <tbody x-show="displayedLedgerRows.length === 0 && !isAddingRow">
                         <tr>
-                            <td colspan="9" class="py-8 px-4 text-center space-y-1">
+                            <td colspan="8" class="py-8 px-4 text-center space-y-1">
                                 <div class="text-sm font-bold text-slate-700 dark:text-[#EAE4D7]">Belum Ada Mutasi Buku Besar</div>
                                 <p class="text-xs text-slate-500 dark:text-[#B5ADA0]">
                                     Klik tombol <strong>+ Klik di sini untuk menambah transaksi</strong> di bawah untuk mulai mencatat.
@@ -196,26 +195,25 @@
                                 <td class="py-2.5 px-3 whitespace-nowrap font-mono tabular-nums text-[11px] text-slate-600 dark:text-[#B5ADA0]"
                                     x-text="row.reference_code"></td>
 
-                                <td class="py-2.5 px-3">
+                                <td class="py-2.5 px-3 space-y-1">
                                     <div class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="row.description"></div>
-                                    <div x-show="row.mandate_holder"
-                                         class="text-[10px] text-slate-500 dark:text-[#9E9587]"
-                                         x-text="'Mandat: ' + row.mandate_holder"></div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span x-show="row.pagu_label"
+                                              class="py-0 text-[10px]  dark:bg-[#242C1A] text-slate-500 dark:text-[#C5DC9E]"
+                                              x-text="'Pagu: ' + row.pagu_label"></span>
+                                        <span x-show="!row.pagu_label"
+                                              class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 dark:bg-[#2E2514]/80 text-amber-900 dark:text-[#F3D28A] border border-amber-200/80 dark:border-[#E6B85C]/30">
+                                            Non-Pagu
+                                        </span>
+                                        <span x-show="row.mandate_holder"
+                                              class="text-[10px] text-slate-500 dark:text-[#9E9587]"
+                                              x-text="'• Mandat: ' + row.mandate_holder"></span>
+                                    </div>
                                 </td>
 
                                 <td class="py-2.5 px-3 whitespace-nowrap">
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/80 dark:bg-[#26231F] text-slate-700 dark:text-[#B5ADA0]"
                                           x-text="row.cash_category"></span>
-                                </td>
-
-                                <td class="py-2.5 px-3 whitespace-nowrap">
-                                    <span x-show="row.pagu_label"
-                                          class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-[#242C1A] text-emerald-900 dark:text-[#C5DC9E]"
-                                          x-text="row.pagu_label"></span>
-                                    <span x-show="!row.pagu_label"
-                                          class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 dark:bg-[#2E2514]/80 text-amber-900 dark:text-[#F3D28A] border border-amber-200/80 dark:border-[#E6B85C]/30">
-                                        Non-Pagu
-                                    </span>
                                 </td>
 
                                 <td class="py-2.5 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-xs font-semibold text-emerald-700 dark:text-[#9CB576]"
@@ -244,7 +242,7 @@
 
                         <!-- State 1: Kotak Dashed-Line Pemicu Tambah Transaksi -->
                         <tr x-show="!isAddingRow">
-                            <td colspan="9" class="py-2.5 pl-4 pr-4">
+                            <td colspan="8" class="py-2.5 pl-4 pr-4">
                                 <button type="button"
                                         @click="startAddRow()"
                                         class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-dashed border-slate-300 dark:border-[#4A4339] hover:border-emerald-600 dark:hover:border-[#9CB576] hover:bg-emerald-50/50 dark:hover:bg-[#242C1A]/50 text-[11px] font-semibold text-slate-500 dark:text-[#B5ADA0] hover:text-emerald-800 dark:hover:text-[#C5DC9E] transition cursor-pointer">
@@ -277,20 +275,32 @@
                                        class="w-28 rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-[11px] font-mono py-1 px-2">
                             </td>
 
-                            <!-- Kolom 3: Uraian Transaksi + Pelapor/Mandat (Opsional) -->
+                            <!-- Kolom 3: Uraian Transaksi + Tautan Pos Pagu & Mandat di Bawah -->
                             <td class="py-2.5 px-2 space-y-1">
                                 <input type="text"
                                        x-model="newRowForm.description"
                                        :disabled="busy"
                                        placeholder="Uraian transaksi wajib diisi *"
                                        @keydown.enter.prevent="submitNewRow()"
-                                       class="w-full min-w-[180px] rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-[11px] py-1 px-2">
-                                <input type="text"
-                                       x-model="newRowForm.mandate_holder"
-                                       :disabled="busy"
-                                       placeholder="Mandat/pelapor (opsional)"
-                                       @keydown.enter.prevent="submitNewRow()"
-                                       class="w-full min-w-[180px] rounded-lg border-slate-200 dark:border-[#322E28] dark:bg-[#23201C] dark:text-[#B5ADA0] text-[10px] py-0.5 px-2">
+                                       class="w-full min-w-[200px] rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-[11px] py-1 px-2">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <select x-model="newRowForm.budget_item_key"
+                                            :disabled="busy"
+                                            aria-label="Tautan pos pagu opsional"
+                                            class="max-w-[200px] rounded-lg border-slate-200 dark:border-[#322E28] dark:bg-[#23201C] dark:text-[#B5ADA0] text-[10px] py-0.5 px-2">
+                                        <option value="">Tautan Pagu: Non-Pagu</option>
+                                        <template x-for="item in budgetItemsFlat" :key="item.key">
+                                            <option :value="item.key"
+                                                    x-text="(item.parent_name ? item.parent_name + ' › ' : '') + item.label"></option>
+                                        </template>
+                                    </select>
+                                    <input type="text"
+                                           x-model="newRowForm.mandate_holder"
+                                           :disabled="busy"
+                                           placeholder="Mandat/pelapor (opsional)"
+                                           @keydown.enter.prevent="submitNewRow()"
+                                           class="flex-1 min-w-[120px] rounded-lg border-slate-200 dark:border-[#322E28] dark:bg-[#23201C] dark:text-[#B5ADA0] text-[10px] py-0.5 px-2">
+                                </div>
                             </td>
 
                             <!-- Kolom 4: Pos / Kategori Kas -->
@@ -304,21 +314,7 @@
                                        class="w-32 rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-[11px] py-1 px-2">
                             </td>
 
-                            <!-- Kolom 5: Tautan Pos Pagu (Opsional) -->
-                            <td class="py-2.5 px-2 whitespace-nowrap">
-                                <select x-model="newRowForm.budget_item_key"
-                                        :disabled="busy"
-                                        aria-label="Tautan pos pagu opsional"
-                                        class="w-36 rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-[11px] py-1 px-2">
-                                    <option value="">Non-Pagu</option>
-                                    <template x-for="item in budgetItemsFlat" :key="item.key">
-                                        <option :value="item.key"
-                                                x-text="(item.parent_name ? item.parent_name + ' › ' : '') + item.label"></option>
-                                    </template>
-                                </select>
-                            </td>
-
-                            <!-- Kolom 6: Kas Masuk -->
+                            <!-- Kolom 5: Kas Masuk -->
                             <td class="py-2.5 px-2 whitespace-nowrap">
                                 <input type="number"
                                        x-model="newRowForm.income_amount"
@@ -332,7 +328,7 @@
                                        class="w-24 text-right rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] text-emerald-700 dark:text-[#9CB576] font-mono tabular-nums text-[11px] font-bold py-1 px-2">
                             </td>
 
-                            <!-- Kolom 7: Kas Keluar -->
+                            <!-- Kolom 6: Kas Keluar -->
                             <td class="py-2.5 px-2 whitespace-nowrap">
                                 <input type="number"
                                        x-model="newRowForm.expense_amount"
@@ -346,11 +342,11 @@
                                        class="w-24 text-right rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] text-rose-600 dark:text-rose-400 font-mono tabular-nums text-[11px] font-bold py-1 px-2">
                             </td>
 
-                            <!-- Kolom 8: Pratinjau Saldo Berjalan -->
+                            <!-- Kolom 7: Pratinjau Saldo Berjalan -->
                             <td class="py-2.5 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-[11px] font-bold text-slate-600 dark:text-[#B5ADA0]"
                                 x-text="formatRupiah(previewNewRowBalance)"></td>
 
-                            <!-- Kolom 9: Status Bukti & Aksi Simpan / Batal -->
+                            <!-- Kolom 8: Status Bukti & Aksi Simpan / Batal -->
                             <td class="py-2.5 pl-4 pr-4 whitespace-nowrap border-l border-slate-200/70 dark:border-[#38332C]/70 space-y-1.5">
                                 <select x-model="newRowForm.proof_status"
                                         :disabled="busy"
@@ -381,7 +377,7 @@
 
                     <tfoot x-show="displayedLedgerRows.length > 0">
                         <tr class="bg-slate-100/95 dark:bg-[#26231F] border-t-2 border-slate-300 dark:border-[#38332C] font-extrabold text-slate-900 dark:text-[#F3EFE6]">
-                            <td colspan="5" class="py-2.5 pl-4 pr-3 text-[11px] uppercase tracking-wider">
+                            <td colspan="4" class="py-2.5 pl-4 pr-3 text-[11px] uppercase tracking-wider">
                                 RINGKASAN MUTASI TAMPIL (<span x-text="displayedLedgerRows.length"></span> BARIS)
                             </td>
                             <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap text-emerald-700 dark:text-[#9CB576]"
@@ -474,7 +470,7 @@
                                       :class="row.pagu_label
                                           ? 'bg-emerald-100 dark:bg-[#242C1A] text-emerald-900 dark:text-[#C5DC9E]'
                                           : 'bg-amber-50 dark:bg-[#2E2514]/80 text-amber-900 dark:text-[#F3D28A]'"
-                                      x-text="row.pagu_label || 'Non-Pagu'"></span>
+                                      x-text="row.pagu_label ? ('Pagu: ' + row.pagu_label) : 'Non-Pagu'"></span>
                                 <button type="button"
                                         @click="openEntryDetail(row)"
                                         class="font-bold text-emerald-700 dark:text-[#9CB576] underline cursor-pointer">
