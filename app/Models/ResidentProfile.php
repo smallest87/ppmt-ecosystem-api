@@ -9,7 +9,6 @@ class ResidentProfile extends Model
 {
     protected $fillable = [
         'user_id',
-        'username',
         'gender',
         'display_name',
         'phone',

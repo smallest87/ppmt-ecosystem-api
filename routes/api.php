@@ -33,7 +33,7 @@ Route::middleware('auth:sanctum')->prefix('v1/budget')->group(function () {
     Route::post('/positions/{position}/items', [BudgetController::class, 'storePositionItem']);
     Route::patch('/position-items/{item}', [BudgetController::class, 'updatePositionItem']);
     Route::put('/ledger/{entry}', [BudgetController::class, 'updateLedgerEntry']);
-Route::patch('/ledger/{entry}', [BudgetController::class, 'updateLedgerEntry']);
+    Route::patch('/ledger/{entry}', [BudgetController::class, 'updateLedgerEntry']);
 });
 
 Route::prefix('v1')->group(function () {
@@ -59,7 +59,7 @@ Route::prefix('v1')->group(function () {
                     'id' => $user->id,
                     'name' => $user->name,
                     'display_name' => $user->profile?->display_name,
-                    'username' => $user->profile?->username,
+                    'username' => $user->username,
                     'phone' => $user->profile?->phone,
                     'global_role' => $user->profile?->global_role,
                     'is_verified' => $user->profile?->is_verified,

@@ -31,6 +31,7 @@ Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/', 'admin')->name('index');
     Route::view('/paguyuban', 'pengurus.paguyuban')->name('paguyuban');
     Route::view('/takmir', 'pengurus.takmir')->name('takmir');
+    Route::view('/aset', 'pengurus.aset')->name('aset');
     Route::view('/publikasi/berita', 'pengurus.publikasi.berita')->name('publikasi.berita');
     Route::view('/publikasi', 'pengurus.publikasi')->name('publikasi');
     Route::view('/keuangan', 'pengurus.keuangan')->name('keuangan');

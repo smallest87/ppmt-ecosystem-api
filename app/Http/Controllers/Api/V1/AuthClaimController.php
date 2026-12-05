@@ -49,7 +49,7 @@ class AuthClaimController extends Controller
                 'string',
                 'max:40',
                 'regex:/^(?=.*[a-z])[a-z0-9._]{3,40}$/',
-                'unique:resident_profiles,username',
+                'unique:users,username',
             ],
             'guarantor_identifier' => [
                 'nullable',
@@ -98,13 +98,10 @@ class AuthClaimController extends Controller
                 ], 422);
             }
 
-            $guarantor = User::whereHas('profile', function ($q) use ($rawGuarantor, $lowerGuarantor) {
-                $q->where('is_verified', true)
-                  ->where(function ($sub) use ($rawGuarantor, $lowerGuarantor) {
-                      $sub->where('phone', $rawGuarantor)
-                          ->orWhere('username', $lowerGuarantor);
-                  });
-            })->first();
+            $guarantor = User::where(function ($q) use ($rawGuarantor, $lowerGuarantor) {
+                $q->where('username', $lowerGuarantor)
+                  ->orWhereHas('profile', fn ($p) => $p->where('phone', $rawGuarantor));
+            })->whereHas('profile', fn ($p) => $p->where('is_verified', true))->first();
 
             if (! $guarantor) {
                 return response()->json([
@@ -145,13 +142,13 @@ class AuthClaimController extends Controller
 
             $user = User::create([
                 'name' => $validated['name'],
+                'username' => $validated['username'],
                 'email' => $syntheticIdentifier . '@ppmt.local',
                 'password' => Hash::make($validated['password']),
             ]);
 
             $user->profile()->create([
                 'phone' => $validated['phone'],
-                'username' => $validated['username'],
                 'gender' => $validated['gender'],
                 'global_role' => 'warga_ppmt',
                 'is_verified' => $isAutoVerified,
@@ -231,9 +228,9 @@ class AuthClaimController extends Controller
         $identifier = $validated['login_id'];
         $lowerIdentifier = strtolower($identifier);
 
-        $user = User::whereHas('profile', function ($q) use ($identifier, $lowerIdentifier) {
-            $q->where('phone', $identifier)
-              ->orWhere('username', $lowerIdentifier);
+        $user = User::where(function ($q) use ($identifier, $lowerIdentifier) {
+            $q->where('username', $lowerIdentifier)
+              ->orWhereHas('profile', fn ($p) => $p->where('phone', $identifier));
         })->first();
 
         if (! $user || ! (preg_match('/^\$2[aby]\$/', (string) ($user->password)) === 1 && \Illuminate\Support\Facades\Hash::check($validated['password'], (string) ($user->password)))) {

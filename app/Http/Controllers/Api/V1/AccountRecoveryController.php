@@ -45,8 +45,9 @@ class AccountRecoveryController extends Controller
         $normalizedUnit = strtoupper(trim($validated['unit_code']));
         $normalizedUnit = preg_replace('/^([A-D])-0+([1-9][0-9]*[A-B]?)$/', '$1-$2', $normalizedUnit);
 
-        $user = User::whereHas('profile', function ($q) use ($identifier, $lowerIdentifier) {
-            $q->where('phone', $identifier)->orWhere('username', $lowerIdentifier);
+        $user = User::where(function ($q) use ($identifier, $lowerIdentifier) {
+            $q->where('username', $lowerIdentifier)
+              ->orWhereHas('profile', fn ($p) => $p->where('phone', $identifier));
         })->whereHas('unitMemberships.unit', function ($q) use ($normalizedUnit) {
             $q->where('code', $normalizedUnit);
         })->first();
@@ -103,8 +104,9 @@ class AccountRecoveryController extends Controller
         $identifier = trim($validated['login_id']);
         $lowerIdentifier = strtolower($identifier);
 
-        $user = User::whereHas('profile', function ($q) use ($identifier, $lowerIdentifier) {
-            $q->where('phone', $identifier)->orWhere('username', $lowerIdentifier);
+        $user = User::where(function ($q) use ($identifier, $lowerIdentifier) {
+            $q->where('username', $lowerIdentifier)
+              ->orWhereHas('profile', fn ($p) => $p->where('phone', $identifier));
         })->first();
 
         if (! $user) {
@@ -169,7 +171,7 @@ class AccountRecoveryController extends Controller
         $tickets = PasswordRecoveryTicket::query()
             ->whereNull('used_at')
             ->where('expires_at', '>', now())
-            ->with(['user:id,name', 'user.profile:user_id,phone,username', 'user.unitMemberships.unit:id,code,block,zone'])
+            ->with(['user:id,name,username', 'user.profile:user_id,phone', 'user.unitMemberships.unit:id,code,block,zone'])
             ->latest('id')
             ->get()
             ->filter(function (PasswordRecoveryTicket $t) use ($actor) {
@@ -183,7 +185,7 @@ class AccountRecoveryController extends Controller
                 'id' => $t->id,
                 'user_id' => $t->user_id,
                 'user_name' => $t->user?->name,
-                'contact' => $t->user?->profile?->phone ?: ('@' . $t->user?->profile?->username),
+                'contact' => $t->user?->profile?->phone ?: ($t->user?->username ? '@' . $t->user->username : '-'),
                 'unit_code' => $t->unit_code,
                 'recovery_code' => $t->code_plain,
                 'expires_in_minutes' => max(1, (int) now()->diffInMinutes($t->expires_at, false)),

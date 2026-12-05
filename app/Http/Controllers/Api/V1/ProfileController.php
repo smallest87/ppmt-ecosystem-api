@@ -54,7 +54,7 @@ class ProfileController extends Controller
 
         // Tentukan nilai efektif setelah perubahan untuk memastikan minimal salah satu terisi
         $effectivePhone = $request->has('phone') ? $request->input('phone') : $profile->phone;
-        $effectiveUsername = $request->has('username') ? $request->input('username') : $profile->username;
+        $effectiveUsername = $request->has('username') ? $request->input('username') : $user->username;
 
         if (empty($effectivePhone) && empty($effectiveUsername)) {
             return response()->json([
@@ -77,7 +77,7 @@ class ProfileController extends Controller
                 'string',
                 'max:40',
                 'regex:/^(?=.*[a-z])[a-z0-9._]{3,40}$/',
-                Rule::unique('resident_profiles', 'username')->ignore($profile->id),
+                Rule::unique('users', 'username')->ignore($user->id),
             ],
             'current_password' => ['nullable', 'required_with:new_password', 'string'],
             'new_password' => ['nullable', 'string', 'min:8', 'confirmed'],
@@ -116,11 +116,11 @@ class ProfileController extends Controller
         }
 
         if (array_key_exists('username', $validated)) {
-            $profile->username = $validated['username'];
+            $user->username = $validated['username'];
         }
 
         // Sinkronkan email sintetis dengan identitas utama yang aktif
-        $syntheticIdentifier = $profile->phone ?: $profile->username;
+        $syntheticIdentifier = $profile->phone ?: $user->username;
         if ($syntheticIdentifier) {
             $user->email = $syntheticIdentifier . '@ppmt.local';
         }
@@ -129,7 +129,6 @@ class ProfileController extends Controller
 
         $updates = [
             'phone' => $profile->phone,
-            'username' => $profile->username,
         ];
 
         if (array_key_exists('display_name', $validated)) {
@@ -164,7 +163,7 @@ class ProfileController extends Controller
                 'name' => $user->name,
                 'display_name' => $profile->display_name,
                 'phone' => $profile->phone,
-                'username' => $profile->username,
+                'username' => $user->username,
                 'reputation_badge' => $profile->reputation_badge,
                 'privacy_settings' => $profile->privacy_settings,
                 'has_identity_docs' => ! empty($profile->nik_encrypted) && ! empty($profile->kk_encrypted),

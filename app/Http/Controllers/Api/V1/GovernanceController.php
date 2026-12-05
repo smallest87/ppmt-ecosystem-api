@@ -47,8 +47,8 @@ class GovernanceController extends Controller
             ->whereHas('user.profile', fn ($q) => $q->whereNotNull('claimed_at'))
             ->with([
                 'unit:id,code,block,zone',
-                'user:id,name',
-                'user.profile:id,user_id,display_name,phone,username',
+                'user:id,name,username',
+                'user.profile:id,user_id,display_name,phone',
                 'ownershipVerifications.verifier:id,name',
             ])
             ->latest('updated_at')
@@ -79,7 +79,7 @@ class GovernanceController extends Controller
                     'name' => $displayName && $displayName !== $fullName
                         ? "{$fullName} ({$displayName})"
                         : $fullName,
-                    'contact' => $m->user?->profile?->phone ?: ($m->user?->profile?->username ? '@' . $m->user->profile->username : '-'),
+                    'contact' => $m->user?->profile?->phone ?: ($m->user?->username ? '@' . $m->user->username : '-'),
                     'unit_code' => $m->unit->code,
                     'zone' => $m->unit->zone,
                     'owner_role_label' => ($m->owner_role === 'co_owner') ? 'Pemilik Bersama' : 'Pemilik Utama',
@@ -111,8 +111,8 @@ class GovernanceController extends Controller
         $units = $actor->accessibleUnitsQuery()
             ->with([
                 'memberships' => fn ($q) => $q->orderByDesc('is_approved')->orderByDesc('is_primary_contact'),
-                'memberships.user:id,name',
-                'memberships.user.profile:id,user_id,display_name,phone,username,is_verified',
+                'memberships.user:id,name,username',
+                'memberships.user.profile:id,user_id,display_name,phone,is_verified',
                 'memberships.ownershipVerifications.verifier:id,name',
             ])
             ->orderBy('sort_order')
@@ -173,7 +173,7 @@ class GovernanceController extends Controller
                     'name' => $displayName && $displayName !== $fullName
                         ? "{$fullName} ({$displayName})"
                         : $fullName,
-                    'contact' => $m->user?->profile?->phone ?: ($m->user?->profile?->username ? '@' . $m->user->profile->username : '-'),
+                    'contact' => $m->user?->profile?->phone ?: ($m->user?->username ? '@' . $m->user->username : '-'),
                     'is_owner' => $isOwner,
                     'is_occupant' => $isOccupant,
                     'ownership_verification_status' => $m->ownership_verification_status ?: ($isOwner ? 'unverified_claim' : 'none'),
@@ -401,7 +401,7 @@ class GovernanceController extends Controller
                 'string',
                 'max:40',
                 'regex:/^(?=.*[a-z])[a-z0-9._]{3,40}$/',
-                'unique:resident_profiles,username',
+                'unique:users,username',
             ],
             'password' => ['required', 'string', 'min:8'],
             'is_owner' => ['required', 'boolean'],
@@ -443,13 +443,13 @@ class GovernanceController extends Controller
 
             $user = User::create([
                 'name' => $validated['name'],
+                'username' => $validated['username'],
                 'email' => $syntheticIdentifier . '@ppmt.local',
                 'password' => Hash::make($validated['password']),
             ]);
 
             $user->profile()->create([
                 'phone' => $validated['phone'],
-                'username' => $validated['username'],
                 'global_role' => 'warga_ppmt',
                 'is_verified' => true,
                 'claimed_at' => now(),
@@ -526,7 +526,7 @@ class GovernanceController extends Controller
 
         $activeAssignments = UserGovernanceRole::query()
             ->where('is_active', true)
-            ->with(['user:id,name', 'user.profile:user_id,display_name,phone,username', 'user.unitMemberships.unit:id,code', 'assignedBy:id,name'])
+            ->with(['user:id,name,username', 'user.profile:user_id,display_name,phone', 'user.unitMemberships.unit:id,code', 'assignedBy:id,name'])
             ->latest()
             ->get();
 
@@ -541,7 +541,7 @@ class GovernanceController extends Controller
                     'user_id' => $u->id,
                     'name' => $u->name,
                     'display_name' => $u->profile?->display_name,
-                    'contact' => $u->profile?->phone ?: ($u->profile?->username ? '@' . $u->profile->username : '-'),
+                    'contact' => $u->profile?->phone ?: ($u->username ? '@' . $u->username : '-'),
                     'unit_codes' => $u->unitMemberships->pluck('unit.code')->filter()->unique()->join(', ') ?: '-',
                     'roles' => $roles->map(fn (UserGovernanceRole $r) => [
                         'id' => $r->id,
