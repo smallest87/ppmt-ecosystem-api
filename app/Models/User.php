@@ -205,6 +205,7 @@ class User extends Authenticatable
                 'keamanan_lingkungan',
                 'koordinator_formatur',
                 'sekretaris_formatur',
+                'pendataan_pemilih_formatur',
             ])
             ->isNotEmpty();
     }
@@ -409,5 +410,23 @@ class User extends Authenticatable
 
         return $isDefaultPwd
             || preg_match('/^(Warga|Keluarga|Anggota)\s+/i', trim((string) $this->name)) === 1;
+    }
+
+    public function isPendataanPemilihFormatur(): bool
+    {
+        $this->loadMissing('governanceRoles');
+
+        return $this->governanceRoles->contains(function (UserGovernanceRole $role) {
+            $entityType = $role->entity_type ?? UserGovernanceRole::entityTypeFor($role->role_code);
+
+            return $role->is_active
+                && $entityType === 'formatur'
+                && $role->role_code === 'pendataan_pemilih_formatur';
+        });
+    }
+
+    public function canManageVoterRegistry(): bool
+    {
+        return $this->isPendataanPemilihFormatur();
     }
 }

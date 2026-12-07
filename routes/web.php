@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\UmkmStore;
+use App\Http\Controllers\Api\V1\TimFormaturController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -10,7 +11,9 @@ Route::view('/register', 'register')->name('register');
 Route::view('/dashboard', 'dashboard.index')->name('dashboard');
 Route::view('/publikasi/berita', 'publikasi.berita')->name('publikasi.berita');
 Route::view('/publikasi/pengumuman', 'publikasi.pengumuman')->name('publikasi.pengumuman');
-Route::view('/peta-kavling', 'siteplan')->name('siteplan');
+
+// Redirect URL lama peta-kavling ke panel pengurus
+Route::redirect('/peta-kavling', '/pengurus/peta-kavling', 301);
 
 // Pengaturan Modular (Hub + Sub-halaman Terfokus)
 Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
@@ -31,6 +34,9 @@ Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/', 'admin')->name('index');
     Route::view('/paguyuban', 'pengurus.paguyuban')->name('paguyuban');
     Route::view('/takmir', 'pengurus.takmir')->name('takmir');
+
+    Route::get('/tim-formatur', TimFormaturController::class)->name('tim-formatur');
+
     Route::view('/aset', 'pengurus.aset')->name('aset');
     Route::view('/publikasi/berita', 'pengurus.publikasi.berita')->name('publikasi.berita');
     Route::view('/publikasi', 'pengurus.publikasi')->name('publikasi');
@@ -39,6 +45,7 @@ Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/takmir/aset', 'pengurus.takmir.aset')->name('takmir.aset');
     Route::view('/pasar-tetangga', 'pengurus.pasar-tetangga')->name('pasar-tetangga');
     Route::view('/buku-induk', 'pengurus.buku-induk')->name('buku-induk');
+    Route::view('/peta-kavling', 'siteplan')->name('siteplan');
     Route::view('/hak-akses', 'pengurus.hak-akses')->name('hak-akses');
     Route::view('/pemadupadanan-kontak', 'admin-wa-contacts')->name('wa-contacts');
 });

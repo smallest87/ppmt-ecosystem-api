@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Peta 91 Kavling PPMT — PPMT Digital')
+@section('title', 'Peta 91 Kavling PPMT — Panel Pengurus')
 @section('subpage_title', 'Peta Kavling')
-@section('subpage_back_url', '/komunitas')
+@section('subpage_back_url', '/pengurus')
 
 @section('content')
 <div x-data="ppmtSiteplan()" x-init="init()" @keydown.escape.window="selectedUnit = null" class="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-6">
@@ -27,7 +27,7 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-emerald-800/80 pb-4">
                 <div class="space-y-1">
                     <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-800/80 text-emerald-200 text-[11px] font-bold">
-                        <span>🔒 Area Terproteksi Warga Terverifikasi PPMT</span>
+                        <span>🔒 Ruang Kerja Internal Pengurus PPMT</span>
                     </div>
                     <h1 class="text-xl sm:text-2xl font-extrabold">Peta Kavling &amp; Tata Ruang Lingkungan (<span x-text="stats?.total_units ?? 0"></span> Unit)</h1>
                     <p class="text-xs text-emerald-200">
@@ -691,7 +691,7 @@ function ppmtSiteplan() {
                 const meJson = await meRes.json();
                 this.me = meJson.data;
 
-                if (!this.me?.is_verified) {
+                if (!this.me?.is_verified || !this.me?.has_admin_access) {
                     window.location.href = '/dashboard';
                     return;
                 }

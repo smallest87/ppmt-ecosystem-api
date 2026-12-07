@@ -173,9 +173,13 @@ class GovernanceController extends Controller
                     'name' => $displayName && $displayName !== $fullName
                         ? "{$fullName} ({$displayName})"
                         : $fullName,
+                    'raw_name' => $fullName,
+                    'raw_phone' => $m->user?->profile?->phone ?? '',
                     'contact' => $m->user?->profile?->phone ?: ($m->user?->username ? '@' . $m->user->username : '-'),
                     'is_owner' => $isOwner,
+                    'owner_role' => $m->owner_role ?: 'primary_owner',
                     'is_occupant' => $isOccupant,
+                    'resident_role' => $m->resident_role ?: 'primary_resident',
                     'ownership_verification_status' => $m->ownership_verification_status ?: ($isOwner ? 'unverified_claim' : 'none'),
                     'has_nib_shm' => $hasNib,
                     'can_see_raw_nib' => $canSeeRawNib,
@@ -191,6 +195,7 @@ class GovernanceController extends Controller
                     'is_approved' => (bool) $m->is_approved,
                     'is_primary_contact' => (bool) $m->is_primary_contact,
                     'valid_until' => $m->valid_until?->format('d M Y'),
+                    'valid_until_iso' => $m->valid_until?->format('Y-m-d'),
                 ];
             })->values();
 
@@ -705,6 +710,233 @@ class GovernanceController extends Controller
 
         return response()->json([
             'message' => "Definisi role kustom '{$label}' telah dihapus dari sistem.",
+        ]);
+    }
+
+    public function updateVoterRegistryUnit(Request $request, string $unit_code): JsonResponse
+    {
+        $actor = $request->user();
+
+        if ($this->isImpersonationToken($actor->currentAccessToken())) {
+            return response()->json([
+                'message' => 'Perubahan data pendataan pemilih dilarang dilakukan menggunakan sesi pinjam akun.',
+            ], 403);
+        }
+
+        if (! $actor->canManageVoterRegistry()) {
+            return response()->json([
+                'message' => 'Akses ditolak. Fitur ini khusus untuk Tim Formatur bagian Pendataan Pemilih.',
+            ], 403);
+        }
+
+        $unit = Unit::where('code', $unit_code)->firstOrFail();
+
+        if ($unit->unit_type === 'fasum') {
+            return response()->json([
+                'message' => 'Unit fasilitas umum tidak termasuk objek pendataan pemilih.',
+            ], 422);
+        }
+
+        $request->merge([
+            'new_members' => collect($request->input('new_members', []))->map(function ($m) {
+                $phone = isset($m['phone']) && trim((string) $m['phone']) !== '' ? trim((string) $m['phone']) : null;
+                $username = isset($m['username']) && trim((string) $m['username']) !== '' ? strtolower(trim((string) $m['username'])) : null;
+
+                return array_merge(is_array($m) ? $m : [], [
+                    'phone' => $phone,
+                    'username' => $username,
+                ]);
+            })->all(),
+        ]);
+
+        $validated = $request->validate([
+            'occupancy_status' => ['required', Rule::in(['unclaimed', 'pending', 'occupied', 'rented'])],
+            'members' => ['present', 'array'],
+            'members.*.membership_id' => ['required', 'integer'],
+            'members.*.name' => ['required', 'string', 'max:150'],
+            'members.*.phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+]{8,20}$/'],
+            'members.*.is_owner' => ['required', 'boolean'],
+            'members.*.owner_role' => ['nullable', Rule::in(['primary_owner', 'co_owner'])],
+            'members.*.is_occupant' => ['required', 'boolean'],
+            'members.*.resident_role' => ['nullable', Rule::in([
+                'primary_resident', 'family_member', 'co_resident', 'tenant', 'caretaker',
+            ])],
+            'members.*.is_primary_contact' => ['required', 'boolean'],
+            'members.*.is_approved' => ['required', 'boolean'],
+            'members.*.valid_until' => ['nullable', 'date'],
+
+            'new_members' => ['sometimes', 'array'],
+            'new_members.*.name' => ['required', 'string', 'max:150'],
+            'new_members.*.phone' => ['nullable', 'required_without:new_members.*.username', 'string', 'max:20', 'regex:/^[0-9+]{8,20}$/'],
+            'new_members.*.username' => ['nullable', 'required_without:new_members.*.phone', 'string', 'max:40', 'regex:/^(?=.*[a-z])[a-z0-9._]{3,40}$/'],
+            'new_members.*.is_owner' => ['required', 'boolean'],
+            'new_members.*.owner_role' => ['nullable', Rule::in(['primary_owner', 'co_owner'])],
+            'new_members.*.is_occupant' => ['required', 'boolean'],
+            'new_members.*.resident_role' => ['nullable', Rule::in([
+                'primary_resident', 'family_member', 'co_resident', 'tenant', 'caretaker',
+            ])],
+            'new_members.*.is_primary_contact' => ['required', 'boolean'],
+            'new_members.*.is_approved' => ['required', 'boolean'],
+            'new_members.*.valid_until' => ['nullable', 'date'],
+        ], [
+            'members.*.name.required' => 'Nama warga tidak boleh kosong.',
+            'members.*.phone.regex' => 'Nomor WhatsApp harus berupa angka 8–20 digit.',
+            'new_members.*.name.required' => 'Nama lengkap warga baru wajib diisi.',
+            'new_members.*.phone.required_without' => 'Isi minimal Nomor WhatsApp atau Username untuk warga baru.',
+            'new_members.*.username.required_without' => 'Isi minimal Username atau Nomor WhatsApp untuk warga baru.',
+            'new_members.*.phone.regex' => 'Nomor WhatsApp warga baru harus berupa angka 8–20 digit.',
+            'new_members.*.username.regex' => 'Username minimal 3 karakter, wajib huruf kecil, angka, titik (.), atau garis bawah (_).',
+        ]);
+
+        foreach ($validated['members'] as $idx => $item) {
+            if (! $item['is_owner'] && ! $item['is_occupant']) {
+                return response()->json([
+                    'message' => 'Warga #' . ($idx + 1) . ' minimal harus berstatus Pemilik atau Penghuni kavling.',
+                ], 422);
+            }
+        }
+
+        foreach ($validated['new_members'] ?? [] as $idx => $newItem) {
+            if (! $newItem['is_owner'] && ! $newItem['is_occupant']) {
+                return response()->json([
+                    'message' => 'Warga baru #' . ($idx + 1) . ' minimal harus berstatus Pemilik atau Penghuni kavling.',
+                ], 422);
+            }
+        }
+
+        try {
+            DB::transaction(function () use ($unit, $validated, $actor) {
+                $unit->update([
+                    'occupancy_status' => $validated['occupancy_status'],
+                ]);
+
+                foreach ($validated['members'] as $item) {
+                    $membership = UnitMembership::where('id', $item['membership_id'])
+                        ->where('unit_id', $unit->id)
+                        ->with('user.profile')
+                        ->firstOrFail();
+
+                    $cleanPhone = isset($item['phone']) && trim((string) $item['phone']) !== ''
+                        ? trim((string) $item['phone'])
+                        : null;
+
+                    if ($cleanPhone !== null) {
+                        $duplicatePhone = \App\Models\ResidentProfile::where('phone', $cleanPhone)
+                            ->where('user_id', '!=', $membership->user_id)
+                            ->exists();
+
+                        if ($duplicatePhone) {
+                            throw new \RuntimeException("Nomor WhatsApp {$cleanPhone} sudah terdaftar pada warga lain.");
+                        }
+                    }
+
+                    $membership->user->update([
+                        'name' => trim($item['name']),
+                    ]);
+
+                    if ($membership->user->profile) {
+                        $membership->user->profile->update([
+                            'phone' => $cleanPhone,
+                        ]);
+                    }
+
+                    $isOwner = (bool) $item['is_owner'];
+                    $isOccupant = (bool) $item['is_occupant'];
+                    $ownerRole = $isOwner ? ($item['owner_role'] ?: 'primary_owner') : null;
+                    $residentRole = $isOccupant ? ($item['resident_role'] ?: 'primary_resident') : null;
+
+                    $membership->update([
+                        'is_owner' => $isOwner,
+                        'owner_role' => $ownerRole,
+                        'is_occupant' => $isOccupant,
+                        'resident_role' => $residentRole,
+                        'entity_type' => $isOwner ? 'owner' : 'resident',
+                        'sub_role' => $isOwner ? $ownerRole : $residentRole,
+                        'is_primary_contact' => (bool) $item['is_primary_contact'],
+                        'is_approved' => (bool) $item['is_approved'],
+                        'valid_until' => $isOccupant ? ($item['valid_until'] ?? null) : null,
+                    ]);
+                }
+
+                foreach ($validated['new_members'] ?? [] as $newItem) {
+                    $phone = $newItem['phone'] ?? null;
+                    $username = $newItem['username'] ?? null;
+
+                    $existingUser = null;
+                    if ($phone) {
+                        $profileMatch = \App\Models\ResidentProfile::where('phone', $phone)->first();
+                        if ($profileMatch) {
+                            $existingUser = User::find($profileMatch->user_id);
+                        }
+                    }
+                    if (! $existingUser && $username) {
+                        $existingUser = User::where('username', $username)->first();
+                    }
+
+                    $isOwner = (bool) $newItem['is_owner'];
+                    $isOccupant = (bool) $newItem['is_occupant'];
+                    $ownerRole = $isOwner ? ($newItem['owner_role'] ?: 'primary_owner') : null;
+                    $residentRole = $isOccupant ? ($newItem['resident_role'] ?: 'primary_resident') : null;
+
+                    if (! $existingUser) {
+                        $syntheticIdentifier = $phone ?: $username;
+                        $existingUser = User::create([
+                            'name' => trim($newItem['name']),
+                            'username' => $username,
+                            'email' => $syntheticIdentifier . '@ppmt.local',
+                            'password' => Hash::make('ppmt12345'),
+                        ]);
+
+                        $existingUser->profile()->create([
+                            'phone' => $phone,
+                            'global_role' => 'warga_ppmt',
+                            'is_verified' => true,
+                            'claimed_at' => null,
+                            'is_ownership_doc_verified' => false,
+                            'privacy_settings' => [
+                                'show_phone' => false,
+                                'show_ownership' => false,
+                                'show_full_name' => false,
+                            ],
+                        ]);
+                    }
+
+                    $alreadyInUnit = UnitMembership::where('unit_id', $unit->id)
+                        ->where('user_id', $existingUser->id)
+                        ->exists();
+
+                    if ($alreadyInUnit) {
+                        throw new \RuntimeException("{$existingUser->name} sudah tercatat pada Kavling {$unit->code}.");
+                    }
+
+                    $existingUser->unitMemberships()->create([
+                        'unit_id' => $unit->id,
+                        'is_owner' => $isOwner,
+                        'owner_role' => $ownerRole,
+                        'is_occupant' => $isOccupant,
+                        'resident_role' => $residentRole,
+                        'ownership_verification_status' => $isOwner ? 'unverified_claim' : 'none',
+                        'entity_type' => $isOwner ? 'owner' : 'resident',
+                        'sub_role' => $isOwner ? $ownerRole : $residentRole,
+                        'is_primary_contact' => (bool) $newItem['is_primary_contact'],
+                        'is_approved' => (bool) $newItem['is_approved'],
+                        'valid_until' => $isOccupant ? ($newItem['valid_until'] ?? null) : null,
+                    ]);
+
+                    VerificationVoucher::create([
+                        'target_user_id' => $existingUser->id,
+                        'unit_id' => $unit->id,
+                        'voucher_user_id' => $actor->id,
+                        'method' => 'in_person_vouch',
+                    ]);
+                }
+            });
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'message' => "Data pendataan pemilih & hunian Kavling {$unit->code} berhasil diperbarui.",
         ]);
     }
 }

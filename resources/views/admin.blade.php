@@ -105,9 +105,6 @@
         <!-- Menu Ruang Kerja Pengurus (Modular Hub - Ringkas) -->
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden divide-y divide-slate-100">
 
-            <!-- Menu Ruang Kerja Pengurus (Modular Hub - Ringkas) -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden divide-y divide-slate-100">
-
             <!-- 0. Ruang Kerja Paguyuban PPMT -->
             <a href="/pengurus/paguyuban"
                class="px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-4 hover:bg-slate-50/90 transition group">
@@ -149,6 +146,53 @@
                 </div>
                 <span class="text-slate-400 group-hover:text-indigo-700 group-hover:translate-x-0.5 transition text-xl font-medium shrink-0">&rsaquo;</span>
             </a>
+
+            <a href="/pengurus/tim-formatur"
+                class="px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-4 hover:bg-slate-50/90 transition group">
+                    <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>
+                            </svg>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 min-w-0">
+                            <span class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-emerald-800 transition">
+                                Susunan Tim Formatur
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                                Mockup Formatur
+                            </span>
+                        </div>
+                    </div>
+                    <span class="text-slate-400 group-hover:text-emerald-700 group-hover:translate-x-0.5 transition text-xl font-medium shrink-0">&rsaquo;</span>
+                </a>
+
+            <!-- [MOCKUP BARU] Pengaturan Jadwal Pemilihan (Khusus Tim Formatur) -->
+            <button type="button"
+                    x-show="isFormaturMember"
+                    x-cloak
+                    @click="scheduleMockupOpen = true"
+                    class="w-full text-left px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-4 bg-emerald-50/35 hover:bg-emerald-50/80 transition group cursor-pointer">
+                <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <span class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-emerald-800 transition">
+                            Pengaturan Jadwal Pemilihan
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold">
+                            Tim Formatur
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold">
+                            Preview Mockup
+                        </span>
+                    </div>
+                </div>
+                <span class="text-slate-400 group-hover:text-emerald-700 group-hover:translate-x-0.5 transition text-xl font-medium shrink-0">&rsaquo;</span>
+            </button>
 
             <!-- 1. Keuangan & Iuran Sampah -->
             <a x-show="user?.can_view_treasury"
@@ -198,9 +242,9 @@
 
             <!-- 2b. Pasar Tetangga & UMKM Warga (Seksi Ekonomi & Ketua) -->
             <a x-show="user?.can_manage_marketplace"
-            x-cloak
-            href="/pengurus/pasar-tetangga"
-            class="px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-4 hover:bg-slate-50/90 transition group">
+               x-cloak
+               href="/pengurus/pasar-tetangga"
+               class="px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-4 hover:bg-slate-50/90 transition group">
                 <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
                     <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -240,6 +284,27 @@
                 <span class="text-slate-400 group-hover:text-sky-700 group-hover:translate-x-0.5 transition text-xl font-medium shrink-0">&rsaquo;</span>
             </a>
 
+            <!-- 3b. Peta Kavling & Siteplan Wilayah -->
+            <a href="/pengurus/peta-kavling"
+               class="px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-4 hover:bg-slate-50/90 transition group">
+                <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-700 border border-cyan-200 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <span class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-cyan-800 transition">
+                            Peta Kavling &amp; Siteplan Wilayah
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200 text-[10px] font-bold">
+                            Semua Pengurus
+                        </span>
+                    </div>
+                </div>
+                <span class="text-slate-400 group-hover:text-cyan-700 group-hover:translate-x-0.5 transition text-xl font-medium shrink-0">&rsaquo;</span>
+            </a>
+
             <!-- 4. Pemadupadanan Kontak Grup WA -->
             <a x-show="user?.is_operator_aplikasi"
                x-cloak
@@ -265,9 +330,9 @@
 
             <!-- 5. Role Management & Audit Hak Akses (Eksklusif Admin Sistem) -->
             <a x-show="user?.is_operator_aplikasi"
-            x-cloak
-            href="/pengurus/hak-akses"
-            class="px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-4 hover:bg-slate-50/90 transition group">
+               x-cloak
+               href="/pengurus/hak-akses"
+               class="px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-4 hover:bg-slate-50/90 transition group">
                 <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
                     <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -393,6 +458,69 @@
 
         </div>
     </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL MOCKUP: PENGATURAN JADWAL PEMILIHAN (TIM FORMATUR)               -->
+    <!-- ===================================================================== -->
+    <div x-show="scheduleMockupOpen"
+         x-cloak
+         @keydown.escape.window="scheduleMockupOpen = false"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+        <div @click.outside="scheduleMockupOpen = false"
+             class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-xl overflow-hidden">
+            <div class="bg-emerald-950 text-white px-5 py-4 flex items-center justify-between gap-3">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-800/80 text-emerald-200 text-[10px] font-bold uppercase tracking-wider">
+                        Mockup Ruang Kerja Formatur
+                    </div>
+                    <h3 class="text-base sm:text-lg font-extrabold mt-1">Pengaturan Jadwal Pemilihan</h3>
+                </div>
+                <button type="button"
+                        @click="scheduleMockupOpen = false"
+                        class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm flex items-center justify-center cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-center justify-between gap-2">
+                    <span>Data di bawah adalah <strong>contoh simulasi lokal</strong> sebelum dihubungkan ke API jadwal pemilihan.</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 font-bold shrink-0">Draft Formatur</span>
+                </div>
+
+                <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                    <template x-for="(stage, idx) in mockupSchedule" :key="stage.id">
+                        <div class="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center"
+                                          x-text="idx + 1"></span>
+                                    <span class="font-bold text-slate-900 text-sm" x-text="stage.title"></span>
+                                </div>
+                                <div class="text-slate-500 pl-7" x-text="stage.date_range + ' • ' + stage.notes"></div>
+                            </div>
+                            <span :class="stage.locked ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'"
+                                  class="px-2.5 py-1 rounded-full border text-[11px] font-bold self-start sm:self-center shrink-0"
+                                  x-text="stage.locked ? '🔒 Terkunci' : '🔓 Terbuka'"></span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+                <button type="button"
+                        @click="scheduleMockupOpen = false"
+                        class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold cursor-pointer">
+                    Tutup Preview
+                </button>
+                <button type="button"
+                        @click="saveScheduleMockup()"
+                        class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+                    Simpan Simulasi Jadwal
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 @push('scripts')
@@ -407,6 +535,19 @@ function ppmtAdminHub() {
         registryStats: null,
         pendingApprovals: [],
         pendingOwnerships: [],
+        scheduleMockupOpen: false,
+        mockupSchedule: [
+            { id: 1, title: 'Pendataan & Pemutakhiran DPT', date_range: '10 – 16 Des 2026', notes: 'Sinkronisasi data warga & kavling', locked: true },
+            { id: 2, title: 'Pendaftaran & Verifikasi Bakal Calon', date_range: '17 – 21 Des 2026', notes: 'Pemberkasan & syarat pencalonan', locked: false },
+            { id: 3, title: 'Masa Sosialisasi & Penyampaian Visi', date_range: '22 – 26 Des 2026', notes: 'Publikasi profil & forum warga', locked: false },
+            { id: 4, title: 'Hari-H Pemungutan & Rekapitulasi Suara', date_range: '27 Des 2026', notes: 'Pelaksanaan pemilihan & berita acara', locked: false }
+        ],
+
+        get isFormaturMember() {
+            if (!this.user) return false;
+            if (this.user.is_global_governor || this.user.is_operator_aplikasi) return true;
+            return (this.user.governance_roles || []).some(r => r.entity_type === 'formatur');
+        },
 
         get canManageEditorial() {
             return Boolean(this.user?.can_manage_announcements || this.user?.is_global_governor);
@@ -420,6 +561,12 @@ function ppmtAdminHub() {
                 'koordinator_zona', 'koordinator_blok',
                 'korzona_formatur', 'korblok_formatur'
             ].includes(code)) || this.pendingApprovals.length > 0;
+        },
+
+        saveScheduleMockup() {
+            this.scheduleMockupOpen = false;
+            this.toastType = 'success';
+            this.toastMessage = 'Simulasi Pengaturan Jadwal Pemilihan diperbarui (mockup lokal).';
         },
 
         async init() {

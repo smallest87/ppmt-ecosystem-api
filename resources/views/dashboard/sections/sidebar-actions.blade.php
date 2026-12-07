@@ -87,31 +87,6 @@
     </x-slot:footer>
 </x-section-card>
 
-<!-- Panel C: Peta 91 Kavling & Direktori Lingkungan -->
-<section class="bg-rumah-charcoal text-rumah-white rounded-2xl p-5 shadow-sm border border-rumah-charcoal flex flex-col justify-between gap-4 h-full">
-    <div class="space-y-1.5">
-        <span class="inline-block px-2 py-0.5 rounded-md bg-rumah-sage/30 text-rumah-sand text-[10px] font-bold uppercase tracking-wider">
-            Pemetaan Internal Warga
-        </span>
-        <h2 class="text-base font-extrabold leading-snug text-rumah-white">Peta 91 Kavling PPMT</h2>
-        <p class="text-xs text-rumah-sand/85 leading-relaxed">
-            Cek tata letak blok &amp; zona, status hunian, serta lapak Pasar Tetangga yang sedang buka.
-        </p>
-    </div>
-
-    <div class="grid grid-cols-2 gap-2 pt-2">
-        <a href="/peta-kavling"
-           class="py-2 px-3 rounded-xl bg-rumah-amber hover:bg-rumah-amber/90 text-rumah-charcoal dark:text-[#141311] text-xs font-extrabold text-center transition shadow-xs">
-            Buka Peta Kavling
-        </a>
-        <a x-show="Array.isArray(approvedUnits) && approvedUnits.length > 0"
-           :href="'/peta-kavling?unit=' + encodeURIComponent(approvedUnits?.[0]?.unit?.code || '')"
-           class="py-2 px-3 rounded-xl bg-rumah-white dark:bg-[#1D1B18]/10 dark:text-rumah-white text-rumah-charcoal hover:bg-rumah-white dark:bg-[#1D1B18]/20 border border-rumah-white/20 text-xs font-bold text-center transition">
-            Sorot <span x-text="approvedUnits?.[0]?.unit?.code || ''"></span> &rarr;
-        </a>
-    </div>
-</section>
-
 <!-- Panel D: Sorotan Aspirasi & Petisi Kolektif Warga -->
 <x-section-card title="Aspirasi & Petisi"
                 x-show="Array.isArray(aspirations) && aspirations.length > 0"

@@ -85,6 +85,8 @@ Route::prefix('v1')->group(function () {
                     'can_view_treasury' => $user->canViewTreasury(),
                     'is_global_governor' => $user->isGlobalGovernor(),
                     'is_koordinator_formatur' => $user->isKoordinatorFormatur(),
+                    'is_pendataan_pemilih_formatur' => $user->isPendataanPemilihFormatur(),
+                    'can_manage_voter_registry' => $user->canManageVoterRegistry(),
                     'has_admin_access' => $user->hasAdminAccess(),
                     'assignable_governance_roles' => $user->assignableGovernanceRoles(),
                     'governance_roles' => $user->governanceRoles->map(fn ($r) => [
@@ -169,6 +171,7 @@ Route::prefix('v1')->group(function () {
 
             // Tata Kelola Jabatan, Buku Induk, Pemulihan Sandi & Bantuan Akses Terbatas
             Route::get('/governance/occupancy-registry', [GovernanceController::class, 'occupancyRegistry']);
+            Route::patch('/governance/voter-registry/{unit_code}', [GovernanceController::class, 'updateVoterRegistryUnit']);
             Route::get('/governance/roles', [GovernanceController::class, 'index']);
             Route::post('/governance/assign', [GovernanceController::class, 'assign']);
             Route::delete('/governance/roles/{role}', [GovernanceController::class, 'revoke']);

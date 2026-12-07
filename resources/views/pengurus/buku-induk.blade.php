@@ -5,7 +5,7 @@
 @section('subpage_back_url', '/pengurus')
 
 @section('content')
-<div x-data="ppmtRegistryGovernancePanel()" x-init="init()" class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-5">
+<div x-data="ppmtRegistryGovernancePanel()" x-init="init()" class="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-5">
 
     <!-- Loading State -->
     <div x-show="loading" class="bg-white rounded-2xl p-12 text-center text-sm text-slate-500 border border-slate-200">
@@ -66,17 +66,17 @@
         </div>
 
         <!-- ================================================================= -->
-        <!-- TAB 1: BUKU INDUK KAVLING (PADAT, ADAPTIF & PAGINATION)           -->
+        <!-- TAB 1: BUKU INDUK KAVLING (SIDEBAR KAVLING + PANEL DETAIL KANAN)   -->
         <!-- ================================================================= -->
         <section x-show="activeTab === 'registry'" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
 
             <!-- Bilah Header & Filter Kompak -->
-            <div class="p-4 sm:px-5 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="p-4 sm:px-5 border-b border-slate-200 bg-slate-50/70 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
                     <h2 class="text-base sm:text-lg font-bold text-slate-900">Buku Induk Kavling</h2>
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
                           x-text="filteredRegistryUnits.length + ' unit'"></span>
-                    <a href="/peta-kavling"
+                    <a href="/pengurus/peta-kavling"
                        class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
                         Peta ↗
                     </a>
@@ -120,256 +120,464 @@
                 Tidak ada kavling yang sesuai dengan filter.
             </div>
 
-            <!-- TAMPILAN DESKTOP: TABEL PADAT (md ke atas) -->
-            <div x-show="filteredRegistryUnits.length > 0" class="hidden md:block overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
-                    <thead>
-                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
-                            <th class="py-3 px-4 w-32">Kavling</th>
-                            <th class="py-3 px-3 w-36">Status</th>
-                            <th class="py-3 px-4">Warga &amp; Kepemilikan SHM</th>
-                            <th class="py-3 px-4 w-24 text-right">Detail</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        <template x-for="u in paginatedRegistryUnits" :key="'dt-' + u.id">
-                            <tr class="hover:bg-slate-50/80 align-top">
-                                <!-- Kolom 1: Kavling & Zona -->
-                                <td class="py-3 px-4 whitespace-nowrap">
+            <!-- KONTEN UTAMA: SIDEBAR KAVLING (KIRI) + DETAIL KAVLING (KANAN) -->
+            <div x-show="filteredRegistryUnits.length > 0" class="grid grid-cols-1 lg:grid-cols-12 min-h-[520px]">
+
+                <!-- MODE MOBILE (< lg): Selector + Strip Kavling Scroll Horizontal -->
+                <div class="lg:hidden border-b border-slate-200 bg-slate-50/60 p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="mobile-unit-select" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            Pilih Kavling (<span x-text="filteredRegistryUnits.length"></span>)
+                        </label>
+                        <select id="mobile-unit-select"
+                                :value="selectedUnit?.id ?? ''"
+                                @change="selectUnitById($event.target.value)"
+                                class="rounded-lg border-slate-300 text-xs font-bold py-1.5 bg-white">
+                            <template x-for="u in filteredRegistryUnits" :key="'mbsel-' + u.id">
+                                <option :value="u.id"
+                                        x-text="u.code + ' • ' + (u.zone || '-') + ' • ' + formatUnitStatusShort(u.occupancy_status)"></option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                        <template x-for="u in filteredRegistryUnits" :key="'mbchip-' + u.id">
+                            <button type="button"
+                                    @click="selectUnit(u)"
+                                    :class="selectedUnit?.id === u.id
+                                        ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                                        : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300'"
+                                    class="px-3 py-2 rounded-xl border text-left shrink-0 transition cursor-pointer min-w-[104px]">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <span class="font-mono font-extrabold text-xs" x-text="u.code"></span>
+                                    <span class="w-2 h-2 rounded-full shrink-0"
+                                          :class="{
+                                            'bg-emerald-400': u.occupancy_status === 'occupied',
+                                            'bg-sky-400': u.occupancy_status === 'rented',
+                                            'bg-amber-400': u.occupancy_status === 'pending',
+                                            'bg-slate-300': u.occupancy_status === 'unclaimed'
+                                          }"></span>
+                                </div>
+                                <div class="text-[10px] mt-0.5 truncate"
+                                     :class="selectedUnit?.id === u.id ? 'text-slate-300' : 'text-slate-500'"
+                                     x-text="formatUnitStatusShort(u.occupancy_status)"></div>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- MODE DESKTOP (lg ke atas): Sidebar Kiri Scrollable Berisi Seluruh Kavling -->
+                <aside class="hidden lg:flex lg:col-span-4 xl:col-span-3 flex-col border-r border-slate-200 bg-slate-50/50">
+                    <div class="px-4 py-2.5 border-b border-slate-200/80 bg-white/80 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <span>Daftar Kavling</span>
+                        <span class="font-mono text-slate-700" x-text="filteredRegistryUnits.length"></span>
+                    </div>
+
+                    <div class="divide-y divide-slate-100 max-h-[68vh] overflow-y-auto">
+                        <template x-for="u in filteredRegistryUnits" :key="'sb-' + u.id">
+                            <button type="button"
+                                    @click="selectUnit(u)"
+                                    :class="selectedUnit?.id === u.id
+                                        ? 'bg-emerald-50/90 border-l-4 border-l-emerald-700'
+                                        : 'bg-white/70 hover:bg-white border-l-4 border-l-transparent'"
+                                    class="w-full px-4 py-3 text-left flex items-center justify-between gap-2 transition cursor-pointer">
+                                <div class="min-w-0 space-y-0.5">
                                     <div class="flex items-center gap-2">
-                                        <a :href="'/peta-kavling?unit=' + encodeURIComponent(u.code)"
-                                           class="px-2.5 py-0.5 rounded bg-slate-900 hover:bg-emerald-800 text-white font-mono font-extrabold text-xs transition"
-                                           x-text="u.code"></a>
-                                        <span class="text-xs text-slate-400 font-medium" x-text="u.zone.replace('ZONA-', 'Z')"></span>
+                                        <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono font-extrabold text-xs"
+                                              x-text="u.code"></span>
+                                        <span class="text-[11px] font-semibold text-slate-500"
+                                              x-text="u.zone ? u.zone.replace('ZONA-', 'Z') : '-'"></span>
                                     </div>
-                                </td>
+                                    <div class="text-xs text-slate-600 truncate"
+                                         x-text="(u.members && u.members.length > 0) ? u.members.map(m => m.name).join(', ') : 'Belum ada warga terdata'">
+                                    </div>
+                                </div>
 
-                                <!-- Kolom 2: Status Pendataan -->
-                                <td class="py-3 px-3 whitespace-nowrap">
-                                    <span :class="{
-                                            'bg-emerald-50 text-emerald-700 border-emerald-200': u.occupancy_status === 'occupied',
-                                            'bg-sky-50 text-sky-700 border-sky-200': u.occupancy_status === 'rented',
-                                            'bg-amber-50 text-amber-800 border-amber-300': u.occupancy_status === 'pending',
-                                            'bg-slate-100 text-slate-600 border-slate-300': u.occupancy_status === 'unclaimed'
-                                          }"
-                                          class="px-2.5 py-0.5 rounded-full text-xs font-bold border"
-                                          x-text="formatUnitStatusShort(u.occupancy_status)">
-                                    </span>
-                                </td>
+                                <span :class="{
+                                        'bg-emerald-50 text-emerald-700 border-emerald-200': u.occupancy_status === 'occupied',
+                                        'bg-sky-50 text-sky-700 border-sky-200': u.occupancy_status === 'rented',
+                                        'bg-amber-50 text-amber-800 border-amber-300': u.occupancy_status === 'pending',
+                                        'bg-slate-100 text-slate-500 border-slate-200': u.occupancy_status === 'unclaimed'
+                                      }"
+                                      class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0"
+                                      x-text="formatUnitStatusShort(u.occupancy_status)">
+                                </span>
+                            </button>
+                        </template>
+                    </div>
+                </aside>
 
-                                <!-- Kolom 3: Daftar Warga Ringkas -->
-                                <td class="py-3 px-4">
-                                    <div x-show="u.members.length === 0" class="text-slate-400">—</div>
+                <!-- SISI KANAN: Panel Detail Kavling Terpilih -->
+                <div class="lg:col-span-8 xl:col-span-9 p-4 sm:p-6 bg-white">
+                    <template x-if="selectedUnit">
+                        <div class="space-y-5">
 
-                                    <div x-show="u.members.length > 0" class="space-y-2">
-                                        <template x-for="m in u.members" :key="'dtm-' + m.membership_id">
-                                            <div class="space-y-1">
-                                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                                    <div class="flex flex-wrap items-center gap-2">
-                                                        <span class="font-bold text-slate-900" x-text="m.name"></span>
-                                                        <span class="text-xs text-slate-500" x-text="'• ' + m.sub_role_label"></span>
-                                                        <span x-show="!m.is_approved"
-                                                              class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">
-                                                            Pending
-                                                        </span>
-                                                        <span class="font-mono text-xs text-slate-500" x-text="m.contact"></span>
-                                                    </div>
+                            <!-- Header Detail Kavling -->
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                                <div class="space-y-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="px-3 py-1 rounded-lg bg-slate-900 text-white font-mono font-extrabold text-sm"
+                                              x-text="selectedUnit.code"></span>
+                                        <span :class="{
+                                                'bg-emerald-50 text-emerald-700 border-emerald-200': selectedUnit.occupancy_status === 'occupied',
+                                                'bg-sky-50 text-sky-700 border-sky-200': selectedUnit.occupancy_status === 'rented',
+                                                'bg-amber-50 text-amber-800 border-amber-300': selectedUnit.occupancy_status === 'pending',
+                                                'bg-slate-100 text-slate-600 border-slate-300': selectedUnit.occupancy_status === 'unclaimed'
+                                              }"
+                                              class="px-2.5 py-0.5 rounded-full text-xs font-bold border"
+                                              x-text="formatUnitStatusShort(selectedUnit.occupancy_status)">
+                                        </span>
+                                        <span class="text-xs font-semibold text-slate-500"
+                                              x-text="'Blok ' + (selectedUnit.block || '-') + ' • ' + (selectedUnit.zone || '-')"></span>
+                                    </div>
+                                    <p class="text-xs text-slate-500">
+                                        Total warga terdata pada kavling: <strong class="text-slate-800" x-text="(selectedUnit.members || []).length"></strong> orang
+                                    </p>
+                                </div>
 
-                                                    <!-- Indikator & Aksi Ringkas SHM -->
-                                                    <div x-show="m.is_owner" class="flex items-center gap-1.5">
-                                                        <span x-show="m.ownership_verification_status === 'verified_shm'"
-                                                              class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold"
-                                                              x-text="'SHM ✓ (' + m.endorsement_count + ')'">
-                                                        </span>
-                                                        <span x-show="m.ownership_verification_status !== 'verified_shm'"
-                                                              class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
-                                                            SHM ?
-                                                        </span>
+                                <a :href="'/pengurus/peta-kavling?unit=' + encodeURIComponent(selectedUnit.code)"
+                                   class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold self-start sm:self-center shrink-0 transition">
+                                    Lihat di Peta Kavling ↗
+                                </a>
+                            </div>
 
-                                                        <button x-show="m.can_verify_ownership && !m.is_endorsed_by_me"
-                                                                type="button"
-                                                                @click="verifyUnitOwnership(u.code, m, 'approve_shm')"
-                                                                class="px-2.5 py-0.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer">
-                                                            Sahkan
-                                                        </button>
-                                                        <button x-show="m.can_verify_ownership && m.is_endorsed_by_me"
-                                                                type="button"
-                                                                @click="verifyUnitOwnership(u.code, m, 'revoke_shm')"
-                                                                class="px-2.5 py-0.5 rounded border border-slate-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold transition cursor-pointer">
-                                                            Cabut
-                                                        </button>
+                            <!-- Jika Belum Ada Warga Terdata -->
+                            <div x-show="!selectedUnit.members || selectedUnit.members.length === 0"
+                                 class="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-2">
+                                <div class="text-sm font-bold text-slate-700">Kavling <span x-text="selectedUnit.code"></span> Belum Memiliki Data Warga</div>
+                                <p class="text-xs text-slate-500">Belum ada pemilik atau penghuni yang tercatat pada unit ini.</p>
+                            </div>
+
+                            <!-- Daftar Detail Seluruh Warga / Pemilik / Penghuni di Kavling -->
+                            <div x-show="selectedUnit.members && selectedUnit.members.length > 0" class="space-y-3.5">
+                                <template x-for="m in selectedUnit.members" :key="'detail-m-' + m.membership_id">
+                                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/40 space-y-3">
+                                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                                            <div class="space-y-0.5">
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <span class="text-sm sm:text-base font-extrabold text-slate-900" x-text="m.name"></span>
+                                                    <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-xs font-semibold text-slate-700"
+                                                          x-text="m.sub_role_label"></span>
+                                                    <span x-show="m.is_primary_contact"
+                                                          class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[11px] font-bold">
+                                                        Kontak Utama / Suara
+                                                    </span>
+                                                    <span x-show="!m.is_approved"
+                                                          class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">
+                                                        Pending Verifikasi
+                                                    </span>
+                                                </div>
+                                                <div class="text-xs font-mono text-slate-600" x-text="m.contact || 'Kontak tidak tersedia'"></div>
+                                            </div>
+
+                                            <!-- Badge & Aksi SHM -->
+                                            <div x-show="m.is_owner" class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                                <span x-show="m.ownership_verification_status === 'verified_shm'"
+                                                      class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold"
+                                                      x-text="'SHM ✓ (' + m.endorsement_count + ')'">
+                                                </span>
+                                                <span x-show="m.ownership_verification_status !== 'verified_shm'"
+                                                      class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
+                                                    SHM Belum Disahkan
+                                                </span>
+
+                                                <button x-show="m.can_verify_ownership && !m.is_endorsed_by_me"
+                                                        type="button"
+                                                        @click="verifyUnitOwnership(selectedUnit.code, m, 'approve_shm')"
+                                                        class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer">
+                                                    Sahkan SHM
+                                                </button>
+                                                <button x-show="m.can_verify_ownership && m.is_endorsed_by_me"
+                                                        type="button"
+                                                        @click="verifyUnitOwnership(selectedUnit.code, m, 'revoke_shm')"
+                                                        class="px-3 py-1 rounded-lg border border-slate-300 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold transition cursor-pointer">
+                                                    Cabut SHM
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Informasi Tambahan: Sewa, NIB/SHM, Pengesahan -->
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-200/80">
+                                            <div>
+                                                <span class="text-slate-400">Masa Sewa:</span>
+                                                <strong class="ml-1" :class="m.valid_until ? 'text-sky-700' : 'text-slate-500'"
+                                                        x-text="m.valid_until ? ('s/d ' + m.valid_until) : '—'"></strong>
+                                            </div>
+                                            <div>
+                                                <span class="text-slate-400">NIB / SHM:</span>
+                                                <strong class="ml-1 font-mono text-slate-900"
+                                                        x-text="m.has_nib_shm ? (m.can_see_raw_nib ? m.nib_shm_plain : m.nib_shm_masked) : '—'"></strong>
+                                            </div>
+                                            <div x-show="m.endorsed_by_sentence" class="sm:col-span-2 text-emerald-700 font-medium">
+                                                <span x-text="m.endorsed_by_sentence"></span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Tombol Bantuan Pemulihan Sandi & Akses Teknis -->
+                                        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                                            <button type="button"
+                                                    @click="issuePasswordRecoveryTicket(m)"
+                                                    class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer">
+                                                🔑 Terbitkan Kode Reset Sandi
+                                            </button>
+                                            <button x-show="user?.is_pure_system_admin && m.user_id !== user?.id"
+                                                    type="button"
+                                                    @click="startAuditedImpersonation(m)"
+                                                    class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition cursor-pointer">
+                                                🛡️ Bantu Akses (15 Menit)
+                                            </button>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <!-- ======================================================= -->
+                            <!-- SECTION KHUSUS: PENDATAAN PEMILIH (TIM FORMATUR)        -->
+                            <!-- Hanya muncul untuk role pendataan_pemilih_formatur      -->
+                            <!-- ======================================================= -->
+                            <section x-show="user?.can_manage_voter_registry && voterEditForm"
+                                     class="mt-6 rounded-2xl border-2 border-emerald-300 bg-emerald-50/50 p-4 sm:p-5 space-y-4">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-200 pb-3">
+                                    <div>
+                                        <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-900 text-emerald-100 text-[10px] font-bold uppercase tracking-wider">
+                                            ◆ Mandat Tim Formatur • Pendataan Pemilih
+                                        </div>
+                                        <h3 class="text-sm sm:text-base font-extrabold text-emerald-950 mt-1">
+                                            Penyesuaian Data Pemilih &amp; Status Kavling <span x-text="selectedUnit.code"></span>
+                                        </h3>
+                                        <p class="text-xs text-emerald-800">
+                                            Perbarui status hunian kavling, koreksi nama/kontak warga, peran kepemilikan/penghuni, serta penanda perwakilan suara (kontak utama).
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <form @submit.prevent="saveVoterRegistryUnit()" class="space-y-4">
+                                    <!-- Header Daftar Warga + Tombol Tambah Warga Baru -->
+                                    <div class="flex items-center justify-between gap-2 pt-1">
+                                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-950">
+                                            Daftar Warga Kavling (<span x-text="voterEditForm.members.length + voterEditForm.newMembers.length"></span>)
+                                        </span>
+                                        <button type="button"
+                                                @click="addNewVoterRow()"
+                                                class="px-3 py-1.5 rounded-xl bg-emerald-900 hover:bg-emerald-950 text-white text-xs font-bold transition cursor-pointer">
+                                            + Tambah Warga Baru
+                                        </button>
+                                    </div>
+
+                                    <!-- Daftar Warga Eksisting yang Bisa Disesuaikan -->
+                                    <div x-show="voterEditForm.members.length === 0 && voterEditForm.newMembers.length === 0"
+                                         class="p-4 rounded-xl bg-white border border-emerald-200 text-xs text-slate-500 text-center">
+                                        Belum ada warga tercatat pada kavling ini. Klik <strong>+ Tambah Warga Baru</strong> untuk mencatat penghuni/pemilik.
+                                    </div>
+
+                                    <div x-show="voterEditForm.members.length > 0" class="space-y-3">
+                                        <template x-for="(em, eIdx) in voterEditForm.members" :key="'vf-' + em.membership_id">
+                                            <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-emerald-200 space-y-3 shadow-2xs">
+                                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                                                    <span class="text-xs font-extrabold text-slate-700"
+                                                          x-text="'Warga #' + (eIdx + 1)"></span>
+
+                                                    <div class="flex flex-wrap items-center gap-3 text-xs">
+                                                        <label class="inline-flex items-center gap-1.5 font-bold text-emerald-900 cursor-pointer">
+                                                            <input type="checkbox"
+                                                                   x-model="em.is_primary_contact"
+                                                                   @change="if (em.is_primary_contact) setSinglePrimaryVoter('existing', eIdx)"
+                                                                   class="rounded text-emerald-700 focus:ring-emerald-600">
+                                                            <span>Pemegang Suara / Kontak Utama</span>
+                                                        </label>
+
+                                                        <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                                                            <input type="checkbox"
+                                                                   x-model="em.is_approved"
+                                                                   class="rounded text-emerald-700 focus:ring-emerald-600">
+                                                            <span>Terverifikasi DPT</span>
+                                                        </label>
                                                     </div>
                                                 </div>
 
-                                                <!-- Detail Terlipat (Muncul saat tombol Detail diklik) -->
-                                                <div x-show="expandedUnitIds.includes(u.id)"
-                                                     class="pl-3 border-l-2 border-slate-200 text-xs text-slate-600 space-y-1.5 py-1.5">
-                                                    <div x-show="m.valid_until" class="text-sky-700 font-medium"
-                                                         x-text="'Masa sewa s/d ' + m.valid_until"></div>
-                                                    <div x-show="m.has_nib_shm" class="font-mono">
-                                                        NIB/SHM: <strong class="text-slate-800" x-text="m.can_see_raw_nib ? m.nib_shm_plain : m.nib_shm_masked"></strong>
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                    <div>
+                                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Lengkap Warga *</label>
+                                                        <input type="text"
+                                                               x-model="em.name"
+                                                               required
+                                                               class="w-full rounded-xl border-slate-300 text-xs sm:text-sm">
                                                     </div>
-                                                    <div x-show="m.endorsed_by_sentence" class="text-emerald-700"
-                                                         x-text="m.endorsed_by_sentence"></div>
+                                                    <div>
+                                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor WhatsApp / Kontak</label>
+                                                        <input type="tel"
+                                                               x-model="em.phone"
+                                                               placeholder="0812xxxxxxxx"
+                                                               class="w-full rounded-xl border-slate-300 text-xs sm:text-sm font-mono">
+                                                    </div>
+                                                </div>
 
-                                                    <!-- Bantuan Pemulihan Sandi & Sesi Bantuan Teknis Admin -->
-                                                    <div class="pt-1 flex flex-wrap items-center gap-2">
-                                                        <button type="button"
-                                                                @click="issuePasswordRecoveryTicket(m)"
-                                                                class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer">
-                                                            🔑 Terbitkan Kode Reset Sandi
-                                                        </button>
-                                                        <button x-show="user?.is_pure_system_admin && m.user_id !== user?.id"
-                                                                type="button"
-                                                                @click="startAuditedImpersonation(m)"
-                                                                class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition cursor-pointer">
-                                                            🛡️ Bantu Akses (15 Menit)
-                                                        </button>
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2">
+                                                        <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                                                            <input type="checkbox" x-model="em.is_owner" class="rounded text-amber-600">
+                                                            <span>Status Pemilik Kavling</span>
+                                                        </label>
+                                                        <select x-show="em.is_owner"
+                                                                x-model="em.owner_role"
+                                                                class="w-full rounded-lg border-slate-300 text-xs">
+                                                            <option value="primary_owner">Pemilik Utama</option>
+                                                            <option value="co_owner">Pemilik Bersama</option>
+                                                        </select>
+                                                    </div>
+
+                                                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2">
+                                                        <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                                                            <input type="checkbox" x-model="em.is_occupant" class="rounded text-emerald-600">
+                                                            <span>Menghuni Kavling</span>
+                                                        </label>
+                                                        <select x-show="em.is_occupant"
+                                                                x-model="em.resident_role"
+                                                                class="w-full rounded-lg border-slate-300 text-xs">
+                                                            <option value="primary_resident">Penghuni Utama</option>
+                                                            <option value="family_member">Anggota Keluarga</option>
+                                                            <option value="co_resident">Penghuni Bersama</option>
+                                                            <option value="tenant" x-show="!em.is_owner">Penyewa / Kontrak</option>
+                                                            <option value="caretaker" x-show="!em.is_owner">Penjaga Rumah</option>
+                                                        </select>
+                                                        <div x-show="em.is_occupant && em.resident_role === 'tenant'">
+                                                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Masa Sewa s/d</label>
+                                                            <input type="date"
+                                                                   x-model="em.valid_until"
+                                                                   class="w-full rounded-lg border-slate-300 text-xs">
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </template>
                                     </div>
-                                </td>
 
-                                <!-- Kolom 4: Tombol Expand Detail -->
-                                <td class="py-3 px-4 text-right whitespace-nowrap">
-                                    <button x-show="hasExpandableDetail(u)"
-                                            type="button"
-                                            @click="toggleExpandUnit(u.id)"
-                                            class="px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold cursor-pointer"
-                                            x-text="expandedUnitIds.includes(u.id) ? 'Tutup ▴' : 'Detail ▾'">
-                                    </button>
-                                </td>
-                            </tr>
-                        </template>
-                    </tbody>
-                </table>
-            </div>
+                                    <!-- Daftar Warga Baru (Pre-seeded) yang Ditambahkan -->
+                                    <div x-show="voterEditForm.newMembers.length > 0" class="space-y-3">
+                                        <template x-for="(nm, nIdx) in voterEditForm.newMembers" :key="nm.tempKey">
+                                            <div class="p-3.5 sm:p-4 rounded-xl bg-white border-2 border-dashed border-emerald-400 space-y-3">
+                                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-100 pb-2">
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-extrabold uppercase">
+                                                            Baru (Pre-seeded)
+                                                        </span>
+                                                        <span class="text-xs font-extrabold text-slate-800"
+                                                              x-text="'Calon Warga #' + (nIdx + 1)"></span>
+                                                    </div>
 
-            <!-- TAMPILAN MOBILE: DAFTAR PADAT (< md) -->
-            <div x-show="filteredRegistryUnits.length > 0" class="md:hidden divide-y divide-slate-100">
-                <template x-for="u in paginatedRegistryUnits" :key="'mb-' + u.id">
-                    <div class="p-4 space-y-2.5 text-sm">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <a :href="'/peta-kavling?unit=' + encodeURIComponent(u.code)"
-                                   class="px-2.5 py-0.5 rounded bg-slate-900 text-white font-mono font-extrabold text-xs"
-                                   x-text="u.code"></a>
-                                <span :class="{
-                                        'bg-emerald-50 text-emerald-700 border-emerald-200': u.occupancy_status === 'occupied',
-                                        'bg-sky-50 text-sky-700 border-sky-200': u.occupancy_status === 'rented',
-                                        'bg-amber-50 text-amber-800 border-amber-300': u.occupancy_status === 'pending',
-                                        'bg-slate-100 text-slate-600 border-slate-300': u.occupancy_status === 'unclaimed'
-                                      }"
-                                      class="px-2.5 py-0.5 rounded-full text-xs font-bold border"
-                                      x-text="formatUnitStatusShort(u.occupancy_status)">
-                                </span>
-                            </div>
+                                                    <div class="flex flex-wrap items-center gap-3 text-xs">
+                                                        <label class="inline-flex items-center gap-1.5 font-bold text-emerald-900 cursor-pointer">
+                                                            <input type="checkbox"
+                                                                   x-model="nm.is_primary_contact"
+                                                                   @change="if (nm.is_primary_contact) setSinglePrimaryVoter('new', nIdx)"
+                                                                   class="rounded text-emerald-700 focus:ring-emerald-600">
+                                                            <span>Pemegang Suara / Kontak Utama</span>
+                                                        </label>
 
-                            <button x-show="hasExpandableDetail(u)"
-                                    type="button"
-                                    @click="toggleExpandUnit(u.id)"
-                                    class="text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
-                                    x-text="expandedUnitIds.includes(u.id) ? 'Tutup ▴' : 'Detail ▾'">
-                            </button>
-                        </div>
+                                                        <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                                                            <input type="checkbox"
+                                                                   x-model="nm.is_approved"
+                                                                   class="rounded text-emerald-700 focus:ring-emerald-600">
+                                                            <span>Terverifikasi DPT</span>
+                                                        </label>
 
-                        <div x-show="u.members.length > 0" class="space-y-2 pl-1">
-                            <template x-for="m in u.members" :key="'mbm-' + m.membership_id">
-                                <div class="space-y-1.5">
-                                    <div class="flex items-start justify-between gap-2">
-                                        <div class="min-w-0 leading-snug">
-                                            <span class="font-bold text-slate-900" x-text="m.name"></span>
-                                            <span class="text-xs text-slate-500" x-text="' (' + m.sub_role_label + ')'"></span>
-                                        </div>
+                                                        <button type="button"
+                                                                @click="removeNewVoterRow(nIdx)"
+                                                                class="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold cursor-pointer">
+                                                            Hapus
+                                                        </button>
+                                                    </div>
+                                                </div>
 
-                                        <div x-show="m.is_owner" class="flex items-center gap-1.5 shrink-0">
-                                            <span x-show="m.ownership_verification_status === 'verified_shm'"
-                                                  class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold"
-                                                  x-text="'SHM ✓' + m.endorsement_count"></span>
-                                            <button x-show="m.can_verify_ownership && !m.is_endorsed_by_me"
-                                                    type="button"
-                                                    @click="verifyUnitOwnership(u.code, m, 'approve_shm')"
-                                                    class="px-2.5 py-0.5 rounded bg-emerald-700 text-white text-xs font-bold cursor-pointer">
-                                                Sahkan
-                                            </button>
-                                            <button x-show="m.can_verify_ownership && m.is_endorsed_by_me"
-                                                    type="button"
-                                                    @click="verifyUnitOwnership(u.code, m, 'revoke_shm')"
-                                                    class="px-2.5 py-0.5 rounded border border-slate-200 text-rose-600 text-xs font-semibold cursor-pointer">
-                                                Cabut
-                                            </button>
-                                        </div>
+                                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                                    <div>
+                                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Lengkap *</label>
+                                                        <input type="text"
+                                                               x-model="nm.name"
+                                                               required
+                                                               placeholder="Nama lengkap warga"
+                                                               class="w-full rounded-xl border-slate-300 text-xs sm:text-sm">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor WhatsApp</label>
+                                                        <input type="tel"
+                                                               x-model="nm.phone"
+                                                               placeholder="0812xxxxxxxx"
+                                                               class="w-full rounded-xl border-slate-300 text-xs sm:text-sm font-mono">
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Username <span class="text-slate-400 font-normal">(opsional jika ada WA)</span></label>
+                                                        <input type="text"
+                                                               x-model="nm.username"
+                                                               @input="nm.username = (nm.username || '').toLowerCase().replace(/[^a-z0-9._]/g, '')"
+                                                               placeholder="warga.a01"
+                                                               class="w-full rounded-xl border-slate-300 text-xs sm:text-sm font-mono lowercase">
+                                                    </div>
+                                                </div>
+
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2">
+                                                        <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                                                            <input type="checkbox" x-model="nm.is_owner" class="rounded text-amber-600">
+                                                            <span>Status Pemilik Kavling</span>
+                                                        </label>
+                                                        <select x-show="nm.is_owner"
+                                                                x-model="nm.owner_role"
+                                                                class="w-full rounded-lg border-slate-300 text-xs">
+                                                            <option value="primary_owner">Pemilik Utama</option>
+                                                            <option value="co_owner">Pemilik Bersama</option>
+                                                        </select>
+                                                    </div>
+
+                                                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2">
+                                                        <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                                                            <input type="checkbox" x-model="nm.is_occupant" class="rounded text-emerald-600">
+                                                            <span>Menghuni Kavling</span>
+                                                        </label>
+                                                        <select x-show="nm.is_occupant"
+                                                                x-model="nm.resident_role"
+                                                                class="w-full rounded-lg border-slate-300 text-xs">
+                                                            <option value="primary_resident">Penghuni Utama</option>
+                                                            <option value="family_member">Anggota Keluarga</option>
+                                                            <option value="co_resident">Penghuni Bersama</option>
+                                                            <option value="tenant" x-show="!nm.is_owner">Penyewa / Kontrak</option>
+                                                            <option value="caretaker" x-show="!nm.is_owner">Penjaga Rumah</option>
+                                                        </select>
+                                                        <div x-show="nm.is_occupant && nm.resident_role === 'tenant'">
+                                                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Masa Sewa s/d</label>
+                                                            <input type="date"
+                                                                   x-model="nm.valid_until"
+                                                                   class="w-full rounded-lg border-slate-300 text-xs">
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <p class="text-[11px] text-slate-500">
+                                                    Akun baru dibuat dengan sandi awal <code class="font-mono bg-slate-100 px-1 rounded">ppmt12345</code> dan akan diarahkan klaim akun saat warga login pertama kali (atau otomatis tertaut jika WA/username sudah ada).
+                                                </p>
+                                            </div>
+                                        </template>
                                     </div>
 
-                                    <div x-show="expandedUnitIds.includes(u.id)"
-                                         class="pl-3 border-l-2 border-slate-200 text-xs text-slate-600 space-y-1.5 py-1">
-                                        <div class="font-mono" x-text="m.contact"></div>
-                                        <div x-show="m.valid_until" class="text-sky-700" x-text="'Sewa s/d ' + m.valid_until"></div>
-                                        <div x-show="m.has_nib_shm" class="font-mono">
-                                            NIB/SHM: <strong x-text="m.can_see_raw_nib ? m.nib_shm_plain : m.nib_shm_masked"></strong>
-                                        </div>
-                                        <div x-show="m.endorsed_by_sentence" class="text-emerald-700" x-text="m.endorsed_by_sentence"></div>
-                                        <div class="pt-1 flex flex-wrap items-center gap-2">
-                                            <button type="button"
-                                                    @click="issuePasswordRecoveryTicket(m)"
-                                                    class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-300 text-xs font-bold cursor-pointer">
-                                                🔑 Kode Reset Sandi
-                                            </button>
-                                            <button x-show="user?.is_pure_system_admin && m.user_id !== user?.id"
-                                                    type="button"
-                                                    @click="startAuditedImpersonation(m)"
-                                                    class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 text-xs font-bold cursor-pointer">
-                                                🛡️ Bantu Akses (15 Mnt)
-                                            </button>
-                                        </div>
+                                    <div class="flex items-center justify-end gap-2 pt-1">
+                                        <button type="button"
+                                                @click="buildVoterEditForm(selectedUnit)"
+                                                class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer">
+                                            Reset Perubahan
+                                        </button>
+                                        <button type="submit"
+                                                :disabled="savingVoterRegistry"
+                                                class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                                            <span x-text="savingVoterRegistry ? 'Menyimpan...' : 'Simpan Data Pemilih Kavling'"></span>
+                                        </button>
                                     </div>
-                                </div>
-                            </template>
+                                </form>
+                            </section>
+
                         </div>
-                    </div>
-                </template>
-            </div>
-
-            <!-- Bilah Pagination Kompak (Desktop & Mobile) -->
-            <div x-show="filteredRegistryUnits.length > 0"
-                 class="px-4 py-3.5 bg-slate-50/70 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
-                <div class="flex items-center justify-between sm:justify-start gap-3 text-slate-600">
-                    <span>
-                        Menampilkan <strong class="text-slate-900" x-text="paginationRangeText"></strong>
-                        dari <strong class="text-slate-900" x-text="filteredRegistryUnits.length"></strong> unit
-                    </span>
-
-                    <select x-model.number="perPage"
-                            @change="currentPage = 1"
-                            aria-label="Jumlah baris per halaman"
-                            class="rounded-lg border-slate-300 text-xs sm:text-sm py-1.5 pr-8 bg-white">
-                        <option :value="15">15 / hal</option>
-                        <option :value="30">30 / hal</option>
-                        <option :value="50">50 / hal</option>
-                        <option :value="999">Semua</option>
-                    </select>
+                    </template>
                 </div>
 
-                <div x-show="totalPages > 1" class="flex items-center justify-end gap-2">
-                    <button type="button"
-                            @click="goToPage(currentPage - 1)"
-                            :disabled="currentPage <= 1"
-                            class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer">
-                        &lsaquo; Sebelumnya
-                    </button>
-
-                    <span class="px-2.5 py-1 font-mono text-xs font-bold text-slate-700"
-                          x-text="currentPage + ' / ' + totalPages"></span>
-
-                    <button type="button"
-                            @click="goToPage(currentPage + 1)"
-                            :disabled="currentPage >= totalPages"
-                            class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer">
-                        Berikutnya &rsaquo;
-                    </button>
-                </div>
             </div>
         </section>
 
@@ -634,9 +842,9 @@ function ppmtRegistryGovernancePanel() {
         user: null,
         loading: true,
         activeTab: 'registry',
-        expandedUnitIds: [],
-        currentPage: 1,
-        perPage: 15,
+        selectedUnit: null,
+        voterEditForm: null,
+        savingVoterRegistry: false,
         toastMessage: '',
         toastType: 'success',
         recoveryTickets: [],
@@ -726,41 +934,155 @@ function ppmtRegistryGovernancePanel() {
                 });
         },
 
-        get totalPages() {
-            const total = this.filteredRegistryUnits.length;
-            if (total === 0) return 1;
-            return Math.ceil(total / this.perPage);
+        selectUnit(unit) {
+            if (!unit) return;
+            this.selectedUnit = unit;
+            this.buildVoterEditForm(unit);
         },
 
-        get paginatedRegistryUnits() {
-            const start = (this.currentPage - 1) * this.perPage;
-            return this.filteredRegistryUnits.slice(start, start + this.perPage);
-        },
-
-        get paginationRangeText() {
-            const total = this.filteredRegistryUnits.length;
-            if (total === 0) return '0';
-            const start = (this.currentPage - 1) * this.perPage + 1;
-            const end = Math.min(this.currentPage * this.perPage, total);
-            return `${start}–${end}`;
-        },
-
-        goToPage(page) {
-            if (page < 1 || page > this.totalPages) return;
-            this.currentPage = page;
-        },
-
-        toggleExpandUnit(unitId) {
-            const idx = this.expandedUnitIds.indexOf(unitId);
-            if (idx >= 0) {
-                this.expandedUnitIds.splice(idx, 1);
-            } else {
-                this.expandedUnitIds.push(unitId);
+        selectUnitById(id) {
+            const found = this.filteredRegistryUnits.find(u => String(u.id) === String(id));
+            if (found) {
+                this.selectedUnit = found;
+                this.buildVoterEditForm(found);
             }
         },
 
-        hasExpandableDetail(u) {
-            return (u.members || []).length > 0;
+        syncSelectedUnit() {
+            const list = this.filteredRegistryUnits;
+            if (list.length === 0) {
+                this.selectedUnit = null;
+                this.voterEditForm = null;
+                return;
+            }
+            if (!this.selectedUnit || !list.some(u => u.id === this.selectedUnit.id)) {
+                this.selectedUnit = list[0];
+            } else {
+                this.selectedUnit = list.find(u => u.id === this.selectedUnit.id) || list[0];
+            }
+            this.buildVoterEditForm(this.selectedUnit);
+        },
+
+        buildVoterEditForm(unit) {
+            if (!unit) {
+                this.voterEditForm = null;
+                return;
+            }
+            const hasExistingMembers = Array.isArray(unit.members) && unit.members.length > 0;
+            this.voterEditForm = {
+                unit_code: unit.code,
+                occupancy_status: unit.occupancy_status || 'unclaimed',
+                members: (unit.members || []).map(m => ({
+                    membership_id: m.membership_id,
+                    name: m.raw_name || m.name || '',
+                    phone: m.raw_phone || '',
+                    is_owner: Boolean(m.is_owner),
+                    owner_role: m.owner_role || 'primary_owner',
+                    is_occupant: Boolean(m.is_occupant),
+                    resident_role: m.resident_role || 'primary_resident',
+                    is_primary_contact: Boolean(m.is_primary_contact),
+                    is_approved: Boolean(m.is_approved),
+                    valid_until: m.valid_until_iso || ''
+                })),
+                newMembers: []
+            };
+
+            if (!hasExistingMembers && unit.occupancy_status === 'unclaimed') {
+                this.voterEditForm.occupancy_status = 'occupied';
+            }
+        },
+
+        addNewVoterRow() {
+            if (!this.voterEditForm) return;
+            const noPrimaryYet =
+                !this.voterEditForm.members.some(m => m.is_primary_contact) &&
+                !this.voterEditForm.newMembers.some(m => m.is_primary_contact);
+
+            this.voterEditForm.newMembers.push({
+                tempKey: 'new-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                name: '',
+                phone: '',
+                username: '',
+                is_owner: true,
+                owner_role: 'primary_owner',
+                is_occupant: true,
+                resident_role: 'primary_resident',
+                is_primary_contact: noPrimaryYet,
+                is_approved: true,
+                valid_until: ''
+            });
+
+            if (this.voterEditForm.occupancy_status === 'unclaimed') {
+                this.voterEditForm.occupancy_status = 'occupied';
+            }
+        },
+
+        removeNewVoterRow(idx) {
+            if (!this.voterEditForm) return;
+            this.voterEditForm.newMembers.splice(idx, 1);
+        },
+
+        setSinglePrimaryVoter(group, selectedIdx) {
+            if (!this.voterEditForm) return;
+            this.voterEditForm.members.forEach((m, idx) => {
+                m.is_primary_contact = (group === 'existing' && idx === selectedIdx);
+            });
+            this.voterEditForm.newMembers.forEach((m, idx) => {
+                m.is_primary_contact = (group === 'new' && idx === selectedIdx);
+            });
+        },
+
+        async saveVoterRegistryUnit() {
+            if (!this.voterEditForm || !this.selectedUnit) return;
+            this.savingVoterRegistry = true;
+
+            try {
+                const payload = {
+                    occupancy_status: this.voterEditForm.occupancy_status,
+                    members: this.voterEditForm.members.map(m => ({
+                        membership_id: m.membership_id,
+                        name: (m.name || '').trim(),
+                        phone: (m.phone || '').trim() || null,
+                        is_owner: Boolean(m.is_owner),
+                        owner_role: m.is_owner ? m.owner_role : null,
+                        is_occupant: Boolean(m.is_occupant),
+                        resident_role: m.is_occupant ? m.resident_role : null,
+                        is_primary_contact: Boolean(m.is_primary_contact),
+                        is_approved: Boolean(m.is_approved),
+                        valid_until: m.is_occupant && m.valid_until ? m.valid_until : null
+                    })),
+                    new_members: (this.voterEditForm.newMembers || []).map(m => ({
+                        name: (m.name || '').trim(),
+                        phone: (m.phone || '').trim() || null,
+                        username: (m.username || '').trim().toLowerCase() || null,
+                        is_owner: Boolean(m.is_owner),
+                        owner_role: m.is_owner ? m.owner_role : null,
+                        is_occupant: Boolean(m.is_occupant),
+                        resident_role: m.is_occupant ? m.resident_role : null,
+                        is_primary_contact: Boolean(m.is_primary_contact),
+                        is_approved: Boolean(m.is_approved),
+                        valid_until: m.is_occupant && m.valid_until ? m.valid_until : null
+                    }))
+                };
+
+                const res = await fetch(`/api/v1/governance/voter-registry/${encodeURIComponent(this.selectedUnit.code)}`, {
+                    method: 'PATCH',
+                    headers: this.headers(),
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+
+                if (res.ok) {
+                    this.toastType = 'success';
+                    this.toastMessage = json.message;
+                    await this.loadOccupancyRegistry();
+                } else {
+                    this.toastType = 'error';
+                    this.toastMessage = json.message || 'Gagal menyimpan data pendataan pemilih.';
+                }
+            } finally {
+                this.savingVoterRegistry = false;
+            }
         },
 
         async init() {
@@ -769,10 +1091,10 @@ function ppmtRegistryGovernancePanel() {
                 return;
             }
 
-            this.$watch('registrySearch', () => { this.currentPage = 1; });
-            this.$watch('registryFilterBlock', () => { this.currentPage = 1; });
-            this.$watch('registryFilterZone', () => { this.currentPage = 1; });
-            this.$watch('registryFilterStatus', () => { this.currentPage = 1; });
+            this.$watch('registrySearch', () => this.syncSelectedUnit());
+            this.$watch('registryFilterBlock', () => this.syncSelectedUnit());
+            this.$watch('registryFilterZone', () => this.syncSelectedUnit());
+            this.$watch('registryFilterStatus', () => this.syncSelectedUnit());
 
             await this.loadMe();
             if (!this.user?.has_admin_access) {
@@ -841,6 +1163,7 @@ function ppmtRegistryGovernancePanel() {
                 const data = json.data || {};
                 this.registryScopeIsCentral = Boolean(data.scope_is_central);
                 this.registryUnits = data.units || [];
+                this.syncSelectedUnit();
             }
         },
 
