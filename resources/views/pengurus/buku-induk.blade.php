@@ -313,8 +313,26 @@
                                             </div>
                                         </div>
 
-                                        <!-- Tombol Bantuan Pemulihan Sandi & Akses Teknis -->
+                                        <!-- Tombol Aksi Warga: WA Pendataan Formatur, Pemulihan Sandi, & Akses Teknis -->
                                         <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                                            <!-- Khusus Role Pendataan Tim Formatur: Link WA Verifikasi per Warga -->
+                                            <template x-if="user?.can_manage_voter_registry">
+                                                <div class="contents">
+                                                    <a x-show="buildVoterVerificationWaUrl(selectedUnit, m)"
+                                                       :href="buildVoterVerificationWaUrl(selectedUnit, m)"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer"
+                                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition">
+                                                        <span>💬 WA Verifikasi Pendataan</span>
+                                                        <span aria-hidden="true">↗</span>
+                                                    </a>
+                                                    <span x-show="!buildVoterVerificationWaUrl(selectedUnit, m)"
+                                                          class="inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-xs font-semibold">
+                                                        💬 Nomor WA Belum Tersedia
+                                                    </span>
+                                                </div>
+                                            </template>
+
                                             <button type="button"
                                                     @click="issuePasswordRecoveryTicket(m)"
                                                     class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer">
@@ -932,6 +950,128 @@ function ppmtRegistryGovernancePanel() {
                         sensitivity: 'base'
                     });
                 });
+        },
+
+        normalizeWhatsappNumber(rawPhone) {
+            const digits = String(rawPhone || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) {
+                return '62' + digits.slice(1);
+            }
+            if (digits.startsWith('8')) {
+                return '62' + digits;
+            }
+            return digits;
+        },
+
+        buildVoterVerificationWaUrl(unit, member) {
+            if (!unit || !member) return '';
+
+            const rawPhone = (member.raw_phone || member.contact || '').trim();
+            const waNumber = this.normalizeWhatsappNumber(rawPhone);
+            if (!waNumber) return '';
+
+            const targetName = (member.raw_name || member.name || '-').trim();
+            const displayPhone = rawPhone || ('+' + waNumber);
+            const unitCode = (unit.code || '-').trim();
+            const unitMembers = Array.isArray(unit.members) ? unit.members : [];
+
+            const occupantList = unitMembers
+                .filter(item => Boolean(item.is_occupant))
+                .map(item => (item.raw_name || item.name || '').trim())
+                .filter(Boolean);
+
+            const fallbackResidentList = unitMembers
+                .map(item => (item.raw_name || item.name || '').trim())
+                .filter(Boolean);
+
+            const sameUnitResidentsText = (occupantList.length > 0 ? occupantList : fallbackResidentList).join(', ') || targetName;
+
+            // Kecualikan warga bersangkutan dari daftar tembusan
+            const otherMembers = unitMembers.filter(item => {
+                if (member.membership_id && item.membership_id) {
+                    return item.membership_id !== member.membership_id;
+                }
+                if (member.user_id && item.user_id) {
+                    return item.user_id !== member.user_id;
+                }
+                return item !== member;
+            });
+
+            const ccLines = otherMembers.map(item => {
+                const n = (item.raw_name || item.name || '-').trim();
+                const p = (item.raw_phone || item.contact || 'Nomor belum terdata').trim();
+                return `- ${n} (${p})`;
+            });
+            const ccSection = ccLines.length > 0
+                ? ccLines.join('\n')
+                : '-';
+
+            // Data pemilik akun yang sedang login (dari GET /api/v1/me)
+            const u = this.user || {};
+            const senderName = (u.display_name || u.name || 'Pengurus').trim();
+
+            const memberships = Array.isArray(u.memberships) ? u.memberships : [];
+            const primaryMembership =
+                memberships.find(item => Boolean(item?.is_primary_contact)) ||
+                memberships[0] ||
+                null;
+
+            const senderUnit = String(
+                primaryMembership?.unit?.code ||
+                primaryMembership?.unit?.unit_code ||
+                primaryMembership?.unit_code ||
+                '-'
+            ).trim();
+
+            const rawBlock = String(
+                primaryMembership?.unit?.block ||
+                primaryMembership?.unit?.blok ||
+                primaryMembership?.block ||
+                ''
+            ).trim();
+
+            const blockMatch = senderUnit.match(/^([A-Za-z]+)/);
+            const senderBlock = rawBlock || (blockMatch ? blockMatch[1].toUpperCase() : '-');
+
+            const rawRoles = Array.isArray(u.governance_roles) ? u.governance_roles : [];
+            const roleLabels = rawRoles
+                .map(r => {
+                    if (typeof r === 'string') return r.trim();
+                    return (r?.display_label || r?.label || r?.role_code || '').trim();
+                })
+                .filter(Boolean);
+
+            const senderRolesText = roleLabels.length > 0
+                ? roleLabels.join(', ')
+                : (u.global_role || 'Tim Formatur');
+
+            const message = [
+                '_Assalamualaikum warahmatullahi wabarakatuh, salam sejahtera._',
+                '',
+                'Saya:',
+                `- Nama: *${senderName}*`,
+                `- Blok: *${senderUnit}*`,
+                `- Selaku: *${senderRolesText}*`,
+                'yang menjalankan tugas bagian pendataan sesuai penunjukan forum pada *Sabtu, 5 Desember 2026 malam*, izin menghubungi Bapak/Ibu/Saudara melalui nomor yang tercatat di *Grup Warga buatan Bapak Supriyanto Adi / Pak Pri (B-16) selaku Ketua Tim Formatur*.',
+                '',
+                'Pendataan ini dilakukan jelang Pemilihan (bakal wilayah) *RT.5B RW.02 (Perumahan Pesona Mandiri Turen)*, Desa Jeru, Kecamatan Turen. Jadwal pemungutan suara akan diinformasikan melalui undangan resmi pada *Desember 2026*.',
+                '',
+                'Data yang perlu dikonfirmasi dari nomor ini:',
+                `*- Nomor ini: ${displayPhone}*`,
+                `*- Nama Pemilik Nomor: ${targetName}*`,
+                `*- Kavling Pemilik Nomor: ${unitCode}*`,
+                `*- Penghuni lain di kavling yang sama: ${sameUnitResidentsText}*`,
+                '',
+                'Mohon balas *TELAH SESUAI* jika data sudah benar, atau cantumkan koreksi jika ada bagian yang perlu diperbarui. Jika data *TELAH SESUAI*, mohon informasikan pula _*nama yang ditunjuk*_ untuk _*mewakili satu suara kavling*_.',
+                '',
+                'Apabila diperlukan diskusi lebih lanjut, kami siap melakukan pertemuan atau kunjungan ke kavling terkait agar data lebih akurat. Terima kasih.',
+                '',
+                'Tembusan:',
+                ccSection
+            ].join('\n');
+
+            return `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
         },
 
         selectUnit(unit) {
