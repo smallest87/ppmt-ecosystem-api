@@ -228,7 +228,7 @@
                     </form>
                 </div>
 
-                <!-- Tabel DPT Kavling & Penerbitan Token Daring -->
+                <!-- Daftar Pemilih per Kavling & Penerbitan Token Daring -->
                 <div class="space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <h3 class="text-sm font-extrabold text-slate-900">
@@ -240,7 +240,85 @@
                                class="w-full sm:w-64 rounded-xl border-slate-300 text-xs">
                     </div>
 
-                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <div x-show="filteredVoters.length === 0"
+                         class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">
+                        Tidak ada data pemilih kavling yang cocok.
+                    </div>
+
+                    <!-- MODE MOBILE (< md): Compact List + Collapse/Expand Detail -->
+                    <div x-show="filteredVoters.length > 0"
+                         class="md:hidden divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden bg-white">
+                        <template x-for="v in filteredVoters" :key="'mob-' + v.id">
+                            <div class="p-3 space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <button type="button"
+                                            @click="toggleVoterExpand(v.id)"
+                                            class="min-w-0 flex-1 flex items-center gap-2 text-left cursor-pointer">
+                                        <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono font-extrabold text-xs shrink-0"
+                                              x-text="v.unit_code"></span>
+                                        <span class="text-xs font-bold text-slate-900 truncate"
+                                              x-text="v.voter_name || 'Belum ada kontak utama'"></span>
+                                    </button>
+
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <span x-show="v.has_voted"
+                                              class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                                            Sudah Memilih
+                                        </span>
+                                        <span x-show="!v.has_voted && v.voter_user_id"
+                                              class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-[10px]">
+                                            Belum
+                                        </span>
+                                        <span x-show="!v.voter_user_id"
+                                              class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold text-[10px]">
+                                            Kosong
+                                        </span>
+
+                                        <button type="button"
+                                                @click="toggleVoterExpand(v.id)"
+                                                :aria-expanded="isVoterExpanded(v.id)"
+                                                class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[10px] font-bold text-slate-700 cursor-pointer">
+                                            <span x-text="isVoterExpanded(v.id) ? 'Tutup ▲' : 'Detail ▼'"></span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div x-show="isVoterExpanded(v.id)"
+                                     x-cloak
+                                     class="pt-2 border-t border-slate-100 space-y-2.5 text-xs bg-slate-50/70 -mx-3 px-3 pb-1">
+                                    <div class="grid grid-cols-1 gap-1.5 text-slate-700">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-[11px] text-slate-500">Pemegang Suara:</span>
+                                            <span class="font-bold text-slate-900 text-right"
+                                                  x-text="v.voter_name || 'Belum ada kontak utama terverifikasi'"></span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-[11px] text-slate-500">No. WhatsApp:</span>
+                                            <span class="font-mono text-slate-800" x-text="v.voter_phone || '-'"></span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-[11px] text-slate-500">Status Suara:</span>
+                                            <span class="font-semibold"
+                                                  :class="v.has_voted ? 'text-emerald-700' : (v.voter_user_id ? 'text-slate-700' : 'text-amber-700')"
+                                                  x-text="v.has_voted ? ('Sudah Memilih' + (v.voted_at ? ' • ' + v.voted_at : '')) : (v.voter_user_id ? 'Belum Memilih' : 'Kosong / Belum Diatur')"></span>
+                                        </div>
+                                    </div>
+
+                                    <div x-show="!v.has_voted && v.voter_user_id" class="pt-1 flex justify-end">
+                                        <button type="button"
+                                                @click="issueToken(v)"
+                                                class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">
+                                            Terbitkan Token WA
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- MODE DESKTOP (>= md): Tabel Penuh -->
+                    <div x-show="filteredVoters.length > 0"
+                         class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
                                 <tr>
@@ -252,7 +330,7 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
-                                <template x-for="v in filteredVoters" :key="v.id">
+                                <template x-for="v in filteredVoters" :key="'desk-' + v.id">
                                     <tr class="hover:bg-slate-50/60">
                                         <td class="py-2.5 px-3 font-mono font-extrabold text-slate-900" x-text="v.unit_code"></td>
                                         <td class="py-2.5 px-3">
@@ -299,12 +377,15 @@
 @push('scripts')
 <script>
 function ppmtElectionManagePanel() {
+    const BLOCK_ORDER = { 'R': 1, 'A': 2, 'B': 3, 'C': 4, 'D': 5 };
+
     return {
         token: localStorage.getItem('ppmt_token'),
         loading: true,
         elections: [],
         activeElection: null,
         voters: [],
+        expandedVoterIds: [],
         voterSearch: '',
         resultsData: null,
         issuedTokenInfo: null,
@@ -322,14 +403,60 @@ function ppmtElectionManagePanel() {
             vision_mission: ''
         },
 
+        toggleVoterExpand(id) {
+            const idx = this.expandedVoterIds.indexOf(id);
+            if (idx >= 0) {
+                this.expandedVoterIds.splice(idx, 1);
+            } else {
+                this.expandedVoterIds.push(id);
+            }
+        },
+
+        isVoterExpanded(id) {
+            return this.expandedVoterIds.includes(id);
+        },
+
+        resolveBlockLetter(voter) {
+            const rawBlock = String(voter?.block || '').trim().toUpperCase();
+            if (rawBlock && BLOCK_ORDER[rawBlock] !== undefined) {
+                return rawBlock;
+            }
+            const code = String(voter?.unit_code || '').trim().toUpperCase();
+            const match = code.match(/^([A-Z]+)/);
+            return match ? match[1] : rawBlock;
+        },
+
+        compareVoterUnits(a, b) {
+            const blockA = this.resolveBlockLetter(a);
+            const blockB = this.resolveBlockLetter(b);
+            const orderA = BLOCK_ORDER[blockA] ?? 99;
+            const orderB = BLOCK_ORDER[blockB] ?? 99;
+
+            if (orderA !== orderB) {
+                return orderA - orderB;
+            }
+
+            if (blockA !== blockB) {
+                return blockA.localeCompare(blockB, 'id', { sensitivity: 'base' });
+            }
+
+            return String(a?.unit_code || '').localeCompare(String(b?.unit_code || ''), 'id', {
+                numeric: true,
+                sensitivity: 'base'
+            });
+        },
+
         get filteredVoters() {
             const q = (this.voterSearch || '').trim().toLowerCase();
-            if (!q) return this.voters;
-            return this.voters.filter(v =>
-                (v.unit_code || '').toLowerCase().includes(q) ||
-                (v.voter_name || '').toLowerCase().includes(q) ||
-                (v.voter_phone || '').toLowerCase().includes(q)
-            );
+            const list = !q
+                ? [...this.voters]
+                : this.voters.filter(v =>
+                    (v.unit_code || '').toLowerCase().includes(q) ||
+                    (v.voter_name || '').toLowerCase().includes(q) ||
+                    (v.voter_phone || '').toLowerCase().includes(q)
+                );
+
+            return list.sort((a, b) => this.compareVoterUnits(a, b));
         },
 
         headers() {
