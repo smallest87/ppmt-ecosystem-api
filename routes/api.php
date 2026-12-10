@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\VerificationController;
 use App\Http\Controllers\Api\V1\WhatsappContactReconciliationController;
 use App\Http\Controllers\Api\V1\BudgetController;
 use App\Http\Controllers\Api\V1\AssetController;
+use App\Http\Controllers\Api\V1\ActivityController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -116,6 +117,23 @@ Route::prefix('v1')->group(function () {
 
         // 3. Endpoint Eksklusif Warga PPMT Terverifikasi & Aktif
         Route::middleware('warga.ppmt')->group(function () {
+
+            // Pemungutan Suara Daring Warga (1 Kavling = 1 Suara)
+            Route::get('/elections/online/status', [\App\Http\Controllers\Api\V1\OnlineElectionController::class, 'status']);
+            Route::post('/elections/{election}/vote', [\App\Http\Controllers\Api\V1\OnlineElectionController::class, 'castVote'])
+                ->middleware('throttle:10,1');
+
+            // Pengelolaan Pemilihan & Token Pemilih Daring (Panitia / Formatur / Pengurus Pusat)
+            Route::prefix('elections/manage')->group(function () {
+                Route::get('/', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'index']);
+                Route::post('/', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'store']);
+                Route::post('/{election}/candidates', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'storeCandidate']);
+                Route::patch('/{election}/status', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'updateStatus']);
+                Route::get('/{election}/voters', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'unitVoters']);
+                Route::post('/{election}/sync-voters', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'syncVoters']);
+                Route::post('/{election}/voters/{unitVoter}/token', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'issueOnlineToken']);
+                Route::get('/{election}/results', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'results']);
+            });
             // Inventaris Aset (Mushola, Paguyuban & Fasum/PSU)
             Route::get('/assets', [AssetController::class, 'index']);
             Route::post('/assets', [AssetController::class, 'store']);
@@ -207,6 +225,29 @@ Route::prefix('v1')->group(function () {
 
             // Peta Kavling / Siteplan Internal (Hanya Warga PPMT Terverifikasi & Pengurus)
             Route::get('/siteplan/units', [SiteplanController::class, 'index']);
+
+            // Kegiatan/Acara & Sumber Daya (Konsumsi, Perlengkapan, Pinjaman, Sumbangan)
+            Route::get('/activities', [ActivityController::class, 'index']);
+            Route::post('/activities', [ActivityController::class, 'store']);
+            Route::get('/activities/assignees', [ActivityController::class, 'assignees']);
+            Route::get('/activities/{activity}', [ActivityController::class, 'show']);
+            Route::patch('/activities/{activity}', [ActivityController::class, 'update']);
+            Route::delete('/activities/{activity}', [ActivityController::class, 'destroy']);
+
+            Route::post('/activities/{activity}/resources', [ActivityController::class, 'storeResource']);
+            Route::patch('/activity-resources/{resource}', [ActivityController::class, 'updateResource']);
+            Route::delete('/activity-resources/{resource}', [ActivityController::class, 'destroyResource']);
+
+            // Tim & Task List Kegiatan
+            Route::get('/activities/{activity}/teams', [ActivityController::class, 'teams']);
+            Route::post('/activities/{activity}/teams', [ActivityController::class, 'storeTeam']);
+            Route::patch('/activity-teams/{team}', [ActivityController::class, 'updateTeam']);
+            Route::delete('/activity-teams/{team}', [ActivityController::class, 'destroyTeam']);
+
+            Route::get('/activities/{activity}/tasks', [ActivityController::class, 'tasks']);
+            Route::post('/activities/{activity}/tasks', [ActivityController::class, 'storeTask']);
+            Route::patch('/activity-tasks/{task}', [ActivityController::class, 'updateTask']);
+            Route::delete('/activity-tasks/{task}', [ActivityController::class, 'destroyTask']);
         });
     });
 });

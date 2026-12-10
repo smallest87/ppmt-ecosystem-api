@@ -25,12 +25,14 @@ Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
 
 // Ruang Detail & Partisipasi Warga (Mockup Bertahap)
 Route::prefix('warga')->name('warga.')->group(function () {
+    Route::view('/pemilihan', 'warga.pemilihan')->name('pemilihan');
     Route::view('/', 'warga.index')->name('index');
     Route::view('/keuangan', 'warga.keuangan')->name('keuangan');
 });
 
 // Panel Pengurus Modular (Hub + Sub-halaman Terfokus)
 Route::prefix('pengurus')->name('pengurus.')->group(function () {
+    Route::view('/pemilihan', 'pengurus.pemilihan')->name('pemilihan');
     Route::view('/', 'admin')->name('index');
     Route::view('/paguyuban', 'pengurus.paguyuban')->name('paguyuban');
     Route::view('/takmir', 'pengurus.takmir')->name('takmir');
@@ -40,6 +42,7 @@ Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/aset', 'pengurus.aset')->name('aset');
     Route::view('/publikasi/berita', 'pengurus.publikasi.berita')->name('publikasi.berita');
     Route::view('/publikasi', 'pengurus.publikasi')->name('publikasi');
+    Route::view('/kegiatan', 'pengurus.kegiatan-sumber-daya')->name('kegiatan');
     Route::view('/keuangan', 'pengurus.keuangan')->name('keuangan');
     Route::view('/keuangan/buku-besar', 'pengurus.keuangan-buku-besar')->name('pengurus.keuangan.buku-besar');
     Route::view('/takmir/aset', 'pengurus.takmir.aset')->name('takmir.aset');
