@@ -25,85 +25,15 @@
               x-text="filteredAnnouncements.length + ' pengumuman tampil'"></span>
     </div>
 
-    <!-- BAGIAN 1: WIDGET KALENDER BULANAN -->
+    <!-- ===================================================================== -->
+    <!-- [WIDGET KALENDER - BLOK 1: SEMATAN KOMPONEN & LISTENER EVENT]        -->
+    <!-- ===================================================================== -->
     <section aria-label="Kalender Pengumuman Bulanan"
-             class="bg-rumah-white dark:bg-[#1D1B18] rounded-2xl border border-rumah-pebble/25 dark:border-[#38332C] p-4 sm:p-5 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-                <button type="button"
-                        @click="changeMonth(-1)"
-                        aria-label="Bulan sebelumnya"
-                        class="w-9 h-9 rounded-xl border border-slate-200 dark:border-[#38332C] bg-slate-50 dark:bg-[#26231F] hover:bg-slate-100 dark:hover:bg-[#322E28] text-slate-700 dark:text-[#F3EFE6] inline-flex items-center justify-center transition cursor-pointer">
-                    &lsaquo;
-                </button>
-
-                <div class="px-2">
-                    <h2 class="text-sm sm:text-base font-extrabold text-rumah-charcoal dark:text-[#F3EFE6]"
-                        x-text="activeMonthLabel"></h2>
-                </div>
-
-                <button type="button"
-                        @click="changeMonth(1)"
-                        aria-label="Bulan berikutnya"
-                        class="w-9 h-9 rounded-xl border border-slate-200 dark:border-[#38332C] bg-slate-50 dark:bg-[#26231F] hover:bg-slate-100 dark:hover:bg-[#322E28] text-slate-700 dark:text-[#F3EFE6] inline-flex items-center justify-center transition cursor-pointer">
-                    &rsaquo;
-                </button>
-
-                <button type="button"
-                        @click="goToCurrentMonth()"
-                        class="ml-1 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-[#38332C] text-slate-600 dark:text-[#B5ADA0] hover:bg-slate-50 dark:hover:bg-[#26231F] transition cursor-pointer">
-                    Bulan Ini
-                </button>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <label for="bulan-pengumuman" class="sr-only">Pilih Bulan</label>
-                <input id="bulan-pengumuman"
-                       type="month"
-                       x-model="selectedMonthKey"
-                       @change="selectedDayIso = null"
-                       class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[#38332C] bg-white dark:bg-[#26231F] text-slate-800 dark:text-[#F3EFE6]">
-
-                <button x-show="selectedDayIso"
-                        x-cloak
-                        type="button"
-                        @click="selectedDayIso = null"
-                        class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 dark:bg-[#2E2514] text-amber-900 dark:text-[#F3D28A] cursor-pointer">
-                    Reset Tanggal
-                </button>
-            </div>
-        </div>
-
-        <!-- Nama Hari -->
-        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#8E8578]">
-            <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
-        </div>
-
-        <!-- Grid Tanggal -->
-        <div class="grid grid-cols-7 gap-1.5">
-            <template x-for="cell in calendarCells" :key="cell.key">
-                <button type="button"
-                        :disabled="!cell.inMonth"
-                        @click="selectDay(cell)"
-                        :class="[
-                            !cell.inMonth ? 'opacity-25 cursor-default' : 'cursor-pointer',
-                            cell.iso === selectedDayIso
-                                ? 'bg-emerald-800 dark:bg-[#778C56] text-white dark:text-[#141311] font-extrabold ring-2 ring-emerald-500/30'
-                                : cell.count > 0
-                                    ? 'bg-amber-50/90 dark:bg-[#2A2315] text-slate-900 dark:text-[#F3EFE6] font-bold border border-amber-200/80 dark:border-[#E6B85C]/30 hover:bg-amber-100/80'
-                                    : 'bg-slate-50/70 dark:bg-[#26231F]/60 text-slate-700 dark:text-[#B5ADA0] hover:bg-slate-100 dark:hover:bg-[#26231F]'
-                        ]"
-                        class="h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center transition relative">
-                    <span class="text-xs sm:text-sm leading-none" x-text="cell.day"></span>
-                    <span x-show="cell.count > 0"
-                          class="mt-1 inline-flex items-center gap-0.5 text-[10px] font-extrabold leading-none"
-                          :class="cell.iso === selectedDayIso ? 'text-white dark:text-[#141311]' : 'text-amber-700 dark:text-[#F3D28A]'">
-                        &bull; <span x-text="cell.count"></span>
-                    </span>
-                </button>
-            </template>
-        </div>
+             @calendar-date-selected="selectedDayIso = $event.detail.date"
+             @calendar-month-changed="selectedMonthKey = $event.detail.monthKey; selectedDayIso = null">
+        <x-calendar-widget widget-id="pengumuman-calendar" />
     </section>
+    <!-- ===================================================================== -->
 
     <!-- BAGIAN 2: DAFTAR KARTU PENGUMUMAN KOMPAK -->
     <section aria-label="Daftar Pengumuman" class="space-y-3">
@@ -225,6 +155,7 @@ function ppmtAnnouncementsPage() {
     return {
         loading: true,
         announcements: [],
+        // [WIDGET KALENDER - BLOK 2: STATE BULAN & TANGGAL AKTIF]
         selectedMonthKey: currentMonthKey,
         selectedDayIso: null,
         selectedAnnouncement: null,
@@ -249,68 +180,29 @@ function ppmtAnnouncementsPage() {
             } catch (_) {
                 this.announcements = [];
             } finally {
+                // [WIDGET KALENDER - BLOK 3: KIRIM DATA MARKS KE WIDGET SETELAH FETCH]
+                this.syncCalendarMarks();
                 this.loading = false;
             }
         },
 
-        get activeMonthParts() {
-            const [y, m] = (this.selectedMonthKey || currentMonthKey).split('-').map(Number);
-            return { year: y || now.getFullYear(), monthIndex: (m || (now.getMonth() + 1)) - 1 };
-        },
-
-        get activeMonthLabel() {
-            const { year, monthIndex } = this.activeMonthParts;
-            return new Date(year, monthIndex, 1).toLocaleDateString('id-ID', {
-                month: 'long',
-                year: 'numeric',
-            });
-        },
-
-        changeMonth(delta) {
-            const { year, monthIndex } = this.activeMonthParts;
-            const target = new Date(year, monthIndex + delta, 1);
-            this.selectedMonthKey = `${target.getFullYear()}-${pad(target.getMonth() + 1)}`;
-            this.selectedDayIso = null;
-        },
-
-        goToCurrentMonth() {
-            this.selectedMonthKey = currentMonthKey;
-            this.selectedDayIso = null;
-        },
-
-        get calendarCells() {
-            const { year, monthIndex } = this.activeMonthParts;
-            const firstDay = new Date(year, monthIndex, 1);
-            const lastDay = new Date(year, monthIndex + 1, 0);
-            const startWeekday = firstDay.getDay(); // 0 = Min
-            const totalDays = lastDay.getDate();
-
-            const countByIso = {};
+        get marksByDate() {
+            const map = {};
             for (const item of this.announcements) {
                 const iso = item.date_iso || '';
-                if (iso) countByIso[iso] = (countByIso[iso] || 0) + 1;
+                if (!iso) continue;
+                map[iso] = (map[iso] || 0) + 1;
             }
-
-            const cells = [];
-            for (let i = 0; i < startWeekday; i++) {
-                cells.push({ key: `pad-${i}`, day: '', iso: '', inMonth: false, count: 0 });
-            }
-            for (let d = 1; d <= totalDays; d++) {
-                const iso = `${year}-${pad(monthIndex + 1)}-${pad(d)}`;
-                cells.push({
-                    key: iso,
-                    day: d,
-                    iso,
-                    inMonth: true,
-                    count: countByIso[iso] || 0,
-                });
-            }
-            return cells;
+            return map;
         },
 
-        selectDay(cell) {
-            if (!cell.inMonth) return;
-            this.selectedDayIso = this.selectedDayIso === cell.iso ? null : cell.iso;
+        syncCalendarMarks() {
+            window.dispatchEvent(new CustomEvent('calendar-set-marks', {
+                detail: {
+                    targetId: 'pengumuman-calendar',
+                    marks: this.marksByDate,
+                },
+            }));
         },
 
         get filteredAnnouncements() {

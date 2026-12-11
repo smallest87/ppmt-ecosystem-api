@@ -23,79 +23,317 @@
             <button type="button" @click="toastMessage = ''" class="text-sm opacity-70 hover:opacity-100 cursor-pointer">✕</button>
         </div>
 
-        <!-- Bar Kegiatan + Tombol Buat Kegiatan Baru -->
-        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div class="flex-1 space-y-1">
-                    <label for="activity-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                        Pilih Kegiatan / Acara
-                    </label>
-                    <select id="activity-select"
-                            x-model="selectedActivityId"
-                            @change="loadActivityDetail(selectedActivityId)"
-                            class="w-full md:max-w-xl rounded-xl border-slate-300 text-sm font-semibold">
-                        <option value="">-- Pilih Kegiatan --</option>
-                        <template x-for="act in activities" :key="act.id">
-                            <option :value="act.id"
-                                    x-text="act.title + ' (' + formatActivityStatus(act.status) + ' • ' + (act.resources_count ?? 0) + ' item • ' + (act.tasks_count ?? 0) + ' tugas)'"></option>
-                        </template>
-                    </select>
-                </div>
+        <!-- ===================================================================== -->
+        <!-- MODE DAFTAR KEGIATAN (Tampil saat belum memilih / membuka eventid)    -->
+        <!-- ===================================================================== -->
+        <div x-show="!currentActivity" class="space-y-5">
 
-                <button type="button"
-                        @click="showNewActivityForm = !showNewActivityForm"
-                        class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold self-start md:self-end cursor-pointer transition">
-                    <span x-text="showNewActivityForm ? 'Tutup Form Acara' : '+ Kegiatan / Acara Baru'"></span>
-                </button>
-            </div>
+            <!-- Bar Buat Kegiatan Baru -->
+            <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Daftar Kegiatan &amp; Acara</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Klik salah satu kegiatan untuk membuka halaman detail, kebutuhan, tugas, dan tim.</p>
+                    </div>
 
-            <!-- Form Buat Kegiatan Baru -->
-            <form x-show="showNewActivityForm"
-                  @submit.prevent="createActivity()"
-                  class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="sm:col-span-2">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Judul Kegiatan / Acara *</label>
-                    <input type="text" x-model="newActivity.title" required
-                           placeholder="Pemungutan Suara Pemilihan Ketua RT.5B"
-                           class="w-full rounded-xl border-slate-300 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Jenis</label>
-                    <select x-model="newActivity.activity_type" class="w-full rounded-xl border-slate-300 text-sm">
-                        <option value="event">Acara (Event)</option>
-                        <option value="program">Program Kerja</option>
-                        <option value="routine">Kegiatan Rutin</option>
-                        <option value="ad_hoc">Insidental</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Lokasi</label>
-                    <input type="text" x-model="newActivity.location"
-                           placeholder="Balai / Area RT.5B"
-                           class="w-full rounded-xl border-slate-300 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Mulai</label>
-                    <input type="datetime-local" x-model="newActivity.starts_at"
-                           class="w-full rounded-xl border-slate-300 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Selesai</label>
-                    <input type="datetime-local" x-model="newActivity.ends_at"
-                           class="w-full rounded-xl border-slate-300 text-sm">
-                </div>
-                <div class="sm:col-span-2 flex items-end justify-end">
-                    <button type="submit"
-                            class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold cursor-pointer transition">
-                        Simpan Kegiatan
+                    <button type="button"
+                            @click="showNewActivityForm = !showNewActivityForm"
+                            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold self-start sm:self-auto cursor-pointer transition">
+                        <span x-text="showNewActivityForm ? 'Tutup Form Acara' : '+ Kegiatan / Acara Baru'"></span>
                     </button>
                 </div>
-            </form>
-        </section>
 
-        <!-- Konten Detail Kegiatan Terpilih -->
+                <!-- Form Buat Kegiatan Baru -->
+                <form x-show="showNewActivityForm"
+                      @submit.prevent="createActivity()"
+                      class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Judul Kegiatan / Acara *</label>
+                        <input type="text" x-model="newActivity.title" required
+                               placeholder="Pemungutan Suara Pemilihan Ketua RT.5B"
+                               class="w-full rounded-xl border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jenis</label>
+                        <select x-model="newActivity.activity_type" class="w-full rounded-xl border-slate-300 text-sm">
+                            <option value="event">Acara (Event)</option>
+                            <option value="program">Program Kerja</option>
+                            <option value="routine">Kegiatan Rutin</option>
+                            <option value="ad_hoc">Insidental</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Lokasi</label>
+                        <input type="text" x-model="newActivity.location"
+                               placeholder="Balai / Area RT.5B"
+                               class="w-full rounded-xl border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Mulai</label>
+                        <input type="datetime-local" x-model="newActivity.starts_at"
+                               class="w-full rounded-xl border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Selesai</label>
+                        <input type="datetime-local" x-model="newActivity.ends_at"
+                               class="w-full rounded-xl border-slate-300 text-sm">
+                    </div>
+                    <div class="sm:col-span-2 flex items-end justify-end">
+                        <button type="submit"
+                                class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold cursor-pointer transition">
+                            Simpan Kegiatan
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Kalender Kegiatan Terpisah di Luar Card Daftar -->
+            <section aria-label="Kalender Kegiatan Bulanan"
+                     @calendar-ready="if ($event.detail?.widgetId === 'kegiatan-calendar') { selectedMonthKey = $event.detail.monthKey; selectedDayIso = $event.detail.date; syncCalendarMarks(); }"
+                     @calendar-date-selected="if ($event.detail?.widgetId === 'kegiatan-calendar') { selectedDayIso = $event.detail.date; activityPage = 1; }"
+                     @calendar-month-changed="if ($event.detail?.widgetId === 'kegiatan-calendar') { selectedMonthKey = $event.detail.monthKey; selectedDayIso = null; activityPage = 1; }">
+                <x-calendar-widget widget-id="kegiatan-calendar" :collapsed="true" />
+            </section>
+
+            <!-- Daftar Kegiatan Terfilter (Paginasi 5 Item, Terbaru di Atas) -->
+            <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Semua Kegiatan</h3>
+                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold"
+                              x-text="activeFilterLabel"></span>
+                        <template x-if="selectedDayIso">
+                            <button type="button"
+                                    @click="clearCalendarDayFilter()"
+                                    class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer">
+                                Reset Tanggal &times;
+                            </button>
+                        </template>
+                    </div>
+                    <span class="text-xs text-slate-500"
+                          x-text="filteredActivities.length + ' kegiatan'"></span>
+                </div>
+
+                <div x-show="paginatedActivities.length === 0"
+                     class="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                    Tidak ada kegiatan pada periode/tanggal yang dipilih.
+                </div>
+
+                <div x-show="paginatedActivities.length > 0" class="divide-y divide-slate-100">
+                    <template x-for="act in paginatedActivities" :key="act.id">
+                        <button type="button"
+                                @click="openActivityDetail(act.id)"
+                                class="w-full py-3.5 px-3 text-left flex items-center justify-between gap-3 hover:bg-slate-50 rounded-lg transition cursor-pointer group">
+                            <div class="min-w-0">
+                                <div class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-emerald-800 transition truncate"
+                                     x-text="act.title"></div>
+                                <div class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2">
+                                    <span x-text="formatActivityDate(act.starts_at || act.created_at)"></span>
+                                    <span>&bull;</span>
+                                    <span x-text="formatActivityStatus(act.status)"></span>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold text-slate-400 group-hover:text-emerald-700 shrink-0">
+                                Buka &rarr;
+                            </span>
+                        </button>
+                    </template>
+                </div>
+
+                <div x-show="totalActivityPages > 1"
+                     class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                    <button type="button"
+                            @click="prevActivityPage()"
+                            :disabled="activityPage <= 1"
+                            class="px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-slate-700 disabled:opacity-40 cursor-pointer">
+                        Sebelumnya
+                    </button>
+
+                    <span class="text-slate-600 font-semibold">
+                        Halaman <strong x-text="activityPage"></strong> dari <strong x-text="totalActivityPages"></strong>
+                    </span>
+
+                    <button type="button"
+                            @click="nextActivityPage()"
+                            :disabled="activityPage >= totalActivityPages"
+                            class="px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-slate-700 disabled:opacity-40 cursor-pointer">
+                        Berikutnya
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- MODE DETAIL KEGIATAN (Tampil saat item diklik / URL punya ?eventid=)  -->
+        <!-- ===================================================================== -->
         <template x-if="currentActivity">
             <div class="space-y-5">
+
+                <!-- Bar Kembali ke Daftar + Info Singkat Acara + Aksi Pengurus -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                            <button type="button"
+                                    @click="backToActivityList()"
+                                    class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:text-emerald-950 cursor-pointer">
+                                &larr; Kembali ke Daftar Kegiatan
+                            </button>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 truncate"
+                                x-text="currentActivity.title"></h2>
+                            <div class="text-xs text-slate-500 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                                <span x-text="formatActivityStatus(currentActivity.status)"></span>
+                                <span x-show="currentActivity.location">&bull; <span x-text="currentActivity.location"></span></span>
+                                <span x-show="currentActivity.starts_at">&bull; <span x-text="formatDateTime(currentActivity.starts_at)"></span></span>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Aksi Pengurus: Edit & Hapus Kegiatan -->
+                        <div x-show="canManageActivity" class="flex items-center gap-2 shrink-0">
+                            <button type="button"
+                                    @click="toggleEditActivity()"
+                                    class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold cursor-pointer transition">
+                                <span x-text="showEditActivityForm ? 'Tutup Edit' : 'Edit Kegiatan'"></span>
+                            </button>
+                            <button type="button"
+                                    @click="openDeleteActivityGuard()"
+                                    class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold cursor-pointer transition">
+                                Hapus Kegiatan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Form Edit Kegiatan (Mekanisme Keamanan Pengubahan) -->
+                    <div x-show="canManageActivity && showEditActivityForm"
+                         x-cloak
+                         class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">
+                                Ubah Data Kegiatan #<span x-text="currentActivity.id"></span>
+                            </h3>
+                            <button type="button"
+                                    @click="showEditActivityForm = false"
+                                    class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">
+                                Batal
+                            </button>
+                        </div>
+
+                        <form @submit.prevent="submitEditActivity()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Judul Kegiatan / Acara *</label>
+                                <input type="text" x-model="editActivityForm.title" required
+                                       class="w-full rounded-xl border-slate-300 text-sm">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Jenis</label>
+                                <select x-model="editActivityForm.activity_type" class="w-full rounded-xl border-slate-300 text-sm">
+                                    <option value="event">Acara (Event)</option>
+                                    <option value="program">Program Kerja</option>
+                                    <option value="routine">Kegiatan Rutin</option>
+                                    <option value="ad_hoc">Insidental</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+                                <select x-model="editActivityForm.status" class="w-full rounded-xl border-slate-300 text-sm">
+                                    <option value="planned">Rencana</option>
+                                    <option value="active">Berjalan</option>
+                                    <option value="completed">Selesai</option>
+                                    <option value="cancelled">Batal</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Lokasi</label>
+                                <input type="text" x-model="editActivityForm.location"
+                                       class="w-full rounded-xl border-slate-300 text-sm">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Mulai</label>
+                                <input type="datetime-local" x-model="editActivityForm.starts_at"
+                                       class="w-full rounded-xl border-slate-300 text-sm">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Selesai</label>
+                                <input type="datetime-local" x-model="editActivityForm.ends_at"
+                                       class="w-full rounded-xl border-slate-300 text-sm">
+                            </div>
+
+                            <div class="flex items-end">
+                                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                                    <input type="checkbox" x-model="editActivityConfirmChecked" class="rounded border-slate-300">
+                                    <span>Saya yakin menyimpan perubahan data kegiatan</span>
+                                </label>
+                            </div>
+
+                            <div class="sm:col-span-2 lg:col-span-4 flex justify-end gap-2 pt-1">
+                                <button type="button"
+                                        @click="showEditActivityForm = false"
+                                        class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold cursor-pointer transition">
+                                    Batal
+                                </button>
+                                <button type="submit"
+                                        :disabled="savingActivity || !editActivityConfirmChecked || !editActivityForm.title.trim()"
+                                        class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs sm:text-sm font-bold cursor-pointer transition">
+                                    <span x-text="savingActivity ? 'Menyimpan...' : 'Simpan Perubahan'"></span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Panel Konfirmasi Keamanan Penghapusan Kegiatan -->
+                    <div x-show="canManageActivity && showDeleteActivityGuard"
+                         x-cloak
+                         class="p-4 rounded-xl bg-rose-50/90 border border-rose-200 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-rose-900">
+                                    Konfirmasi Penghapusan Kegiatan
+                                </h3>
+                                <p class="text-xs text-rose-800 mt-0.5">
+                                    Menghapus kegiatan <strong x-text="currentActivity.title"></strong> akan berdampak pada data terkait (item kebutuhan, tugas, dan tim). Ketik ulang judul kegiatan di bawah untuk membuka tombol hapus permanen.
+                                </p>
+                            </div>
+                            <button type="button"
+                                    @click="closeDeleteActivityGuard()"
+                                    class="text-xs font-bold text-rose-700 hover:text-rose-950 cursor-pointer">
+                                Tutup
+                            </button>
+                        </div>
+
+                        <div class="space-y-2 max-w-xl">
+                            <label class="block text-xs font-bold text-rose-900">
+                                Ketik judul persis: <span class="font-mono underline" x-text="currentActivity.title"></span>
+                            </label>
+                            <input type="text"
+                                   x-model="deleteConfirmationInput"
+                                   :placeholder="currentActivity.title"
+                                   class="w-full rounded-xl border-rose-300 bg-white text-sm">
+
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-rose-900 cursor-pointer pt-1">
+                                <input type="checkbox" x-model="deleteAckChecked" class="rounded border-rose-300 text-rose-700">
+                                <span>Saya memahami tindakan ini menghapus kegiatan dan tidak dapat dibatalkan dengan mudah</span>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            <button type="button"
+                                    @click="closeDeleteActivityGuard()"
+                                    class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold cursor-pointer transition">
+                                Batal
+                            </button>
+                            <button type="button"
+                                    @click="confirmDeleteActivity()"
+                                    :disabled="!canConfirmDeleteActivity || deletingActivity"
+                                    class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 disabled:opacity-40 text-white text-xs sm:text-sm font-bold cursor-pointer transition">
+                                <span x-text="deletingActivity ? 'Menghapus...' : 'Hapus Permanen Kegiatan'"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Ringkasan Angka (Sumber Daya + Tim & Tugas) -->
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -403,7 +641,6 @@
                         </div>
 
                         <form @submit.prevent="addTask()" class="space-y-3">
-                            <!-- Referensi cepat dari item kebutuhan -->
                             <div x-show="(currentActivity.resources || []).length > 0">
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Acuan Item Kebutuhan (Opsional)</label>
                                 <select x-model="selectedResourceSeedId"
@@ -575,8 +812,8 @@
 
                         <!-- Panel Edit Tugas Terpilih -->
                         <div x-show="editingTaskId !== null"
-                            x-cloak
-                            class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                             x-cloak
+                             class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                             <div class="flex items-center justify-between border-b border-slate-200 pb-2">
                                 <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">
                                     Edit Tugas: <span class="text-sky-700" x-text="editTaskForm.title"></span>
@@ -625,8 +862,8 @@
                                 <div class="sm:col-span-2">
                                     <label class="block text-xs font-bold text-slate-700 mb-1">Rincian / Tahapan Pelaksanaan</label>
                                     <input type="text" x-model="editTaskForm.description"
-                                        placeholder="Rincian langkah kerja atau koordinasi..."
-                                        class="w-full rounded-xl border-slate-300 text-sm">
+                                           placeholder="Rincian langkah kerja atau koordinasi..."
+                                           class="w-full rounded-xl border-slate-300 text-sm">
                                 </div>
                                 <div class="sm:col-span-2 lg:col-span-4 flex justify-end gap-2">
                                     <button type="button" @click="cancelEditTask()"
@@ -733,6 +970,11 @@
 @push('scripts')
 <script>
 function ppmtActivityResourcesPanel() {
+    const defaultPageTitle = 'Kegiatan, Tim, Tugas & Kebutuhan Acara — Panel Pengurus PPMT';
+    const defaultSubpageTitle = 'Kegiatan & Kebutuhan Acara';
+    const now = new Date();
+    const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
     return {
         token: localStorage.getItem('ppmt_token'),
         loading: true,
@@ -749,6 +991,25 @@ function ppmtActivityResourcesPanel() {
         showNewActivityForm: false,
         toastMessage: '',
         toastType: 'success',
+        activityPage: 1,
+        activityPerPage: 5,
+        selectedMonthKey: defaultMonth,
+        selectedDayIso: null,
+        showEditActivityForm: false,
+        savingActivity: false,
+        editActivityConfirmChecked: false,
+        editActivityForm: {
+            title: '',
+            activity_type: 'event',
+            status: 'planned',
+            location: '',
+            starts_at: '',
+            ends_at: ''
+        },
+        showDeleteActivityGuard: false,
+        deletingActivity: false,
+        deleteConfirmationInput: '',
+        deleteAckChecked: false,
         editingTaskId: null,
         editTaskForm: {
             title: '',
@@ -793,6 +1054,268 @@ function ppmtActivityResourcesPanel() {
             status: 'todo',
             due_at: '',
             description: ''
+        },
+
+        get canManageActivity() {
+            if (!this.token) return false;
+            try {
+                const rawUser = localStorage.getItem('ppmt_user');
+                if (!rawUser) return true;
+                const user = JSON.parse(rawUser);
+                const role = String(user?.role || user?.user_type || '').toLowerCase();
+                if (!role) return true;
+                return ['pengurus', 'admin', 'superadmin', 'ketua', 'sekretaris', 'bendahara', 'formatur'].some(r => role.includes(r));
+            } catch (_) {
+                return true;
+            }
+        },
+
+        get canConfirmDeleteActivity() {
+            if (!this.currentActivity?.title) return false;
+            return this.deleteAckChecked &&
+                this.deleteConfirmationInput.trim() === String(this.currentActivity.title).trim();
+        },
+
+        toggleEditActivity() {
+            this.showDeleteActivityGuard = false;
+            this.showEditActivityForm = !this.showEditActivityForm;
+            if (this.showEditActivityForm && this.currentActivity) {
+                this.editActivityConfirmChecked = false;
+                this.editActivityForm = {
+                    title: this.currentActivity.title || '',
+                    activity_type: this.currentActivity.activity_type || 'event',
+                    status: this.currentActivity.status || 'planned',
+                    location: this.currentActivity.location || '',
+                    starts_at: this.toDatetimeLocalInput(this.currentActivity.starts_at),
+                    ends_at: this.toDatetimeLocalInput(this.currentActivity.ends_at)
+                };
+            }
+        },
+
+        async submitEditActivity() {
+            if (!this.currentActivity?.id || !this.canManageActivity) return;
+            if (!this.editActivityConfirmChecked || !this.editActivityForm.title.trim()) return;
+
+            this.savingActivity = true;
+            try {
+                const payload = {
+                    title: this.editActivityForm.title.trim(),
+                    activity_type: this.editActivityForm.activity_type,
+                    status: this.editActivityForm.status,
+                    location: this.editActivityForm.location ? this.editActivityForm.location.trim() : null,
+                    starts_at: this.editActivityForm.starts_at || null,
+                    ends_at: this.editActivityForm.ends_at || null
+                };
+
+                const res = await fetch(`/api/v1/activities/${this.currentActivity.id}`, {
+                    method: 'PATCH',
+                    headers: this.headers(),
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+                if (res.ok) {
+                    this.showToast(json.message || 'Data kegiatan berhasil diperbarui.');
+                    this.showEditActivityForm = false;
+                    this.editActivityConfirmChecked = false;
+                    await Promise.all([
+                        this.loadActivityDetail(this.currentActivity.id),
+                        this.loadActivities()
+                    ]);
+                } else {
+                    this.showToast(json.message || 'Gagal memperbarui data kegiatan.', 'error');
+                }
+            } finally {
+                this.savingActivity = false;
+            }
+        },
+
+        openDeleteActivityGuard() {
+            if (!this.canManageActivity) return;
+            this.showEditActivityForm = false;
+            this.deleteConfirmationInput = '';
+            this.deleteAckChecked = false;
+            this.showDeleteActivityGuard = true;
+        },
+
+        closeDeleteActivityGuard() {
+            this.showDeleteActivityGuard = false;
+            this.deleteConfirmationInput = '';
+            this.deleteAckChecked = false;
+        },
+
+        async confirmDeleteActivity() {
+            if (!this.currentActivity?.id || !this.canManageActivity || !this.canConfirmDeleteActivity) return;
+
+            this.deletingActivity = true;
+            try {
+                const deletedId = this.currentActivity.id;
+                const res = await fetch(`/api/v1/activities/${deletedId}`, {
+                    method: 'DELETE',
+                    headers: this.headers()
+                });
+                const json = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    this.showDeleteActivityGuard = false;
+                    this.deleteConfirmationInput = '';
+                    this.deleteAckChecked = false;
+                    this.backToActivityList();
+                    await this.loadActivities();
+                    this.showToast(json.message || 'Kegiatan berhasil dihapus.');
+                } else {
+                    this.showToast(json.message || 'Gagal menghapus kegiatan.', 'error');
+                }
+            } finally {
+                this.deletingActivity = false;
+            }
+        },
+
+        applyPageTitle(activityTitle = '') {
+            if (activityTitle) {
+                document.title = `${activityTitle} — ${defaultSubpageTitle}`;
+                const headerH1 = document.querySelector('header h1');
+                if (headerH1) headerH1.textContent = activityTitle;
+            } else {
+                document.title = defaultPageTitle;
+                const headerH1 = document.querySelector('header h1');
+                if (headerH1) headerH1.textContent = defaultSubpageTitle;
+            }
+        },
+
+        activityToIsoDate(act) {
+            const raw = act?.starts_at || act?.created_at;
+            if (!raw) return '';
+            const d = new Date(raw);
+            if (Number.isNaN(d.getTime())) return String(raw).slice(0, 10);
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        },
+
+        get calendarMarks() {
+            const map = {};
+            for (const act of (this.activities || [])) {
+                const iso = this.activityToIsoDate(act);
+                if (!iso) continue;
+                map[iso] = (map[iso] || 0) + 1;
+            }
+            return map;
+        },
+
+        syncCalendarMarks() {
+            this.$dispatch('calendar-set-marks', {
+                targetId: 'kegiatan-calendar',
+                marks: this.calendarMarks,
+            });
+        },
+
+        clearCalendarDayFilter() {
+            this.selectedDayIso = null;
+            this.activityPage = 1;
+            this.$dispatch('calendar-reset-date', {
+                targetId: 'kegiatan-calendar',
+            });
+        },
+
+        get activeFilterLabel() {
+            if (this.selectedDayIso) {
+                return `Tanggal ${this.selectedDayIso}`;
+            }
+            if (this.selectedMonthKey) {
+                const [y, m] = this.selectedMonthKey.split('-').map(Number);
+                if (y && m) {
+                    return new Date(y, m - 1, 1).toLocaleDateString('id-ID', {
+                        month: 'long',
+                        year: 'numeric',
+                    });
+                }
+            }
+            return 'Semua Bulan';
+        },
+
+        get sortedActivities() {
+            return [...(this.activities || [])].sort((a, b) => Number(b.id) - Number(a.id));
+        },
+
+        get filteredActivities() {
+            return this.sortedActivities.filter(act => {
+                const iso = this.activityToIsoDate(act);
+                if (this.selectedDayIso) {
+                    return iso === this.selectedDayIso;
+                }
+                if (this.selectedMonthKey) {
+                    return iso.startsWith(this.selectedMonthKey);
+                }
+                return true;
+            });
+        },
+
+        get totalActivityPages() {
+            return Math.max(1, Math.ceil(this.filteredActivities.length / this.activityPerPage));
+        },
+
+        get paginatedActivities() {
+            const start = (this.activityPage - 1) * this.activityPerPage;
+            return this.filteredActivities.slice(start, start + this.activityPerPage);
+        },
+
+        prevActivityPage() {
+            if (this.activityPage > 1) {
+                this.activityPage--;
+            }
+        },
+
+        nextActivityPage() {
+            if (this.activityPage < this.totalActivityPages) {
+                this.activityPage++;
+            }
+        },
+
+        formatActivityDate(val) {
+            if (!val) return '-';
+            const d = new Date(val);
+            if (Number.isNaN(d.getTime())) return val;
+            return d.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        },
+
+        getEventIdFromUrl() {
+            const raw = new URLSearchParams(window.location.search).get('eventid');
+            return raw ? String(raw).trim() : '';
+        },
+
+        setEventIdInUrl(eventId) {
+            const url = new URL(window.location.href);
+            if (eventId) {
+                url.searchParams.set('eventid', String(eventId));
+            } else {
+                url.searchParams.delete('eventid');
+            }
+            window.history.replaceState({}, '', url.toString());
+        },
+
+        async openActivityDetail(activityId) {
+            if (!activityId) return;
+            this.selectedActivityId = String(activityId);
+            this.setEventIdInUrl(activityId);
+            await this.loadActivityDetail(this.selectedActivityId);
+        },
+
+        backToActivityList() {
+            this.selectedActivityId = '';
+            this.currentActivity = null;
+            this.summary = {};
+            this.editingTaskId = null;
+            this.editingResourceId = null;
+            this.showEditActivityForm = false;
+            this.editActivityConfirmChecked = false;
+            this.showDeleteActivityGuard = false;
+            this.deleteConfirmationInput = '';
+            this.deleteAckChecked = false;
+            this.setEventIdInUrl('');
+            this.applyPageTitle('');
+            this.$nextTick(() => this.syncCalendarMarks());
         },
 
         toDatetimeLocalInput(val) {
@@ -999,24 +1522,42 @@ function ppmtActivityResourcesPanel() {
 
         async loadActivities() {
             const res = await fetch('/api/v1/activities', { headers: this.headers() });
-            if (res.ok) {
-                const json = await res.json();
-                this.activities = json.data || [];
-                if (this.activities.length > 0 && !this.selectedActivityId) {
-                    this.selectedActivityId = String(this.activities[0].id);
-                    await this.loadActivityDetail(this.selectedActivityId);
-                }
-            } else {
+            if (!res.ok) {
                 this.showToast('Gagal memuat daftar kegiatan.', 'error');
+                return;
+            }
+
+            const json = await res.json();
+            this.activities = json.data || [];
+            this.syncCalendarMarks();
+
+            const urlEventId = this.getEventIdFromUrl();
+            if (!urlEventId) {
+                this.backToActivityList();
+                return;
+            }
+
+            const matched = this.activities.find(a => String(a.id) === urlEventId);
+            if (matched) {
+                this.selectedActivityId = String(matched.id);
+                const idx = this.sortedActivities.findIndex(a => String(a.id) === String(matched.id));
+                if (idx >= 0) {
+                    this.activityPage = Math.floor(idx / this.activityPerPage) + 1;
+                }
+                await this.loadActivityDetail(this.selectedActivityId);
+            } else {
+                this.backToActivityList();
+                this.showToast(`Kegiatan dengan ID #${urlEventId} tidak ditemukan.`, 'error');
             }
         },
 
         async loadActivityDetail(id) {
             this.editingTaskId = null;
             this.editingResourceId = null;
+            this.showEditActivityForm = false;
+            this.showDeleteActivityGuard = false;
             if (!id) {
-                this.currentActivity = null;
-                this.summary = {};
+                this.backToActivityList();
                 return;
             }
             const res = await fetch(`/api/v1/activities/${id}`, { headers: this.headers() });
@@ -1024,6 +1565,10 @@ function ppmtActivityResourcesPanel() {
                 const json = await res.json();
                 this.currentActivity = json.data;
                 this.summary = json.summary || {};
+                this.applyPageTitle(this.currentActivity?.title || '');
+            } else {
+                this.backToActivityList();
+                this.showToast('Gagal memuat detail kegiatan.', 'error');
             }
         },
 
@@ -1044,8 +1589,7 @@ function ppmtActivityResourcesPanel() {
                 this.showNewActivityForm = false;
                 await this.loadActivities();
                 if (json.data?.id) {
-                    this.selectedActivityId = String(json.data.id);
-                    await this.loadActivityDetail(this.selectedActivityId);
+                    await this.openActivityDetail(json.data.id);
                 }
             } else {
                 this.showToast(json.message || 'Gagal membuat kegiatan.', 'error');
