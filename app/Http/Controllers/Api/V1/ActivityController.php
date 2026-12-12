@@ -7,6 +7,7 @@ use App\Models\Activity;
 use App\Models\ActivityResource;
 use App\Models\ActivityTask;
 use App\Models\ActivityTeam;
+use App\Models\ActivityAttendance;
 use App\Models\User;
 use App\Models\UserGovernanceRole;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,128 @@ class ActivityController extends Controller
     private const RESOURCE_STATUSES = ['planned', 'confirmed', 'received', 'in_use', 'returned', 'consumed', 'cancelled'];
     private const TASK_PRIORITIES = ['low', 'normal', 'high', 'urgent'];
     private const TASK_STATUSES = ['todo', 'in_progress', 'done', 'cancelled'];
+    private const ATTENDANCE_STATUSES = ['present', 'permission', 'sick', 'absent'];
+
+    // --- Attendances (Daftar Hadir) ---
+
+    public function attendances(Request $request, Activity $activity): JsonResponse
+    {
+        $query = $activity->attendances()
+            ->with(['team:id,name', 'user:id,name,username'])
+            ->orderByDesc('checked_in_at')
+            ->orderByDesc('id');
+
+        if ($request->filled('team_id')) {
+            $query->where('team_id', (int) $request->input('team_id'));
+        }
+
+        if ($request->filled('status') && in_array($request->string('status')->toString(), self::ATTENDANCE_STATUSES, true)) {
+            $query->where('status', $request->string('status')->toString());
+        }
+
+        if ($request->filled('search')) {
+            $term = '%' . trim($request->string('search')->toString()) . '%';
+            $query->where(function ($q) use ($term) {
+                $q->where('attendee_name', 'like', $term)
+                ->orWhere('block_info', 'like', $term)
+                ->orWhere('notes', 'like', $term);
+            });
+        }
+
+        $items = $query->get();
+        $all = $activity->attendances()->get();
+
+        return response()->json([
+            'data' => $items,
+            'summary' => [
+                'total_recorded' => $all->count(),
+                'present_count' => $all->where('status', 'present')->count(),
+                'permission_count' => $all->where('status', 'permission')->count(),
+                'sick_count' => $all->where('status', 'sick')->count(),
+                'absent_count' => $all->where('status', 'absent')->count(),
+            ],
+        ]);
+    }
+
+    public function storeAttendance(Request $request, Activity $activity): JsonResponse
+    {
+        $validated = $request->validate([
+            'team_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('activity_teams', 'id')->where('activity_id', $activity->id),
+            ],
+            'user_id' => ['nullable', 'integer', 'exists:users,id'],
+            'attendee_name' => ['required', 'string', 'max:255'],
+            'block_info' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'string', Rule::in(self::ATTENDANCE_STATUSES)],
+            'checked_in_at' => ['nullable', 'date'],
+            'notes' => ['nullable', 'string'],
+        ]);
+
+        $status = $validated['status'] ?? 'present';
+        $checkedInAt = $validated['checked_in_at'] ?? ($status === 'present' ? now() : null);
+
+        $attendance = $activity->attendances()->create([
+            ...$validated,
+            'attendee_name' => trim($validated['attendee_name']),
+            'block_info' => isset($validated['block_info']) ? trim($validated['block_info']) : null,
+            'status' => $status,
+            'checked_in_at' => $checkedInAt,
+            'created_by' => $request->user()?->id,
+        ]);
+
+        return response()->json([
+            'message' => 'Catatan kehadiran berhasil disimpan.',
+            'data' => $attendance->load(['team:id,name', 'user:id,name,username']),
+        ], 201);
+    }
+
+    public function updateAttendance(Request $request, ActivityAttendance $attendance): JsonResponse
+    {
+        $validated = $request->validate([
+            'team_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('activity_teams', 'id')->where('activity_id', $attendance->activity_id),
+            ],
+            'user_id' => ['nullable', 'integer', 'exists:users,id'],
+            'attendee_name' => ['sometimes', 'required', 'string', 'max:255'],
+            'block_info' => ['nullable', 'string', 'max:255'],
+            'status' => ['sometimes', 'string', Rule::in(self::ATTENDANCE_STATUSES)],
+            'checked_in_at' => ['nullable', 'date'],
+            'notes' => ['nullable', 'string'],
+        ]);
+
+        if (array_key_exists('attendee_name', $validated) && is_string($validated['attendee_name'])) {
+            $validated['attendee_name'] = trim($validated['attendee_name']);
+        }
+
+        if (array_key_exists('block_info', $validated) && is_string($validated['block_info'])) {
+            $validated['block_info'] = trim($validated['block_info']);
+        }
+
+        $nextStatus = $validated['status'] ?? $attendance->status;
+        if ($nextStatus === 'present' && is_null($attendance->checked_in_at) && empty($validated['checked_in_at'])) {
+            $validated['checked_in_at'] = now();
+        }
+
+        $attendance->update($validated);
+
+        return response()->json([
+            'message' => 'Catatan kehadiran berhasil diperbarui.',
+            'data' => $attendance->fresh(['team:id,name', 'user:id,name,username']),
+        ]);
+    }
+
+    public function destroyAttendance(ActivityAttendance $attendance): JsonResponse
+    {
+        $attendance->delete();
+
+        return response()->json([
+            'message' => 'Catatan kehadiran berhasil dihapus.',
+        ]);
+    }
 
     public function index(Request $request): JsonResponse
     {

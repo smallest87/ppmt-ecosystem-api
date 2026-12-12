@@ -44,4 +44,9 @@ class Activity extends Model
     {
         return $this->hasMany(ActivityTask::class);
     }
+
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(ActivityAttendance::class);
+    }
 }

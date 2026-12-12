@@ -227,6 +227,11 @@ Route::prefix('v1')->group(function () {
             Route::get('/siteplan/units', [SiteplanController::class, 'index']);
 
             // Kegiatan/Acara & Sumber Daya (Konsumsi, Perlengkapan, Pinjaman, Sumbangan)
+            Route::get('/activities/{activity}/attendances', [ActivityController::class, 'attendances']);
+            Route::post('/activities/{activity}/attendances', [ActivityController::class, 'storeAttendance']);
+            Route::patch('/activity-attendances/{attendance}', [ActivityController::class, 'updateAttendance']);
+            Route::delete('/activity-attendances/{attendance}', [ActivityController::class, 'destroyAttendance']);
+
             Route::get('/activities', [ActivityController::class, 'index']);
             Route::post('/activities', [ActivityController::class, 'store']);
             Route::get('/activities/assignees', [ActivityController::class, 'assignees']);
