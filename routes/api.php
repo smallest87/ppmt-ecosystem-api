@@ -198,6 +198,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/governance/role-definitions', [GovernanceController::class, 'storeRoleDefinition']);
             Route::patch('/governance/role-definitions/{definition}', [GovernanceController::class, 'updateRoleDefinition']);
             Route::delete('/governance/role-definitions/{definition}', [GovernanceController::class, 'destroyRoleDefinition']);
+            Route::patch('/governance/unit-memberships/{membership}/primary-contact', [GovernanceController::class, 'setPrimaryContact']);
 
             Route::get('/governance/recovery-tickets', [AccountRecoveryController::class, 'pendingTickets']);
             Route::post('/governance/recovery-tickets/{targetUser}', [AccountRecoveryController::class, 'issueTicketForUser']);

@@ -169,7 +169,7 @@
         <template x-if="currentActivity">
             <div class="space-y-5">
 
-                <!-- Bar Kembali ke Daftar + Info Singkat Acara + Aksi Pengurus -->
+                <!-- Bar Kembali ke Daftar + Info Singkat Acara + Aksi Pengurus & Absensi -->
                 <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                         <div class="space-y-1 min-w-0">
@@ -187,18 +187,30 @@
                             </div>
                         </div>
 
-                        <!-- Tombol Aksi Pengurus: Edit & Hapus Kegiatan -->
-                        <div x-show="canManageActivity" class="flex items-center gap-2 shrink-0">
-                            <button type="button"
-                                    @click="toggleEditActivity()"
-                                    class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold cursor-pointer transition">
-                                <span x-text="showEditActivityForm ? 'Tutup Edit' : 'Edit Kegiatan'"></span>
-                            </button>
-                            <button type="button"
-                                    @click="openDeleteActivityGuard()"
-                                    class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold cursor-pointer transition">
-                                Hapus Kegiatan
-                            </button>
+                        <!-- Tombol Modal Absensi + Aksi Pengurus -->
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <div @attendance-updated="handleAttendanceUpdated($event.detail)">
+                                <x-attendance-modal
+                                    x-bind:activity-id="currentActivity?.id"
+                                    x-bind:activity-title="currentActivity?.title"
+                                    x-bind:teams="currentActivity?.teams || []"
+                                    button-label="Absensi" />
+                            </div>
+
+                            <template x-if="canManageActivity">
+                                <div class="flex items-center gap-2">
+                                    <button type="button"
+                                            @click="toggleEditActivity()"
+                                            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold cursor-pointer transition">
+                                        <span x-text="showEditActivityForm ? 'Tutup Edit' : 'Edit Kegiatan'"></span>
+                                    </button>
+                                    <button type="button"
+                                            @click="openDeleteActivityGuard()"
+                                            class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold cursor-pointer transition">
+                                        Hapus Kegiatan
+                                    </button>
+                                </div>
+                            </template>
                         </div>
                     </div>
 
@@ -353,7 +365,7 @@
                         <div class="text-xs font-semibold text-sky-900">Tim &amp; Tugas Aktif</div>
                         <div class="text-2xl font-extrabold text-sky-950 mt-1" x-text="summary.open_tasks_count ?? 0"></div>
                         <div class="text-[11px] text-sky-800 mt-0.5">
-                            Dari <strong x-text="summary.total_tasks ?? 0"></strong> tugas • <strong x-text="summary.total_teams ?? 0"></strong> tim
+                            Dari <strong x-text="summary.total_tasks ?? 0"></strong> tugas &bull; <strong x-text="summary.total_teams ?? 0"></strong> tim
                         </div>
                     </div>
                     <div :class="(summary.overdue_tasks_count ?? 0) > 0 ? 'bg-rose-50/80 border-rose-200' : 'bg-emerald-50/70 border-emerald-200'"
@@ -375,8 +387,8 @@
                         <div class="text-2xl font-extrabold text-emerald-950 mt-1" x-text="attendanceSummary.present_count ?? 0"></div>
                         <div class="text-[11px] text-emerald-700 mt-0.5">
                             Dari <strong x-text="attendanceSummary.total_recorded ?? (attendances || []).length"></strong> tercatat
-                            <span x-show="residentRoster.length > 0">
-                                • <strong x-text="residentRoster.length"></strong> list warga
+                            <span x-show="residentRosterCount > 0">
+                                &bull; <strong x-text="residentRosterCount"></strong> list warga
                             </span>
                         </div>
                     </div>
@@ -384,9 +396,9 @@
                     <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-2xs">
                         <div class="text-xs font-semibold text-amber-900">Izin &amp; Sakit</div>
                         <div class="text-2xl font-extrabold text-amber-950 mt-1"
-                            x-text="(attendanceSummary.permission_count ?? 0) + (attendanceSummary.sick_count ?? 0)"></div>
+                             x-text="(attendanceSummary.permission_count ?? 0) + (attendanceSummary.sick_count ?? 0)"></div>
                         <div class="text-[11px] text-amber-800 mt-0.5">
-                            Izin: <strong x-text="attendanceSummary.permission_count ?? 0"></strong> •
+                            Izin: <strong x-text="attendanceSummary.permission_count ?? 0"></strong> &bull;
                             Sakit: <strong x-text="attendanceSummary.sick_count ?? 0"></strong>
                         </div>
                     </div>
@@ -401,7 +413,7 @@
                         <div class="text-xs font-semibold text-slate-500">Belum Tercatat (List Warga)</div>
                         <div class="text-2xl font-extrabold text-slate-900 mt-1" x-text="unrecordedRosterCount"></div>
                         <div class="text-[11px] text-slate-500 mt-0.5"
-                            x-text="residentRoster.length > 0 ? ('Persentase hadir: ' + attendanceRatePercent + '%') : 'Buka tab Absensi untuk memuat list'"></div>
+                             x-text="residentRosterCount > 0 ? ('Persentase hadir: ' + attendanceRatePercent + '%') : 'Buka modal Absensi untuk memuat list'"></div>
                     </div>
                 </div>
 
@@ -411,7 +423,7 @@
                             @click="activeTab = 'resources'"
                             :class="activeTab === 'resources' ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'"
                             class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition">
-                        Kebutuhan, Sumbangan &amp; Pinjaman (<span x-text="(currentActivity.resources || []).length"></span>)
+                        Logistik (<span x-text="(currentActivity.resources || []).length"></span>)
                     </button>
                     <button type="button"
                             @click="activeTab = 'tasks'"
@@ -424,12 +436,6 @@
                             :class="activeTab === 'teams' ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'"
                             class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition">
                         Tim / Seksi Kerja (<span x-text="(currentActivity.teams || []).length"></span>)
-                    </button>
-                    <button type="button"
-                            @click="activeTab = 'attendances'"
-                            :class="activeTab === 'attendances' ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'"
-                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition">
-                        Absensi / Daftar Hadir (<span x-text="attendanceSummary.present_count ?? 0"></span>/<span x-text="attendanceSummary.total_recorded ?? (attendances || []).length"></span>)
                     </button>
                 </div>
 
@@ -525,7 +531,7 @@
                                                 <div class="font-extrabold text-slate-900" x-text="item.name"></div>
                                                 <div class="text-[11px] text-slate-500 mt-0.5">
                                                     <span x-text="formatCategory(item.resource_category)"></span>
-                                                    <span x-show="item.notes"> • <span x-text="item.notes"></span></span>
+                                                    <span x-show="item.notes"> &bull; <span x-text="item.notes"></span></span>
                                                 </div>
                                             </td>
                                             <td class="py-3 px-3 font-mono font-bold text-slate-800 whitespace-nowrap"
@@ -1004,391 +1010,6 @@
                     </section>
                 </div>
 
-                <!-- TAB 4: ABSENSI / DAFTAR HADIR (1-KLIK WARGA + TAMU MANUAL + REKAP) -->
-                <div x-show="activeTab === 'attendances'" class="space-y-5">
-
-                    <!-- Panel Utama: Checklist Cepat Warga Per Blok / Kavling (1-Klik Hadir) -->
-                    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                            <div>
-                                <h2 class="text-sm sm:text-base font-bold text-slate-900">
-                                    Daftar Warga per Blok / Kavling (1-Klik Hadir)
-                                </h2>
-                                <p class="text-xs text-slate-500 mt-0.5">
-                                    Pilih warga / pemilih dari daftar blok lalu klik <strong class="text-emerald-800">Hadir</strong> untuk mencatat kehadiran secara cepat pada <strong x-text="currentActivity.title"></strong>.
-                                </p>
-                            </div>
-
-                            <div class="text-xs font-semibold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 shrink-0">
-                                Sudah Hadir: <strong class="text-emerald-800" x-text="checkedInResidentCount"></strong> / <strong class="text-slate-900" x-text="residentRoster.length"></strong> warga
-                            </div>
-                        </div>
-
-                        <!-- Filter Blok, Status & Pencarian Cepat -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
-                            <div class="lg:col-span-5">
-                                <input type="text"
-                                       x-model="rosterSearch"
-                                       placeholder="Cari nama warga, blok, atau kavling (misal: C-21, Blok C, Budi)..."
-                                       class="w-full rounded-xl border-slate-300 text-xs sm:text-sm">
-                            </div>
-
-                            <div class="lg:col-span-3">
-                                <select x-model="rosterBlockFilter"
-                                        class="w-full rounded-xl border-slate-300 text-xs sm:text-sm">
-                                    <option value="">-- Semua Blok / Kavling --</option>
-                                    <template x-for="blk in rosterBlocks" :key="blk">
-                                        <option :value="blk" x-text="blk"></option>
-                                    </template>
-                                </select>
-                            </div>
-
-                            <div class="lg:col-span-4 flex items-center gap-1.5">
-                                <button type="button"
-                                        @click="rosterPresenceFilter = 'all'"
-                                        :class="rosterPresenceFilter === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'"
-                                        class="flex-1 py-2 px-2.5 rounded-xl text-xs font-bold cursor-pointer transition">
-                                    Semua
-                                </button>
-                                <button type="button"
-                                        @click="rosterPresenceFilter = 'unmarked'"
-                                        :class="rosterPresenceFilter === 'unmarked' ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-900'"
-                                        class="flex-1 py-2 px-2.5 rounded-xl text-xs font-bold cursor-pointer transition">
-                                    Belum Hadir
-                                </button>
-                                <button type="button"
-                                        @click="rosterPresenceFilter = 'present'"
-                                        :class="rosterPresenceFilter === 'present' ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-800'"
-                                        class="flex-1 py-2 px-2.5 rounded-xl text-xs font-bold cursor-pointer transition">
-                                    Hadir
-                                </button>
-                            </div>
-                        </div>
-
-                        <div x-show="loadingRoster" class="p-6 text-center text-xs sm:text-sm text-slate-500 bg-slate-50 rounded-xl border border-slate-200">
-                            Memuat daftar warga &amp; blok/kavling...
-                        </div>
-
-                        <div x-show="!loadingRoster && filteredRoster.length === 0"
-                             class="p-6 text-center text-xs sm:text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                            Tidak ada data warga yang cocok dengan filter blok atau kata kunci saat ini.
-                        </div>
-
-                        <!-- Daftar Baris Warga 1-Klik Hadir -->
-                        <div x-show="!loadingRoster && filteredRoster.length > 0"
-                             class="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden max-h-[460px] overflow-y-auto">
-                            <template x-for="person in filteredRoster" :key="person.key">
-                                <div :class="personAttendance(person)?.status === 'present' ? 'bg-emerald-50/40' : 'bg-white'"
-                                     class="p-3 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-slate-50/80 transition">
-                                    <div class="min-w-0 space-y-0.5">
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-mono text-xs font-bold"
-                                                  x-text="person.unit_label || '-'"></span>
-                                            <span class="text-sm font-extrabold text-slate-900"
-                                                  x-text="person.name"></span>
-                                            <span x-show="person.role_label"
-                                                  class="text-[11px] text-slate-500"
-                                                  x-text="'(' + person.role_label + ')'"></span>
-                                        </div>
-
-                                        <div class="text-xs flex flex-wrap items-center gap-2">
-                                            <template x-if="personAttendance(person)">
-                                                <span :class="attendanceStatusBadgeClass(personAttendance(person).status)"
-                                                      class="px-2 py-0.5 rounded-full text-[11px] font-bold border"
-                                                      x-text="formatAttendanceStatus(personAttendance(person).status)"></span>
-                                            </template>
-                                            <template x-if="!personAttendance(person)">
-                                                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
-                                                    Belum Tercatat
-                                                </span>
-                                            </template>
-                                            <span x-show="personAttendance(person)?.checked_in_at"
-                                                  class="text-[11px] text-slate-500"
-                                                  x-text="'Pukul ' + formatTimeOnly(personAttendance(person).checked_in_at)"></span>
-                                        </div>
-                                    </div>
-
-                                    <!-- Aksi 1-Klik Hadir + Status Alternatif -->
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <button type="button"
-                                                :disabled="busyPersonKey === person.key"
-                                                @click="quickMarkResident(person, 'present')"
-                                                :class="personAttendance(person)?.status === 'present'
-                                                    ? 'bg-emerald-700 text-white'
-                                                    : 'bg-emerald-600 hover:bg-emerald-700 text-white'"
-                                                class="px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 transition">
-                                            <span x-text="personAttendance(person)?.status === 'present' ? '✓ Hadir' : 'Hadir'"></span>
-                                        </button>
-
-                                        <select :disabled="busyPersonKey === person.key"
-                                                :value="personAttendance(person)?.status || ''"
-                                                @change="if ($event.target.value) quickMarkResident(person, $event.target.value)"
-                                                aria-label="Pilih status lain"
-                                                class="rounded-xl border-slate-300 text-xs font-semibold py-1.5 px-2 bg-white cursor-pointer">
-                                            <option value="">Status lain...</option>
-                                            <option value="permission">Izin</option>
-                                            <option value="sick">Sakit</option>
-                                            <option value="absent">Tidak Hadir</option>
-                                        </select>
-
-                                        <button x-show="personAttendance(person)"
-                                                type="button"
-                                                :disabled="busyPersonKey === person.key"
-                                                @click="deleteAttendance(personAttendance(person).id)"
-                                                title="Batalkan catatan hadir"
-                                                class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-500 text-xs font-bold cursor-pointer transition">
-                                            &times;
-                                        </button>
-                                    </div>
-                                </div>
-                            </template>
-                        </div>
-                    </section>
-
-                    <!-- Bagian Bawah: Form Tamu / Input Manual & Tabel Rekap Kehadiran -->
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-                        <!-- Form Catat Tamu / Input Manual -->
-                        <section class="lg:col-span-4 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3.5">
-                            <div class="border-b border-slate-100 pb-2.5">
-                                <h2 class="text-sm sm:text-base font-bold text-slate-900">Input Manual / Tamu</h2>
-                                <p class="text-xs text-slate-500 mt-0.5">
-                                    Gunakan form ini untuk tamu luar, panitia, atau warga yang belum tercantum di daftar blok.
-                                </p>
-                            </div>
-
-                            <form @submit.prevent="addAttendance()" class="space-y-3">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Peserta / Tamu *</label>
-                                    <input type="text" x-model="attendanceForm.attendee_name" required
-                                           placeholder="Contoh: Tamu Undangan / Pak RT Tetangga"
-                                           class="w-full rounded-xl border-slate-300 text-sm">
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-2.5">
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Blok / Keterangan</label>
-                                        <input type="text" x-model="attendanceForm.block_info"
-                                               placeholder="Contoh: C-21 / Tamu"
-                                               class="w-full rounded-xl border-slate-300 text-sm">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Status Kehadiran</label>
-                                        <select x-model="attendanceForm.status" class="w-full rounded-xl border-slate-300 text-xs sm:text-sm">
-                                            <option value="present">Hadir</option>
-                                            <option value="permission">Izin</option>
-                                            <option value="sick">Sakit</option>
-                                            <option value="absent">Tidak Hadir</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Tim / Seksi Kerja (Opsional)</label>
-                                    <select x-model="attendanceForm.team_id" class="w-full rounded-xl border-slate-300 text-xs sm:text-sm">
-                                        <option value="">-- Umum / Peserta Kegiatan --</option>
-                                        <template x-for="tm in (currentActivity.teams || [])" :key="tm.id">
-                                            <option :value="tm.id" x-text="tm.name"></option>
-                                        </template>
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Waktu Hadir (Opsional)</label>
-                                    <input type="datetime-local" x-model="attendanceForm.checked_in_at"
-                                           class="w-full rounded-xl border-slate-300 text-sm">
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Catatan</label>
-                                    <input type="text" x-model="attendanceForm.notes"
-                                           placeholder="Contoh: Perwakilan / datang awal"
-                                           class="w-full rounded-xl border-slate-300 text-sm">
-                                </div>
-
-                                <button type="submit"
-                                        class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold cursor-pointer transition">
-                                    + Simpan Kehadiran
-                                </button>
-                            </form>
-                        </section>
-
-                        <!-- Daftar Hadir & Rekap -->
-                        <section class="lg:col-span-8 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                                <div>
-                                    <h2 class="text-sm sm:text-base font-bold text-slate-900">Rekap Kehadiran Tercatat</h2>
-                                    <p class="text-xs text-slate-500">
-                                        Hadir: <strong class="text-emerald-800" x-text="attendanceSummary.present_count ?? 0"></strong> &bull;
-                                        Izin: <strong class="text-amber-800" x-text="attendanceSummary.permission_count ?? 0"></strong> &bull;
-                                        Sakit: <strong class="text-sky-800" x-text="attendanceSummary.sick_count ?? 0"></strong> &bull;
-                                        Tidak Hadir: <strong class="text-rose-800" x-text="attendanceSummary.absent_count ?? 0"></strong> &bull;
-                                        Total: <strong class="text-slate-900" x-text="attendanceSummary.total_recorded ?? (attendances || []).length"></strong>
-                                    </p>
-                                </div>
-
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <button type="button" @click="attendanceFilterMode = 'all'"
-                                            :class="attendanceFilterMode === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'"
-                                            class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">
-                                        Semua
-                                    </button>
-                                    <button type="button" @click="attendanceFilterMode = 'present'"
-                                            :class="attendanceFilterMode === 'present' ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-800'"
-                                            class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">
-                                        Hadir
-                                    </button>
-                                    <button type="button" @click="attendanceFilterMode = 'permission'"
-                                            :class="attendanceFilterMode === 'permission' ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-900'"
-                                            class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">
-                                        Izin
-                                    </button>
-                                    <button type="button" @click="attendanceFilterMode = 'sick'"
-                                            :class="attendanceFilterMode === 'sick' ? 'bg-sky-700 text-white' : 'bg-sky-50 text-sky-800'"
-                                            class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">
-                                        Sakit
-                                    </button>
-                                    <button type="button" @click="attendanceFilterMode = 'absent'"
-                                            :class="attendanceFilterMode === 'absent' ? 'bg-rose-700 text-white' : 'bg-rose-50 text-rose-800'"
-                                            class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">
-                                        Tidak Hadir
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="flex flex-col sm:flex-row gap-2.5">
-                                <input type="text" x-model="attendanceSearch"
-                                       placeholder="Cari nama peserta, blok, atau catatan..."
-                                       class="w-full rounded-xl border-slate-300 text-xs sm:text-sm">
-                            </div>
-
-                            <div x-show="filteredAttendances.length === 0"
-                                 class="p-8 text-center text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                                Belum ada catatan kehadiran yang sesuai dengan filter saat ini.
-                            </div>
-
-                            <div x-show="filteredAttendances.length > 0" class="overflow-x-auto">
-                                <table class="w-full text-left border-collapse min-w-[680px]">
-                                    <thead>
-                                        <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50/80">
-                                            <th class="py-2.5 px-3 rounded-tl-xl">Nama &amp; Blok</th>
-                                            <th class="py-2.5 px-3">Tim</th>
-                                            <th class="py-2.5 px-3">Waktu Hadir</th>
-                                            <th class="py-2.5 px-3">Status</th>
-                                            <th class="py-2.5 px-3 text-right rounded-tr-xl">Aksi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
-                                        <template x-for="att in filteredAttendances" :key="att.id">
-                                            <tr class="hover:bg-slate-50/70 align-top">
-                                                <td class="py-3 px-3">
-                                                    <div class="font-extrabold text-slate-900" x-text="att.attendee_name"></div>
-                                                    <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2">
-                                                        <span x-show="att.block_info" class="font-semibold text-slate-700" x-text="att.block_info"></span>
-                                                        <span x-show="att.notes" x-text="att.notes"></span>
-                                                    </div>
-                                                </td>
-                                                <td class="py-3 px-3 text-xs text-slate-600">
-                                                    <span x-text="att.team?.name || '-'"></span>
-                                                </td>
-                                                <td class="py-3 px-3 text-xs text-slate-600 whitespace-nowrap"
-                                                    x-text="att.checked_in_at ? formatDateTime(att.checked_in_at) : '-'"></td>
-                                                <td class="py-3 px-3 whitespace-nowrap">
-                                                    <select :value="att.status"
-                                                            @change="updateAttendanceStatus(att.id, $event.target.value)"
-                                                            :class="attendanceStatusBadgeClass(att.status)"
-                                                            class="rounded-xl text-xs font-bold py-1.5 px-2.5 border cursor-pointer">
-                                                        <option value="present">Hadir</option>
-                                                        <option value="permission">Izin</option>
-                                                        <option value="sick">Sakit</option>
-                                                        <option value="absent">Tidak Hadir</option>
-                                                    </select>
-                                                </td>
-                                                <td class="py-3 px-3 text-right whitespace-nowrap">
-                                                    <div class="inline-flex items-center gap-1.5">
-                                                        <button type="button"
-                                                                @click="startEditAttendance(att)"
-                                                                class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer transition">
-                                                            Edit
-                                                        </button>
-                                                        <button type="button"
-                                                                @click="deleteAttendance(att.id)"
-                                                                class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer transition">
-                                                            Hapus
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        </template>
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            <!-- Panel Edit Catatan Kehadiran -->
-                            <div x-show="editingAttendanceId !== null"
-                                 x-cloak
-                                 class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                                <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                                    <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">
-                                        Edit Kehadiran: <span class="text-emerald-700" x-text="editAttendanceForm.attendee_name"></span>
-                                    </h3>
-                                    <button type="button" @click="cancelEditAttendance()" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">
-                                        Batal
-                                    </button>
-                                </div>
-
-                                <form @submit.prevent="saveEditAttendance()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Peserta / Warga *</label>
-                                        <input type="text" x-model="editAttendanceForm.attendee_name" required class="w-full rounded-xl border-slate-300 text-sm">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Blok / Keterangan</label>
-                                        <input type="text" x-model="editAttendanceForm.block_info" class="w-full rounded-xl border-slate-300 text-sm">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Tim / Seksi Kerja</label>
-                                        <select x-model="editAttendanceForm.team_id" class="w-full rounded-xl border-slate-300 text-sm">
-                                            <option value="">-- Umum / Peserta Kegiatan --</option>
-                                            <template x-for="tm in (currentActivity.teams || [])" :key="tm.id">
-                                                <option :value="tm.id" x-text="tm.name"></option>
-                                            </template>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
-                                        <select x-model="editAttendanceForm.status" class="w-full rounded-xl border-slate-300 text-sm">
-                                            <option value="present">Hadir</option>
-                                            <option value="permission">Izin</option>
-                                            <option value="sick">Sakit</option>
-                                            <option value="absent">Tidak Hadir</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Waktu Hadir</label>
-                                        <input type="datetime-local" x-model="editAttendanceForm.checked_in_at" class="w-full rounded-xl border-slate-300 text-sm">
-                                    </div>
-                                    <div class="sm:col-span-2 lg:col-span-3">
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Catatan</label>
-                                        <input type="text" x-model="editAttendanceForm.notes" class="w-full rounded-xl border-slate-300 text-sm">
-                                    </div>
-                                    <div class="sm:col-span-2 lg:col-span-4 flex justify-end gap-2">
-                                        <button type="button" @click="cancelEditAttendance()"
-                                                class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold cursor-pointer transition">
-                                            Batal
-                                        </button>
-                                        <button type="submit"
-                                                class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold cursor-pointer transition">
-                                            Simpan Perubahan Kehadiran
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </section>
-                    </div>
-
-                </div>
-
             </div>
         </template>
 
@@ -1424,32 +1045,7 @@ function ppmtActivityResourcesPanel() {
             sick_count: 0,
             absent_count: 0
         },
-        attendanceFilterMode: 'all',
-        attendanceSearch: '',
-        editingAttendanceId: null,
-        residentRoster: [],
-        loadingRoster: false,
-        rosterLoaded: false,
-        rosterSearch: '',
-        rosterBlockFilter: '',
-        rosterPresenceFilter: 'all',
-        busyPersonKey: '',
-        attendanceForm: {
-            attendee_name: '',
-            block_info: '',
-            team_id: '',
-            status: 'present',
-            checked_in_at: '',
-            notes: ''
-        },
-        editAttendanceForm: {
-            attendee_name: '',
-            block_info: '',
-            team_id: '',
-            status: 'present',
-            checked_in_at: '',
-            notes: ''
-        },
+        residentRosterCount: 0,
         showNewActivityForm: false,
         toastMessage: '',
         toastType: 'success',
@@ -1538,165 +1134,56 @@ function ppmtActivityResourcesPanel() {
                 this.deleteConfirmationInput.trim() === String(this.currentActivity.title).trim();
         },
 
-        get rosterBlocks() {
-            const set = new Set();
-            for (const p of (this.residentRoster || [])) {
-                if (p.block_label) set.add(p.block_label);
-                else if (p.unit_label) set.add(p.unit_label);
+        get unrecordedRosterCount() {
+            if (!this.residentRosterCount) return 0;
+            const recorded = this.attendanceSummary.total_recorded ?? (this.attendances || []).length;
+            return Math.max(0, this.residentRosterCount - recorded);
+        },
+
+        get attendanceRatePercent() {
+            if (!this.residentRosterCount) return 0;
+            const present = this.attendanceSummary.present_count ?? 0;
+            return Math.round((present / this.residentRosterCount) * 100);
+        },
+
+        handleAttendanceUpdated(detail = {}) {
+            if (!this.currentActivity || String(detail.activityId) !== String(this.currentActivity.id)) {
+                return;
             }
-            return [...set].sort((a, b) => a.localeCompare(b, 'id'));
-        },
-
-        get filteredRoster() {
-            const term = (this.rosterSearch || '').trim().toLowerCase();
-            return (this.residentRoster || []).filter(person => {
-                const blockVal = person.block_label || person.unit_label || '';
-                if (this.rosterBlockFilter && blockVal !== this.rosterBlockFilter && person.unit_label !== this.rosterBlockFilter) {
-                    return false;
-                }
-
-                const rec = this.personAttendance(person);
-                if (this.rosterPresenceFilter === 'unmarked' && rec) {
-                    return false;
-                }
-                if (this.rosterPresenceFilter === 'present' && rec?.status !== 'present') {
-                    return false;
-                }
-
-                if (!term) return true;
-                const hay = [person.name, person.unit_label, person.block_label, person.role_label]
-                    .filter(Boolean)
-                    .join(' ')
-                    .toLowerCase();
-                return hay.includes(term);
-            });
-        },
-
-        get checkedInResidentCount() {
-            return (this.residentRoster || []).filter(p => this.personAttendance(p)?.status === 'present').length;
-        },
-
-        personAttendance(person) {
-            if (!person) return null;
-            const list = this.attendances || [];
-            if (person.user_id) {
-                const byUser = list.find(a => Number(a.user_id) === Number(person.user_id));
-                if (byUser) return byUser;
+            if (Array.isArray(detail.attendances)) {
+                this.attendances = detail.attendances;
             }
-            const normName = (person.name || '').trim().toLowerCase();
-            const normUnit = (person.unit_label || '').trim().toLowerCase();
-            return list.find(a =>
-                (a.attendee_name || '').trim().toLowerCase() === normName &&
-                (!normUnit || (a.block_info || '').trim().toLowerCase().includes(normUnit))
-            ) || null;
+            if (detail.summary) {
+                this.attendanceSummary = detail.summary;
+            }
         },
 
-        formatAttendanceStatus(s) {
-            return ({
-                present: 'Hadir',
-                permission: 'Izin',
-                sick: 'Sakit',
-                absent: 'Tidak Hadir'
-            })[s] || s;
-        },
-
-        formatTimeOnly(val) {
-            if (!val) return '';
-            const d = new Date(val);
-            if (Number.isNaN(d.getTime())) return '';
-            return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        },
-
-        async loadResidentRoster() {
-            if (this.loadingRoster) return;
-            this.loadingRoster = true;
+        async loadResidentRosterCount() {
+            if (this.residentRosterCount > 0) return;
             try {
                 const regRes = await fetch('/api/v1/governance/occupancy-registry', { headers: this.headers() });
                 if (regRes.ok) {
                     const regJson = await regRes.json();
-                    const units = regJson.data?.units || [];
-                    const rows = [];
-                    for (const unit of units) {
-                        const unitCode = unit.code || '';
-                        const blockLabel = unit.block ? `Blok ${unit.block}` : (unitCode.split('-')[0] || '');
-                        const unitLabel = unitCode ? `${unitCode}` : blockLabel;
-                        for (const m of (unit.members || [])) {
-                            const displayName = m.raw_name || m.name || 'Warga';
-                            rows.push({
-                                key: `u-${unit.id || unitCode}-m-${m.membership_id || m.user_id || displayName}`,
-                                user_id: m.user_id || null,
-                                name: displayName,
-                                unit_label: unitLabel,
-                                block_label: blockLabel,
-                                role_label: m.sub_role_label || ''
-                            });
-                        }
+                    let count = 0;
+                    for (const unit of (regJson.data?.units || [])) {
+                        count += (unit.members || []).length;
                     }
-                    this.residentRoster = rows;
-                    this.rosterLoaded = true;
+                    this.residentRosterCount = count;
                     return;
                 }
 
                 const dirRes = await fetch('/api/v1/residents/directory', { headers: this.headers() });
                 if (dirRes.ok) {
                     const dirJson = await dirRes.json();
-                    const residents = dirJson.data || [];
-                    const rows = [];
-                    for (const r of residents) {
+                    let count = 0;
+                    for (const r of (dirJson.data || [])) {
                         const units = Array.isArray(r.units) && r.units.length > 0 ? r.units : [null];
-                        for (const u of units) {
-                            const unitCode = u?.unit_code || '';
-                            const blockLabel = unitCode ? `Blok ${unitCode.split('-')[0]}` : (u?.zone || '');
-                            rows.push({
-                                key: `d-${r.id}-${unitCode || 'general'}`,
-                                user_id: r.id || null,
-                                name: r.name || r.display_name || 'Warga',
-                                unit_label: unitCode,
-                                block_label: blockLabel,
-                                role_label: u?.sub_role || ''
-                            });
-                        }
+                        count += units.length;
                     }
-                    this.residentRoster = rows;
-                    this.rosterLoaded = true;
+                    this.residentRosterCount = count;
                 }
-            } finally {
-                this.loadingRoster = false;
-            }
-        },
-
-        async quickMarkResident(person, status) {
-            if (!this.currentActivity?.id || !person) return;
-            this.busyPersonKey = person.key;
-            try {
-                const existing = this.personAttendance(person);
-                const payload = {
-                    user_id: person.user_id || null,
-                    attendee_name: person.name,
-                    block_info: person.unit_label || person.block_label || null,
-                    status: status,
-                    checked_in_at: status === 'present' ? new Date().toISOString() : (existing?.checked_in_at || null)
-                };
-
-                const url = existing
-                    ? `/api/v1/activity-attendances/${existing.id}`
-                    : `/api/v1/activities/${this.currentActivity.id}/attendances`;
-                const method = existing ? 'PATCH' : 'POST';
-
-                const res = await fetch(url, {
-                    method,
-                    headers: this.headers(),
-                    body: JSON.stringify(payload)
-                });
-                const json = await res.json();
-                if (res.ok) {
-                    this.showToast(`${person.name} (${person.unit_label || '-'}) dicatat: ${this.formatAttendanceStatus(status)}.`);
-                    await this.loadAttendances(this.currentActivity.id);
-                } else {
-                    this.showToast(json.message || 'Gagal mencatat kehadiran warga.', 'error');
-                }
-            } finally {
-                this.busyPersonKey = '';
+            } catch (_) {
+                // Abaikan error non-kritis pada hitungan list warga
             }
         },
 
@@ -1938,12 +1425,6 @@ function ppmtActivityResourcesPanel() {
                 sick_count: 0,
                 absent_count: 0
             };
-            this.attendanceFilterMode = 'all';
-            this.attendanceSearch = '';
-            this.rosterSearch = '';
-            this.rosterBlockFilter = '';
-            this.rosterPresenceFilter = 'all';
-            this.editingAttendanceId = null;
             this.editingTaskId = null;
             this.editingResourceId = null;
             this.showEditActivityForm = false;
@@ -2031,37 +1512,6 @@ function ppmtActivityResourcesPanel() {
             return list;
         },
 
-        get filteredAttendances() {
-            const list = this.attendances || [];
-            const term = (this.attendanceSearch || '').trim().toLowerCase();
-
-            return list.filter(item => {
-                if (this.attendanceFilterMode !== 'all' && item.status !== this.attendanceFilterMode) {
-                    return false;
-                }
-                if (!term) return true;
-
-                const hay = [
-                    item.attendee_name,
-                    item.block_info,
-                    item.notes,
-                    item.team?.name
-                ]
-                    .filter(Boolean)
-                    .join(' ')
-                    .toLowerCase();
-
-                return hay.includes(term);
-            });
-        },
-
-        attendanceStatusBadgeClass(s) {
-            if (s === 'present') return 'bg-emerald-50 text-emerald-800 border-emerald-200';
-            if (s === 'permission') return 'bg-amber-50 text-amber-900 border-amber-200';
-            if (s === 'sick') return 'bg-sky-50 text-sky-800 border-sky-200';
-            return 'bg-rose-50 text-rose-700 border-rose-200';
-        },
-
         headers() {
             return {
                 'Authorization': 'Bearer ' + this.token,
@@ -2128,18 +1578,6 @@ function ppmtActivityResourcesPanel() {
             return ({ donation: 'Sumbangan', loan: 'Pinjam', rental: 'Sewa', purchase: 'Beli', internal_asset: 'Milik Sendiri' })[a] || a;
         },
 
-        formatResourceStatus(s) {
-            return ({
-                planned: 'Rencana',
-                confirmed: 'Terkonfirmasi',
-                received: 'Diterima',
-                in_use: 'Dipakai',
-                consumed: 'Habis / Terbagi',
-                returned: 'Dikembalikan',
-                cancelled: 'Batal'
-            })[s] || s;
-        },
-
         formatPriority(p) {
             return ({ low: 'Rendah', normal: 'Normal', high: 'Tinggi', urgent: 'Mendesak' })[p] || p;
         },
@@ -2174,11 +1612,6 @@ function ppmtActivityResourcesPanel() {
                 window.location.href = '/';
                 return;
             }
-            this.$watch('activeTab', (tab) => {
-                if (tab === 'attendances' && !this.rosterLoaded) {
-                    this.loadResidentRoster();
-                }
-            });
             try {
                 await Promise.all([this.loadActivities(), this.loadAssignees()]);
             } finally {
@@ -2228,7 +1661,6 @@ function ppmtActivityResourcesPanel() {
         async loadActivityDetail(id) {
             this.editingTaskId = null;
             this.editingResourceId = null;
-            this.editingAttendanceId = null;
             this.showEditActivityForm = false;
             this.showDeleteActivityGuard = false;
             if (!id) {
@@ -2241,10 +1673,10 @@ function ppmtActivityResourcesPanel() {
                 this.currentActivity = json.data;
                 this.summary = json.summary || {};
                 this.applyPageTitle(this.currentActivity?.title || '');
-                await this.loadAttendances(this.currentActivity.id);
-                if (this.activeTab === 'attendances' && !this.rosterLoaded) {
-                    await this.loadResidentRoster();
-                }
+                await Promise.all([
+                    this.loadAttendances(this.currentActivity.id),
+                    this.loadResidentRosterCount()
+                ]);
             } else {
                 this.backToActivityList();
                 this.showToast('Gagal memuat detail kegiatan.', 'error');
@@ -2277,117 +1709,6 @@ function ppmtActivityResourcesPanel() {
                     sick_count: this.attendances.filter(a => a.status === 'sick').length,
                     absent_count: this.attendances.filter(a => a.status === 'absent').length
                 };
-            }
-        },
-
-        async addAttendance() {
-            if (!this.currentActivity?.id) return;
-
-            const payload = {
-                attendee_name: this.attendanceForm.attendee_name.trim(),
-                block_info: this.attendanceForm.block_info ? this.attendanceForm.block_info.trim() : null,
-                team_id: this.attendanceForm.team_id ? Number(this.attendanceForm.team_id) : null,
-                status: this.attendanceForm.status || 'present',
-                checked_in_at: this.attendanceForm.checked_in_at || null,
-                notes: this.attendanceForm.notes ? this.attendanceForm.notes.trim() : null
-            };
-
-            const res = await fetch(`/api/v1/activities/${this.currentActivity.id}/attendances`, {
-                method: 'POST',
-                headers: this.headers(),
-                body: JSON.stringify(payload)
-            });
-            const json = await res.json();
-            if (res.ok) {
-                this.showToast(json.message || 'Catatan kehadiran berhasil disimpan.');
-                this.attendanceForm = {
-                    attendee_name: '',
-                    block_info: '',
-                    team_id: '',
-                    status: 'present',
-                    checked_in_at: '',
-                    notes: ''
-                };
-                await this.loadAttendances(this.currentActivity.id);
-            } else {
-                this.showToast(json.message || 'Gagal menyimpan catatan kehadiran.', 'error');
-            }
-        },
-
-        startEditAttendance(att) {
-            this.editingAttendanceId = att.id;
-            this.editAttendanceForm = {
-                attendee_name: att.attendee_name || '',
-                block_info: att.block_info || '',
-                team_id: att.team_id ? String(att.team_id) : '',
-                status: att.status || 'present',
-                checked_in_at: this.toDatetimeLocalInput(att.checked_in_at),
-                notes: att.notes || ''
-            };
-        },
-
-        cancelEditAttendance() {
-            this.editingAttendanceId = null;
-        },
-
-        async saveEditAttendance() {
-            if (!this.editingAttendanceId) return;
-
-            const payload = {
-                attendee_name: this.editAttendanceForm.attendee_name.trim(),
-                block_info: this.editAttendanceForm.block_info ? this.editAttendanceForm.block_info.trim() : null,
-                team_id: this.editAttendanceForm.team_id ? Number(this.editAttendanceForm.team_id) : null,
-                status: this.editAttendanceForm.status,
-                checked_in_at: this.editAttendanceForm.checked_in_at || null,
-                notes: this.editAttendanceForm.notes ? this.editAttendanceForm.notes.trim() : null
-            };
-
-            const res = await fetch(`/api/v1/activity-attendances/${this.editingAttendanceId}`, {
-                method: 'PATCH',
-                headers: this.headers(),
-                body: JSON.stringify(payload)
-            });
-            const json = await res.json();
-            if (res.ok) {
-                this.showToast(json.message || 'Catatan kehadiran diperbarui.');
-                this.editingAttendanceId = null;
-                await this.loadAttendances(this.currentActivity.id);
-            } else {
-                this.showToast(json.message || 'Gagal memperbarui catatan kehadiran.', 'error');
-            }
-        },
-
-        async updateAttendanceStatus(attendanceId, status) {
-            const res = await fetch(`/api/v1/activity-attendances/${attendanceId}`, {
-                method: 'PATCH',
-                headers: this.headers(),
-                body: JSON.stringify({ status })
-            });
-            const json = await res.json();
-            if (res.ok) {
-                this.showToast('Status kehadiran diperbarui.');
-                await this.loadAttendances(this.currentActivity.id);
-            } else {
-                this.showToast(json.message || 'Gagal memperbarui status kehadiran.', 'error');
-            }
-        },
-
-        async deleteAttendance(attendanceId) {
-            if (!confirm('Hapus catatan kehadiran ini?')) return;
-
-            const res = await fetch(`/api/v1/activity-attendances/${attendanceId}`, {
-                method: 'DELETE',
-                headers: this.headers()
-            });
-            const json = await res.json();
-            if (res.ok) {
-                this.showToast(json.message || 'Catatan kehadiran dihapus.');
-                if (this.editingAttendanceId === attendanceId) {
-                    this.editingAttendanceId = null;
-                }
-                await this.loadAttendances(this.currentActivity.id);
-            } else {
-                this.showToast(json.message || 'Gagal menghapus catatan kehadiran.', 'error');
             }
         },
 

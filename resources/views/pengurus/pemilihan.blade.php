@@ -143,232 +143,365 @@
             </section>
         </div>
 
-        <!-- Detail Sesi Terpilih: Kontrol Status, Kandidat, Rekapitulasi, & DPT Kavling -->
+        <!-- Detail Sesi Terpilih: Kontrol Status, Kandidat, Rekapitulasi, & Daftar Kehadiran -->
         <template x-if="activeElection">
-            <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-6">
+            <div class="space-y-6">
 
-                <!-- Header Sesi + Tombol Kontrol -->
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                    <div>
-                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Sesi Terpilih</div>
-                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900" x-text="activeElection.title"></h2>
-                    </div>
+                <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-6">
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button"
-                                @click="syncVoters()"
-                                class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800 cursor-pointer">
-                            ↻ Sinkron DPT (is_primary_contact)
-                        </button>
-                        <button x-show="activeElection.status !== 'open'"
-                                type="button"
-                                @click="changeStatus('open')"
-                                class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
-                            Buka Pemilihan (Open)
-                        </button>
-                        <button x-show="activeElection.status === 'open'"
-                                type="button"
-                                @click="changeStatus('closed')"
-                                class="px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer">
-                            Tutup Pemilihan (Closed)
-                        </button>
-                        <button x-show="activeElection.status === 'closed'"
-                                type="button"
-                                @click="loadResults()"
-                                class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
-                            Lihat Rekapitulasi
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Rekapitulasi Jika Sudah Closed -->
-                <div x-show="resultsData" class="p-4 rounded-2xl bg-slate-900 text-white space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-extrabold">Rekapitulasi Suara Masuk</h3>
-                        <span class="text-xs font-mono text-amber-300" x-text="'Total Suara: ' + (resultsData?.total_ballots ?? 0)"></span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                        <template x-for="r in (resultsData?.candidates || [])" :key="r.id">
-                            <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-between">
-                                <div>
-                                    <div class="text-[11px] text-slate-400" x-text="'No. ' + r.number"></div>
-                                    <div class="text-sm font-bold" x-text="r.name"></div>
-                                </div>
-                                <div class="text-xl font-extrabold font-mono text-emerald-400" x-text="r.votes"></div>
-                            </div>
-                        </template>
-                    </div>
-                </div>
-
-                <!-- Form Tambah Kandidat -->
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">+ Tambah Kandidat</h3>
-                    <form @submit.prevent="addCandidate()" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                        <div class="sm:col-span-2">
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">No. Urut *</label>
-                            <input type="number" min="1" x-model="candForm.number" required
-                                   class="w-full rounded-xl border-slate-300 bg-white text-sm font-mono">
+                    <!-- Header Sesi + Tombol Kontrol -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Sesi Terpilih</div>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900" x-text="activeElection.title"></h2>
                         </div>
-                        <div class="sm:col-span-4">
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Kandidat *</label>
-                            <input type="text" x-model="candForm.name" required
-                                   class="w-full rounded-xl border-slate-300 bg-white text-sm">
-                        </div>
-                        <div class="sm:col-span-4">
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Visi / Misi Singkat</label>
-                            <input type="text" x-model="candForm.vision_mission"
-                                   class="w-full rounded-xl border-slate-300 bg-white text-sm">
-                        </div>
-                        <div class="sm:col-span-2">
-                            <button type="submit"
-                                    class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
-                                Tambah
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button"
+                                    @click="syncVoters()"
+                                    class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800 cursor-pointer">
+                                ↻ Sinkron DPT (is_primary_contact)
+                            </button>
+                            <button x-show="activeElection.status !== 'open'"
+                                    type="button"
+                                    @click="changeStatus('open')"
+                                    class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+                                Buka Pemilihan (Open)
+                            </button>
+                            <button x-show="activeElection.status === 'open'"
+                                    type="button"
+                                    @click="changeStatus('closed')"
+                                    class="px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer">
+                                Tutup Pemilihan (Closed)
+                            </button>
+                            <button x-show="activeElection.status === 'closed'"
+                                    type="button"
+                                    @click="loadResults()"
+                                    class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
+                                Lihat Rekapitulasi
                             </button>
                         </div>
-                    </form>
-                </div>
+                    </div>
 
-                <!-- Daftar Pemilih per Kavling & Penerbitan Token Daring -->
-                <div class="space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <h3 class="text-sm font-extrabold text-slate-900">
-                            Daftar Pemilih per Kavling (<span x-text="filteredVoters.length"></span>)
-                        </h3>
+                    <!-- Rekapitulasi Jika Sudah Closed -->
+                    <div x-show="resultsData" class="p-4 rounded-2xl bg-slate-900 text-white space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-extrabold">Rekapitulasi Suara Masuk</h3>
+                            <span class="text-xs font-mono text-amber-300" x-text="'Total Suara: ' + (resultsData?.total_ballots ?? 0)"></span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                            <template x-for="r in (resultsData?.candidates || [])" :key="r.id">
+                                <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-between">
+                                    <div>
+                                        <div class="text-[11px] text-slate-400" x-text="'No. ' + r.number"></div>
+                                        <div class="text-sm font-bold" x-text="r.name"></div>
+                                    </div>
+                                    <div class="text-xl font-extrabold font-mono text-emerald-400" x-text="r.votes"></div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Form Tambah Kandidat -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">+ Tambah Kandidat</h3>
+                        <form @submit.prevent="addCandidate()" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">No. Urut *</label>
+                                <input type="number" min="1" x-model="candForm.number" required
+                                       class="w-full rounded-xl border-slate-300 bg-white text-sm font-mono">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Kandidat *</label>
+                                <input type="text" x-model="candForm.name" required
+                                       class="w-full rounded-xl border-slate-300 bg-white text-sm">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Visi / Misi Singkat</label>
+                                <input type="text" x-model="candForm.vision_mission"
+                                       class="w-full rounded-xl border-slate-300 bg-white text-sm">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <button type="submit"
+                                        class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
+                                    Tambah
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Filter Pencarian Bersama untuk Kedua Section -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                        <span class="text-xs font-semibold text-slate-600">
+                            Pencarian cepat daftar hadir:
+                        </span>
                         <input type="text"
                                x-model="voterSearch"
-                               placeholder="Cari kavling / nama pemegang suara..."
-                               class="w-full sm:w-64 rounded-xl border-slate-300 text-xs">
+                               placeholder="Cari kavling / nama absen..."
+                               class="w-full sm:w-72 rounded-xl border-slate-300 text-xs">
                     </div>
 
-                    <div x-show="filteredVoters.length === 0"
-                         class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">
-                        Tidak ada data pemilih kavling yang cocok.
-                    </div>
+                </section>
 
-                    <!-- MODE MOBILE (< md): Compact List + Collapse/Expand Detail -->
-                    <div x-show="filteredVoters.length > 0"
-                         class="md:hidden divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden bg-white">
-                        <template x-for="v in filteredVoters" :key="'mob-' + v.id">
-                            <div class="p-3 space-y-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <button type="button"
-                                            @click="toggleVoterExpand(v.id)"
-                                            class="min-w-0 flex-1 flex items-center gap-2 text-left cursor-pointer">
-                                        <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono font-extrabold text-xs shrink-0"
-                                              x-text="v.unit_code"></span>
-                                        <span class="text-xs font-bold text-slate-900 truncate"
-                                              x-text="v.voter_name || 'Belum ada kontak utama'"></span>
-                                    </button>
+                <!-- Container Terpisah: Atas-Bawah di Mobile, Berdampingan Kanan-Kiri di Desktop -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
 
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <span x-show="v.has_voted"
-                                              class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
-                                            Sudah Memilih
-                                        </span>
-                                        <span x-show="!v.has_voted && v.voter_user_id"
-                                              class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-[10px]">
-                                            Belum
-                                        </span>
-                                        <span x-show="!v.voter_user_id"
-                                              class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold text-[10px]">
-                                            Kosong
-                                        </span>
+                    <!-- SECTION 1: DPT Yang Hadir -->
+                    <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3 min-w-0">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="text-sm font-extrabold text-slate-900">
+                                        DPT Yang Hadir (<span x-text="filteredVoters.length"></span>)
+                                    </h3>
+                                    <p class="text-[11px] text-slate-500">
+                                        Menampilkan DPT kavling yang berstatus hadir (<span class="font-mono">present</span>) pada acara sumber absensi terpilih.
+                                    </p>
+                                </div>
+                                <button type="button"
+                                        @click="refreshAttendance(true)"
+                                        :disabled="refreshingAttendance"
+                                        class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 disabled:opacity-50 text-xs font-bold text-slate-700 shrink-0 cursor-pointer">
+                                    <span x-text="refreshingAttendance ? '↻ Memperbarui...' : '↻ Perbarui Absensi'"></span>
+                                </button>
+                            </div>
+
+                            <!-- Dropdown Sumber Absensi di bawah DPT Yang Hadir -->
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+                                <label for="attendanceSourceSelect" class="text-xs font-bold text-slate-700 shrink-0">
+                                    Sumber Absensi:
+                                </label>
+                                <select id="attendanceSourceSelect"
+                                        x-model="selectedAttendanceActivityId"
+                                        @change="loadVoters()"
+                                        class="w-full rounded-xl border-slate-300 bg-white text-xs font-semibold text-slate-800">
+                                    <template x-for="act in attendanceActivities" :key="act.id">
+                                        <option :value="String(act.id)"
+                                                x-text="`[ID: ${act.id}] ${act.title}` + (act.starts_at ? ` (${act.starts_at})` : '')"></option>
+                                    </template>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div x-show="filteredVoters.length === 0"
+                             class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">
+                            Belum ada DPT kavling yang tercatat hadir pada acara absensi terpilih (ID: <span class="font-mono" x-text="selectedAttendanceActivityId"></span>).
+                        </div>
+
+                        <!-- MODE MOBILE (< md): Compact List + Collapse/Expand Detail -->
+                        <div x-show="filteredVoters.length > 0"
+                             class="md:hidden divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden bg-white">
+                            <template x-for="v in filteredVoters" :key="'mob-' + v.id">
+                                <div class="p-3 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <button type="button"
+                                                @click="toggleVoterExpand(v.id)"
+                                                class="min-w-0 flex-1 flex items-center gap-2 text-left cursor-pointer">
+                                            <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono font-extrabold text-xs shrink-0"
+                                                  x-text="v.attendance_block_info || v.unit_code || '-'"></span>
+                                            <span class="text-xs font-bold text-slate-900 truncate"
+                                                  x-text="v.attendance_name || v.voter_name || '-'"></span>
+                                        </button>
 
                                         <button type="button"
                                                 @click="toggleVoterExpand(v.id)"
                                                 :aria-expanded="isVoterExpanded(v.id)"
-                                                class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[10px] font-bold text-slate-700 cursor-pointer">
+                                                class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[10px] font-bold text-slate-700 cursor-pointer shrink-0">
                                             <span x-text="isVoterExpanded(v.id) ? 'Tutup ▲' : 'Detail ▼'"></span>
                                         </button>
                                     </div>
-                                </div>
 
-                                <div x-show="isVoterExpanded(v.id)"
-                                     x-cloak
-                                     class="pt-2 border-t border-slate-100 space-y-2.5 text-xs bg-slate-50/70 -mx-3 px-3 pb-1">
-                                    <div class="grid grid-cols-1 gap-1.5 text-slate-700">
+                                    <div x-show="isVoterExpanded(v.id)"
+                                         x-cloak
+                                         class="pt-2 border-t border-slate-100 space-y-1.5 text-xs bg-slate-50/70 -mx-3 px-3 pb-1">
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="text-[11px] text-slate-500">Pemegang Suara:</span>
+                                            <span class="text-[11px] text-slate-500">Kavling (Absen):</span>
+                                            <span class="font-mono font-bold text-slate-900"
+                                                  x-text="v.attendance_block_info || v.unit_code || '-'"></span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-[11px] text-slate-500">Pemegang Suara (Absen):</span>
                                             <span class="font-bold text-slate-900 text-right"
-                                                  x-text="v.voter_name || 'Belum ada kontak utama terverifikasi'"></span>
+                                                  x-text="v.attendance_name || v.voter_name || '-'"></span>
                                         </div>
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="text-[11px] text-slate-500">No. WhatsApp:</span>
-                                            <span class="font-mono text-slate-800" x-text="v.voter_phone || '-'"></span>
+                                            <span class="text-[11px] text-slate-500">Waktu Absen:</span>
+                                            <span class="font-mono text-[11px] text-emerald-700"
+                                                  x-text="v.checked_in_at || '-'"></span>
                                         </div>
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="text-[11px] text-slate-500">Status Suara:</span>
-                                            <span class="font-semibold"
-                                                  :class="v.has_voted ? 'text-emerald-700' : (v.voter_user_id ? 'text-slate-700' : 'text-amber-700')"
-                                                  x-text="v.has_voted ? ('Sudah Memilih' + (v.voted_at ? ' • ' + v.voted_at : '')) : (v.voter_user_id ? 'Belum Memilih' : 'Kosong / Belum Diatur')"></span>
-                                        </div>
-                                    </div>
-
-                                    <div x-show="!v.has_voted && v.voter_user_id" class="pt-1 flex justify-end">
-                                        <button type="button"
-                                                @click="issueToken(v)"
-                                                class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">
-                                            Terbitkan Token WA
-                                        </button>
                                     </div>
                                 </div>
-                            </div>
-                        </template>
-                    </div>
+                            </template>
+                        </div>
 
-                    <!-- MODE DESKTOP (>= md): Tabel Penuh -->
-                    <div x-show="filteredVoters.length > 0"
-                         class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
-                        <table class="w-full text-left border-collapse text-xs">
-                            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
-                                <tr>
-                                    <th class="py-2.5 px-3">Kavling</th>
-                                    <th class="py-2.5 px-3">Pemegang Suara (Kontak Utama)</th>
-                                    <th class="py-2.5 px-3">No. WA</th>
-                                    <th class="py-2.5 px-3">Status Suara</th>
-                                    <th class="py-2.5 px-3 text-right">Aksi Token Daring</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100">
-                                <template x-for="v in filteredVoters" :key="'desk-' + v.id">
-                                    <tr class="hover:bg-slate-50/60">
-                                        <td class="py-2.5 px-3 font-mono font-extrabold text-slate-900" x-text="v.unit_code"></td>
-                                        <td class="py-2.5 px-3">
-                                            <span x-show="v.voter_name" class="font-bold text-slate-800" x-text="v.voter_name"></span>
-                                            <span x-show="!v.voter_name" class="text-amber-700 italic">Belum ada kontak utama terverifikasi</span>
-                                        </td>
-                                        <td class="py-2.5 px-3 font-mono text-slate-600" x-text="v.voter_phone || '-'"></td>
-                                        <td class="py-2.5 px-3">
-                                            <span x-show="v.has_voted"
-                                                  class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">
-                                                Sudah Memilih
-                                            </span>
-                                            <span x-show="!v.has_voted && v.voter_user_id"
-                                                  class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-[11px]">
-                                                Belum Memilih
-                                            </span>
-                                            <span x-show="!v.voter_user_id"
-                                                  class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold text-[11px]">
-                                                Kosong / Belum Diatur
-                                            </span>
-                                        </td>
-                                        <td class="py-2.5 px-3 text-right">
-                                            <button x-show="!v.has_voted && v.voter_user_id"
-                                                    type="button"
-                                                    @click="issueToken(v)"
-                                                    class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] cursor-pointer">
-                                                Terbitkan Token WA
-                                            </button>
-                                            <span x-show="v.has_voted || !v.voter_user_id" class="text-slate-400 text-[11px]">—</span>
-                                        </td>
+                        <!-- MODE DESKTOP (>= md): Tabel Setengah Layar (2 Kolom) -->
+                        <div x-show="filteredVoters.length > 0"
+                             class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                                    <tr>
+                                        <th class="py-2.5 px-3">Kavling</th>
+                                        <th class="py-2.5 px-3">Pemegang Suara</th>
                                     </tr>
-                                </template>
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <template x-for="v in filteredVoters" :key="'desk-' + v.id">
+                                        <tr class="hover:bg-slate-50/60">
+                                            <td class="py-2.5 px-3 font-mono font-extrabold text-slate-900"
+                                                x-text="v.attendance_block_info || v.unit_code || '-'"></td>
+                                            <td class="py-2.5 px-3">
+                                                <div class="font-bold text-slate-800"
+                                                     x-text="v.attendance_name || v.voter_name || '-'"></div>
+                                                <div class="text-[11px] text-slate-500 font-mono mt-0.5"
+                                                     x-text="v.checked_in_at || '-'"></div>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- SECTION 2: Pemilih Daring & Token -->
+                    <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3 min-w-0">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="text-sm font-extrabold text-slate-900">
+                                        Pemilih Daring (<span x-text="filteredOnlineVoters.length"></span>)
+                                    </h3>
+                                    <p class="text-[11px] text-slate-500">
+                                        Token hanya untuk warga yang tercatat hadir (<span class="font-mono">present</span>) pada absensi daring petugas.
+                                    </p>
+                                </div>
+                                <button type="button"
+                                        @click="refreshAttendance(true)"
+                                        :disabled="refreshingAttendance"
+                                        class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 disabled:opacity-50 text-xs font-bold text-slate-700 shrink-0 cursor-pointer">
+                                    <span x-text="refreshingAttendance ? '↻ Memperbarui...' : '↻ Perbarui Absensi'"></span>
+                                </button>
+                            </div>
+
+                            <!-- Dropdown Sumber Absensi di bawah Pemilih Daring -->
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+                                <label for="onlineAttendanceSourceSelect" class="text-xs font-bold text-slate-700 shrink-0">
+                                    Sumber Absensi:
+                                </label>
+                                <select id="onlineAttendanceSourceSelect"
+                                        x-model="selectedOnlineActivityId"
+                                        @change="loadVoters()"
+                                        class="w-full rounded-xl border-slate-300 bg-white text-xs font-semibold text-slate-800">
+                                    <template x-for="act in attendanceActivities" :key="'on-' + act.id">
+                                        <option :value="String(act.id)"
+                                                x-text="`[ID: ${act.id}] ${act.title}` + (act.starts_at ? ` (${act.starts_at})` : '')"></option>
+                                    </template>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div x-show="filteredOnlineVoters.length === 0"
+                             class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">
+                            Belum ada pemilih daring yang tercatat hadir pada absensi daring terpilih (ID: <span class="font-mono" x-text="selectedOnlineActivityId"></span>).
+                        </div>
+
+                        <!-- Satu Baris Ringkas + Collapsible Detail (Mobile & Desktop) -->
+                        <div x-show="filteredOnlineVoters.length > 0"
+                             class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden bg-white">
+                            <template x-for="ov in filteredOnlineVoters" :key="'online-voter-' + ov.id">
+                                <div class="px-3 py-2.5 text-xs space-y-2">
+                                    <!-- Baris Tunggal Ringkas -->
+                                    <div class="flex items-center justify-between gap-2">
+                                        <button type="button"
+                                                @click="toggleOnlineVoterExpand(ov.id)"
+                                                class="min-w-0 flex-1 flex items-center gap-1.5 text-left cursor-pointer">
+                                            <span class="px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono font-bold text-[10px] shrink-0"
+                                                  x-text="ov.attendance_block_info || ov.unit_code || '-'"></span>
+                                            <span class="font-bold text-slate-900 truncate"
+                                                  x-text="ov.attendance_name || ov.voter_name || '-'"></span>
+                                        </button>
+
+                                        <div class="flex items-center gap-1 shrink-0">
+                                            <!-- Status Token Singkat -->
+                                            <span x-show="ov.has_active_token && !ov.has_voted"
+                                                  title="Token aktif"
+                                                  class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px] leading-none">
+                                                🎟️ Aktif
+                                            </span>
+                                            <span x-show="!ov.has_active_token || ov.has_voted"
+                                                  title="Tidak ada token aktif"
+                                                  class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 font-semibold text-[10px] leading-none">
+                                                —
+                                            </span>
+
+                                            <!-- Status Pemakaian Token / Suara Singkat -->
+                                            <span x-show="ov.has_voted"
+                                                  title="Token/hak suara sudah terpakai"
+                                                  class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] leading-none">
+                                                ✓ Terpakai
+                                            </span>
+                                            <span x-show="!ov.has_voted"
+                                                  title="Token/hak suara belum terpakai"
+                                                  class="px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold text-[10px] leading-none">
+                                                Belum
+                                            </span>
+
+                                            <!-- Tombol Terbitkan Token Khusus Warga Hadir Daring -->
+                                            <button x-show="ov.is_present_online && !ov.has_voted && ov.voter_user_id"
+                                                    type="button"
+                                                    :disabled="issuingTokenId === ov.id"
+                                                    @click.stop="issueToken(ov)"
+                                                    class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-[10px] leading-none cursor-pointer">
+                                                <span x-text="issuingTokenId === ov.id ? '...' : 'Token WA'"></span>
+                                            </button>
+
+                                            <!-- Toggle Detail Collapse -->
+                                            <button type="button"
+                                                    @click="toggleOnlineVoterExpand(ov.id)"
+                                                    :aria-expanded="isOnlineVoterExpanded(ov.id)"
+                                                    class="px-1.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[10px] font-bold text-slate-700 leading-none cursor-pointer">
+                                                <span x-text="isOnlineVoterExpanded(ov.id) ? '▲' : '▼'"></span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bagian Detail Ter-collapse -->
+                                    <div x-show="isOnlineVoterExpanded(ov.id)"
+                                         x-cloak
+                                         class="pt-2 border-t border-slate-100 space-y-1.5 text-[11px] bg-slate-50/80 -mx-3 px-3 pb-1 text-slate-700">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-slate-500">Kavling / Pemegang DPT:</span>
+                                            <span class="font-mono font-bold text-slate-900"
+                                                  x-text="(ov.attendance_block_info || ov.unit_code || '-') + ' • ' + (ov.voter_name || 'Belum ada kontak utama')"></span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-slate-500">Absen Daring:</span>
+                                            <span class="font-semibold text-emerald-700 text-right"
+                                                  x-text="(ov.attendance_name || '-') + (ov.checked_in_at ? ' (' + ov.checked_in_at + ')' : '')"></span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-slate-500">Status Token:</span>
+                                            <span class="font-semibold"
+                                                  x-text="ov.has_voted ? 'Hangus / Terpakai' : (ov.has_active_token ? ('Aktif' + (ov.token_expires_at ? ' s/d ' + ov.token_expires_at : '')) : 'Belum Diterbitkan')"></span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-slate-500">Pemakaian Token:</span>
+                                            <span class="font-semibold"
+                                                  :class="ov.has_voted ? 'text-emerald-700' : 'text-slate-700'"
+                                                  x-text="ov.has_voted ? ('Sudah Terpakai' + (ov.voted_at ? ' • ' + ov.voted_at : '')) : 'Belum Digunakan'"></span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-slate-500">No. WhatsApp:</span>
+                                            <span class="font-mono text-slate-800" x-text="ov.voter_phone || '-'"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
                 </div>
 
-            </section>
+            </div>
         </template>
 
     </div>
@@ -382,10 +515,17 @@ function ppmtElectionManagePanel() {
     return {
         token: localStorage.getItem('ppmt_token'),
         loading: true,
+        refreshingAttendance: false,
+        issuingTokenId: null,
         elections: [],
         activeElection: null,
         voters: [],
+        onlineVoters: [],
+        attendanceActivities: [],
+        selectedAttendanceActivityId: '1',
+        selectedOnlineActivityId: '',
         expandedVoterIds: [],
+        expandedOnlineVoterIds: [],
         voterSearch: '',
         resultsData: null,
         issuedTokenInfo: null,
@@ -416,12 +556,25 @@ function ppmtElectionManagePanel() {
             return this.expandedVoterIds.includes(id);
         },
 
+        toggleOnlineVoterExpand(id) {
+            const idx = this.expandedOnlineVoterIds.indexOf(id);
+            if (idx >= 0) {
+                this.expandedOnlineVoterIds.splice(idx, 1);
+            } else {
+                this.expandedOnlineVoterIds.push(id);
+            }
+        },
+
+        isOnlineVoterExpanded(id) {
+            return this.expandedOnlineVoterIds.includes(id);
+        },
+
         resolveBlockLetter(voter) {
             const rawBlock = String(voter?.block || '').trim().toUpperCase();
             if (rawBlock && BLOCK_ORDER[rawBlock] !== undefined) {
                 return rawBlock;
             }
-            const code = String(voter?.unit_code || '').trim().toUpperCase();
+            const code = String(voter?.attendance_block_info || voter?.unit_code || '').trim().toUpperCase();
             const match = code.match(/^([A-Z]+)/);
             return match ? match[1] : rawBlock;
         },
@@ -440,23 +593,34 @@ function ppmtElectionManagePanel() {
                 return blockA.localeCompare(blockB, 'id', { sensitivity: 'base' });
             }
 
-            return String(a?.unit_code || '').localeCompare(String(b?.unit_code || ''), 'id', {
+            const codeA = String(a?.attendance_block_info || a?.unit_code || '');
+            const codeB = String(b?.attendance_block_info || b?.unit_code || '');
+
+            return codeA.localeCompare(codeB, 'id', {
                 numeric: true,
                 sensitivity: 'base'
             });
         },
 
-        get filteredVoters() {
+        filterAndSortList(sourceList) {
             const q = (this.voterSearch || '').trim().toLowerCase();
             const list = !q
-                ? [...this.voters]
-                : this.voters.filter(v =>
-                    (v.unit_code || '').toLowerCase().includes(q) ||
-                    (v.voter_name || '').toLowerCase().includes(q) ||
-                    (v.voter_phone || '').toLowerCase().includes(q)
+                ? [...sourceList]
+                : sourceList.filter(v =>
+                    (v.attendance_block_info || v.unit_code || '').toLowerCase().includes(q) ||
+                    (v.attendance_name || v.voter_name || '').toLowerCase().includes(q) ||
+                    (v.checked_in_at || '').toLowerCase().includes(q)
                 );
 
             return list.sort((a, b) => this.compareVoterUnits(a, b));
+        },
+
+        get filteredVoters() {
+            return this.filterAndSortList(this.voters);
+        },
+
+        get filteredOnlineVoters() {
+            return this.filterAndSortList(this.onlineVoters);
         },
 
         headers() {
@@ -512,15 +676,48 @@ function ppmtElectionManagePanel() {
             }
         },
 
+        async refreshAttendance(showToast = false) {
+            if (!this.activeElection || this.refreshingAttendance) return;
+            this.refreshingAttendance = true;
+            try {
+                const ok = await this.loadVoters();
+                if (showToast && ok) {
+                    this.notify('success', 'Data tabel absensi berhasil diperbarui.');
+                }
+            } finally {
+                this.refreshingAttendance = false;
+            }
+        },
+
         async loadVoters() {
-            if (!this.activeElection) return;
-            const res = await fetch(`/api/v1/elections/manage/${this.activeElection.id}/voters`, {
+            if (!this.activeElection) return false;
+            const params = new URLSearchParams();
+            if (this.selectedAttendanceActivityId) {
+                params.set('activity_id', this.selectedAttendanceActivityId);
+            }
+            if (this.selectedOnlineActivityId) {
+                params.set('online_activity_id', this.selectedOnlineActivityId);
+            }
+            const queryString = params.toString() ? `?${params.toString()}` : '';
+            const res = await fetch(`/api/v1/elections/manage/${this.activeElection.id}/voters${queryString}`, {
                 headers: this.headers()
             });
             if (res.ok) {
                 const json = await res.json();
                 this.voters = json.data || [];
+                this.onlineVoters = json.online_voters || [];
+                if (Array.isArray(json.meta?.activities)) {
+                    this.attendanceActivities = json.meta.activities;
+                }
+                if (json.meta?.attendance_activity_id !== undefined && json.meta?.attendance_activity_id !== null) {
+                    this.selectedAttendanceActivityId = String(json.meta.attendance_activity_id);
+                }
+                if (json.meta?.online_attendance_activity_id !== undefined && json.meta?.online_attendance_activity_id !== null) {
+                    this.selectedOnlineActivityId = String(json.meta.online_attendance_activity_id);
+                }
+                return true;
             }
+            return false;
         },
 
         async createElection() {
@@ -600,18 +797,26 @@ function ppmtElectionManagePanel() {
         },
 
         async issueToken(voterRow) {
-            if (!this.activeElection) return;
-            const res = await fetch(`/api/v1/elections/manage/${this.activeElection.id}/voters/${voterRow.id}/token`, {
-                method: 'POST',
-                headers: this.headers()
-            });
-            const json = await res.json();
-            if (res.ok) {
-                this.issuedTokenInfo = json.data;
-                this.notify('success', json.message);
-                await this.loadVoters();
-            } else {
-                this.notify('error', json.message || 'Gagal menerbitkan token.');
+            if (!this.activeElection || this.issuingTokenId) return;
+            this.issuingTokenId = voterRow.id;
+            try {
+                const res = await fetch(`/api/v1/elections/manage/${this.activeElection.id}/voters/${voterRow.id}/token`, {
+                    method: 'POST',
+                    headers: this.headers(),
+                    body: JSON.stringify({
+                        online_activity_id: this.selectedOnlineActivityId ? Number(this.selectedOnlineActivityId) : null
+                    })
+                });
+                const json = await res.json();
+                if (res.ok) {
+                    this.issuedTokenInfo = json.data;
+                    this.notify('success', json.message);
+                    await this.loadVoters();
+                } else {
+                    this.notify('error', json.message || 'Gagal menerbitkan token.');
+                }
+            } finally {
+                this.issuingTokenId = null;
             }
         },
 

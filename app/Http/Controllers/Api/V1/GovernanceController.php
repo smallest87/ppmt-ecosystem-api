@@ -939,4 +939,54 @@ class GovernanceController extends Controller
             'message' => "Data pendataan pemilih & hunian Kavling {$unit->code} berhasil diperbarui.",
         ]);
     }
+
+    public function setPrimaryContact(Request $request, UnitMembership $membership): JsonResponse
+    {
+        $actor = $request->user();
+
+        if ($this->isImpersonationToken($actor->currentAccessToken())) {
+            return response()->json([
+                'message' => 'Perubahan wakil kavling dilarang dilakukan menggunakan sesi pinjam akun.',
+            ], 403);
+        }
+
+        $canManage = (method_exists($actor, 'canViewOccupancyRegistry') && $actor->canViewOccupancyRegistry())
+            || (method_exists($actor, 'canManageVoterRegistry') && $actor->canManageVoterRegistry())
+            || (method_exists($actor, 'isGlobalGovernor') && $actor->isGlobalGovernor());
+
+        if (! $canManage) {
+            return response()->json([
+                'message' => 'Akses ditolak. Anda tidak memiliki wewenang untuk mengubah wakil kavling.',
+            ], 403);
+        }
+
+        $membership->loadMissing('unit');
+
+        if (! $membership->unit || $membership->unit->unit_type === 'fasum') {
+            return response()->json([
+                'message' => 'Unit fasilitas umum tidak memiliki wakil kavling warga.',
+            ], 422);
+        }
+
+        DB::transaction(function () use ($membership) {
+            UnitMembership::where('unit_id', $membership->unit_id)
+                ->where('id', '!=', $membership->id)
+                ->update(['is_primary_contact' => false]);
+
+            $membership->update([
+                'is_primary_contact' => true,
+            ]);
+        });
+
+        $membership->load('user:id,name');
+
+        return response()->json([
+            'message' => ($membership->user?->name ?? 'Warga') . " ditetapkan sebagai wakil kavling {$membership->unit->code}.",
+            'data' => [
+                'membership_id' => $membership->id,
+                'unit_id' => $membership->unit_id,
+                'is_primary_contact' => (bool) $membership->fresh()->is_primary_contact,
+            ],
+        ]);
+    }
 }

@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Activity;
+use App\Models\ActivityAttendance;
 use App\Models\Election;
 use App\Models\ElectionBallot;
 use App\Models\ElectionCandidate;
 use App\Models\ElectionUnitVoter;
+use App\Models\UnitMembership;
 use App\Services\ElectionVoterResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -152,29 +156,77 @@ class ElectionAdminController extends Controller
         ]);
     }
 
-    /**
-     * Daftar pemilih per kavling untuk dipantau panitia (siapa wakilnya, sudah memilih/belum)
-     */
-    public function unitVoters(Request $request, Election $election): JsonResponse
-    {
-        if (! $this->canManageElection($request->user())) {
-            return response()->json(['message' => 'Akses ditolak.'], 403);
+    private function matchAttendanceForUnitVoter(
+        ElectionUnitVoter $r,
+        Collection $attendanceByUserId,
+        Collection $attendanceByBlockNorm,
+        Collection $membersByUnitId,
+        callable $normalizeCode
+    ): ?ActivityAttendance {
+        if ($r->voter_user_id && $attendanceByUserId->has((int) $r->voter_user_id)) {
+            return $attendanceByUserId->get((int) $r->voter_user_id)->first();
         }
 
-        $rows = ElectionUnitVoter::query()
-            ->with([
-                'unit:id,code,block,zone,occupancy_status,sort_order',
-                'voterUser:id,name,username',
-                'voterUser.profile:user_id,display_name,phone',
-            ])
-            ->where('election_id', $election->id)
-            ->get()
-            ->sortBy(fn (ElectionUnitVoter $r) => $r->unit?->sort_order ?? 9999)
-            ->map(function (ElectionUnitVoter $r) {
+        $unitMemberUserIds = ($membersByUnitId->get($r->unit_id) ?? collect())
+            ->pluck('user_id')
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        foreach ($unitMemberUserIds as $uid) {
+            if ($attendanceByUserId->has($uid)) {
+                return $attendanceByUserId->get($uid)->first();
+            }
+        }
+
+        if ($r->unit?->code) {
+            $normUnitCode = $normalizeCode($r->unit->code);
+            if ($normUnitCode !== '' && $attendanceByBlockNorm->has($normUnitCode)) {
+                return $attendanceByBlockNorm->get($normUnitCode)->first();
+            }
+        }
+
+        return null;
+    }
+
+    private function buildPresentRowsForActivity(
+        int $activityId,
+        Collection $rawVoters,
+        Collection $membersByUnitId,
+        callable $normalizeCode
+    ): Collection {
+        $presentAttendances = ActivityAttendance::query()
+            ->where('activity_id', $activityId)
+            ->where('status', 'present')
+            ->orderByDesc('checked_in_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $attendanceByUserId = $presentAttendances
+            ->whereNotNull('user_id')
+            ->groupBy(fn (ActivityAttendance $a) => (int) $a->user_id);
+
+        $attendanceByBlockNorm = $presentAttendances
+            ->filter(fn (ActivityAttendance $a) => trim((string) $a->block_info) !== '')
+            ->groupBy(fn (ActivityAttendance $a) => $normalizeCode($a->block_info));
+
+        return $rawVoters
+            ->map(function (ElectionUnitVoter $r) use ($attendanceByUserId, $attendanceByBlockNorm, $membersByUnitId, $normalizeCode) {
+                $matchedAttendance = $this->matchAttendanceForUnitVoter(
+                    $r,
+                    $attendanceByUserId,
+                    $attendanceByBlockNorm,
+                    $membersByUnitId,
+                    $normalizeCode
+                );
+
+                $attendanceBlockInfo = trim((string) ($matchedAttendance?->block_info ?? ''));
+                $resolvedUnitCode = $attendanceBlockInfo !== '' ? $attendanceBlockInfo : $r->unit?->code;
+
                 return [
                     'id' => $r->id,
                     'unit_id' => $r->unit_id,
-                    'unit_code' => $r->unit?->code,
+                    'unit_code' => $resolvedUnitCode,
                     'block' => $r->unit?->block,
                     'zone' => $r->unit?->zone,
                     'occupancy_status' => $r->unit?->occupancy_status,
@@ -187,11 +239,89 @@ class ElectionAdminController extends Controller
                     'token_expires_at' => $r->token_expires_at?->format('d M Y H:i'),
                     'has_voted' => (bool) $r->has_voted,
                     'voted_at' => $r->voted_at?->format('d M Y H:i'),
+                    'is_present_offline' => (bool) $matchedAttendance,
+                    'is_present_online' => (bool) $matchedAttendance,
+                    'attendance_name' => $matchedAttendance?->attendee_name,
+                    'attendance_block_info' => $matchedAttendance?->block_info,
+                    'checked_in_at' => $matchedAttendance?->checked_in_at?->format('d M Y H:i'),
                 ];
             })
+            ->filter(fn (array $row) => $row['is_present_offline'])
+            ->sortBy(fn (array $row) => $row['unit_code'] ?? '')
+            ->values();
+    }
+
+    /**
+     * Daftar DPT kavling yang tercatat hadir berdasarkan sumber absensi luring & daring
+     */
+    public function unitVoters(Request $request, Election $election): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $activities = Activity::query()
+            ->select(['id', 'title', 'starts_at', 'location', 'status'])
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (Activity $act) => [
+                'id' => $act->id,
+                'title' => $act->title,
+                'starts_at' => $act->starts_at?->format('d M Y H:i'),
+                'location' => $act->location,
+                'status' => $act->status,
+            ])
             ->values();
 
-        return response()->json(['data' => $rows]);
+        $requestedActivityId = $request->query('activity_id');
+        if ($requestedActivityId !== null && $requestedActivityId !== '') {
+            $selectedActivityId = (int) $requestedActivityId;
+        } elseif ($activities->contains('id', 1)) {
+            $selectedActivityId = 1;
+        } else {
+            $selectedActivityId = (int) ($activities->first()['id'] ?? 1);
+        }
+
+        $requestedOnlineActivityId = $request->query('online_activity_id');
+        if ($requestedOnlineActivityId !== null && $requestedOnlineActivityId !== '') {
+            $selectedOnlineActivityId = (int) $requestedOnlineActivityId;
+        } else {
+            $latestActivity = $activities->firstWhere('id', '!=', $selectedActivityId) ?? $activities->first();
+            $selectedOnlineActivityId = (int) ($latestActivity['id'] ?? $selectedActivityId);
+        }
+
+        $normalizeCode = static fn (?string $val): string => strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $val));
+
+        $rawVoters = ElectionUnitVoter::query()
+            ->with([
+                'unit:id,code,block,zone,occupancy_status,sort_order',
+                'voterUser:id,name,username',
+                'voterUser.profile:user_id,display_name,phone',
+            ])
+            ->where('election_id', $election->id)
+            ->get();
+
+        $unitIds = $rawVoters->pluck('unit_id')->filter()->unique()->values();
+        $membersByUnitId = UnitMembership::query()
+            ->whereIn('unit_id', $unitIds)
+            ->where('is_approved', true)
+            ->get()
+            ->groupBy('unit_id');
+
+        $rows = $this->buildPresentRowsForActivity($selectedActivityId, $rawVoters, $membersByUnitId, $normalizeCode);
+        $onlineRows = $this->buildPresentRowsForActivity($selectedOnlineActivityId, $rawVoters, $membersByUnitId, $normalizeCode);
+
+        return response()->json([
+            'data' => $rows,
+            'online_voters' => $onlineRows,
+            'meta' => [
+                'attendance_activity_id' => $selectedActivityId,
+                'online_attendance_activity_id' => $selectedOnlineActivityId,
+                'present_units_count' => $rows->count(),
+                'online_present_units_count' => $onlineRows->count(),
+                'activities' => $activities,
+            ],
+        ]);
     }
 
     /**
@@ -212,7 +342,7 @@ class ElectionAdminController extends Controller
     }
 
     /**
-     * Menerbitkan 6-digit Kode Token Pemilih Daring per kavling + draf pesan WhatsApp manual
+     * Menerbitkan 6-digit Kode Token Pemilih Daring khusus warga yang tercatat hadir pada absensi daring
      */
     public function issueOnlineToken(Request $request, Election $election, ElectionUnitVoter $unitVoter): JsonResponse
     {
@@ -225,7 +355,7 @@ class ElectionAdminController extends Controller
         }
 
         if ($unitVoter->has_voted) {
-            return response()->json(['message' => 'Kavling ini sudah menggunakan hak suaranya.'], 422);
+            return response()->json(['message' => 'Kavling ini sudah menggunakan hak suaranya / token sudah terpakai.'], 422);
         }
 
         $unitVoter->loadMissing(['unit', 'voterUser.profile']);
@@ -233,6 +363,51 @@ class ElectionAdminController extends Controller
         if (! $unitVoter->voterUser) {
             return response()->json([
                 'message' => "Kavling {$unitVoter->unit?->code} belum memiliki Pemegang Suara (Kontak Utama) yang terverifikasi.",
+            ], 422);
+        }
+
+        $onlineActivityId = (int) ($request->input('online_activity_id') ?: $request->query('online_activity_id') ?: 0);
+        if ($onlineActivityId <= 0) {
+            $activities = Activity::query()->orderByDesc('id')->pluck('id');
+            $onlineActivityId = (int) ($activities->first(fn ($id) => (int) $id !== 1) ?? $activities->first() ?? 0);
+        }
+
+        $presentAttendances = $onlineActivityId > 0
+            ? ActivityAttendance::query()
+                ->where('activity_id', $onlineActivityId)
+                ->where('status', 'present')
+                ->orderByDesc('checked_in_at')
+                ->orderByDesc('id')
+                ->get()
+            : collect();
+
+        $attendanceByUserId = $presentAttendances
+            ->whereNotNull('user_id')
+            ->groupBy(fn (ActivityAttendance $a) => (int) $a->user_id);
+
+        $normalizeCode = static fn (?string $val): string => strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $val));
+
+        $attendanceByBlockNorm = $presentAttendances
+            ->filter(fn (ActivityAttendance $a) => trim((string) $a->block_info) !== '')
+            ->groupBy(fn (ActivityAttendance $a) => $normalizeCode($a->block_info));
+
+        $membersByUnitId = UnitMembership::query()
+            ->where('unit_id', $unitVoter->unit_id)
+            ->where('is_approved', true)
+            ->get()
+            ->groupBy('unit_id');
+
+        $matchedOnlineAttendance = $this->matchAttendanceForUnitVoter(
+            $unitVoter,
+            $attendanceByUserId,
+            $attendanceByBlockNorm,
+            $membersByUnitId,
+            $normalizeCode
+        );
+
+        if (! $matchedOnlineAttendance) {
+            return response()->json([
+                'message' => 'Token hanya dapat diterbitkan untuk warga yang tercatat hadir pada absensi daring yang diinput petugas.',
             ], 422);
         }
 
@@ -245,7 +420,7 @@ class ElectionAdminController extends Controller
         ]);
 
         $voterName = $unitVoter->voterUser->name;
-        $unitCode = $unitVoter->unit->code;
+        $unitCode = trim((string) ($matchedOnlineAttendance->block_info ?? '')) ?: $unitVoter->unit->code;
         $loginId = $unitVoter->voterUser->profile?->phone ?: $unitVoter->voterUser->username;
         $panelUrl = url('/warga/pemilihan');
 
