@@ -34,6 +34,7 @@ Route::prefix('warga')->name('warga.')->group(function () {
 Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/pemilihan', 'pengurus.pemilihan')->name('pemilihan');
     Route::view('/pemilihan/dpt', 'pengurus.pemilihan-dpt')->name('pemilihan.dpt');
+    Route::view('/pemilihan/daftar-hadir', 'pengurus.pemilihan-daftar-hadir');
     Route::view('/', 'admin')->name('index');
     Route::view('/paguyuban', 'pengurus.paguyuban')->name('paguyuban');
     Route::view('/takmir', 'pengurus.takmir')->name('takmir');

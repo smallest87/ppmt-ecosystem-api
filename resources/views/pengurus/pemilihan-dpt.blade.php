@@ -261,27 +261,24 @@
                     <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
                         <tr>
                             <th class="py-3 px-3">Kavling</th>
-                            <th class="py-3 px-3">Hunian</th>
                             <th class="py-3 px-3">Warga Terdaftar (Pilih 1 Nama / Kavling)</th>
-                            <th class="py-3 px-3 text-right">Status DPT</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         <template x-for="u in filteredRows" :key="u.unit_id">
                             <tr class="hover:bg-slate-50/60 align-top">
                                 <td class="py-3 px-3 whitespace-nowrap">
-                                    <div class="font-mono font-extrabold text-sm text-slate-900" x-text="u.unit_code"></div>
-                                </td>
-
-                                <td class="py-3 px-3 whitespace-nowrap">
-                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold"
-                                          :class="{
-                                              'bg-emerald-100 text-emerald-800': u.occupancy_status === 'occupied',
-                                              'bg-sky-100 text-sky-800': u.occupancy_status === 'rented',
-                                              'bg-amber-100 text-amber-900': u.occupancy_status === 'empty',
-                                              'bg-slate-200 text-slate-700': u.occupancy_status === 'unclaimed' || u.occupancy_status === 'pending'
-                                          }"
-                                          x-text="occupancyLabel(u.occupancy_status)"></span>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <span class="font-mono font-extrabold text-sm text-slate-900" x-text="u.unit_code"></span>
+                                        <span x-show="u.occupancy_status === 'occupied'"
+                                              title="Dihuni"
+                                              aria-label="Dihuni"
+                                              class="inline-flex items-center justify-center p-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                                            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                                            </svg>
+                                        </span>
+                                    </div>
                                 </td>
 
                                 <td class="py-3 px-3">
@@ -302,14 +299,28 @@
                                                                 m.in_dpt ? 'hover:bg-emerald-800' : 'hover:bg-slate-50',
                                                                 !hasPhone(m) ? 'rounded-r-xl' : ''
                                                             ]"
-                                                            class="px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 rounded-l-xl disabled:opacity-50 cursor-pointer">
-                                                        <span x-show="m.in_dpt" class="text-[11px]">✓</span>
+                                                            class="px-3 py-1.5 text-xs font-bold flex flex-col items-start gap-1 rounded-l-xl disabled:opacity-50 cursor-pointer text-left">
                                                         <span x-text="m.name"></span>
-                                                        <span x-show="m.is_primary_contact"
-                                                              :class="m.in_dpt ? 'bg-emerald-900/70 text-emerald-100' : 'bg-slate-100 text-slate-600'"
-                                                              class="px-1.5 py-0.5 rounded text-[10px] font-semibold">
-                                                            Utama
-                                                        </span>
+                                                        <div x-show="m.is_primary_contact || m.in_dpt" class="flex items-center gap-1">
+                                                            <span x-show="m.is_primary_contact"
+                                                                  title="Kontak Utama Kavling"
+                                                                  aria-label="Kontak Utama Kavling"
+                                                                  :class="m.in_dpt ? 'bg-emerald-900/70 text-amber-200' : 'bg-amber-50 text-amber-700 border border-amber-200/80'"
+                                                                  class="inline-flex items-center justify-center p-1 rounded-md">
+                                                                <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                                    <path fill-rule="evenodd" d="M10 2a4 4 0 00-3.606 5.716l-3.98 3.979A1 1 0 002.12 12.4v3.6a1 1 0 001 1h3a1 1 0 001-1v-1h1a1 1 0 001-1v-1h1.284A4 4 0 1010 2zm0 3a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd" />
+                                                                </svg>
+                                                            </span>
+                                                            <span x-show="m.in_dpt"
+                                                                  title="Pemegang Hak Suara Kavling (Masuk DPT)"
+                                                                  aria-label="Pemegang Hak Suara Kavling (Masuk DPT)"
+                                                                  class="inline-flex items-center justify-center p-1 rounded-md bg-emerald-900/70 text-white">
+                                                                <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                                    <path d="M5.75 3.5a.75.75 0 00-.53.22L3.22 5.72a.75.75 0 000 1.06l2 2a.75.75 0 001.06 0l4.5-4.5a.75.75 0 000-1.06l-2-2a.75.75 0 00-.53-.22H5.75z" />
+                                                                    <path fill-rule="evenodd" d="M2 10.5A1.5 1.5 0 013.5 9h1.19l1.03 1.03a2.25 2.25 0 003.18 0L9.93 9h6.57A1.5 1.5 0 0118 10.5v5A1.5 1.5 0 0116.5 17h-13A1.5 1.5 0 012 15.5v-5zm3 1.25a.75.75 0 01.75-.75h8.5a.75.75 0 010 1.5h-8.5a.75.75 0 01-.75-.75z" clip-rule="evenodd" />
+                                                                </svg>
+                                                            </span>
+                                                        </div>
                                                     </button>
 
                                                     <template x-if="hasPhone(m)">
@@ -366,23 +377,6 @@
                                                 Keluarkan dari DPT
                                             </button>
                                         </div>
-                                    </template>
-                                </td>
-
-                                <td class="py-3 px-3 text-right whitespace-nowrap">
-                                    <template x-if="u.in_dpt">
-                                        <div>
-                                            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">
-                                                ✓ Masuk DPT
-                                            </span>
-                                            <div class="text-[11px] text-slate-700 font-semibold mt-1"
-                                                 x-text="u.dpt_voter_name || 'Tanpa akun warga'"></div>
-                                        </div>
-                                    </template>
-                                    <template x-if="!u.in_dpt">
-                                        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-semibold text-[11px]">
-                                            Tidak Masuk DPT
-                                        </span>
                                     </template>
                                 </td>
                             </tr>
