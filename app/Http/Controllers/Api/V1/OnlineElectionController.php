@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class OnlineElectionController extends Controller
 {
@@ -41,11 +42,20 @@ class OnlineElectionController extends Controller
             ], 403);
         }
 
-        // Ambil sesi pemilihan terbaru yang berstatus open, atau draft/closed terakhir sebagai informasi
+        // Prioritaskan: (1) open, (2) draft yang sudah punya DPT, (3) closed, (4) draft kosong
         $election = Election::query()
             ->with('candidates')
             ->whereIn('status', ['open', 'draft', 'closed'])
-            ->orderByRaw("CASE status WHEN 'open' THEN 1 WHEN 'draft' THEN 2 ELSE 3 END")
+            ->orderByRaw("
+                CASE
+                    WHEN status = 'open' THEN 1
+                    WHEN status = 'draft' AND EXISTS (
+                        SELECT 1 FROM election_unit_voters WHERE election_unit_voters.election_id = elections.id
+                    ) THEN 2
+                    WHEN status = 'closed' THEN 3
+                    ELSE 4
+                END
+            ")
             ->latest('id')
             ->first();
 
@@ -92,6 +102,7 @@ class OnlineElectionController extends Controller
                     'unit_id' => $uv->unit_id,
                     'unit_code' => $uv->unit?->code,
                     'zone' => $uv->unit?->zone,
+                    'voting_mode' => $uv->voting_mode ?? 'onsite',
                     'is_my_voting_right' => $isMyVotingRight,
                     'requires_access_token' => ! empty($uv->access_token_hash),
                     'representative_name' => $representativeName ?: 'Belum ditetapkan',
@@ -126,6 +137,7 @@ class OnlineElectionController extends Controller
                     'eligible_units' => $totalEligibleUnits,
                     'voted_units' => $totalVotedUnits,
                 ],
+                'my_active_units_count' => $unitIds->count(),
                 'my_units' => $unitVoters,
                 'candidates' => $election->candidates->map(fn (ElectionCandidate $c) => [
                     'id' => $c->id,
@@ -253,5 +265,67 @@ class OnlineElectionController extends Controller
                 'message' => $e->getMessage(),
             ], 422);
         }
+    }
+
+    /**
+     * Mengubah preferensi mode pemilihan (onsite / online) oleh pemegang hak suara kavling.
+     * Endpoint: PATCH /api/v1/elections/{election}/units/{unit}/voting-mode
+     */
+    public function updateVotingMode(Request $request, Election $election, int $unitId): JsonResponse
+    {
+        $user = $request->user();
+
+        if ($this->isImpersonationToken($user->currentAccessToken())) {
+            return response()->json([
+                'message' => 'Pengaturan mode pemilihan tidak dapat dilakukan menggunakan sesi bantuan teknis.',
+            ], 403);
+        }
+
+        if ($election->status === 'closed') {
+            return response()->json([
+                'message' => 'Sesi pemilihan sudah ditutup; mode pemilihan tidak dapat diubah.',
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'voting_mode' => ['required', Rule::in(['onsite', 'online'])],
+        ]);
+
+        $unitVoter = ElectionUnitVoter::with('unit:id,code')
+            ->where('election_id', $election->id)
+            ->where('unit_id', $unitId)
+            ->first();
+
+        if (! $unitVoter) {
+            return response()->json([
+                'message' => 'Kavling tidak terdaftar pada daftar pemilih sesi ini.',
+            ], 404);
+        }
+
+        if ((int) $unitVoter->voter_user_id !== (int) $user->id) {
+            return response()->json([
+                'message' => 'Hanya pemegang hak suara sah kavling yang dapat mengatur mode pemilihan.',
+            ], 403);
+        }
+
+        if ($unitVoter->has_voted) {
+            return response()->json([
+                'message' => 'Mode pemilihan tidak dapat diubah karena hak suara kavling sudah digunakan.',
+            ], 422);
+        }
+
+        $unitVoter->update([
+            'voting_mode' => $validated['voting_mode'],
+        ]);
+
+        $label = $validated['voting_mode'] === 'online' ? 'Daring (Online)' : 'Luring (Onsite)';
+
+        return response()->json([
+            'message' => "Preferensi mode Kavling {$unitVoter->unit?->code} diperbarui menjadi {$label}.",
+            'data' => [
+                'unit_id' => $unitVoter->unit_id,
+                'voting_mode' => $unitVoter->voting_mode,
+            ],
+        ]);
     }
 }

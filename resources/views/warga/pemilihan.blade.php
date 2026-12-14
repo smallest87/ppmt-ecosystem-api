@@ -72,8 +72,11 @@
                         </button>
                     </div>
 
-                    <div x-show="myUnits.length === 0" class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                        Akun Anda belum memiliki keanggotaan kavling yang disetujui &amp; aktif pada pendataan. Hubungi Tim Formatur / Pengurus jika ini kekeliruan.
+                    <div x-show="myUnits.length === 0"
+                         class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900"
+                         x-text="myActiveUnitsCount === 0
+                             ? 'Akun Anda belum memiliki keanggotaan kavling yang disetujui & aktif pada pendataan. Hubungi Tim Formatur / Pengurus jika ini kekeliruan.'
+                             : 'Kavling Anda belum terdaftar pada DPT sesi pemilihan ini (atau DPT sesi ini belum disusun oleh panitia).'">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -82,7 +85,7 @@
                                  :class="selectedUnitId === u.unit_id
                                      ? 'border-emerald-600 bg-emerald-50/60 ring-2 ring-emerald-500/20'
                                      : 'border-slate-200 bg-slate-50/50 hover:bg-white'"
-                                 class="p-4 rounded-xl border transition cursor-pointer space-y-2">
+                                 class="p-4 rounded-xl border transition cursor-pointer space-y-2.5">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono font-extrabold text-xs"
                                           x-text="u.unit_code"></span>
@@ -101,9 +104,45 @@
                                     </span>
                                 </div>
 
-                                <div class="text-xs text-slate-700">
-                                    Perwakilan Suara: <strong x-text="u.representative_name"></strong>
+                                <div class="flex items-center justify-between gap-2 text-xs text-slate-700">
+                                    <span>
+                                        Perwakilan Suara: <strong x-text="u.representative_name"></strong>
+                                    </span>
+
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase"
+                                          :class="(u.voting_mode || 'onsite') === 'online'
+                                              ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                                              : 'bg-amber-50 text-amber-800 border border-amber-200'"
+                                          x-text="(u.voting_mode || 'onsite') === 'online' ? 'Mode: Daring' : 'Mode: Luring'">
+                                    </span>
                                 </div>
+
+                                <div x-show="u.is_my_voting_right && !u.has_voted && election.status !== 'closed'"
+                                     @click.stop
+                                     class="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-semibold text-slate-600">Pilih Rencana Mode:</span>
+                                    <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+                                        <button type="button"
+                                                :disabled="updatingModeUnitId === u.unit_id"
+                                                @click="setMyVotingMode(u, 'onsite')"
+                                                :class="(u.voting_mode || 'onsite') === 'onsite'
+                                                    ? 'bg-amber-500 text-white'
+                                                    : 'text-slate-700 hover:bg-slate-100'"
+                                                class="px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer transition disabled:opacity-40">
+                                            Luring
+                                        </button>
+                                        <button type="button"
+                                                :disabled="updatingModeUnitId === u.unit_id"
+                                                @click="setMyVotingMode(u, 'online')"
+                                                :class="u.voting_mode === 'online'
+                                                    ? 'bg-sky-600 text-white'
+                                                    : 'text-slate-700 hover:bg-slate-100'"
+                                                class="px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer transition disabled:opacity-40">
+                                            Daring
+                                        </button>
+                                    </div>
+                                </div>
+
                                 <div x-show="u.has_voted && u.voted_at" class="text-[11px] text-emerald-700 font-medium"
                                      x-text="'Tercatat pada ' + u.voted_at"></div>
                             </div>
@@ -202,6 +241,7 @@ function ppmtOnlineVotingPanel() {
         token: localStorage.getItem('ppmt_token'),
         loading: true,
         submitting: false,
+        updatingModeUnitId: null,
         hasElection: false,
         emptyMessage: '',
         election: null,
@@ -280,18 +320,48 @@ function ppmtOnlineVotingPanel() {
             this.participation = data.participation || {};
             this.myUnits = data.my_units || [];
             this.candidates = data.candidates || [];
+            this.myActiveUnitsCount = Number(data.my_active_units_count ?? 0);
 
             if (this.myUnits.length > 0) {
-                const firstEligible = this.myUnits.find(u => u.is_my_voting_right && !u.has_voted)
-                    || this.myUnits.find(u => u.is_my_voting_right)
-                    || this.myUnits[0];
-                this.selectedUnitId = firstEligible.unit_id;
+                const currentStillExists = this.myUnits.some(u => u.unit_id === this.selectedUnitId);
+                if (!currentStillExists) {
+                    const firstEligible = this.myUnits.find(u => u.is_my_voting_right && !u.has_voted)
+                        || this.myUnits.find(u => u.is_my_voting_right)
+                        || this.myUnits[0];
+                    this.selectedUnitId = firstEligible.unit_id;
+                }
             }
         },
 
         selectVotingUnit(unit) {
             this.selectedUnitId = unit.unit_id;
             this.accessToken = '';
+        },
+
+        async setMyVotingMode(unit, mode) {
+            if (!unit || !this.election?.id || this.updatingModeUnitId) return;
+            this.updatingModeUnitId = unit.unit_id;
+            try {
+                const res = await fetch(`/api/v1/elections/${this.election.id}/units/${unit.unit_id}/voting-mode`, {
+                    method: 'PATCH',
+                    headers: this.headers(),
+                    body: JSON.stringify({ voting_mode: mode })
+                });
+                const json = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    this.toastType = 'success';
+                    this.toastMessage = json.message || `Mode pemilihan Kavling ${unit.unit_code} diperbarui.`;
+                    await this.loadStatus();
+                } else {
+                    this.toastType = 'error';
+                    this.toastMessage = json.message || 'Gagal memperbarui mode pemilihan.';
+                }
+            } catch (e) {
+                this.toastType = 'error';
+                this.toastMessage = 'Terjadi kesalahan jaringan saat menyimpan mode pemilihan.';
+            } finally {
+                this.updatingModeUnitId = null;
+            }
         },
 
         async submitVote() {

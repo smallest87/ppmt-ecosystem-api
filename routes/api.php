@@ -122,6 +122,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/elections/online/status', [\App\Http\Controllers\Api\V1\OnlineElectionController::class, 'status']);
             Route::post('/elections/{election}/vote', [\App\Http\Controllers\Api\V1\OnlineElectionController::class, 'castVote'])
                 ->middleware('throttle:10,1');
+            Route::patch('/elections/{election}/units/{unit}/voting-mode', [\App\Http\Controllers\Api\V1\OnlineElectionController::class, 'updateVotingMode']);
 
             // Pengelolaan Pemilihan & Token Pemilih Daring (Panitia / Formatur / Pengurus Pusat)
             Route::prefix('elections/manage')->group(function () {
