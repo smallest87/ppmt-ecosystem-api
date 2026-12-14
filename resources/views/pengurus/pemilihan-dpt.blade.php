@@ -121,7 +121,7 @@
 <div x-data="ppmtElectionDptPanel()"
      x-init="init()"
      @click.outside="openMenuMembershipId = null"
-     @keydown.escape.window="closeClearModal(); closePrintModal()"
+     @keydown.escape.window="closeClearModal(); closePrintModal(); openMenuMembershipId = null"
      class="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-6">
 
     <!-- Loading -->
@@ -141,7 +141,7 @@
         </div>
 
         <!-- Bar Pemilihan Sesi -->
-        <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs space-y-4">
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div class="flex-1 space-y-1.5">
                     <label for="electionSelect" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
@@ -191,20 +191,20 @@
             </div>
 
             <!-- Ringkasan Unit Rumah -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1">
+                <div class="p-3 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                     <div class="text-[11px] font-bold text-slate-500 uppercase">Total Unit Rumah</div>
                     <div class="text-xl font-extrabold font-mono text-slate-900 mt-0.5" x-text="summary.total_rumah"></div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <div class="p-3 sm:p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
                     <div class="text-[11px] font-bold text-emerald-800 uppercase">Masuk DPT</div>
                     <div class="text-xl font-extrabold font-mono text-emerald-900 mt-0.5" x-text="summary.in_dpt"></div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-slate-100/80 border border-slate-200">
+                <div class="p-3 sm:p-3.5 rounded-xl bg-slate-100/80 border border-slate-200">
                     <div class="text-[11px] font-bold text-slate-600 uppercase">Belum Masuk DPT</div>
                     <div class="text-xl font-extrabold font-mono text-slate-800 mt-0.5" x-text="summary.not_in_dpt"></div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+                <div class="p-3 sm:p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
                     <div class="text-[11px] font-bold text-amber-900 uppercase">Kosong / Belum Bertuan</div>
                     <div class="text-xl font-extrabold font-mono text-amber-950 mt-0.5" x-text="summary.no_member"></div>
                 </div>
@@ -212,7 +212,7 @@
         </section>
 
         <!-- Filter & Daftar Unit Rumah -->
-        <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs space-y-4">
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button"
@@ -235,7 +235,7 @@
                     </button>
                 </div>
 
-                <div class="flex flex-col sm:flex-row gap-2">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <select x-model="occupancyFilter" class="rounded-xl border-slate-300 text-xs font-semibold text-slate-700">
                         <option value="ALL">Semua Status Hunian</option>
                         <option value="occupied">Dihuni (occupied)</option>
@@ -251,138 +251,297 @@
                 </div>
             </div>
 
+            <!-- Bar Legenda Ringkas (Status Hunian + Kanal Hak Suara) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <span class="font-bold text-slate-500 uppercase text-[10px]">Status Kavling:</span>
+                    <span class="inline-flex items-center gap-1">
+                        <span class="inline-flex items-center justify-center p-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                            <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                            </svg>
+                        </span>
+                        <span>Dihuni</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                        <span class="inline-flex items-center justify-center p-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200/80">
+                            <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M8 7a5 5 0 113.61 4.804l-1.903 1.903A1 1 0 019 14H8v1a1 1 0 01-1 1H6v1a1 1 0 01-1 1H3a1 1 0 01-1-1v-2a1 1 0 01.293-.707L8.196 8.39A5.002 5.002 0 018 7zm5-3a.75.75 0 000 1.5A1.5 1.5 0 0114.5 7 .75.75 0 0016 7a3 3 0 00-3-3z" clip-rule="evenodd" />
+                            </svg>
+                        </span>
+                        <span>Disewakan</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                        <span class="inline-flex items-center justify-center p-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200/80">
+                            <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" />
+                            </svg>
+                        </span>
+                        <span>Kosong</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                        <span class="inline-flex items-center justify-center p-0.5 rounded bg-slate-100 text-slate-600 border border-slate-300/80">
+                            <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M5.5 3A2.5 2.5 0 003 5.5v2.879a2.5 2.5 0 00.732 1.767l6.5 6.5a2.5 2.5 0 003.536 0l2.878-2.878a2.5 2.5 0 000-3.536l-6.5-6.5A2.5 2.5 0 008.38 3H5.5zM6 7a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                            </svg>
+                        </span>
+                        <span>Belum Laku</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                        <span class="inline-flex items-center justify-center p-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200/80">
+                            <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z" clip-rule="evenodd" />
+                            </svg>
+                        </span>
+                        <span>Pending</span>
+                    </span>
+                </div>
+
+                <div class="inline-flex items-center gap-3 font-semibold">
+                    <span class="font-bold text-slate-500 uppercase text-[10px]">Kanal:</span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 ring-1 ring-amber-600/30"></span>
+                        <span>Luring</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 ring-1 ring-sky-600/30"></span>
+                        <span>Daring</span>
+                    </span>
+                </div>
+            </div>
+
             <div x-show="filteredRows.length === 0"
                  class="p-8 text-center text-xs text-slate-500 bg-slate-50 rounded-xl border border-slate-200">
                 Tidak ada unit rumah yang cocok dengan filter.
             </div>
 
-            <div x-show="filteredRows.length > 0" class="overflow-x-auto border border-slate-200 rounded-xl">
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
-                        <tr>
-                            <th class="py-3 px-3">Kavling</th>
-                            <th class="py-3 px-3">Warga Terdaftar (Pilih 1 Nama / Kavling)</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        <template x-for="u in filteredRows" :key="u.unit_id">
-                            <tr class="hover:bg-slate-50/60 align-top">
-                                <td class="py-3 px-3 whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1.5">
-                                        <span class="font-mono font-extrabold text-sm text-slate-900" x-text="u.unit_code"></span>
-                                        <span x-show="u.occupancy_status === 'occupied'"
-                                              title="Dihuni"
-                                              aria-label="Dihuni"
-                                              class="inline-flex items-center justify-center p-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                                            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-                                            </svg>
-                                        </span>
-                                    </div>
-                                </td>
+            <!-- Daftar Kavling Ringkas -->
+            <div x-show="filteredRows.length > 0"
+                 class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-visible">
 
-                                <td class="py-3 px-3">
-                                    <template x-if="u.members.length > 0">
-                                        <div class="flex flex-wrap items-center gap-2" role="tablist" :aria-label="'Pilih DPT Kavling ' + u.unit_code">
-                                            <template x-for="m in u.members" :key="m.membership_id">
-                                                <div class="relative inline-flex items-stretch rounded-xl border transition"
-                                                     :class="m.in_dpt
-                                                         ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs ring-2 ring-emerald-200'
-                                                         : 'bg-white text-slate-700 border-slate-300'">
+                <!-- Header Kolom (Desktop) -->
+                <div class="hidden sm:grid sm:grid-cols-12 gap-3 bg-slate-50 border-b border-slate-200 px-3.5 py-2.5 text-[11px] font-bold uppercase text-slate-600 rounded-t-xl">
+                    <div class="col-span-2">Kavling</div>
+                    <div class="col-span-10">Warga Terdaftar (Pilih 1 Nama / Kavling)</div>
+                </div>
 
+                <template x-for="u in filteredRows" :key="u.unit_id">
+                    <div class="px-3 py-2.5 sm:px-3.5 sm:py-2.5 flex flex-col sm:grid sm:grid-cols-12 sm:items-center gap-2 sm:gap-3 hover:bg-slate-50/70 transition">
+
+                        <!-- Kolom 1: Kode Kavling + Ikon Status Hunian -->
+                        <div class="sm:col-span-2 flex items-center gap-1.5">
+                            <span class="font-mono font-extrabold text-sm text-slate-900" x-text="u.unit_code"></span>
+
+                            <!-- Occupied: Rumah Solid Hijau -->
+                            <span x-show="u.occupancy_status === 'occupied'"
+                                  title="Dihuni"
+                                  aria-label="Dihuni"
+                                  class="inline-flex items-center justify-center p-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                                </svg>
+                            </span>
+
+                            <!-- Rented: Kunci Kontrak Biru -->
+                            <span x-show="u.occupancy_status === 'rented'"
+                                  title="Disewakan"
+                                  aria-label="Disewakan"
+                                  class="inline-flex items-center justify-center p-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200/80">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M8 7a5 5 0 113.61 4.804l-1.903 1.903A1 1 0 019 14H8v1a1 1 0 01-1 1H6v1a1 1 0 01-1 1H3a1 1 0 01-1-1v-2a1 1 0 01.293-.707L8.196 8.39A5.002 5.002 0 018 7zm5-3a.75.75 0 000 1.5A1.5 1.5 0 0114.5 7 .75.75 0 0016 7a3 3 0 00-3-3z" clip-rule="evenodd" />
+                                </svg>
+                            </span>
+
+                            <!-- Empty: Gembok Terkunci Kuning Kecokelatan -->
+                            <span x-show="u.occupancy_status === 'empty'"
+                                  title="Dibeli Tak Dihuni (Kosong)"
+                                  aria-label="Dibeli Tak Dihuni (Kosong)"
+                                  class="inline-flex items-center justify-center p-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200/80">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" />
+                                </svg>
+                            </span>
+
+                            <!-- Unclaimed: Label Harga Abu-abu -->
+                            <span x-show="u.occupancy_status === 'unclaimed'"
+                                  title="Belum Laku / Tidak Bertuan"
+                                  aria-label="Belum Laku / Tidak Bertuan"
+                                  class="inline-flex items-center justify-center p-1 rounded-md bg-slate-100 text-slate-600 border border-slate-300/80">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M5.5 3A2.5 2.5 0 003 5.5v2.879a2.5 2.5 0 00.732 1.767l6.5 6.5a2.5 2.5 0 003.536 0l2.878-2.878a2.5 2.5 0 000-3.536l-6.5-6.5A2.5 2.5 0 008.38 3H5.5zM6 7a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                                </svg>
+                            </span>
+
+                            <!-- Pending: Jam Ungu -->
+                            <span x-show="u.occupancy_status === 'pending'"
+                                  title="Pending"
+                                  aria-label="Pending"
+                                  class="inline-flex items-center justify-center p-1 rounded-md bg-violet-50 text-violet-700 border border-violet-200/80">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z" clip-rule="evenodd" />
+                                </svg>
+                            </span>
+                        </div>
+
+                        <!-- Kolom 2: Pill Pilihan Warga -->
+                        <div class="sm:col-span-10">
+                            <template x-if="u.members.length > 0">
+                                <div class="flex flex-wrap items-center gap-1.5" role="tablist" :aria-label="'Pilih DPT Kavling ' + u.unit_code">
+                                    <template x-for="m in u.members" :key="m.membership_id">
+                                        <div class="relative inline-flex items-stretch rounded-lg border transition max-w-full"
+                                             :class="m.in_dpt
+                                                 ? 'bg-emerald-700 text-white border-emerald-700 shadow-2xs ring-1 ring-emerald-300'
+                                                 : 'bg-white text-slate-700 border-slate-300'">
+
+                                            <button type="button"
+                                                    role="tab"
+                                                    :aria-selected="m.in_dpt ? 'true' : 'false'"
+                                                    :disabled="busyUnitId === u.unit_id || m.has_voted || (!m.in_dpt && u.has_voted)"
+                                                    @click="onSelectMember(u, m)"
+                                                    :title="m.in_dpt ? ('Pemegang hak suara (' + unitVotingMode(u) + ')') : 'Klik untuk menetapkan sebagai pemegang hak suara'"
+                                                    :class="[
+                                                        m.in_dpt ? 'cursor-default' : 'hover:bg-slate-50 cursor-pointer',
+                                                        !(hasPhone(m) || m.in_dpt) ? 'rounded-r-lg' : ''
+                                                    ]"
+                                                    class="px-2.5 py-1 text-xs font-bold flex items-center gap-1.5 rounded-l-lg disabled:opacity-50 text-left min-w-0 leading-tight">
+                                                <span class="truncate" x-text="m.name"></span>
+
+                                                <!-- 1. Ikon Kunci Kontak Utama (jika ada) -->
+                                                <span x-show="m.is_primary_contact"
+                                                      title="Kontak Utama Kavling"
+                                                      aria-label="Kontak Utama Kavling"
+                                                      :class="m.in_dpt ? 'bg-emerald-900/70 text-amber-200' : 'bg-amber-50 text-amber-700 border border-amber-200/80'"
+                                                      class="inline-flex items-center justify-center p-0.5 rounded shrink-0">
+                                                    <svg class="w-2.5 h-2.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                        <path fill-rule="evenodd" d="M10 2a4 4 0 00-3.606 5.716l-3.98 3.979A1 1 0 002.12 12.4v3.6a1 1 0 001 1h3a1 1 0 001-1v-1h1a1 1 0 001-1v-1h1.284A4 4 0 1010 2zm0 3a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd" />
+                                                    </svg>
+                                                </span>
+
+                                                <!-- 2. Ikon Kotak Suara (setelah kunci bila ada) -->
+                                                <span x-show="m.in_dpt"
+                                                      title="Nama ini mewakili suara kavling"
+                                                      aria-label="Nama ini mewakili suara kavling"
+                                                      class="inline-flex items-center justify-center p-0.5 rounded bg-emerald-900/70 text-emerald-100 shrink-0">
+                                                    <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                        <path d="M5.75 3.5a.75.75 0 00-.53.22L3.22 5.72a.75.75 0 000 1.06l2 2a.75.75 0 001.06 0l4.5-4.5a.75.75 0 000-1.06l-2-2a.75.75 0 00-.53-.22H5.75z" />
+                                                        <path fill-rule="evenodd" d="M2 10.5A1.5 1.5 0 013.5 9h1.19l1.03 1.03a2.25 2.25 0 003.18 0L9.93 9h6.57A1.5 1.5 0 0118 10.5v5A1.5 1.5 0 0116.5 17h-13A1.5 1.5 0 012 15.5v-5zm3 1.25a.75.75 0 01.75-.75h8.5a.75.75 0 010 1.5h-8.5a.75.75 0 01-.75-.75z" clip-rule="evenodd" />
+                                                    </svg>
+                                                </span>
+
+                                                <!-- 3. Bulatan Warna Luring (Kuning/Amber) / Daring (Biru/Sky) -->
+                                                <span x-show="m.in_dpt"
+                                                      :title="'Kanal Suara: ' + unitVotingMode(u)"
+                                                      :aria-label="'Kanal Suara: ' + unitVotingMode(u)"
+                                                      :class="unitVotingMode(u) === 'Daring' ? 'bg-sky-400' : 'bg-amber-400'"
+                                                      class="w-2.5 h-2.5 rounded-full ring-1 ring-white/80 shrink-0"></span>
+                                            </button>
+
+                                            <!-- Menu Titik Tiga: Ganti Luring/Daring, Kontak WA, & Keluarkan -->
+                                            <template x-if="hasPhone(m) || m.in_dpt">
+                                                <div class="relative flex items-stretch border-l"
+                                                     :class="m.in_dpt ? 'border-emerald-600' : 'border-slate-200'">
                                                     <button type="button"
-                                                            role="tab"
-                                                            :aria-selected="m.in_dpt ? 'true' : 'false'"
-                                                            :disabled="busyUnitId === u.unit_id || m.has_voted || (!m.in_dpt && u.has_voted)"
-                                                            @click="onClickMemberTab(u, m)"
-                                                            :class="[
-                                                                m.in_dpt ? 'hover:bg-emerald-800' : 'hover:bg-slate-50',
-                                                                !hasPhone(m) ? 'rounded-r-xl' : ''
-                                                            ]"
-                                                            class="px-3 py-1.5 text-xs font-bold flex flex-col items-start gap-1 rounded-l-xl disabled:opacity-50 cursor-pointer text-left">
-                                                        <span x-text="m.name"></span>
-                                                        <div x-show="m.is_primary_contact || m.in_dpt" class="flex items-center gap-1">
-                                                            <span x-show="m.is_primary_contact"
-                                                                  title="Kontak Utama Kavling"
-                                                                  aria-label="Kontak Utama Kavling"
-                                                                  :class="m.in_dpt ? 'bg-emerald-900/70 text-amber-200' : 'bg-amber-50 text-amber-700 border border-amber-200/80'"
-                                                                  class="inline-flex items-center justify-center p-1 rounded-md">
-                                                                <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                                                    <path fill-rule="evenodd" d="M10 2a4 4 0 00-3.606 5.716l-3.98 3.979A1 1 0 002.12 12.4v3.6a1 1 0 001 1h3a1 1 0 001-1v-1h1a1 1 0 001-1v-1h1.284A4 4 0 1010 2zm0 3a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd" />
-                                                                </svg>
-                                                            </span>
-                                                            <span x-show="m.in_dpt"
-                                                                  title="Pemegang Hak Suara Kavling (Masuk DPT)"
-                                                                  aria-label="Pemegang Hak Suara Kavling (Masuk DPT)"
-                                                                  class="inline-flex items-center justify-center p-1 rounded-md bg-emerald-900/70 text-white">
-                                                                <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                                                    <path d="M5.75 3.5a.75.75 0 00-.53.22L3.22 5.72a.75.75 0 000 1.06l2 2a.75.75 0 001.06 0l4.5-4.5a.75.75 0 000-1.06l-2-2a.75.75 0 00-.53-.22H5.75z" />
-                                                                    <path fill-rule="evenodd" d="M2 10.5A1.5 1.5 0 013.5 9h1.19l1.03 1.03a2.25 2.25 0 003.18 0L9.93 9h6.57A1.5 1.5 0 0118 10.5v5A1.5 1.5 0 0116.5 17h-13A1.5 1.5 0 012 15.5v-5zm3 1.25a.75.75 0 01.75-.75h8.5a.75.75 0 010 1.5h-8.5a.75.75 0 01-.75-.75z" clip-rule="evenodd" />
-                                                                </svg>
-                                                            </span>
-                                                        </div>
+                                                            @click.stop="toggleMemberMenu(m.membership_id)"
+                                                            :aria-expanded="openMenuMembershipId === m.membership_id"
+                                                            title="Opsi"
+                                                            :class="m.in_dpt ? 'hover:bg-emerald-800 text-emerald-100' : 'hover:bg-slate-100 text-slate-500'"
+                                                            class="px-1.5 py-1 rounded-r-lg flex items-center justify-center cursor-pointer">
+                                                        <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                            <path d="M10 3a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm0 5.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm0 5.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3z" />
+                                                        </svg>
                                                     </button>
 
-                                                    <template x-if="hasPhone(m)">
-                                                        <div class="relative flex items-stretch border-l"
-                                                             :class="m.in_dpt ? 'border-emerald-600' : 'border-slate-200'">
-                                                            <button type="button"
-                                                                    @click.stop="toggleMemberMenu(m.membership_id)"
-                                                                    :aria-expanded="openMenuMembershipId === m.membership_id"
-                                                                    title="Opsi Kontak"
-                                                                    :class="m.in_dpt ? 'hover:bg-emerald-800 text-emerald-100' : 'hover:bg-slate-100 text-slate-500'"
-                                                                    class="px-2 py-1.5 rounded-r-xl flex items-center justify-center cursor-pointer">
-                                                                <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                                                    <path d="M10 3a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm0 5.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm0 5.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3z" />
-                                                                </svg>
-                                                            </button>
+                                                    <div x-show="openMenuMembershipId === m.membership_id"
+                                                         x-cloak
+                                                         @click.outside="openMenuMembershipId = null"
+                                                         class="absolute right-0 top-full mt-1 w-48 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-30 text-left text-slate-800">
 
-                                                            <div x-show="openMenuMembershipId === m.membership_id"
-                                                                 x-cloak
-                                                                 @click.outside="openMenuMembershipId = null"
-                                                                 class="absolute right-0 top-full mt-1.5 w-48 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-30 text-left text-slate-800">
+                                                        <!-- Pengaturan Kanal Luring / Daring (khusus pemegang hak suara) -->
+                                                        <template x-if="m.in_dpt">
+                                                            <div class="pb-1 mb-1 border-b border-slate-100">
+                                                                <div class="px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                                                                    Kanal Hak Suara
+                                                                </div>
+                                                                <button type="button"
+                                                                        @click="setUnitVotingMode(u, 'Luring'); openMenuMembershipId = null"
+                                                                        class="w-full text-left flex items-center justify-between px-3 py-1.5 text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                                                                        :class="unitVotingMode(u) === 'Luring' ? 'text-amber-700 bg-amber-50/60' : 'text-slate-700'">
+                                                                    <span class="inline-flex items-center gap-2">
+                                                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 ring-1 ring-amber-600/30"></span>
+                                                                        <span>Luring</span>
+                                                                    </span>
+                                                                    <span x-show="unitVotingMode(u) === 'Luring'" class="text-[11px]">✓</span>
+                                                                </button>
+                                                                <button type="button"
+                                                                        @click="setUnitVotingMode(u, 'Daring'); openMenuMembershipId = null"
+                                                                        class="w-full text-left flex items-center justify-between px-3 py-1.5 text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                                                                        :class="unitVotingMode(u) === 'Daring' ? 'text-sky-700 bg-sky-50/60' : 'text-slate-700'">
+                                                                    <span class="inline-flex items-center gap-2">
+                                                                        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 ring-1 ring-sky-600/30"></span>
+                                                                        <span>Daring</span>
+                                                                    </span>
+                                                                    <span x-show="unitVotingMode(u) === 'Daring'" class="text-[11px]">✓</span>
+                                                                </button>
+                                                            </div>
+                                                        </template>
+
+                                                        <!-- Opsi Kontak WA (jika punya nomor HP) -->
+                                                        <template x-if="hasPhone(m)">
+                                                            <div>
                                                                 <div class="px-3 py-1 border-b border-slate-100 text-[10px] font-mono text-slate-500"
                                                                      x-text="m.phone"></div>
                                                                 <a :href="buildWaUrl(u, m)"
                                                                    target="_blank"
                                                                    rel="noopener noreferrer"
                                                                    @click="openMenuMembershipId = null"
-                                                                   class="flex items-center gap-2 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50">
+                                                                   class="flex items-center gap-2 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50">
                                                                     <span>💬 Kirim Pesan WA</span>
                                                                 </a>
                                                                 <button type="button"
                                                                         @click="copyPhone(m.phone); openMenuMembershipId = null"
-                                                                        class="w-full text-left flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                                                                        class="w-full text-left flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
                                                                     <span>📋 Salin Nomor WA</span>
                                                                 </button>
                                                             </div>
-                                                        </div>
-                                                    </template>
+                                                        </template>
 
+                                                        <!-- Opsi Keluarkan dari DPT -->
+                                                        <template x-if="m.in_dpt">
+                                                            <div class="pt-1 mt-1 border-t border-slate-100">
+                                                                <button type="button"
+                                                                        :disabled="busyUnitId === u.unit_id || u.has_voted"
+                                                                        @click="openMenuMembershipId = null; toggleDpt(u.unit_id, null, false)"
+                                                                        class="w-full text-left flex items-center gap-2 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-40 cursor-pointer">
+                                                                    <span>✕ Keluarkan dari DPT</span>
+                                                                </button>
+                                                            </div>
+                                                        </template>
+                                                    </div>
                                                 </div>
                                             </template>
                                         </div>
                                     </template>
+                                </div>
+                            </template>
 
-                                    <template x-if="u.members.length === 0">
-                                        <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-dashed border-slate-300">
-                                            <span class="text-[11px] text-slate-500 italic">
-                                                Tidak ada warga terdaftar (kavling kosong / belum laku) — tidak dapat masuk DPT.
-                                            </span>
-                                            <button x-show="u.in_dpt"
-                                                    type="button"
-                                                    :disabled="busyUnitId === u.unit_id || u.has_voted"
-                                                    @click="toggleDpt(u.unit_id, null, false)"
-                                                    class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold disabled:opacity-50 cursor-pointer">
-                                                Keluarkan dari DPT
-                                            </button>
-                                        </div>
-                                    </template>
-                                </td>
-                            </tr>
-                        </template>
-                    </tbody>
-                </table>
+                            <template x-if="u.members.length === 0">
+                                <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-dashed border-slate-300">
+                                    <span class="text-[11px] text-slate-500 italic">
+                                        Tidak ada warga terdaftar (kavling kosong / belum laku).
+                                    </span>
+                                    <button x-show="u.in_dpt"
+                                            type="button"
+                                            :disabled="busyUnitId === u.unit_id || u.has_voted"
+                                            @click="toggleDpt(u.unit_id, null, false)"
+                                            class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold disabled:opacity-50 cursor-pointer">
+                                        Keluarkan dari DPT
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+
+                    </div>
+                </template>
             </div>
         </section>
 
@@ -663,6 +822,7 @@ function ppmtElectionDptPanel() {
         loading: true,
         busyUnitId: null,
         openMenuMembershipId: null,
+        votingModesByUnit: {},
         showPrintModal: false,
         printMode: 'dpt',
         printOptions: {
@@ -698,6 +858,17 @@ function ppmtElectionDptPanel() {
         notify(type, msg) {
             this.toastType = type;
             this.toastMessage = msg;
+        },
+
+        unitVotingMode(unit) {
+            const key = String((unit && unit.unit_id) || '');
+            return this.votingModesByUnit[key] || 'Luring';
+        },
+
+        setUnitVotingMode(unit, mode) {
+            if (!unit) return;
+            const key = String(unit.unit_id || '');
+            this.votingModesByUnit[key] = mode;
         },
 
         get activeElection() {
@@ -942,11 +1113,10 @@ function ppmtElectionDptPanel() {
             }
         },
 
-        async onClickMemberTab(unit, member) {
-            if (!unit || !member) return;
+        async onSelectMember(unit, member) {
+            if (!unit || !member || member.in_dpt) return;
             this.openMenuMembershipId = null;
-            const nextInclude = !member.in_dpt;
-            await this.toggleDpt(unit.unit_id, member.user_id, nextInclude);
+            await this.toggleDpt(unit.unit_id, member.user_id, true);
         },
 
         async toggleDpt(unitId, voterUserId, include) {
