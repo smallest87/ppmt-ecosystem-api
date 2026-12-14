@@ -131,6 +131,7 @@ Route::prefix('v1')->group(function () {
                 Route::get('/{election}/dpt', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'masterDpt']);
                 Route::get('/{election}/dpt-candidates', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'dptUnitList']);
                 Route::post('/{election}/dpt-toggle', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'toggleDptMembership']);
+                Route::patch('/{election}/dpt/voting-mode', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'updateDptVotingMode']);
                 Route::delete('/{election}/dpt', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'clearAllDpt']);
                 Route::patch('/{election}/status', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'updateStatus']);
                 Route::get('/{election}/voters', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'unitVoters']);

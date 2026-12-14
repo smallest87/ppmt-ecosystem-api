@@ -865,10 +865,39 @@ function ppmtElectionDptPanel() {
             return this.votingModesByUnit[key] || 'Luring';
         },
 
-        setUnitVotingMode(unit, mode) {
-            if (!unit) return;
-            const key = String(unit.unit_id || '');
+        async setUnitVotingMode(unit, mode) {
+            if (!unit || !this.selectedElectionId || this.busyUnitId) return;
+            const apiMode = mode === 'Daring' ? 'online' : 'onsite';
+            const unitId = unit.unit_id;
+            const key = String(unitId || '');
+            const prevMode = this.votingModesByUnit[key] || 'Luring';
+
             this.votingModesByUnit[key] = mode;
+            this.busyUnitId = unitId;
+
+            try {
+                const res = await fetch('/api/v1/elections/manage/' + this.selectedElectionId + '/dpt/voting-mode', {
+                    method: 'PATCH',
+                    headers: this.headers(),
+                    body: JSON.stringify({
+                        unit_id: unitId,
+                        voting_mode: apiMode
+                    })
+                });
+                const json = await res.json();
+                if (res.ok) {
+                    this.notify('success', json.message || ('Mode pemilihan Kavling ' + unit.unit_code + ' diperbarui menjadi ' + mode + '.'));
+                    await this.loadDptUnits();
+                } else {
+                    this.votingModesByUnit[key] = prevMode;
+                    this.notify('error', json.message || 'Gagal memperbarui mode pemilihan.');
+                }
+            } catch (e) {
+                this.votingModesByUnit[key] = prevMode;
+                this.notify('error', 'Terjadi kesalahan jaringan saat menyimpan mode pemilihan.');
+            } finally {
+                this.busyUnitId = null;
+            }
         },
 
         get activeElection() {
@@ -1100,7 +1129,15 @@ function ppmtElectionDptPanel() {
             });
             const json = await res.json();
             if (res.ok) {
-                this.rows = json.data || [];
+                const nextRows = json.data || [];
+                this.rows = nextRows;
+                const nextModes = {};
+                for (const item of nextRows) {
+                    if (item && item.unit_id !== undefined) {
+                        nextModes[String(item.unit_id)] = item.voting_mode === 'online' ? 'Daring' : 'Luring';
+                    }
+                }
+                this.votingModesByUnit = nextModes;
                 this.summary = Object.assign({
                     total_rumah: 0,
                     in_dpt: 0,

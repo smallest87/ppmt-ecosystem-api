@@ -11,6 +11,7 @@ class ElectionUnitVoter extends Model
         'election_id',
         'unit_id',
         'voter_user_id',
+        'voting_mode',
         'access_token_hash',
         'token_expires_at',
         'has_voted',

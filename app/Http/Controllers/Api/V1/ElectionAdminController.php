@@ -632,6 +632,7 @@ class ElectionAdminController extends Controller
                 'dpt_id' => $dpt?->id,
                 'dpt_voter_user_id' => $dpt?->voter_user_id,
                 'dpt_voter_name' => $selectedMember['name'] ?? $unlistedVoterName,
+                'voting_mode' => $dpt?->voting_mode ?? 'onsite',
                 'has_voted' => (bool) ($dpt?->has_voted ?? false),
                 'members' => $members,
             ];
@@ -697,6 +698,7 @@ class ElectionAdminController extends Controller
                     'unit_id' => $unit->id,
                     'voter_user_id' => $voterUserId,
                     'has_voted' => false,
+                    'voting_mode' => 'onsite',
                 ]);
             }
 
@@ -716,6 +718,59 @@ class ElectionAdminController extends Controller
 
         return response()->json([
             'message' => "Kavling {$unit->code} dikeluarkan dari DPT.",
+        ]);
+    }
+
+    /**
+     * Mengubah mode pemilihan kavling pada DPT (onsite = Luring, online = Daring)
+     */
+    public function updateDptVotingMode(Request $request, Election $election): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $validated = $request->validate([
+            'unit_id' => ['required', 'integer', 'exists:units,id'],
+            'voting_mode' => ['required', Rule::in(['onsite', 'online'])],
+        ]);
+
+        $unit = Unit::where('id', $validated['unit_id'])
+            ->where('unit_type', 'rumah')
+            ->first();
+
+        if (! $unit) {
+            return response()->json(['message' => 'Unit kavling tidak valid.'], 422);
+        }
+
+        $voter = ElectionUnitVoter::where('election_id', $election->id)
+            ->where('unit_id', $unit->id)
+            ->first();
+
+        if (! $voter) {
+            return response()->json([
+                'message' => "Kavling {$unit->code} belum terdaftar di DPT.",
+            ], 422);
+        }
+
+        if ($voter->has_voted) {
+            return response()->json([
+                'message' => "Hak suara Kavling {$unit->code} sudah digunakan sehingga mode pemilihan tidak dapat diubah.",
+            ], 422);
+        }
+
+        $voter->update([
+            'voting_mode' => $validated['voting_mode'],
+        ]);
+
+        $label = $validated['voting_mode'] === 'online' ? 'Daring (Online)' : 'Luring (Onsite)';
+
+        return response()->json([
+            'message' => "Mode pemilihan Kavling {$unit->code} diperbarui menjadi {$label}.",
+            'data' => [
+                'unit_id' => $unit->id,
+                'voting_mode' => $voter->voting_mode,
+            ],
         ]);
     }
 
