@@ -10,6 +10,8 @@ use App\Models\ElectionBallot;
 use App\Models\ElectionCandidate;
 use App\Models\ElectionUnitVoter;
 use App\Models\UnitMembership;
+use App\Models\Unit;
+use App\Models\AccountAuditLog;
 use App\Services\ElectionVoterResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -496,6 +498,275 @@ class ElectionAdminController extends Controller
                 'total_ballots' => $candidates->sum('votes'),
                 'candidates' => $candidates,
             ],
+        ]);
+    }
+
+    /**
+     * Daftar DPT master seluruh kavling pada sesi pemilihan (tanpa filter kehadiran absensi)
+     */
+    public function masterDpt(Request $request, Election $election): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $rows = ElectionUnitVoter::query()
+            ->select('election_unit_voters.*')
+            ->join('units', 'units.id', '=', 'election_unit_voters.unit_id')
+            ->with([
+                'unit:id,code,block,number,zone,unit_type,occupancy_status,sort_order',
+                'voterUser:id,name,username',
+                'voterUser.profile:user_id,display_name,phone,is_verified',
+            ])
+            ->where('election_unit_voters.election_id', $election->id)
+            ->orderBy('units.sort_order')
+            ->orderBy('units.id')
+            ->get()
+            ->map(function (ElectionUnitVoter $r) {
+                $displayName = $r->voterUser?->profile?->display_name ?: $r->voterUser?->name;
+
+                return [
+                    'id' => $r->id,
+                    'unit_id' => $r->unit_id,
+                    'unit_code' => $r->unit?->code,
+                    'block' => $r->unit?->block,
+                    'number' => $r->unit?->number,
+                    'zone' => $r->unit?->zone,
+                    'unit_type' => $r->unit?->unit_type,
+                    'occupancy_status' => $r->unit?->occupancy_status,
+                    'voter_user_id' => $r->voter_user_id,
+                    'voter_name' => $displayName,
+                    'voter_phone' => $r->voterUser?->profile?->phone,
+                    'voter_username' => $r->voterUser?->username,
+                    'voter_is_verified' => (bool) ($r->voterUser?->profile?->is_verified ?? false),
+                    'has_active_token' => ! empty($r->access_token_hash)
+                        && (! $r->token_expires_at || $r->token_expires_at->isFuture()),
+                    'token_expires_at' => $r->token_expires_at?->format('d M Y H:i'),
+                    'has_voted' => (bool) $r->has_voted,
+                    'voted_at' => $r->voted_at?->format('d M Y H:i'),
+                ];
+            })
+            ->values();
+
+        $totalUnits = $rows->count();
+        $assignedVoters = $rows->whereNotNull('voter_user_id')->count();
+        $unassignedUnits = $totalUnits - $assignedVoters;
+        $votedUnits = $rows->where('has_voted', true)->count();
+
+        return response()->json([
+            'data' => $rows,
+            'summary' => [
+                'total_units' => $totalUnits,
+                'assigned_voters' => $assignedVoters,
+                'unassigned_units' => $unassignedUnits,
+                'voted_units' => $votedUnits,
+            ],
+        ]);
+    }
+
+    public function dptUnitList(Request $request, Election $election): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $units = Unit::query()
+            ->where('unit_type', 'rumah')
+            ->with([
+                'memberships' => function ($q) {
+                    $q->where('is_approved', true)
+                        ->with(['user:id,name,username', 'user.profile:user_id,display_name,phone,is_verified'])
+                        ->orderByDesc('is_primary_contact')
+                        ->orderByDesc('is_owner')
+                        ->orderBy('id');
+                },
+            ])
+            ->orderBy('id')
+            ->get();
+
+        $dptByUnit = ElectionUnitVoter::query()
+            ->where('election_id', $election->id)
+            ->get()
+            ->keyBy('unit_id');
+
+        $extraVoterIds = $dptByUnit->pluck('voter_user_id')->filter()->unique()->values();
+        $extraVoterNames = $extraVoterIds->isNotEmpty()
+            ? \App\Models\User::whereIn('id', $extraVoterIds)->pluck('name', 'id')
+            : collect();
+
+        $rows = $units->map(function (Unit $unit) use ($dptByUnit, $extraVoterNames) {
+            /** @var ?ElectionUnitVoter $dpt */
+            $dpt = $dptByUnit->get($unit->id);
+            $inDpt = (bool) $dpt;
+
+            $members = $unit->memberships->map(function (UnitMembership $m) use ($dpt) {
+                $isSelectedVoter = $dpt && (int) $dpt->voter_user_id === (int) $m->user_id;
+
+                return [
+                    'membership_id' => $m->id,
+                    'user_id' => $m->user_id,
+                    'name' => $m->user?->name,
+                    'username' => $m->user?->username,
+                    'phone' => $m->user?->profile?->phone,
+                    'is_primary_contact' => (bool) $m->is_primary_contact,
+                    'is_owner' => (bool) $m->is_owner,
+                    'is_verified' => (bool) ($m->user?->profile?->is_verified ?? false),
+                    'in_dpt' => $isSelectedVoter,
+                    'has_voted' => $isSelectedVoter ? (bool) $dpt->has_voted : false,
+                ];
+            })->values();
+
+            $selectedMember = $members->firstWhere('in_dpt', true);
+            $unlistedVoterName = ($inDpt && $dpt->voter_user_id && ! $selectedMember)
+                ? ($extraVoterNames->get((int) $dpt->voter_user_id) ?? ('User #' . $dpt->voter_user_id))
+                : null;
+
+            return [
+                'unit_id' => $unit->id,
+                'unit_code' => $unit->code,
+                'block' => $unit->block,
+                'number' => $unit->number,
+                'zone' => $unit->zone,
+                'occupancy_status' => $unit->occupancy_status,
+                'in_dpt' => $inDpt,
+                'dpt_id' => $dpt?->id,
+                'dpt_voter_user_id' => $dpt?->voter_user_id,
+                'dpt_voter_name' => $selectedMember['name'] ?? $unlistedVoterName,
+                'has_voted' => (bool) ($dpt?->has_voted ?? false),
+                'members' => $members,
+            ];
+        })->values();
+
+        return response()->json([
+            'data' => $rows,
+            'summary' => [
+                'total_rumah' => $rows->count(),
+                'in_dpt' => $rows->where('in_dpt', true)->count(),
+                'not_in_dpt' => $rows->where('in_dpt', false)->count(),
+                'no_member' => $rows->filter(fn ($r) => count($r['members']) === 0)->count(),
+                'voted_count' => $rows->where('has_voted', true)->count(),
+            ],
+        ]);
+    }
+
+    /**
+     * Memasukkan, mengganti 1 nama perwakilan, atau mengeluarkan kavling rumah dari election_unit_voters
+     */
+    public function toggleDptMembership(Request $request, Election $election): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $validated = $request->validate([
+            'unit_id' => ['required', 'integer', 'exists:units,id'],
+            'voter_user_id' => ['required_if:include,true', 'nullable', 'integer', 'exists:users,id'],
+            'include' => ['required', 'boolean'],
+        ], [
+            'voter_user_id.required_if' => 'Kavling kosong atau belum memiliki warga terdaftar tidak dapat dimasukkan ke DPT.',
+        ]);
+
+        $unit = Unit::where('id', $validated['unit_id'])
+            ->where('unit_type', 'rumah')
+            ->first();
+
+        if (! $unit) {
+            return response()->json(['message' => 'Hanya unit bertipe rumah yang dapat dikelola pada DPT ini.'], 422);
+        }
+
+        $existing = ElectionUnitVoter::where('election_id', $election->id)
+            ->where('unit_id', $unit->id)
+            ->first();
+
+        if ($validated['include']) {
+            if ($existing && $existing->has_voted) {
+                return response()->json([
+                    'message' => "Hak suara Kavling {$unit->code} sudah digunakan sehingga perwakilan DPT tidak dapat diubah.",
+                ], 422);
+            }
+
+            $voterUserId = $validated['voter_user_id'] ?? null;
+
+            if ($existing) {
+                $existing->update([
+                    'voter_user_id' => $voterUserId,
+                ]);
+            } else {
+                ElectionUnitVoter::create([
+                    'election_id' => $election->id,
+                    'unit_id' => $unit->id,
+                    'voter_user_id' => $voterUserId,
+                    'has_voted' => false,
+                ]);
+            }
+
+            return response()->json([
+                'message' => "Kavling {$unit->code} berhasil disimpan ke DPT (1 kavling = 1 suara).",
+            ]);
+        }
+
+        if ($existing) {
+            if ($existing->has_voted) {
+                return response()->json([
+                    'message' => "Kavling {$unit->code} tidak dapat dikeluarkan karena hak suara sudah digunakan.",
+                ], 422);
+            }
+            $existing->delete();
+        }
+
+        return response()->json([
+            'message' => "Kavling {$unit->code} dikeluarkan dari DPT.",
+        ]);
+    }
+
+    /**
+     * Menghapus seluruh daftar DPT pada sesi pemilihan dengan mekanisme konfirmasi aman
+     */
+    public function clearAllDpt(Request $request, Election $election): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        if ($election->status === 'closed') {
+            return response()->json([
+                'message' => 'Sesi pemilihan sudah ditutup (closed). DPT tidak dapat dihapus.',
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'confirm_phrase' => ['required', 'string'],
+        ]);
+
+        if (trim($validated['confirm_phrase']) !== 'HAPUS SEMUA DPT') {
+            return response()->json([
+                'message' => 'Frasa konfirmasi tidak sesuai. Ketik persis: HAPUS SEMUA DPT',
+            ], 422);
+        }
+
+        $votedCount = ElectionUnitVoter::where('election_id', $election->id)
+            ->where('has_voted', true)
+            ->count();
+
+        if ($votedCount > 0) {
+            return response()->json([
+                'message' => "Penghapusan ditolak karena sudah ada {$votedCount} kavling yang menggunakan hak suaranya.",
+            ], 422);
+        }
+
+        $deletedCount = ElectionUnitVoter::where('election_id', $election->id)->delete();
+
+        AccountAuditLog::create([
+            'target_user_id' => $request->user()->id,
+            'actor_user_id' => $request->user()->id,
+            'action' => 'election_dpt_cleared',
+            'reason' => "Menghapus seluruh DPT ({$deletedCount} kavling) pada sesi '{$election->title}'.",
+            'ip_address' => $request->ip(),
+        ]);
+
+        return response()->json([
+            'message' => "Seluruh DPT ({$deletedCount} kavling) pada sesi '{$election->title}' berhasil dihapus.",
+            'deleted_count' => $deletedCount,
         ]);
     }
 }

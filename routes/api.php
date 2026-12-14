@@ -128,11 +128,16 @@ Route::prefix('v1')->group(function () {
                 Route::get('/', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'index']);
                 Route::post('/', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'store']);
                 Route::post('/{election}/candidates', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'storeCandidate']);
+                Route::get('/{election}/dpt', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'masterDpt']);
+                Route::get('/{election}/dpt-candidates', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'dptUnitList']);
+                Route::post('/{election}/dpt-toggle', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'toggleDptMembership']);
+                Route::delete('/{election}/dpt', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'clearAllDpt']);
                 Route::patch('/{election}/status', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'updateStatus']);
                 Route::get('/{election}/voters', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'unitVoters']);
                 Route::post('/{election}/sync-voters', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'syncVoters']);
                 Route::post('/{election}/voters/{unitVoter}/token', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'issueOnlineToken']);
                 Route::get('/{election}/results', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'results']);
+                Route::get('/{election}/dpt', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'masterDpt']);
             });
             // Inventaris Aset (Mushola, Paguyuban & Fasum/PSU)
             Route::get('/assets', [AssetController::class, 'index']);
