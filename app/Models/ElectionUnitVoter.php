@@ -12,6 +12,9 @@ class ElectionUnitVoter extends Model
         'unit_id',
         'voter_user_id',
         'voting_mode',
+        'is_present',
+        'attended_at',
+        'attended_by_user_id',
         'access_token_hash',
         'token_expires_at',
         'has_voted',
@@ -26,6 +29,8 @@ class ElectionUnitVoter extends Model
     protected function casts(): array
     {
         return [
+            'is_present' => 'boolean',
+            'attended_at' => 'datetime',
             'token_expires_at' => 'datetime',
             'has_voted' => 'boolean',
             'voted_at' => 'datetime',
@@ -50,5 +55,10 @@ class ElectionUnitVoter extends Model
     public function votedByUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'voted_by_user_id');
+    }
+
+    public function attendedByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'attended_by_user_id');
     }
 }

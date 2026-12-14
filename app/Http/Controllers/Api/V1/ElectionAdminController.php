@@ -344,7 +344,7 @@ class ElectionAdminController extends Controller
     }
 
     /**
-     * Menerbitkan 6-digit Kode Token Pemilih Daring khusus warga yang tercatat hadir pada absensi daring
+     * Menerbitkan 6-digit Kode Token Pemilih Daring khusus pemilih yang tercatat hadir pada mode daring (online)
      */
     public function issueOnlineToken(Request $request, Election $election, ElectionUnitVoter $unitVoter): JsonResponse
     {
@@ -368,48 +368,15 @@ class ElectionAdminController extends Controller
             ], 422);
         }
 
-        $onlineActivityId = (int) ($request->input('online_activity_id') ?: $request->query('online_activity_id') ?: 0);
-        if ($onlineActivityId <= 0) {
-            $activities = Activity::query()->orderByDesc('id')->pluck('id');
-            $onlineActivityId = (int) ($activities->first(fn ($id) => (int) $id !== 1) ?? $activities->first() ?? 0);
+        if (! $unitVoter->is_present) {
+            return response()->json([
+                'message' => 'Token hanya dapat diterbitkan untuk pemilih yang sudah tercatat hadir pada daftar hadir pemilihan.',
+            ], 422);
         }
 
-        $presentAttendances = $onlineActivityId > 0
-            ? ActivityAttendance::query()
-                ->where('activity_id', $onlineActivityId)
-                ->where('status', 'present')
-                ->orderByDesc('checked_in_at')
-                ->orderByDesc('id')
-                ->get()
-            : collect();
-
-        $attendanceByUserId = $presentAttendances
-            ->whereNotNull('user_id')
-            ->groupBy(fn (ActivityAttendance $a) => (int) $a->user_id);
-
-        $normalizeCode = static fn (?string $val): string => strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $val));
-
-        $attendanceByBlockNorm = $presentAttendances
-            ->filter(fn (ActivityAttendance $a) => trim((string) $a->block_info) !== '')
-            ->groupBy(fn (ActivityAttendance $a) => $normalizeCode($a->block_info));
-
-        $membersByUnitId = UnitMembership::query()
-            ->where('unit_id', $unitVoter->unit_id)
-            ->where('is_approved', true)
-            ->get()
-            ->groupBy('unit_id');
-
-        $matchedOnlineAttendance = $this->matchAttendanceForUnitVoter(
-            $unitVoter,
-            $attendanceByUserId,
-            $attendanceByBlockNorm,
-            $membersByUnitId,
-            $normalizeCode
-        );
-
-        if (! $matchedOnlineAttendance) {
+        if (($unitVoter->voting_mode ?? 'onsite') !== 'online') {
             return response()->json([
-                'message' => 'Token hanya dapat diterbitkan untuk warga yang tercatat hadir pada absensi daring yang diinput petugas.',
+                'message' => "Mode pemilihan Kavling {$unitVoter->unit?->code} masih Luring (onsite). Ubah ke Daring (online) terlebih dahulu.",
             ], 422);
         }
 
@@ -422,7 +389,7 @@ class ElectionAdminController extends Controller
         ]);
 
         $voterName = $unitVoter->voterUser->name;
-        $unitCode = trim((string) ($matchedOnlineAttendance->block_info ?? '')) ?: $unitVoter->unit->code;
+        $unitCode = $unitVoter->unit?->code ?? '-';
         $loginId = $unitVoter->voterUser->profile?->phone ?: $unitVoter->voterUser->username;
         $panelUrl = url('/warga/pemilihan');
 
@@ -544,6 +511,10 @@ class ElectionAdminController extends Controller
                     'token_expires_at' => $r->token_expires_at?->format('d M Y H:i'),
                     'has_voted' => (bool) $r->has_voted,
                     'voted_at' => $r->voted_at?->format('d M Y H:i'),
+                    'voting_mode' => $r->voting_mode ?? 'onsite',
+                    'is_present' => (bool) $r->is_present,
+                    'attended_at' => $r->attended_at?->toIso8601String(),
+                    'attended_at_formatted' => $r->attended_at?->format('d M Y H:i'),
                 ];
             })
             ->values();
@@ -770,6 +741,78 @@ class ElectionAdminController extends Controller
             'data' => [
                 'unit_id' => $unit->id,
                 'voting_mode' => $voter->voting_mode,
+            ],
+        ]);
+    }
+
+    /**
+     * Mencatat kehadiran & kanal pemilihan langsung pada election_unit_voters
+     * status: 'absent' (Belum Hadir) | 'present_onsite' (Hadir Luring) | 'present_online' (Hadir Daring)
+     */
+    public function updateVoterAttendance(Request $request, Election $election, ElectionUnitVoter $unitVoter): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        if ((int) $unitVoter->election_id !== (int) $election->id) {
+            return response()->json(['message' => 'Data kavling tidak cocok dengan sesi pemilihan.'], 422);
+        }
+
+        $validated = $request->validate([
+            'attendance' => ['required', Rule::in(['absent', 'present_onsite', 'present_online'])],
+        ]);
+
+        if ($unitVoter->has_voted && $validated['attendance'] === 'absent') {
+            return response()->json([
+                'message' => 'Status kehadiran tidak dapat dibatalkan karena kavling ini sudah menggunakan hak suaranya.',
+            ], 422);
+        }
+
+        $unitVoter->loadMissing(['unit:id,code', 'voterUser:id,name']);
+
+        if ($validated['attendance'] === 'absent') {
+            $unitVoter->update([
+                'is_present' => false,
+                'attended_at' => null,
+                'attended_by_user_id' => null,
+            ]);
+
+            return response()->json([
+                'message' => "Catatan hadir Kavling {$unitVoter->unit?->code} dibatalkan (Belum Hadir).",
+                'data' => [
+                    'id' => $unitVoter->id,
+                    'is_present' => false,
+                    'attended_at' => null,
+                    'voting_mode' => $unitVoter->voting_mode ?? 'onsite',
+                ],
+            ]);
+        }
+
+        $nextMode = $validated['attendance'] === 'present_online' ? 'online' : 'onsite';
+
+        if ($unitVoter->has_voted && ($unitVoter->voting_mode ?? 'onsite') !== $nextMode) {
+            return response()->json([
+                'message' => 'Mode pemilihan tidak dapat diubah karena hak suara kavling sudah digunakan.',
+            ], 422);
+        }
+
+        $unitVoter->update([
+            'is_present' => true,
+            'attended_at' => $unitVoter->attended_at ?? now(),
+            'attended_by_user_id' => $request->user()->id,
+            'voting_mode' => $nextMode,
+        ]);
+
+        $modeLabel = $nextMode === 'online' ? 'Hadir Daring' : 'Hadir Luring';
+
+        return response()->json([
+            'message' => "Kavling {$unitVoter->unit?->code} dicatat {$modeLabel}.",
+            'data' => [
+                'id' => $unitVoter->id,
+                'is_present' => true,
+                'attended_at' => $unitVoter->attended_at?->toIso8601String(),
+                'voting_mode' => $unitVoter->voting_mode,
             ],
         ]);
     }

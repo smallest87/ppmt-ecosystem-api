@@ -42,7 +42,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button"
                         @click="refreshAll()"
-                        :disabled="loadingRoster || loadingAttendance"
+                        :disabled="loadingRoster"
                         class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 text-xs font-bold text-slate-700 cursor-pointer transition">
                     ↻ Muat Ulang
                 </button>
@@ -114,7 +114,7 @@
                 </div>
 
                 <!-- Baris 2: Hadir & Tidak Hadir (Basis Pemilih Terdaftar di election_unit_voters) -->
-                <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                     <div class="rounded-xl border border-slate-200 bg-slate-50/90 px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
@@ -142,6 +142,26 @@
                             <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                             </svg>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">
+                                Hadir Luring
+                            </div>
+                            <div class="text-xl sm:text-2xl font-black text-amber-950 mt-0.5 leading-tight"
+                                 x-text="presentOnsiteCount"></div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">
+                                Hadir Daring
+                            </div>
+                            <div class="text-xl sm:text-2xl font-black text-sky-950 mt-0.5 leading-tight"
+                                 x-text="presentOnlineCount"></div>
                         </div>
                     </div>
                 </div>
@@ -228,33 +248,50 @@
                                     <div class="min-w-0 flex-1 flex items-center gap-1.5 sm:gap-2">
                                         <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate" x-text="person.name"></span>
 
-                                        <span x-show="person.channel"
-                                              class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold uppercase shrink-0"
-                                              x-text="person.channel === 'online' ? 'Daring' : 'Luring'"></span>
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0"
+                                              :class="(person.voting_mode || 'onsite') === 'online'
+                                                  ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                                                  : 'bg-amber-50 text-amber-800 border border-amber-200'"
+                                              x-text="(person.voting_mode || 'onsite') === 'online' ? 'Daring' : 'Luring'"></span>
 
                                         <span x-show="isPersonPresent(person)"
                                               class="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold shrink-0">
                                             Hadir
                                         </span>
 
-                                        <span x-show="isPersonPresent(person) && personAttendance(person)?.checked_in_at"
+                                        <span x-show="isPersonPresent(person) && person.attended_at"
                                               class="hidden sm:inline text-[11px] text-slate-500 shrink-0"
-                                              x-text="personAttendance(person)?.checked_in_at ? ('Pukul ' + formatTimeOnly(personAttendance(person).checked_in_at)) : ''"></span>
+                                              x-text="person.attended_at ? ('Pukul ' + formatTimeOnly(person.attended_at)) : ''"></span>
                                     </div>
 
-                                    <div class="flex items-center gap-1.5 shrink-0">
+                                    <!-- 3 Pilihan Cepat: Belum Hadir | Hadir Luring | Hadir Daring -->
+                                    <div class="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shrink-0">
                                         <button type="button"
-                                                role="switch"
-                                                :aria-checked="isPersonPresent(person)"
-                                                :disabled="busyPersonKey === person.key"
-                                                @click="togglePersonAttendance(person)"
-                                                :class="isPersonPresent(person)
-                                                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700'
-                                                    : 'bg-slate-200 hover:bg-slate-300 text-slate-700 border-slate-300'"
-                                                class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border text-[11px] sm:text-xs font-bold cursor-pointer transition disabled:opacity-50 shrink-0">
-                                            <span :class="isPersonPresent(person) ? 'bg-white' : 'bg-slate-500'"
-                                                  class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition"></span>
-                                            <span x-text="isPersonPresent(person) ? 'Hadir' : 'Tidak Hadir'"></span>
+                                                :disabled="busyPersonKey === person.key || (!person.is_present && person.has_voted)"
+                                                @click="setVoterAttendance(person, 'absent')"
+                                                :class="!person.is_present
+                                                    ? 'bg-slate-700 text-white'
+                                                    : 'text-slate-600 hover:bg-slate-100'"
+                                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition disabled:opacity-40">
+                                            Belum Hadir
+                                        </button>
+                                        <button type="button"
+                                                :disabled="busyPersonKey === person.key || (person.has_voted && (person.voting_mode || 'onsite') !== 'onsite')"
+                                                @click="setVoterAttendance(person, 'present_onsite')"
+                                                :class="person.is_present && (person.voting_mode || 'onsite') === 'onsite'
+                                                    ? 'bg-emerald-600 text-white'
+                                                    : 'text-emerald-800 hover:bg-emerald-50'"
+                                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition disabled:opacity-40">
+                                            Hadir Luring
+                                        </button>
+                                        <button type="button"
+                                                :disabled="busyPersonKey === person.key || (person.has_voted && (person.voting_mode || 'onsite') !== 'online')"
+                                                @click="setVoterAttendance(person, 'present_online')"
+                                                :class="person.is_present && person.voting_mode === 'online'
+                                                    ? 'bg-sky-600 text-white'
+                                                    : 'text-sky-800 hover:bg-sky-50'"
+                                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition disabled:opacity-40">
+                                            Hadir Daring
                                         </button>
                                     </div>
                                 </div>
@@ -262,64 +299,6 @@
                         </div>
                     </div>
                 </template>
-            </div>
-        </div>
-
-        <!-- Input Manual / Tamu (Collapsible) -->
-        <div class="px-4 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50/80">
-            <button type="button"
-                    @click="manualInputOpen = !manualInputOpen"
-                    :aria-expanded="manualInputOpen"
-                    class="w-full flex items-center justify-between gap-2 text-left text-xs sm:text-sm font-bold text-slate-900 cursor-pointer py-0.5">
-                <span>Input Manual / Tamu</span>
-                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-                    <span x-text="manualInputOpen ? 'Tutup Form' : 'Buka Form'"></span>
-                    <svg class="w-4 h-4 transition-transform duration-150"
-                         :class="manualInputOpen ? 'rotate-180' : ''"
-                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
-                    </svg>
-                </span>
-            </button>
-
-            <div x-show="manualInputOpen"
-                 x-cloak
-                 class="mt-3 pt-3 border-t border-slate-200/80">
-                <form @submit.prevent="addAttendance()" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                    <div class="sm:col-span-5">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Peserta / Tamu *</label>
-                        <input type="text" x-model="form.attendee_name" required
-                               placeholder="Contoh: Tamu Undangan"
-                               class="w-full rounded-xl border-slate-300 text-xs sm:text-sm">
-                    </div>
-                    <div class="sm:col-span-3">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Blok / Kavling / Ket.</label>
-                        <input type="text" x-model="form.block_info"
-                               placeholder="C-21 / Tamu"
-                               class="w-full rounded-xl border-slate-300 text-xs sm:text-sm">
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
-                        <select x-model="form.status" class="w-full rounded-xl border-slate-300 text-xs sm:text-sm">
-                            <option value="present">Hadir</option>
-                            <option value="permission">Izin</option>
-                            <option value="sick">Sakit</option>
-                            <option value="absent">Tidak Hadir</option>
-                        </select>
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Catatan</label>
-                        <input type="text" x-model="form.notes"
-                               placeholder="Keterangan"
-                               class="w-full rounded-xl border-slate-300 text-xs sm:text-sm">
-                    </div>
-                    <div class="sm:col-span-12 flex justify-end">
-                        <button type="submit"
-                                class="w-full sm:w-auto py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold cursor-pointer">
-                            + Simpan Kehadiran
-                        </button>
-                    </div>
-                </form>
             </div>
         </div>
 
@@ -335,25 +314,16 @@ function ppmtElectionAttendancePage() {
     return {
         token: localStorage.getItem('ppmt_token'),
         topInfoOpen: false,
-        manualInputOpen: false,
         elections: [],
         selectedElectionId: initialElectionParam,
-        attendances: [],
         unitGroups: [],
         loadingRoster: false,
-        loadingAttendance: false,
         rosterSearch: '',
         rosterBlockFilter: '',
         rosterPresenceFilter: 'all',
         busyPersonKey: '',
         toastMessage: '',
         toastType: 'success',
-        form: {
-            attendee_name: '',
-            block_info: '',
-            status: 'present',
-            notes: ''
-        },
 
         headers() {
             return {
@@ -403,29 +373,19 @@ function ppmtElectionAttendancePage() {
 
         async refreshAll() {
             if (!this.selectedElectionId) return;
-            await Promise.all([
-                this.loadElectionUnitVoters(),
-                this.loadAttendances()
-            ]);
+            await this.loadElectionUnitVoters();
         },
 
         /**
-         * Memuat baris dari tabel election_unit_voters untuk sesi pemilihan aktif.
-         * Menormalisasi berbagai kemungkinan struktur field (unit/voter/user/dpt_candidates).
+         * Memuat baris langsung dari election_unit_voters melalui endpoint /dpt
          */
         async loadElectionUnitVoters() {
             if (!this.selectedElectionId || this.loadingRoster) return;
             this.loadingRoster = true;
             try {
-                // Endpoint khusus election_unit_voters bila tersedia; fallback ke dpt-candidates
-                let res = await fetch(`/api/v1/elections/manage/${this.selectedElectionId}/unit-voters`, {
+                const res = await fetch(`/api/v1/elections/manage/${this.selectedElectionId}/dpt`, {
                     headers: this.headers()
                 });
-                if (!res.ok) {
-                    res = await fetch(`/api/v1/elections/manage/${this.selectedElectionId}/dpt-candidates`, {
-                        headers: this.headers()
-                    });
-                }
 
                 const json = await res.json().catch(() => ({}));
                 if (!res.ok) {
@@ -438,99 +398,39 @@ function ppmtElectionAttendancePage() {
                 const mapByUnit = new Map();
 
                 for (const row of rawRows) {
-                    // Kasus A: 1 row per unit dengan array members (seperti dpt-candidates)
-                    if (Array.isArray(row.members)) {
-                        const inDptMembers = row.members.filter(m => Boolean(m && m.in_dpt));
-                        if (!row.in_dpt && inDptMembers.length === 0) continue;
-
-                        const unitCode = row.unit_code || row.unit_label || '-';
-                        const unitId = row.unit_id ?? row.id ?? unitCode;
-                        const groupKey = `unit-${unitId}`;
-                        const blockLabel = row.block ? `Blok ${row.block}` : (String(unitCode).split('-')[0] || '');
-
-                        if (!mapByUnit.has(groupKey)) {
-                            mapByUnit.set(groupKey, {
-                                key: groupKey,
-                                unit_id: row.unit_id ?? null,
-                                unit_label: unitCode,
-                                block_label: blockLabel,
-                                members: []
-                            });
-                        }
-
-                        const targetGroup = mapByUnit.get(groupKey);
-                        const votersToAdd = inDptMembers.length > 0
-                            ? inDptMembers
-                            : [{
-                                user_id: row.dpt_voter_user_id || null,
-                                name: row.dpt_voter_name || 'Pemilih Terdaftar',
-                                voting_channel: row.voting_channel || null
-                            }];
-
-                        for (const m of votersToAdd) {
-                            const name = m.name || m.voter_name || 'Pemilih Terdaftar';
-                            targetGroup.members.push({
-                                key: `euv-${row.election_unit_voter_id || unitId}-${m.user_id || name}`,
-                                election_unit_voter_id: row.election_unit_voter_id || null,
-                                user_id: m.user_id || null,
-                                name: name,
-                                unit_label: unitCode,
-                                block_label: blockLabel,
-                                channel: m.voting_channel || row.voting_channel || null
-                            });
-                        }
-                        continue;
-                    }
-
-                    // Kasus B: 1 row langsung merepresentasikan 1 record election_unit_voters
-                    const unitCode = row.unit_code || row.unit?.code || row.unit_label || '-';
-                    const unitId = row.unit_id ?? row.unit?.id ?? unitCode;
+                    const unitCode = row.unit_code || '-';
+                    const unitId = row.unit_id ?? row.id ?? unitCode;
                     const groupKey = `unit-${unitId}`;
-                    const blockLabel = row.block || row.unit?.block
-                        ? `Blok ${row.block || row.unit.block}`
-                        : (String(unitCode).split('-')[0] || '');
+                    const blockLabel = row.block ? `Blok ${row.block}` : (String(unitCode).split('-')[0] || '');
 
                     if (!mapByUnit.has(groupKey)) {
                         mapByUnit.set(groupKey, {
                             key: groupKey,
-                            unit_id: row.unit_id ?? row.unit?.id ?? null,
+                            unit_id: row.unit_id ?? null,
                             unit_label: unitCode,
                             block_label: blockLabel,
                             members: []
                         });
                     }
 
-                    const voterName = row.voter_name || row.user_name || row.user?.name || row.name || 'Pemilih Terdaftar';
+                    const voterName = row.voter_name || 'Belum ditetapkan';
                     mapByUnit.get(groupKey).members.push({
-                        key: `euv-${row.id || unitId}-${row.user_id || voterName}`,
+                        key: `euv-${row.id || unitId}`,
                         election_unit_voter_id: row.id || null,
-                        user_id: row.user_id || row.user?.id || null,
+                        user_id: row.voter_user_id || null,
                         name: voterName,
                         unit_label: unitCode,
                         block_label: blockLabel,
-                        channel: row.voting_channel || null
+                        voting_mode: row.voting_mode || 'onsite',
+                        is_present: Boolean(row.is_present),
+                        attended_at: row.attended_at || null,
+                        has_voted: Boolean(row.has_voted)
                     });
                 }
 
                 this.unitGroups = this.sortGroupsByUnitId([...mapByUnit.values()]);
             } finally {
                 this.loadingRoster = false;
-            }
-        },
-
-        async loadAttendances() {
-            if (!this.selectedElectionId || this.loadingAttendance) return;
-            this.loadingAttendance = true;
-            try {
-                const res = await fetch(`/api/v1/activities/${this.selectedElectionId}/attendances`, {
-                    headers: this.headers()
-                });
-                if (res.ok) {
-                    const json = await res.json().catch(() => ({}));
-                    this.attendances = json.data || [];
-                }
-            } finally {
-                this.loadingAttendance = false;
             }
         },
 
@@ -629,22 +529,22 @@ function ppmtElectionAttendancePage() {
             }, 0);
         },
 
-        personAttendance(person) {
-            if (!person) return null;
-            if (person.user_id) {
-                const byUser = this.attendances.find(a => Number(a.user_id) === Number(person.user_id));
-                if (byUser) return byUser;
-            }
-            const normName = (person.name || '').trim().toLowerCase();
-            const normUnit = (person.unit_label || '').trim().toLowerCase();
-            return this.attendances.find(a =>
-                (a.attendee_name || '').trim().toLowerCase() === normName &&
-                (!normUnit || (a.block_info || '').trim().toLowerCase().includes(normUnit))
-            ) || null;
+        get presentOnsiteCount() {
+            return this.unitGroups.reduce((acc, g) => {
+                const count = (g.members || []).filter(p => this.isPersonPresent(p) && (p.voting_mode || 'onsite') === 'onsite').length;
+                return acc + count;
+            }, 0);
+        },
+
+        get presentOnlineCount() {
+            return this.unitGroups.reduce((acc, g) => {
+                const count = (g.members || []).filter(p => this.isPersonPresent(p) && p.voting_mode === 'online').length;
+                return acc + count;
+            }, 0);
         },
 
         isPersonPresent(person) {
-            return this.personAttendance(person)?.status === 'present';
+            return Boolean(person && person.is_present);
         },
 
         formatTimeOnly(val) {
@@ -654,67 +554,29 @@ function ppmtElectionAttendancePage() {
             return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         },
 
-        async togglePersonAttendance(person) {
-            if (!this.selectedElectionId || !person) return;
+        async setVoterAttendance(person, attendanceStatus) {
+            if (!this.selectedElectionId || !person || !person.election_unit_voter_id || this.busyPersonKey) return;
             this.busyPersonKey = person.key;
             try {
-                const existing = this.personAttendance(person);
-                if (existing && existing.status === 'present') {
-                    const res = await fetch(`/api/v1/activity-attendances/${existing.id}`, {
-                        method: 'DELETE',
-                        headers: this.headers()
-                    });
-                    if (res.ok) {
-                        this.notify(`Catatan hadir ${person.name} (${person.unit_label || '-'}) dihapus.`);
-                        await this.loadAttendances();
-                    } else {
-                        const json = await res.json().catch(() => ({}));
-                        this.notify(json.message || 'Gagal menghapus catatan kehadiran.', 'error');
-                    }
-                    return;
-                }
-
-                const payload = {
-                    user_id: person.user_id || null,
-                    attendee_name: person.name,
-                    block_info: person.unit_label || person.block_label || null,
-                    status: 'present'
-                };
                 const res = await fetch(
-                    existing ? `/api/v1/activity-attendances/${existing.id}` : `/api/v1/activities/${this.selectedElectionId}/attendances`,
-                    { method: existing ? 'PATCH' : 'POST', headers: this.headers(), body: JSON.stringify(payload) }
+                    `/api/v1/elections/manage/${this.selectedElectionId}/voters/${person.election_unit_voter_id}/attendance`,
+                    {
+                        method: 'PATCH',
+                        headers: this.headers(),
+                        body: JSON.stringify({ attendance: attendanceStatus })
+                    }
                 );
                 const json = await res.json().catch(() => ({}));
                 if (res.ok) {
-                    this.notify(`${person.name} (${person.unit_label || '-'}) dicatat Hadir.`);
-                    await this.loadAttendances();
+                    this.notify(json.message || 'Status kehadiran berhasil diperbarui.', 'success');
+                    await this.loadElectionUnitVoters();
                 } else {
-                    this.notify(json.message || 'Gagal mencatat kehadiran.', 'error');
+                    this.notify(json.message || 'Gagal memperbarui status kehadiran.', 'error');
                 }
+            } catch (e) {
+                this.notify('Terjadi kesalahan jaringan saat menyimpan kehadiran.', 'error');
             } finally {
                 this.busyPersonKey = '';
-            }
-        },
-
-        async addAttendance() {
-            if (!this.selectedElectionId) return;
-            const res = await fetch(`/api/v1/activities/${this.selectedElectionId}/attendances`, {
-                method: 'POST',
-                headers: this.headers(),
-                body: JSON.stringify({
-                    attendee_name: this.form.attendee_name.trim(),
-                    block_info: this.form.block_info ? this.form.block_info.trim() : null,
-                    status: this.form.status || 'present',
-                    notes: this.form.notes ? this.form.notes.trim() : null
-                })
-            });
-            const json = await res.json().catch(() => ({}));
-            if (res.ok) {
-                this.notify(json.message || 'Kehadiran disimpan.');
-                this.form = { attendee_name: '', block_info: '', status: 'present', notes: '' };
-                await this.loadAttendances();
-            } else {
-                this.notify(json.message || 'Gagal menyimpan kehadiran.', 'error');
             }
         }
     };

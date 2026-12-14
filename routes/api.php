@@ -135,6 +135,7 @@ Route::prefix('v1')->group(function () {
                 Route::delete('/{election}/dpt', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'clearAllDpt']);
                 Route::patch('/{election}/status', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'updateStatus']);
                 Route::get('/{election}/voters', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'unitVoters']);
+                Route::patch('/{election}/voters/{unitVoter}/attendance', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'updateVoterAttendance']);
                 Route::post('/{election}/sync-voters', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'syncVoters']);
                 Route::post('/{election}/voters/{unitVoter}/token', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'issueOnlineToken']);
                 Route::get('/{election}/results', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'results']);
