@@ -17,6 +17,8 @@ class ElectionUnitVoter extends Model
         'attended_by_user_id',
         'access_token_hash',
         'token_expires_at',
+        'magic_token_hash',
+        'magic_token_expires_at',
         'has_voted',
         'voted_at',
         'voted_by_user_id',
@@ -24,6 +26,7 @@ class ElectionUnitVoter extends Model
 
     protected $hidden = [
         'access_token_hash',
+        'magic_token_hash',
     ];
 
     protected function casts(): array
@@ -32,6 +35,7 @@ class ElectionUnitVoter extends Model
             'is_present' => 'boolean',
             'attended_at' => 'datetime',
             'token_expires_at' => 'datetime',
+            'magic_token_expires_at' => 'datetime',
             'has_voted' => 'boolean',
             'voted_at' => 'datetime',
         ];

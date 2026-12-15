@@ -261,13 +261,15 @@ class OnlineElectionController extends Controller
                     'created_at' => now(),
                 ]);
 
-                // 2. Tandai hak suara kavling sudah terpakai & hanguskan token
+                // 2. Tandai hak suara kavling sudah terpakai & hanguskan seluruh token
                 $unitVoter->update([
                     'has_voted' => true,
                     'voted_at' => now(),
                     'voted_by_user_id' => $user->id,
                     'access_token_hash' => null,
                     'token_expires_at' => null,
+                    'magic_token_hash' => null,
+                    'magic_token_expires_at' => null,
                 ]);
 
                 return $unitVoter->unit->code;

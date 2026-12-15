@@ -38,12 +38,18 @@ Route::middleware('auth:sanctum')->prefix('v1/budget')->group(function () {
 });
 
 Route::prefix('v1')->group(function () {
-    // 1. Endpoint Publik (Warga Umum, Form Registrasi & Pemulihan Sandi)
+    // 1. Endpoint Publik (Warga Umum, Form Registrasi, Pemulihan Sandi & Link Ajaib)
     Route::get('/public/units', [PublicUnitController::class, 'index']);
     Route::post('/auth/register-claim', [AuthClaimController::class, 'registerClaim']);
     Route::post('/auth/login', [AuthClaimController::class, 'login']);
     Route::post('/auth/forgot-password', [AccountRecoveryController::class, 'requestReset'])->middleware('throttle:5,1');
     Route::post('/auth/reset-password', [AccountRecoveryController::class, 'confirmReset'])->middleware('throttle:5,1');
+
+    // Surat Suara Langsung via Link Ajaib (Tanpa Wajib Login, Sekali Pakai)
+    Route::get('/elections/magic/{token}', [\App\Http\Controllers\Api\V1\MagicElectionController::class, 'show'])
+        ->middleware('throttle:30,1');
+    Route::post('/elections/magic/{token}/vote', [\App\Http\Controllers\Api\V1\MagicElectionController::class, 'castVote'])
+        ->middleware('throttle:10,1');
 
     // 2. Endpoint Terautentikasi Dasar (Termasuk akun Pending untuk cek status profil)
     Route::middleware('auth:sanctum')->group(function () {
@@ -141,9 +147,10 @@ Route::prefix('v1')->group(function () {
                 Route::patch('/{election}/voters/{unitVoter}/attendance', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'updateVoterAttendance']);
                 Route::post('/{election}/sync-voters', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'syncVoters']);
                 Route::post('/{election}/voters/{unitVoter}/token', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'issueOnlineToken']);
+                Route::post('/{election}/voters/{unitVoter}/magic-link', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'issueMagicLink']);
                 Route::get('/{election}/results', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'results']);
-                Route::get('/{election}/dpt', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'masterDpt']);
             });
+
             // Inventaris Aset (Mushola, Paguyuban & Fasum/PSU)
             Route::get('/assets', [AssetController::class, 'index']);
             Route::post('/assets', [AssetController::class, 'store']);

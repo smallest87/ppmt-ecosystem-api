@@ -15,6 +15,13 @@ Route::view('/publikasi/pengumuman', 'publikasi.pengumuman')->name('publikasi.pe
 // Redirect URL lama peta-kavling ke panel pengurus
 Route::redirect('/peta-kavling', '/pengurus/peta-kavling', 301);
 
+// Surat Suara Digital Langsung via Link Ajaib (Tanpa Wajib Login)
+Route::get('/pemilihan/undangan/{token}', function (string $token) {
+    return view('pemilihan.undangan', ['magicToken' => $token]);
+})->where([
+    'token' => '[A-Za-z0-9]+',
+])->name('pemilihan.undangan');
+
 // Pengaturan Modular (Hub + Sub-halaman Terfokus)
 Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
     Route::view('/', 'pengaturan.index')->name('index');

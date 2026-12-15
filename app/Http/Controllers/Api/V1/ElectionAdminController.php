@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ElectionAdminController extends Controller
@@ -351,7 +352,7 @@ class ElectionAdminController extends Controller
     }
 
     /**
-     * Daftar DPT kavling yang tercatat hadir berdasarkan sumber absensi luring & daring
+     * Daftar DPT kavling yang tercatat hadir serta daftar pemilih mode daring (online)
      */
     public function unitVoters(Request $request, Election $election): JsonResponse
     {
@@ -392,12 +393,16 @@ class ElectionAdminController extends Controller
         $normalizeCode = static fn (?string $val): string => strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $val));
 
         $rawVoters = ElectionUnitVoter::query()
+            ->select('election_unit_voters.*')
+            ->join('units', 'units.id', '=', 'election_unit_voters.unit_id')
             ->with([
                 'unit:id,code,block,zone,occupancy_status,sort_order',
                 'voterUser:id,name,username',
                 'voterUser.profile:user_id,display_name,phone',
             ])
-            ->where('election_id', $election->id)
+            ->where('election_unit_voters.election_id', $election->id)
+            ->orderBy('units.sort_order')
+            ->orderBy('units.id')
             ->get();
 
         $unitIds = $rawVoters->pluck('unit_id')->filter()->unique()->values();
@@ -408,7 +413,40 @@ class ElectionAdminController extends Controller
             ->groupBy('unit_id');
 
         $rows = $this->buildPresentRowsForActivity($selectedActivityId, $rawVoters, $membersByUnitId, $normalizeCode);
-        $onlineRows = $this->buildPresentRowsForActivity($selectedOnlineActivityId, $rawVoters, $membersByUnitId, $normalizeCode);
+
+        $onlineRows = $rawVoters
+            ->filter(fn (ElectionUnitVoter $r) => ($r->voting_mode ?? 'onsite') === 'online' || ! empty($r->magic_token_hash))
+            ->map(function (ElectionUnitVoter $r) {
+                $displayName = $r->voterUser?->profile?->display_name ?: $r->voterUser?->name;
+
+                return [
+                    'id' => $r->id,
+                    'unit_id' => $r->unit_id,
+                    'unit_code' => $r->unit?->code,
+                    'block' => $r->unit?->block,
+                    'zone' => $r->unit?->zone,
+                    'occupancy_status' => $r->unit?->occupancy_status,
+                    'voter_user_id' => $r->voter_user_id,
+                    'voter_name' => $displayName,
+                    'voter_phone' => $r->voterUser?->profile?->phone,
+                    'voter_username' => $r->voterUser?->username,
+                    'voting_mode' => $r->voting_mode ?? 'onsite',
+                    'is_present' => (bool) $r->is_present,
+                    'is_present_online' => true,
+                    'attendance_name' => $displayName,
+                    'attendance_block_info' => $r->unit?->code,
+                    'checked_in_at' => $r->attended_at?->format('d M Y H:i'),
+                    'has_active_token' => ! empty($r->access_token_hash)
+                        && (! $r->token_expires_at || $r->token_expires_at->isFuture()),
+                    'token_expires_at' => $r->token_expires_at?->format('d M Y H:i'),
+                    'has_active_magic_link' => ! empty($r->magic_token_hash)
+                        && (! $r->magic_token_expires_at || $r->magic_token_expires_at->isFuture()),
+                    'magic_link_expires_at' => $r->magic_token_expires_at?->format('d M Y H:i'),
+                    'has_voted' => (bool) $r->has_voted,
+                    'voted_at' => $r->voted_at?->format('d M Y H:i'),
+                ];
+            })
+            ->values();
 
         return response()->json([
             'data' => $rows,
@@ -441,7 +479,7 @@ class ElectionAdminController extends Controller
     }
 
     /**
-     * Menerbitkan 6-digit Kode Token Pemilih Daring khusus pemilih yang tercatat hadir pada mode daring (online)
+     * Menerbitkan 6-digit Kode Token Pemilih Daring untuk DPT bermode daring (online)
      */
     public function issueOnlineToken(Request $request, Election $election, ElectionUnitVoter $unitVoter): JsonResponse
     {
@@ -451,6 +489,10 @@ class ElectionAdminController extends Controller
 
         if ((int) $unitVoter->election_id !== (int) $election->id) {
             return response()->json(['message' => 'Data kavling tidak cocok dengan sesi pemilihan.'], 422);
+        }
+
+        if ($election->status === 'closed') {
+            return response()->json(['message' => 'Sesi pemilihan sudah ditutup.'], 422);
         }
 
         if ($unitVoter->has_voted) {
@@ -465,12 +507,6 @@ class ElectionAdminController extends Controller
             ], 422);
         }
 
-        if (! $unitVoter->is_present) {
-            return response()->json([
-                'message' => 'Token hanya dapat diterbitkan untuk pemilih yang sudah tercatat hadir pada daftar hadir pemilihan.',
-            ], 422);
-        }
-
         if (($unitVoter->voting_mode ?? 'onsite') !== 'online') {
             return response()->json([
                 'message' => "Mode pemilihan Kavling {$unitVoter->unit?->code} masih Luring (onsite). Ubah ke Daring (online) terlebih dahulu.",
@@ -478,17 +514,17 @@ class ElectionAdminController extends Controller
         }
 
         $plainToken = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
-        $expiresAt = $election->ends_at ?: now()->addHours(12);
+        $expiresAt = $election->ends_at ?: now()->addHours(2);
 
         $unitVoter->update([
             'access_token_hash' => Hash::make($plainToken),
             'token_expires_at' => $expiresAt,
         ]);
 
-        $voterName = $unitVoter->voterUser->name;
+        $voterName = $unitVoter->voterUser->profile?->display_name ?: $unitVoter->voterUser->name;
         $unitCode = $unitVoter->unit?->code ?? '-';
         $loginId = $unitVoter->voterUser->profile?->phone ?: $unitVoter->voterUser->username;
-        $panelUrl = url('/warga/pemilihan');
+        $panelUrl = url('/warga/pemilihan?election_id=' . $election->id);
 
         $waMessage = implode("\n", [
             "_Assalamualaikum warahmatullahi wabarakatuh._",
@@ -518,6 +554,7 @@ class ElectionAdminController extends Controller
         return response()->json([
             'message' => "Token pemilih daring untuk Kavling {$unitCode} berhasil diterbitkan.",
             'data' => [
+                'token_type' => 'regular_otp',
                 'unit_code' => $unitCode,
                 'voter_name' => $voterName,
                 'plain_token' => $plainToken,
@@ -962,6 +999,101 @@ class ElectionAdminController extends Controller
         return response()->json([
             'message' => "Seluruh DPT ({$deletedCount} kavling) pada sesi '{$election->title}' berhasil dihapus.",
             'deleted_count' => $deletedCount,
+        ]);
+    }
+
+    /**
+     * Jurus Pamungkas: Menerbitkan Link Ajaib (/pemilihan/undangan/{token}) tanpa wajib login.
+     * Hanya aktif ketika pemungutan suara sedang dibuka (open) hingga berakhir.
+     */
+    public function issueMagicLink(Request $request, Election $election, ElectionUnitVoter $unitVoter): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        if ((int) $unitVoter->election_id !== (int) $election->id) {
+            return response()->json(['message' => 'Data kavling tidak cocok dengan sesi pemilihan.'], 422);
+        }
+
+        if (! $election->isCurrentlyOpen()) {
+            return response()->json([
+                'message' => 'Link Ajaib hanya dapat diterbitkan dan digunakan ketika sesi pemilihan berstatus OPEN dan sedang berlangsung.',
+            ], 422);
+        }
+
+        if ($unitVoter->has_voted) {
+            return response()->json([
+                'message' => 'Kavling ini sudah menggunakan hak suaranya.',
+            ], 422);
+        }
+
+        $unitVoter->loadMissing(['unit', 'voterUser.profile']);
+
+        if (! $unitVoter->voterUser) {
+            return response()->json([
+                'message' => "Kavling {$unitVoter->unit?->code} belum memiliki Pemegang Suara di DPT.",
+            ], 422);
+        }
+
+        $plainMagicToken = Str::random(48);
+        $expiresAt = $election->ends_at ?: now()->addHour();
+
+        $unitVoter->update([
+            'voting_mode' => 'online',
+            'magic_token_hash' => hash('sha256', $plainMagicToken),
+            'magic_token_expires_at' => $expiresAt,
+        ]);
+
+        $voterName = $unitVoter->voterUser->profile?->display_name ?: $unitVoter->voterUser->name;
+        $unitCode = $unitVoter->unit?->code ?? '-';
+        $magicUrl = url('/pemilihan/undangan/' . $plainMagicToken);
+
+        $waMessage = implode("\n", [
+            "_Assalamualaikum warahmatullahi wabarakatuh._",
+            "",
+            "Yth. Bapak/Ibu *{$voterName}* (Perwakilan Suara Kavling *{$unitCode}*),",
+            "Berikut *Tautan Undangan Pemungutan Suara Langsung* (tanpa perlu login akun) untuk *{$election->title}*:",
+            "",
+            $magicUrl,
+            "",
+            "• Berlaku s/d: *" . $expiresAt->format('d M Y H:i') . " WIB*",
+            "• Bersifat *sekali pakai* & rahasia khusus untuk Kavling *{$unitCode}*.",
+            "",
+            "Mohon tidak meneruskan tautan ini kepada pihak lain. Terima kasih.",
+        ]);
+
+        $rawPhone = (string) ($unitVoter->voterUser->profile?->phone ?? '');
+        $digits = preg_replace('/\D+/', '', $rawPhone);
+        if (str_starts_with($digits, '0')) {
+            $digits = '62' . substr($digits, 1);
+        } elseif (str_starts_with($digits, '8')) {
+            $digits = '62' . $digits;
+        }
+
+        $waUrl = $digits !== ''
+            ? 'https://wa.me/' . $digits . '?text=' . rawurlencode($waMessage)
+            : null;
+
+        AccountAuditLog::create([
+            'target_user_id' => $unitVoter->voter_user_id,
+            'actor_user_id' => $request->user()->id,
+            'action' => 'election_magic_link_issued',
+            'reason' => "Menerbitkan Link Ajaib pemungutan suara untuk Kavling {$unitCode} pada '{$election->title}'.",
+            'ip_address' => $request->ip(),
+        ]);
+
+        return response()->json([
+            'message' => "Link Ajaib pemungutan suara untuk Kavling {$unitCode} berhasil diterbitkan.",
+            'data' => [
+                'token_type' => 'magic_link',
+                'unit_code' => $unitCode,
+                'voter_name' => $voterName,
+                'magic_url' => $magicUrl,
+                'expires_at' => $expiresAt->format('d M Y H:i') . ' WIB',
+                'wa_message' => $waMessage,
+                'wa_url' => $waUrl,
+            ],
         ]);
     }
 }

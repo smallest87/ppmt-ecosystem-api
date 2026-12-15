@@ -23,40 +23,71 @@
             <button type="button" @click="toastMessage = ''" class="text-xs opacity-70 hover:opacity-100 cursor-pointer">✕</button>
         </div>
 
-        <!-- Hasil Token Terbit (Siap Kirim Manual via WA) -->
+        <!-- Modal Hasil Token / Link Ajaib Terbit (Siap Kirim Manual via WA) -->
         <div x-show="issuedTokenInfo"
              x-cloak
-             class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
-            <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm font-extrabold text-emerald-950">
-                    🎟️ Token Pemilih Daring Diterbitkan — Kavling <span class="font-mono" x-text="issuedTokenInfo?.unit_code"></span>
-                </h3>
-                <button type="button" @click="issuedTokenInfo = null" class="text-xs text-emerald-900 font-bold cursor-pointer">✕</button>
-            </div>
+             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+            <div @click.outside="issuedTokenInfo = null"
+                 :class="issuedTokenInfo?.token_type === 'magic_link'
+                     ? 'border-amber-300'
+                     : 'border-emerald-300'"
+                 class="bg-white border-2 rounded-2xl p-5 sm:p-6 w-full max-w-xl space-y-4 shadow-2xl">
+                <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold mb-1"
+                              :class="issuedTokenInfo?.token_type === 'magic_link'
+                                  ? 'bg-amber-100 text-amber-900'
+                                  : 'bg-emerald-100 text-emerald-800'"
+                              x-text="issuedTokenInfo?.token_type === 'magic_link' ? '⚡ Jurus Pamungkas (Tanpa Login)' : '🎟️ Token Akun Daring (6 Digit)'"></span>
+                        <h3 class="text-base font-extrabold text-slate-950">
+                            Akses Diterbitkan — Kavling <span class="font-mono" x-text="issuedTokenInfo?.unit_code"></span>
+                        </h3>
+                    </div>
+                    <button type="button" @click="issuedTokenInfo = null" class="text-sm text-slate-500 hover:text-slate-900 font-bold cursor-pointer">✕</button>
+                </div>
 
-            <div class="flex flex-wrap items-center gap-4 text-xs text-emerald-950">
-                <span>Pemegang Suara: <strong x-text="issuedTokenInfo?.voter_name"></strong></span>
-                <span>Kode Token: <strong class="px-2.5 py-1 rounded bg-slate-900 text-amber-300 font-mono text-sm tracking-widest" x-text="issuedTokenInfo?.plain_token"></strong></span>
-                <span>Berlaku s/d: <strong x-text="issuedTokenInfo?.expires_at"></strong></span>
-            </div>
+                <div class="space-y-2 text-xs text-slate-800 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <div>Pemegang Suara: <strong x-text="issuedTokenInfo?.voter_name"></strong></div>
+                    <div x-show="issuedTokenInfo?.plain_token">
+                        Kode Token: <strong class="px-2.5 py-1 rounded bg-slate-900 text-amber-300 font-mono text-sm tracking-widest" x-text="issuedTokenInfo?.plain_token"></strong>
+                    </div>
+                    <div x-show="issuedTokenInfo?.magic_url" class="break-all">
+                        Tautan Undangan:
+                        <a :href="issuedTokenInfo?.magic_url"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="block mt-1 px-2.5 py-1.5 rounded-lg bg-slate-900 text-amber-200 hover:text-white font-mono text-[11px] underline"
+                           x-text="issuedTokenInfo?.magic_url"></a>
+                    </div>
+                    <div>Berlaku s/d: <strong x-text="issuedTokenInfo?.expires_at"></strong></div>
+                </div>
 
-            <textarea readonly rows="7"
-                      class="w-full rounded-xl border-emerald-200 bg-white text-xs font-mono text-slate-800"
-                      x-text="issuedTokenInfo?.wa_message || ''"></textarea>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Draf Pesan WhatsApp Siap Kirim:</label>
+                    <textarea readonly rows="7"
+                              class="w-full rounded-xl border-slate-300 bg-slate-50 text-xs font-mono text-slate-800"
+                              x-text="issuedTokenInfo?.wa_message || ''"></textarea>
+                </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button"
-                        @click="copyWaMessage()"
-                        class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
-                    Salin Teks WA
-                </button>
-                <a x-show="issuedTokenInfo?.wa_url"
-                   :href="issuedTokenInfo?.wa_url"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                    Buka WhatsApp (wa.me) ↗
-                </a>
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button"
+                            @click="issuedTokenInfo = null"
+                            class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
+                        Tutup
+                    </button>
+                    <button type="button"
+                            @click="copyWaMessage()"
+                            class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
+                        Salin Teks WA
+                    </button>
+                    <a x-show="issuedTokenInfo?.wa_url"
+                       :href="issuedTokenInfo?.wa_url"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                        Buka WhatsApp (wa.me) ↗
+                    </a>
+                </div>
             </div>
         </div>
 
@@ -386,11 +417,11 @@
                     <!-- Filter Pencarian Bersama untuk Kedua Section -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
                         <span class="text-xs font-semibold text-slate-600">
-                            Pencarian cepat daftar hadir:
+                            Pencarian cepat daftar hadir / pemilih:
                         </span>
                         <input type="text"
                                x-model="voterSearch"
-                               placeholder="Cari kavling / nama absen..."
+                               placeholder="Cari kavling / nama pemilih..."
                                class="w-full sm:w-72 rounded-xl border-slate-300 text-xs">
                     </div>
 
@@ -515,49 +546,31 @@
                         </div>
                     </section>
 
-                    <!-- SECTION 2: Pemilih Daring & Token -->
+                    <!-- SECTION 2: Pemilih Daring, Token & Link Ajaib -->
                     <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3 min-w-0">
-                        <div class="flex flex-col gap-3">
-                            <div class="flex items-start justify-between gap-2">
-                                <div>
-                                    <h3 class="text-sm font-extrabold text-slate-900">
-                                        Pemilih Daring (<span x-text="filteredOnlineVoters.length"></span>)
-                                    </h3>
-                                    <p class="text-[11px] text-slate-500">
-                                        Token hanya untuk warga yang tercatat hadir (<span class="font-mono">present</span>) pada absensi daring petugas.
-                                    </p>
-                                </div>
-                                <button type="button"
-                                        @click="refreshAttendance(true)"
-                                        :disabled="refreshingAttendance"
-                                        class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 disabled:opacity-50 text-xs font-bold text-slate-700 shrink-0 cursor-pointer">
-                                    <span x-text="refreshingAttendance ? '↻ Memperbarui...' : '↻ Perbarui Absensi'"></span>
-                                </button>
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900">
+                                    Pemilih Daring (<span x-text="filteredOnlineVoters.length"></span>)
+                                </h3>
+                                <p class="text-[11px] text-slate-500">
+                                    Menampilkan DPT ber-mode <span class="font-mono">online</span>. Gunakan <strong>Token WA</strong> untuk akun standar atau <strong>Link Ajaib</strong> saat sesi <span class="font-mono">open</span> bila terkendala akun menjelang batas waktu.
+                                </p>
                             </div>
-
-                            <!-- Dropdown Sumber Absensi di bawah Pemilih Daring -->
-                            <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
-                                <label for="onlineAttendanceSourceSelect" class="text-xs font-bold text-slate-700 shrink-0">
-                                    Sumber Absensi:
-                                </label>
-                                <select id="onlineAttendanceSourceSelect"
-                                        x-model="selectedOnlineActivityId"
-                                        @change="loadVoters()"
-                                        class="w-full rounded-xl border-slate-300 bg-white text-xs font-semibold text-slate-800">
-                                    <template x-for="act in attendanceActivities" :key="'on-' + act.id">
-                                        <option :value="String(act.id)"
-                                                x-text="`[ID: ${act.id}] ${act.title}` + (act.starts_at ? ` (${act.starts_at})` : '')"></option>
-                                    </template>
-                                </select>
-                            </div>
+                            <button type="button"
+                                    @click="refreshAttendance(true)"
+                                    :disabled="refreshingAttendance"
+                                    class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 disabled:opacity-50 text-xs font-bold text-slate-700 shrink-0 cursor-pointer">
+                                <span x-text="refreshingAttendance ? '↻ Memperbarui...' : '↻ Perbarui'"></span>
+                            </button>
                         </div>
 
                         <div x-show="filteredOnlineVoters.length === 0"
                              class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">
-                            Belum ada pemilih daring yang tercatat hadir pada absensi daring terpilih (ID: <span class="font-mono" x-text="selectedOnlineActivityId"></span>).
+                            Belum ada DPT kavling yang terdata menggunakan mode daring (<span class="font-mono">online</span>) pada sesi ini.
                         </div>
 
-                        <!-- Satu Baris Ringkas + Collapsible Detail (Mobile & Desktop) -->
+                        <!-- Satu Baris Ringkas + Collapsible Detail -->
                         <div x-show="filteredOnlineVoters.length > 0"
                              class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden bg-white">
                             <template x-for="ov in filteredOnlineVoters" :key="'online-voter-' + ov.id">
@@ -574,37 +587,39 @@
                                         </button>
 
                                         <div class="flex items-center gap-1 shrink-0">
-                                            <!-- Status Token Singkat -->
-                                            <span x-show="ov.has_active_token && !ov.has_voted"
-                                                  title="Token aktif"
+                                            <!-- Status Token / Link Singkat -->
+                                            <span x-show="(ov.has_active_token || ov.has_active_magic_link) && !ov.has_voted"
                                                   class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px] leading-none">
                                                 🎟️ Aktif
                                             </span>
-                                            <span x-show="!ov.has_active_token || ov.has_voted"
-                                                  title="Tidak ada token aktif"
-                                                  class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500 font-semibold text-[10px] leading-none">
-                                                —
-                                            </span>
 
-                                            <!-- Status Pemakaian Token / Suara Singkat -->
+                                            <!-- Status Suara Singkat -->
                                             <span x-show="ov.has_voted"
-                                                  title="Token/hak suara sudah terpakai"
                                                   class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] leading-none">
                                                 ✓ Terpakai
                                             </span>
                                             <span x-show="!ov.has_voted"
-                                                  title="Token/hak suara belum terpakai"
                                                   class="px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold text-[10px] leading-none">
                                                 Belum
                                             </span>
 
-                                            <!-- Tombol Terbitkan Token Khusus Warga Hadir Daring -->
-                                            <button x-show="ov.is_present_online && !ov.has_voted && ov.voter_user_id"
+                                            <!-- Tombol Terbitkan Token 6-Digit WA -->
+                                            <button x-show="!ov.has_voted && ov.voter_user_id && activeElection?.status !== 'closed'"
                                                     type="button"
-                                                    :disabled="issuingTokenId === ov.id"
+                                                    :disabled="issuingTokenId === ('otp-' + ov.id)"
                                                     @click.stop="issueToken(ov)"
                                                     class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-[10px] leading-none cursor-pointer">
-                                                <span x-text="issuingTokenId === ov.id ? '...' : 'Token WA'"></span>
+                                                <span x-text="issuingTokenId === ('otp-' + ov.id) ? '...' : 'Token WA'"></span>
+                                            </button>
+
+                                            <!-- Tombol Terbitkan Link Ajaib (Hanya saat sesi OPEN & belum memilih) -->
+                                            <button x-show="activeElection?.status === 'open' && !ov.has_voted && ov.voter_user_id"
+                                                    type="button"
+                                                    :disabled="issuingTokenId === ('magic-' + ov.id)"
+                                                    @click.stop="issueMagicLink(ov)"
+                                                    title="Terbitkan Link Ajaib tanpa login (sekali pakai saat sesi OPEN)"
+                                                    class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 font-extrabold text-[10px] leading-none cursor-pointer">
+                                                <span x-text="issuingTokenId === ('magic-' + ov.id) ? '...' : '⚡ Link'"></span>
                                             </button>
 
                                             <!-- Toggle Detail Collapse -->
@@ -624,23 +639,22 @@
                                         <div class="flex items-center justify-between gap-2">
                                             <span class="text-slate-500">Kavling / Pemegang DPT:</span>
                                             <span class="font-mono font-bold text-slate-900"
-                                                  x-text="(ov.attendance_block_info || ov.unit_code || '-') + ' • ' + (ov.voter_name || 'Belum ada kontak utama')"></span>
+                                                  x-text="(ov.unit_code || '-') + ' • ' + (ov.voter_name || 'Belum ada kontak utama')"></span>
                                         </div>
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="text-slate-500">Absen Daring:</span>
-                                            <span class="font-semibold text-emerald-700 text-right"
-                                                  x-text="(ov.attendance_name || '-') + (ov.checked_in_at ? ' (' + ov.checked_in_at + ')' : '')"></span>
+                                            <span class="text-slate-500">Mode / Kehadiran:</span>
+                                            <span class="font-semibold text-slate-800"
+                                                  x-text="(ov.voting_mode || 'online').toUpperCase() + ' • ' + (ov.is_present ? ('Hadir' + (ov.checked_in_at ? ' (' + ov.checked_in_at + ')' : '')) : 'Belum Hadir')"></span>
                                         </div>
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="text-slate-500">Status Token:</span>
+                                            <span class="text-slate-500">Token 6-Digit:</span>
                                             <span class="font-semibold"
                                                   x-text="ov.has_voted ? 'Hangus / Terpakai' : (ov.has_active_token ? ('Aktif' + (ov.token_expires_at ? ' s/d ' + ov.token_expires_at : '')) : 'Belum Diterbitkan')"></span>
                                         </div>
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="text-slate-500">Pemakaian Token:</span>
+                                            <span class="text-slate-500">Link Ajaib:</span>
                                             <span class="font-semibold"
-                                                  :class="ov.has_voted ? 'text-emerald-700' : 'text-slate-700'"
-                                                  x-text="ov.has_voted ? ('Sudah Terpakai' + (ov.voted_at ? ' • ' + ov.voted_at : '')) : 'Belum Digunakan'"></span>
+                                                  x-text="ov.has_voted ? 'Hangus / Terpakai' : (ov.has_active_magic_link ? ('Aktif' + (ov.magic_link_expires_at ? ' s/d ' + ov.magic_link_expires_at : '')) : 'Belum Diterbitkan')"></span>
                                         </div>
                                         <div class="flex items-center justify-between gap-2">
                                             <span class="text-slate-500">No. WhatsApp:</span>
@@ -1101,7 +1115,7 @@ function ppmtElectionManagePanel() {
 
         async issueToken(voterRow) {
             if (!this.activeElection || this.issuingTokenId) return;
-            this.issuingTokenId = voterRow.id;
+            this.issuingTokenId = 'otp-' + voterRow.id;
             try {
                 const res = await fetch(`/api/v1/elections/manage/${this.activeElection.id}/voters/${voterRow.id}/token`, {
                     method: 'POST',
@@ -1117,6 +1131,27 @@ function ppmtElectionManagePanel() {
                     await this.loadVoters();
                 } else {
                     this.notify('error', json.message || 'Gagal menerbitkan token.');
+                }
+            } finally {
+                this.issuingTokenId = null;
+            }
+        },
+
+        async issueMagicLink(voterRow) {
+            if (!this.activeElection || this.issuingTokenId) return;
+            this.issuingTokenId = 'magic-' + voterRow.id;
+            try {
+                const res = await fetch(`/api/v1/elections/manage/${this.activeElection.id}/voters/${voterRow.id}/magic-link`, {
+                    method: 'POST',
+                    headers: this.headers()
+                });
+                const json = await res.json();
+                if (res.ok) {
+                    this.issuedTokenInfo = json.data;
+                    this.notify('success', json.message);
+                    await this.loadVoters();
+                } else {
+                    this.notify('error', json.message || 'Gagal menerbitkan Link Ajaib.');
                 }
             } finally {
                 this.issuingTokenId = null;
