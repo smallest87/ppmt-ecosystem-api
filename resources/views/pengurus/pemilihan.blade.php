@@ -97,18 +97,27 @@
                         </div>
                     </div>
 
+                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input type="checkbox" x-model="createForm.allow_online" class="rounded border-slate-300 text-emerald-700">
+                        <span>Izinkan pemungutan suara daring (hybrid/online)</span>
+                    </label>
+
                     <button type="submit"
-                            class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold cursor-pointer">
-                        Simpan &amp; Sinkronkan DPT Kavling
+                            :disabled="creatingElection"
+                            class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-sm font-bold cursor-pointer">
+                        <span x-text="creatingElection ? 'Menyimpan...' : 'Simpan & Sinkronkan DPT Kavling'"></span>
                     </button>
                 </form>
             </section>
 
             <!-- Daftar Sesi Pemilihan (7 Kolom) -->
             <section class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-2xs space-y-4">
-                <h2 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">
-                    Daftar Sesi Pemilihan (<span x-text="elections.length"></span>)
-                </h2>
+                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-extrabold text-slate-900">
+                        Daftar Sesi Pemilihan (<span x-text="elections.length"></span>)
+                    </h2>
+                    <span class="text-[11px] text-slate-500">Klik acara untuk membuka pengelolaan</span>
+                </div>
 
                 <div x-show="elections.length === 0" class="p-6 text-center text-xs text-slate-500">
                     Belum ada sesi pemilihan.
@@ -118,29 +127,131 @@
                     <template x-for="el in elections" :key="el.id">
                         <div @click="selectElection(el)"
                              :class="activeElection?.id === el.id
-                                 ? 'border-emerald-600 bg-emerald-50/40'
+                                 ? 'border-emerald-600 bg-emerald-50/50 ring-2 ring-emerald-500/15'
                                  : 'border-slate-200 hover:bg-slate-50'"
-                             class="p-4 rounded-xl border transition cursor-pointer space-y-2">
+                             class="p-4 rounded-xl border transition cursor-pointer space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div class="font-extrabold text-sm text-slate-900" x-text="el.title"></div>
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase"
-                                      :class="{
-                                          'bg-emerald-100 text-emerald-800': el.status === 'open',
-                                          'bg-amber-100 text-amber-900': el.status === 'draft',
-                                          'bg-slate-200 text-slate-700': el.status === 'closed'
-                                      }"
-                                      x-text="el.status"></span>
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[11px] font-bold shrink-0"
+                                          x-text="'#' + el.id"></span>
+                                    <div class="font-extrabold text-sm text-slate-900 truncate" x-text="el.title"></div>
+                                </div>
+
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span x-show="activeElection?.id === el.id"
+                                          class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-bold">
+                                        Aktif Dikelola
+                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase"
+                                          :class="{
+                                              'bg-emerald-100 text-emerald-800': el.status === 'open',
+                                              'bg-amber-100 text-amber-900': el.status === 'draft',
+                                              'bg-slate-200 text-slate-700': el.status === 'closed'
+                                          }"
+                                          x-text="el.status"></span>
+                                </div>
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-                                <span>Kandidat: <strong x-text="(el.candidates || []).length"></strong></span>
-                                <span>Kavling Berhak: <strong x-text="el.eligible_units_count ?? 0"></strong></span>
-                                <span>Sudah Memilih: <strong x-text="el.voted_units_count ?? 0"></strong></span>
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <span>Kandidat: <strong x-text="(el.candidates || []).length"></strong></span>
+                                    <span>Kavling Berhak: <strong x-text="el.eligible_units_count ?? 0"></strong></span>
+                                    <span>Sudah Memilih: <strong x-text="el.voted_units_count ?? 0"></strong></span>
+                                </div>
+
+                                <div @click.stop class="flex items-center gap-1.5">
+                                    <button type="button"
+                                            @click="openEditModal(el)"
+                                            class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700 cursor-pointer">
+                                        ✎ Edit
+                                    </button>
+                                    <button x-show="canDeleteElection(el)"
+                                            type="button"
+                                            :disabled="deletingElectionId === el.id"
+                                            @click="deleteElection(el)"
+                                            class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 disabled:opacity-50 text-[11px] font-bold text-rose-700 cursor-pointer">
+                                        <span x-text="deletingElectionId === el.id ? 'Menghapus...' : '🗑 Hapus'"></span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </template>
                 </div>
             </section>
+        </div>
+
+        <!-- Modal / Panel Edit Sesi Pemilihan -->
+        <div x-show="editingElectionId !== null"
+             x-cloak
+             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+            <div @click.outside="closeEditModal()"
+                 class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                            Edit Acara Pemilihan #<span x-text="editingElectionId"></span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900">Perbarui Detail &amp; Jadwal Acara</h3>
+                    </div>
+                    <button type="button" @click="closeEditModal()" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">✕</button>
+                </div>
+
+                <form @submit.prevent="submitEditElection()" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Judul Pemilihan *</label>
+                        <input type="text" x-model="editForm.title" required
+                               class="w-full rounded-xl border-slate-300 text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Tatib Singkat</label>
+                        <textarea x-model="editForm.description" rows="2"
+                                  class="w-full rounded-xl border-slate-300 text-sm"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Waktu Mulai</label>
+                            <input type="datetime-local" x-model="editForm.starts_at"
+                                   class="w-full rounded-xl border-slate-300 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Waktu Selesai</label>
+                            <input type="datetime-local" x-model="editForm.ends_at"
+                                   class="w-full rounded-xl border-slate-300 text-xs">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Status Sesi</label>
+                            <select x-model="editForm.status" class="w-full rounded-xl border-slate-300 text-xs font-semibold">
+                                <option value="draft">DRAFT (Persiapan)</option>
+                                <option value="open">OPEN (Dibuka Hari-H)</option>
+                                <option value="closed">CLOSED (Ditutup)</option>
+                            </select>
+                        </div>
+
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 pt-4 cursor-pointer">
+                            <input type="checkbox" x-model="editForm.allow_online" class="rounded border-slate-300 text-emerald-700">
+                            <span>Izinkan Voting Daring</span>
+                        </label>
+                    </div>
+
+                    <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                        <button type="button"
+                                @click="closeEditModal()"
+                                class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="submit"
+                                :disabled="savingEdit"
+                                class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-bold cursor-pointer">
+                            <span x-text="savingEdit ? 'Menyimpan...' : 'Simpan Perubahan'"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
 
         <!-- Detail Sesi Terpilih: Kontrol Status, Kandidat, Rekapitulasi, & Daftar Kehadiran -->
@@ -150,13 +261,48 @@
                 <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-6">
 
                     <!-- Header Sesi + Tombol Kontrol -->
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-                        <div>
-                            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Sesi Terpilih</div>
+                    <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Sesi Terpilih</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[11px] font-bold"
+                                      x-text="'ID #' + activeElection.id"></span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase"
+                                      :class="{
+                                          'bg-emerald-100 text-emerald-800': activeElection.status === 'open',
+                                          'bg-amber-100 text-amber-900': activeElection.status === 'draft',
+                                          'bg-slate-200 text-slate-700': activeElection.status === 'closed'
+                                      }"
+                                      x-text="activeElection.status"></span>
+                            </div>
+
                             <h2 class="text-lg sm:text-xl font-extrabold text-slate-900" x-text="activeElection.title"></h2>
+
+                            <p x-show="activeElection.description"
+                               class="text-xs text-slate-600"
+                               x-text="activeElection.description"></p>
+
+                            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-0.5">
+                                <span>Mulai: <strong class="text-slate-700" x-text="formatDisplayDate(activeElection.starts_at)"></strong></span>
+                                <span>Selesai: <strong class="text-slate-700" x-text="formatDisplayDate(activeElection.ends_at)"></strong></span>
+                                <span>Mode Daring: <strong class="text-slate-700" x-text="activeElection.allow_online ? 'Aktif' : 'Nonaktif'"></strong></span>
+                            </div>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
+                            <a :href="'/pengurus/pemilihan/dpt?election_id=' + activeElection.id"
+                               class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800">
+                                📋 Kelola DPT
+                            </a>
+                            <a :href="'/pengurus/pemilihan/daftar-hadir?election_id=' + activeElection.id"
+                               class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800">
+                                ✓ Daftar Hadir Hari-H
+                            </a>
+                            <button type="button"
+                                    @click="openEditModal(activeElection)"
+                                    class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800 cursor-pointer">
+                                ✎ Edit Acara
+                            </button>
                             <button type="button"
                                     @click="syncVoters()"
                                     class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800 cursor-pointer">
@@ -179,6 +325,13 @@
                                     @click="loadResults()"
                                     class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
                                 Lihat Rekapitulasi
+                            </button>
+                            <button x-show="canDeleteElection(activeElection)"
+                                    type="button"
+                                    :disabled="deletingElectionId === activeElection.id"
+                                    @click="deleteElection(activeElection)"
+                                    class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 disabled:opacity-50 text-xs font-bold text-rose-700 cursor-pointer">
+                                <span x-text="deletingElectionId === activeElection.id ? 'Menghapus...' : '🗑 Hapus Acara'"></span>
                             </button>
                         </div>
                     </div>
@@ -515,6 +668,10 @@ function ppmtElectionManagePanel() {
     return {
         token: localStorage.getItem('ppmt_token'),
         loading: true,
+        creatingElection: false,
+        savingEdit: false,
+        deletingElectionId: null,
+        editingElectionId: null,
         refreshingAttendance: false,
         issuingTokenId: null,
         elections: [],
@@ -535,12 +692,58 @@ function ppmtElectionManagePanel() {
             title: '',
             description: '',
             starts_at: '',
-            ends_at: ''
+            ends_at: '',
+            allow_online: true
+        },
+        editForm: {
+            title: '',
+            description: '',
+            starts_at: '',
+            ends_at: '',
+            status: 'draft',
+            allow_online: true
         },
         candForm: {
             number: 1,
             name: '',
             vision_mission: ''
+        },
+
+        canDeleteElection(el) {
+            if (!el) return false;
+            return Number(el.voted_units_count ?? 0) === 0 && Number(el.ballots_count ?? 0) === 0;
+        },
+
+        toDatetimeLocal(value) {
+            if (!value) return '';
+            const raw = String(value).trim();
+            if (raw.includes('T')) {
+                return raw.slice(0, 16);
+            }
+            if (raw.includes(' ')) {
+                return raw.replace(' ', 'T').slice(0, 16);
+            }
+            return '';
+        },
+
+        formatDisplayDate(value) {
+            if (!value) return 'Tidak dibatasi';
+            const d = new Date(value);
+            if (Number.isNaN(d.getTime())) return String(value);
+            return d.toLocaleString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }) + ' WIB';
+        },
+
+        syncUrlElectionId(id) {
+            if (!id || typeof window === 'undefined') return;
+            const url = new URL(window.location.href);
+            url.searchParams.set('election_id', String(id));
+            window.history.replaceState({}, '', url.toString());
         },
 
         toggleVoterExpand(id) {
@@ -636,7 +839,9 @@ function ppmtElectionManagePanel() {
                 window.location.href = '/';
                 return;
             }
-            await this.loadElections();
+            const params = new URLSearchParams(window.location.search);
+            const preferredId = Number(params.get('election_id') || 0) || null;
+            await this.loadElections(preferredId);
             this.loading = false;
         },
 
@@ -645,7 +850,7 @@ function ppmtElectionManagePanel() {
             this.toastMessage = msg;
         },
 
-        async loadElections() {
+        async loadElections(preferredElectionId = null) {
             const res = await fetch('/api/v1/elections/manage', { headers: this.headers() });
             if (res.status === 401) {
                 localStorage.removeItem('ppmt_token');
@@ -656,10 +861,16 @@ function ppmtElectionManagePanel() {
             if (res.ok) {
                 this.elections = json.data || [];
                 if (this.elections.length > 0) {
-                    const target = this.activeElection
-                        ? (this.elections.find(e => e.id === this.activeElection.id) || this.elections[0])
-                        : this.elections[0];
+                    const desiredId = preferredElectionId || this.activeElection?.id || null;
+                    const target = (desiredId ? this.elections.find(e => e.id === desiredId) : null)
+                        || this.elections.find(e => e.status === 'open')
+                        || this.elections[0];
                     await this.selectElection(target);
+                } else {
+                    this.activeElection = null;
+                    this.voters = [];
+                    this.onlineVoters = [];
+                    this.resultsData = null;
                 }
             } else {
                 this.notify('error', json.message || 'Gagal memuat daftar pemilihan.');
@@ -668,11 +879,90 @@ function ppmtElectionManagePanel() {
 
         async selectElection(el) {
             this.activeElection = el;
+            this.syncUrlElectionId(el.id);
             this.resultsData = null;
             this.candForm.number = (el.candidates?.length || 0) + 1;
             await this.loadVoters();
             if (el.status === 'closed') {
                 await this.loadResults();
+            }
+        },
+
+        openEditModal(el) {
+            if (!el) return;
+            this.editingElectionId = el.id;
+            this.editForm = {
+                title: el.title || '',
+                description: el.description || '',
+                starts_at: this.toDatetimeLocal(el.starts_at),
+                ends_at: this.toDatetimeLocal(el.ends_at),
+                status: el.status || 'draft',
+                allow_online: Boolean(el.allow_online)
+            };
+        },
+
+        closeEditModal() {
+            this.editingElectionId = null;
+        },
+
+        async submitEditElection() {
+            if (!this.editingElectionId || this.savingEdit) return;
+            this.savingEdit = true;
+            const targetId = this.editingElectionId;
+            try {
+                const res = await fetch(`/api/v1/elections/manage/${targetId}`, {
+                    method: 'PATCH',
+                    headers: this.headers(),
+                    body: JSON.stringify({
+                        title: this.editForm.title,
+                        description: this.editForm.description || null,
+                        starts_at: this.editForm.starts_at || null,
+                        ends_at: this.editForm.ends_at || null,
+                        status: this.editForm.status,
+                        allow_online: Boolean(this.editForm.allow_online)
+                    })
+                });
+                const json = await res.json();
+                if (res.ok) {
+                    this.notify('success', json.message || 'Acara pemilihan berhasil diperbarui.');
+                    this.closeEditModal();
+                    await this.loadElections(targetId);
+                } else {
+                    this.notify('error', json.message || 'Gagal memperbarui acara pemilihan.');
+                }
+            } finally {
+                this.savingEdit = false;
+            }
+        },
+
+        async deleteElection(el) {
+            if (!el || this.deletingElectionId) return;
+            if (!this.canDeleteElection(el)) {
+                this.notify('error', 'Acara yang sudah memiliki suara masuk tidak dapat dihapus.');
+                return;
+            }
+            if (!confirm(`Hapus permanen acara pemilihan "${el.title}" (#${el.id}) beserta daftar kandidat dan DPT-nya? Tindakan ini tidak bisa dibatalkan.`)) {
+                return;
+            }
+
+            this.deletingElectionId = el.id;
+            try {
+                const res = await fetch(`/api/v1/elections/manage/${el.id}`, {
+                    method: 'DELETE',
+                    headers: this.headers()
+                });
+                const json = await res.json();
+                if (res.ok) {
+                    this.notify('success', json.message || 'Acara pemilihan berhasil dihapus.');
+                    if (this.activeElection?.id === el.id) {
+                        this.activeElection = null;
+                    }
+                    await this.loadElections();
+                } else {
+                    this.notify('error', json.message || 'Gagal menghapus acara pemilihan.');
+                }
+            } finally {
+                this.deletingElectionId = null;
             }
         },
 
@@ -721,24 +1011,37 @@ function ppmtElectionManagePanel() {
         },
 
         async createElection() {
-            const res = await fetch('/api/v1/elections/manage', {
-                method: 'POST',
-                headers: this.headers(),
-                body: JSON.stringify({
-                    title: this.createForm.title,
-                    description: this.createForm.description || null,
-                    starts_at: this.createForm.starts_at || null,
-                    ends_at: this.createForm.ends_at || null,
-                    allow_online: true
-                })
-            });
-            const json = await res.json();
-            if (res.ok) {
-                this.notify('success', json.message);
-                this.createForm = { title: '', description: '', starts_at: '', ends_at: '' };
-                await this.loadElections();
-            } else {
-                this.notify('error', json.message || 'Gagal membuat sesi pemilihan.');
+            if (this.creatingElection) return;
+            this.creatingElection = true;
+            try {
+                const res = await fetch('/api/v1/elections/manage', {
+                    method: 'POST',
+                    headers: this.headers(),
+                    body: JSON.stringify({
+                        title: this.createForm.title,
+                        description: this.createForm.description || null,
+                        starts_at: this.createForm.starts_at || null,
+                        ends_at: this.createForm.ends_at || null,
+                        allow_online: Boolean(this.createForm.allow_online)
+                    })
+                });
+                const json = await res.json();
+                if (res.ok) {
+                    this.notify('success', json.message);
+                    this.createForm = {
+                        title: '',
+                        description: '',
+                        starts_at: '',
+                        ends_at: '',
+                        allow_online: true
+                    };
+                    const createdId = json.data?.id || null;
+                    await this.loadElections(createdId);
+                } else {
+                    this.notify('error', json.message || 'Gagal membuat sesi pemilihan.');
+                }
+            } finally {
+                this.creatingElection = false;
             }
         },
 
@@ -757,7 +1060,7 @@ function ppmtElectionManagePanel() {
                     name: '',
                     vision_mission: ''
                 };
-                await this.loadElections();
+                await this.loadElections(this.activeElection.id);
             } else {
                 this.notify('error', json.message || 'Gagal menambah kandidat.');
             }
@@ -774,7 +1077,7 @@ function ppmtElectionManagePanel() {
                 const conflicts = json.data?.primary_conflicts?.length || 0;
                 const extra = conflicts > 0 ? ` (Peringatan: ${conflicts} kavling memiliki >1 kontak utama)` : '';
                 this.notify('success', json.message + extra);
-                await this.loadVoters();
+                await this.loadElections(this.activeElection.id);
             } else {
                 this.notify('error', json.message || 'Gagal menyinkronkan DPT.');
             }
@@ -790,7 +1093,7 @@ function ppmtElectionManagePanel() {
             const json = await res.json();
             if (res.ok) {
                 this.notify('success', json.message);
-                await this.loadElections();
+                await this.loadElections(this.activeElection.id);
             } else {
                 this.notify('error', json.message || 'Gagal mengubah status sesi.');
             }

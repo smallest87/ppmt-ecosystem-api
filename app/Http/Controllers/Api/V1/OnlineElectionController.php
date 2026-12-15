@@ -28,7 +28,7 @@ class OnlineElectionController extends Controller
     }
 
     /**
-     * Mengambil sesi pemilihan aktif & memeriksa hak suara kavling milik user yang login.
+     * Mengambil sesi pemilihan aktif/terpilih & memeriksa hak suara kavling milik user yang login.
      * Endpoint: GET /api/v1/elections/online/status
      */
     public function status(Request $request): JsonResponse
@@ -42,9 +42,7 @@ class OnlineElectionController extends Controller
             ], 403);
         }
 
-        // Prioritaskan: (1) open, (2) draft yang sudah punya DPT, (3) closed, (4) draft kosong
-        $election = Election::query()
-            ->with('candidates')
+        $orderedElectionsQuery = Election::query()
             ->whereIn('status', ['open', 'draft', 'closed'])
             ->orderByRaw("
                 CASE
@@ -56,13 +54,33 @@ class OnlineElectionController extends Controller
                     ELSE 4
                 END
             ")
-            ->latest('id')
-            ->first();
+            ->latest('id');
+
+        $availableElections = (clone $orderedElectionsQuery)
+            ->get(['id', 'title', 'status', 'allow_online', 'starts_at', 'ends_at']);
+
+        $requestedElectionId = $request->query('election_id');
+        $election = null;
+
+        if ($requestedElectionId !== null && $requestedElectionId !== '') {
+            $election = Election::query()
+                ->with('candidates')
+                ->whereIn('status', ['open', 'draft', 'closed'])
+                ->where('id', (int) $requestedElectionId)
+                ->first();
+        }
+
+        if (! $election) {
+            $election = (clone $orderedElectionsQuery)
+                ->with('candidates')
+                ->first();
+        }
 
         if (! $election) {
             return response()->json([
                 'data' => [
                     'has_election' => false,
+                    'elections' => [],
                     'message' => 'Belum ada agenda pemungutan suara yang dijadwalkan.',
                 ],
             ]);
@@ -123,6 +141,13 @@ class OnlineElectionController extends Controller
         return response()->json([
             'data' => [
                 'has_election' => true,
+                'elections' => $availableElections->map(fn (Election $item) => [
+                    'id' => $item->id,
+                    'title' => $item->title,
+                    'status' => $item->status,
+                    'allow_online' => (bool) $item->allow_online,
+                    'is_currently_open' => $item->isCurrentlyOpen(),
+                ])->values(),
                 'election' => [
                     'id' => $election->id,
                     'title' => $election->title,

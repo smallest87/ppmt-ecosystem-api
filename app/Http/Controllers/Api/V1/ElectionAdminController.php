@@ -17,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ElectionAdminController extends Controller
@@ -155,6 +156,102 @@ class ElectionAdminController extends Controller
         return response()->json([
             'message' => "Status sesi pemilihan '{$election->title}' diperbarui menjadi: {$validated['status']}.",
             'data' => $election,
+        ]);
+    }
+
+    /**
+     * Memperbarui detail acara pemilihan (judul, deskripsi, jadwal, opsi daring, dan status)
+     */
+    public function update(Request $request, Election $election, ElectionVoterResolver $resolver): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:160'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'starts_at' => ['nullable', 'date'],
+            'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
+            'allow_online' => ['sometimes', 'boolean'],
+            'status' => ['sometimes', Rule::in(['draft', 'open', 'closed'])],
+        ]);
+
+        $nextStatus = $validated['status'] ?? $election->status;
+
+        if ($nextStatus === 'open') {
+            if ($election->candidates()->count() < 2) {
+                return response()->json([
+                    'message' => 'Minimal harus ada 2 kandidat sebelum status sesi diatur menjadi OPEN.',
+                ], 422);
+            }
+
+            $resolver->syncUnitVotersForElection($election);
+        }
+
+        $election->update([
+            'title' => trim($validated['title']),
+            'description' => $validated['description'] ?? null,
+            'starts_at' => $validated['starts_at'] ?? null,
+            'ends_at' => $validated['ends_at'] ?? null,
+            'allow_online' => array_key_exists('allow_online', $validated)
+                ? (bool) $validated['allow_online']
+                : (bool) $election->allow_online,
+            'status' => $nextStatus,
+        ]);
+
+        $fresh = $election->fresh('candidates')->loadCount([
+            'unitVoters as eligible_units_count' => fn ($q) => $q->whereNotNull('voter_user_id'),
+            'unitVoters as voted_units_count' => fn ($q) => $q->where('has_voted', true),
+            'ballots',
+        ]);
+
+        return response()->json([
+            'message' => "Acara pemilihan '{$fresh->title}' berhasil diperbarui.",
+            'data' => $fresh,
+        ]);
+    }
+
+    /**
+     * Menghapus acara pemilihan jika belum memiliki hak suara terpakai atau surat suara masuk
+     */
+    public function destroy(Request $request, Election $election): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $ballotsCount = ElectionBallot::where('election_id', $election->id)->count();
+        $votedUnitsCount = ElectionUnitVoter::where('election_id', $election->id)
+            ->where('has_voted', true)
+            ->count();
+
+        if ($ballotsCount > 0 || $votedUnitsCount > 0) {
+            return response()->json([
+                'message' => 'Acara pemilihan tidak dapat dihapus karena sudah ada hak suara yang tercatat/masuk.',
+            ], 422);
+        }
+
+        $title = $election->title;
+        $electionId = $election->id;
+
+        DB::transaction(function () use ($election) {
+            ElectionBallot::where('election_id', $election->id)->delete();
+            ElectionUnitVoter::where('election_id', $election->id)->delete();
+            ElectionCandidate::where('election_id', $election->id)->delete();
+            $election->delete();
+        });
+
+        AccountAuditLog::create([
+            'target_user_id' => $request->user()->id,
+            'actor_user_id' => $request->user()->id,
+            'action' => 'election_deleted',
+            'reason' => "Menghapus acara pemilihan #{$electionId} ('{$title}').",
+            'ip_address' => $request->ip(),
+        ]);
+
+        return response()->json([
+            'message' => "Acara pemilihan '{$title}' berhasil dihapus.",
         ]);
     }
 

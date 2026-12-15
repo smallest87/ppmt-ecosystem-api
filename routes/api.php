@@ -128,6 +128,8 @@ Route::prefix('v1')->group(function () {
             Route::prefix('elections/manage')->group(function () {
                 Route::get('/', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'index']);
                 Route::post('/', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'store']);
+                Route::patch('/{election}', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'update']);
+                Route::delete('/{election}', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'destroy']);
                 Route::post('/{election}/candidates', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'storeCandidate']);
                 Route::get('/{election}/dpt', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'masterDpt']);
                 Route::get('/{election}/dpt-candidates', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'dptUnitList']);

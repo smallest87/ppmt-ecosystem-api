@@ -32,15 +32,42 @@
         <template x-if="hasElection && election">
             <div class="space-y-6">
 
+                <!-- Pemilih Sesi Jika Tersedia > 1 Acara Pemilihan (Opsi A) -->
+                <section x-show="elections.length > 1"
+                         class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-extrabold text-slate-900">Pilih Acara Pemilihan</div>
+                        <p class="text-[11px] text-slate-500">
+                            Sesi berstatus <strong>DIBUKA (OPEN)</strong> diprioritaskan otomatis. Sesi lain hanya dapat ditinjau sesuai statusnya.
+                        </p>
+                    </div>
+
+                    <select :value="String(election.id)"
+                            @change="switchElection($event.target.value)"
+                            class="w-full sm:w-80 rounded-xl border-slate-300 bg-slate-50 text-xs font-bold text-slate-800">
+                        <template x-for="item in elections" :key="item.id">
+                            <option :value="String(item.id)"
+                                    x-text="`[#${item.id}] ${item.title} — ${statusLabel(item)}`"></option>
+                        </template>
+                    </select>
+                </section>
+
                 <!-- Header Sesi Pemilihan -->
                 <section class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="px-3 py-1 rounded-full text-xs font-bold border"
-                              :class="election.is_currently_open
-                                  ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30'
-                                  : 'bg-amber-500/20 text-amber-200 border-amber-400/30'"
-                              x-text="election.is_currently_open ? '● Pemungutan Suara Daring Dibuka' : ('Status Sesi: ' + String(election.status || '').toUpperCase())">
-                        </span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 font-mono text-xs font-bold"
+                                  x-text="'Acara #' + election.id"></span>
+
+                            <span class="px-3 py-1 rounded-full text-xs font-bold border"
+                                  :class="election.is_currently_open
+                                      ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30'
+                                      : (election.status === 'draft'
+                                          ? 'bg-amber-500/20 text-amber-200 border-amber-400/30'
+                                          : 'bg-slate-500/20 text-slate-200 border-slate-400/30')"
+                                  x-text="election.is_currently_open ? '● Pemungutan Suara Daring Dibuka' : ('Status Sesi: ' + statusLabel(election))">
+                            </span>
+                        </div>
 
                         <span class="text-xs text-slate-300 font-mono"
                               x-text="'Partisipasi Kavling: ' + (participation.voted_units ?? 0) + ' / ' + (participation.eligible_units ?? 0)">
@@ -66,7 +93,7 @@
                             </p>
                         </div>
                         <button type="button"
-                                @click="loadStatus()"
+                                @click="loadStatus(election?.id)"
                                 class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
                             Muat Ulang
                         </button>
@@ -244,15 +271,33 @@ function ppmtOnlineVotingPanel() {
         updatingModeUnitId: null,
         hasElection: false,
         emptyMessage: '',
+        elections: [],
         election: null,
         participation: {},
         myUnits: [],
+        myActiveUnitsCount: 0,
         candidates: [],
         selectedUnitId: null,
         selectedCandidateId: null,
         accessToken: '',
         toastMessage: '',
         toastType: 'success',
+
+        statusLabel(el) {
+            if (!el) return '-';
+            if (el.is_currently_open) return 'DIBUKA (OPEN)';
+            if (el.status === 'open') return 'OPEN (DI LUAR JADWAL)';
+            if (el.status === 'draft') return 'DRAFT (PERSIAPAN)';
+            if (el.status === 'closed') return 'DITUTUP (CLOSED)';
+            return String(el.status || '').toUpperCase();
+        },
+
+        syncUrlElectionId(id) {
+            if (!id || typeof window === 'undefined') return;
+            const url = new URL(window.location.href);
+            url.searchParams.set('election_id', String(id));
+            window.history.replaceState({}, '', url.toString());
+        },
 
         get selectedUnitObj() {
             return this.myUnits.find(u => u.unit_id === this.selectedUnitId) || null;
@@ -266,8 +311,17 @@ function ppmtOnlineVotingPanel() {
         },
 
         get voteBlockedReason() {
+            if (this.election?.status === 'draft') {
+                return 'Sesi pemilihan ini masih berstatus DRAFT (persiapan panitia). Bilik suara belum dibuka.';
+            }
+            if (this.election?.status === 'closed') {
+                return 'Sesi pemilihan ini sudah DITUTUP (CLOSED).';
+            }
+            if (!this.election?.allow_online) {
+                return 'Pemungutan suara daring tidak diaktifkan untuk sesi pemilihan ini.';
+            }
             if (!this.election?.is_currently_open) {
-                return 'Pemungutan suara daring sedang tidak dibuka.';
+                return 'Pemungutan suara daring sedang tidak dibuka atau berada di luar jadwal waktu pemilihan.';
             }
             const u = this.selectedUnitObj;
             if (!u) {
@@ -295,12 +349,23 @@ function ppmtOnlineVotingPanel() {
                 window.location.href = '/';
                 return;
             }
-            await this.loadStatus();
+            const params = new URLSearchParams(window.location.search);
+            const preferredId = Number(params.get('election_id') || 0) || null;
+            await this.loadStatus(preferredId);
             this.loading = false;
         },
 
-        async loadStatus() {
-            const res = await fetch('/api/v1/elections/online/status', { headers: this.headers() });
+        async switchElection(electionId) {
+            const id = Number(electionId || 0) || null;
+            if (!id || id === this.election?.id) return;
+            this.selectedCandidateId = null;
+            this.accessToken = '';
+            await this.loadStatus(id);
+        },
+
+        async loadStatus(preferredElectionId = null) {
+            const query = preferredElectionId ? `?election_id=${encodeURIComponent(preferredElectionId)}` : '';
+            const res = await fetch(`/api/v1/elections/online/status${query}`, { headers: this.headers() });
             if (res.status === 401) {
                 localStorage.removeItem('ppmt_token');
                 window.location.href = '/';
@@ -316,11 +381,16 @@ function ppmtOnlineVotingPanel() {
             const data = json.data || {};
             this.hasElection = Boolean(data.has_election);
             this.emptyMessage = data.message || '';
+            this.elections = data.elections || [];
             this.election = data.election || null;
             this.participation = data.participation || {};
             this.myUnits = data.my_units || [];
             this.candidates = data.candidates || [];
             this.myActiveUnitsCount = Number(data.my_active_units_count ?? 0);
+
+            if (this.election?.id) {
+                this.syncUrlElectionId(this.election.id);
+            }
 
             if (this.myUnits.length > 0) {
                 const currentStillExists = this.myUnits.some(u => u.unit_id === this.selectedUnitId);
@@ -330,6 +400,8 @@ function ppmtOnlineVotingPanel() {
                         || this.myUnits[0];
                     this.selectedUnitId = firstEligible.unit_id;
                 }
+            } else {
+                this.selectedUnitId = null;
             }
         },
 
@@ -351,7 +423,7 @@ function ppmtOnlineVotingPanel() {
                 if (res.ok) {
                     this.toastType = 'success';
                     this.toastMessage = json.message || `Mode pemilihan Kavling ${unit.unit_code} diperbarui.`;
-                    await this.loadStatus();
+                    await this.loadStatus(this.election.id);
                 } else {
                     this.toastType = 'error';
                     this.toastMessage = json.message || 'Gagal memperbarui mode pemilihan.';
@@ -390,7 +462,7 @@ function ppmtOnlineVotingPanel() {
                     this.toastMessage = json.message || 'Suara berhasil direkam.';
                     this.selectedCandidateId = null;
                     this.accessToken = '';
-                    await this.loadStatus();
+                    await this.loadStatus(this.election.id);
                 } else {
                     this.toastType = 'error';
                     this.toastMessage = json.message || 'Gagal mengirim suara.';
