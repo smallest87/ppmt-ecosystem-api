@@ -285,6 +285,98 @@
             </div>
         </div>
 
+        <!-- Modal Edit Kandidat -->
+        <div x-show="editingCandidateId !== null"
+             x-cloak
+             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 overflow-y-auto">
+            <div @click.outside="closeEditCandidateModal()"
+                 class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl p-5 sm:p-6 space-y-4 my-auto">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                            Edit Kandidat #<span x-text="editingCandidateId"></span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900">Perbarui Data, Visi, Misi &amp; Foto Kandidat</h3>
+                    </div>
+                    <button type="button" @click="closeEditCandidateModal()" class="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">✕</button>
+                </div>
+
+                <form @submit.prevent="submitEditCandidate()" class="space-y-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">No. Urut *</label>
+                            <input type="number" min="1" x-model="editCandForm.number" required
+                                   class="w-full rounded-xl border-slate-300 text-sm font-mono">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kandidat *</label>
+                            <input type="text" x-model="editCandForm.name" required
+                                   class="w-full rounded-xl border-slate-300 text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Visi (1 paragraf atau lebih)</label>
+                            <textarea x-model="editCandForm.vision" rows="5"
+                                      placeholder="Tuliskan visi kandidat (tiap baris baru terdeteksi sebagai item/paragraf terpisah)..."
+                                      class="w-full rounded-xl border-slate-300 text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Misi (1 paragraf atau lebih)</label>
+                            <textarea x-model="editCandForm.mission" rows="5"
+                                      placeholder="Tuliskan misi kandidat (tiap baris baru terdeteksi sebagai item/paragraf misi)..."
+                                      class="w-full rounded-xl border-slate-300 text-sm"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <label class="block text-xs font-bold text-slate-700">Foto Representasi Kandidat (Opsional, Maks. 2 MB)</label>
+
+                        <div class="flex items-center gap-3">
+                            <template x-if="editCandPreviewUrl || (editCandForm.existing_photo_path && !editCandForm.remove_photo)">
+                                <img :src="editCandPreviewUrl || editCandForm.existing_photo_path"
+                                     :alt="editCandForm.name"
+                                     class="w-16 h-16 rounded-xl object-cover border border-slate-300 bg-white shrink-0">
+                            </template>
+                            <template x-if="!editCandPreviewUrl && (!editCandForm.existing_photo_path || editCandForm.remove_photo)">
+                                <div class="w-16 h-16 rounded-xl bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0"
+                                     x-text="getCandidateInitials(editCandForm.name)"></div>
+                            </template>
+
+                            <div class="flex-1 min-w-0 space-y-1.5">
+                                <input type="file"
+                                       x-ref="editCandPhotoInput"
+                                       @change="onEditCandidatePhotoChange($event)"
+                                       accept="image/jpeg,image/png,image/webp"
+                                       class="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800 cursor-pointer">
+                                <p class="text-[11px] text-slate-500">Format JPG, PNG, atau WEBP. Kosongkan jika tidak ingin mengganti foto.</p>
+                            </div>
+                        </div>
+
+                        <label x-show="editCandForm.existing_photo_path && !editCandPreviewUrl"
+                               class="inline-flex items-center gap-2 text-xs font-semibold text-rose-700 cursor-pointer pt-1">
+                            <input type="checkbox" x-model="editCandForm.remove_photo" class="rounded border-slate-300 text-rose-600">
+                            <span>Hapus foto representasi saat ini</span>
+                        </label>
+                    </div>
+
+                    <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                        <button type="button"
+                                @click="closeEditCandidateModal()"
+                                class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="submit"
+                                :disabled="savingCandidateEdit"
+                                class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-bold cursor-pointer">
+                            <span x-text="savingCandidateEdit ? 'Menyimpan...' : 'Simpan Kandidat'"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <!-- Detail Sesi Terpilih: Kontrol Status, Kandidat, Rekapitulasi, & Daftar Kehadiran -->
         <template x-if="activeElection">
             <div class="space-y-6">
@@ -321,6 +413,12 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
+                            <a :href="'/pemilihan/kandidat?election_id=' + activeElection.id"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900">
+                                👥 Profil Kandidat ↗
+                            </a>
                             <a :href="'/pengurus/pemilihan/dpt?election_id=' + activeElection.id"
                                class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800">
                                 📋 Kelola DPT
@@ -386,32 +484,136 @@
                         </div>
                     </div>
 
-                    <!-- Form Tambah Kandidat -->
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">+ Tambah Kandidat</h3>
-                        <form @submit.prevent="addCandidate()" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                            <div class="sm:col-span-2">
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">No. Urut *</label>
-                                <input type="number" min="1" x-model="candForm.number" required
-                                       class="w-full rounded-xl border-slate-300 bg-white text-sm font-mono">
+                    <!-- Setup Kandidat: Form Tambah + Daftar Kandidat Terdaftar -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                                Kandidat Terdaftar (<span x-text="(activeElection.candidates || []).length"></span>)
+                            </h3>
+                            <span x-show="activeElection.status === 'closed'"
+                                  class="text-[11px] font-semibold text-slate-500">
+                                Sesi ditutup — data kandidat terkunci
+                            </span>
+                        </div>
+
+                        <!-- Form Tambah Kandidat (2 Textarea Terpisah: Visi & Misi) -->
+                        <form x-show="activeElection.status !== 'closed'"
+                              @submit.prevent="addCandidate()"
+                              class="p-4 rounded-xl bg-white border border-slate-200 space-y-3.5">
+                            <div class="text-xs font-extrabold text-slate-800">+ Tambah Kandidat Baru</div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">No. Urut *</label>
+                                    <input type="number" min="1" x-model="candForm.number" required
+                                           class="w-full rounded-xl border-slate-300 bg-white text-sm font-mono">
+                                </div>
+                                <div class="sm:col-span-5">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Kandidat *</label>
+                                    <input type="text" x-model="candForm.name" required
+                                           placeholder="Nama lengkap kandidat"
+                                           class="w-full rounded-xl border-slate-300 bg-white text-sm">
+                                </div>
+                                <div class="sm:col-span-5">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Representasi (Opsional)</label>
+                                    <div class="flex items-center gap-2.5">
+                                        <template x-if="candPhotoPreviewUrl">
+                                            <img :src="candPhotoPreviewUrl"
+                                                 alt="Pratinjau foto kandidat"
+                                                 class="w-10 h-10 rounded-lg object-cover border border-slate-300 shrink-0">
+                                        </template>
+                                        <input type="file"
+                                               x-ref="candPhotoInput"
+                                               @change="onAddCandidatePhotoChange($event)"
+                                               accept="image/jpeg,image/png,image/webp"
+                                               class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-800 hover:file:bg-slate-200 cursor-pointer">
+                                    </div>
+                                </div>
                             </div>
-                            <div class="sm:col-span-4">
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Kandidat *</label>
-                                <input type="text" x-model="candForm.name" required
-                                       class="w-full rounded-xl border-slate-300 bg-white text-sm">
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Visi (1 paragraf atau lebih)</label>
+                                    <textarea x-model="candForm.vision" rows="4"
+                                              placeholder="Contoh:&#10;Terwujudnya lingkungan yang rukun, aman, dan transparan.&#10;Warga saling mendukung dalam kegiatan sosial."
+                                              class="w-full rounded-xl border-slate-300 bg-white text-sm"></textarea>
+                                    <p class="text-[11px] text-slate-500 mt-1">Setiap baris baru terdeteksi sebagai item/paragraf visi.</p>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Misi (1 paragraf atau lebih)</label>
+                                    <textarea x-model="candForm.mission" rows="4"
+                                              placeholder="Contoh:&#10;Menertibkan data warga dan administrasi RT.&#10;Mengaktifkan ronda dan gotong royong rutin.&#10;Mempublikasikan laporan keuangan secara berkala."
+                                              class="w-full rounded-xl border-slate-300 bg-white text-sm"></textarea>
+                                    <p class="text-[11px] text-slate-500 mt-1">Setiap baris baru terdeteksi sebagai item/paragraf misi.</p>
+                                </div>
                             </div>
-                            <div class="sm:col-span-4">
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Visi / Misi Singkat</label>
-                                <input type="text" x-model="candForm.vision_mission"
-                                       class="w-full rounded-xl border-slate-300 bg-white text-sm">
-                            </div>
-                            <div class="sm:col-span-2">
+
+                            <div class="flex justify-end">
                                 <button type="submit"
-                                        class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
-                                    Tambah
+                                        :disabled="addingCandidate"
+                                        class="w-full sm:w-auto py-2.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-bold cursor-pointer">
+                                    <span x-text="addingCandidate ? 'Menyimpan...' : '+ Tambah Kandidat'"></span>
                                 </button>
                             </div>
                         </form>
+
+                        <!-- Daftar Kandidat Yang Sudah Tersimpan -->
+                        <div x-show="(activeElection.candidates || []).length === 0"
+                             class="p-4 rounded-xl border border-dashed border-slate-300 bg-white text-center text-xs text-slate-500">
+                            Belum ada kandidat yang ditambahkan pada sesi pemilihan ini.
+                        </div>
+
+                        <div x-show="(activeElection.candidates || []).length > 0"
+                             class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <template x-for="cand in sortedCandidates" :key="cand.id">
+                                <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex items-start gap-3">
+                                    <template x-if="cand.photo_path">
+                                        <img :src="cand.photo_path"
+                                             :alt="cand.name"
+                                             class="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0">
+                                    </template>
+                                    <template x-if="!cand.photo_path">
+                                        <div class="w-14 h-14 rounded-xl bg-slate-900 text-white font-extrabold text-sm flex items-center justify-center shrink-0"
+                                             x-text="getCandidateInitials(cand.name)"></div>
+                                    </template>
+
+                                    <div class="min-w-0 flex-1 space-y-1">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div class="min-w-0">
+                                                <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-mono text-[10px] font-extrabold">
+                                                    No. Urut <span x-text="cand.number"></span>
+                                                </span>
+                                                <h4 class="text-sm font-extrabold text-slate-900 mt-1 break-words"
+                                                    x-text="cand.name"></h4>
+                                            </div>
+
+                                            <div x-show="activeElection.status !== 'closed'"
+                                                 class="flex items-center gap-1 shrink-0">
+                                                <button type="button"
+                                                        @click="openEditCandidateModal(cand)"
+                                                        class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-50 text-[11px] font-bold text-slate-700 cursor-pointer">
+                                                    ✎ Edit
+                                                </button>
+                                                <button type="button"
+                                                        :disabled="deletingCandidateId === cand.id"
+                                                        @click="deleteCandidate(cand)"
+                                                        class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 disabled:opacity-50 text-[11px] font-bold text-rose-700 cursor-pointer">
+                                                    <span x-text="deletingCandidateId === cand.id ? '...' : '🗑'"></span>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <p x-show="cand.vision_mission"
+                                           class="text-xs text-slate-600 whitespace-pre-line break-words"
+                                           x-text="cand.vision_mission"></p>
+                                        <p x-show="!cand.vision_mission"
+                                           class="text-[11px] italic text-slate-400">
+                                            Visi / misi belum diisi.
+                                        </p>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
                     </div>
 
                     <!-- Filter Pencarian Bersama untuk Kedua Section -->
@@ -686,6 +888,14 @@ function ppmtElectionManagePanel() {
         savingEdit: false,
         deletingElectionId: null,
         editingElectionId: null,
+        addingCandidate: false,
+        savingCandidateEdit: false,
+        deletingCandidateId: null,
+        editingCandidateId: null,
+        candPhotoFile: null,
+        candPhotoPreviewUrl: '',
+        editCandPhotoFile: null,
+        editCandPreviewUrl: '',
         refreshingAttendance: false,
         issuingTokenId: null,
         elections: [],
@@ -720,7 +930,100 @@ function ppmtElectionManagePanel() {
         candForm: {
             number: 1,
             name: '',
-            vision_mission: ''
+            vision: '',
+            mission: ''
+        },
+        editCandForm: {
+            number: 1,
+            name: '',
+            vision: '',
+            mission: '',
+            existing_photo_path: '',
+            remove_photo: false
+        },
+
+        get sortedCandidates() {
+            const list = Array.isArray(this.activeElection?.candidates) ? [...this.activeElection.candidates] : [];
+            return list.sort((a, b) => Number(a.number ?? 0) - Number(b.number ?? 0));
+        },
+
+        getCandidateInitials(name) {
+            const raw = String(name || '').trim();
+            if (!raw) return 'K';
+            const parts = raw.split(/\s+/);
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        },
+
+        composeVisionMission(visionRaw, missionRaw) {
+            const normalizeLines = (val) => String(val || '')
+                .replace(/\r\n/g, '\n')
+                .replace(/\r/g, '\n')
+                .split('\n')
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+
+            const visionLines = normalizeLines(visionRaw);
+            const missionLines = normalizeLines(missionRaw);
+
+            const sections = [];
+            if (visionLines.length > 0) {
+                sections.push('VISI:\n' + visionLines.join('\n'));
+            }
+            if (missionLines.length > 0) {
+                sections.push('MISI:\n' + missionLines.join('\n'));
+            }
+
+            return sections.join('\n\n');
+        },
+
+        splitVisionMission(rawText) {
+            const text = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+            if (!text) {
+                return { vision: '', mission: '' };
+            }
+
+            const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            const visionLines = [];
+            const missionLines = [];
+            let mode = null;
+
+            for (const line of lines) {
+                if (/^visi\s*[:\-–—]?$/i.test(line)) {
+                    mode = 'vision';
+                    continue;
+                }
+                const inlineVision = line.match(/^visi\s*[:\-–—]\s*(.+)$/i);
+                if (inlineVision) {
+                    mode = 'vision';
+                    visionLines.push(inlineVision[1].trim());
+                    continue;
+                }
+
+                if (/^misi\s*[:\-–—]?$/i.test(line)) {
+                    mode = 'mission';
+                    continue;
+                }
+                const inlineMission = line.match(/^misi\s*[:\-–—]\s*(.+)$/i);
+                if (inlineMission) {
+                    mode = 'mission';
+                    missionLines.push(inlineMission[1].trim().replace(/^([\-\*•]+|\d+[\.\)])\s*/u, ''));
+                    continue;
+                }
+
+                if (mode === 'vision') {
+                    visionLines.push(line);
+                } else if (mode === 'mission') {
+                    missionLines.push(line.replace(/^([\-\*•]+|\d+[\.\)])\s*/u, ''));
+                } else {
+                    visionLines.push(line);
+                }
+            }
+
+            return {
+                vision: visionLines.join('\n'),
+                mission: missionLines.join('\n'),
+            };
         },
 
         canDeleteElection(el) {
@@ -730,13 +1033,25 @@ function ppmtElectionManagePanel() {
 
         toDatetimeLocal(value) {
             if (!value) return '';
+            const d = new Date(value);
+            if (!Number.isNaN(d.getTime())) {
+                const parts = new Intl.DateTimeFormat('sv-SE', {
+                    timeZone: 'Asia/Jakarta',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                }).formatToParts(d);
+
+                const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+                return `${map.year}-${map.month}-${map.day}T${map.hour}:${map.minute}`;
+            }
+
             const raw = String(value).trim();
-            if (raw.includes('T')) {
-                return raw.slice(0, 16);
-            }
-            if (raw.includes(' ')) {
-                return raw.replace(' ', 'T').slice(0, 16);
-            }
+            if (raw.includes('T')) return raw.slice(0, 16);
+            if (raw.includes(' ')) return raw.replace(' ', 'T').slice(0, 16);
             return '';
         },
 
@@ -745,6 +1060,7 @@ function ppmtElectionManagePanel() {
             const d = new Date(value);
             if (Number.isNaN(d.getTime())) return String(value);
             return d.toLocaleString('id-ID', {
+                timeZone: 'Asia/Jakarta',
                 day: '2-digit',
                 month: 'short',
                 year: 'numeric',
@@ -848,6 +1164,13 @@ function ppmtElectionManagePanel() {
             };
         },
 
+        uploadHeaders() {
+            return {
+                'Authorization': 'Bearer ' + this.token,
+                'Accept': 'application/json'
+            };
+        },
+
         async init() {
             if (!this.token) {
                 window.location.href = '/';
@@ -895,7 +1218,9 @@ function ppmtElectionManagePanel() {
             this.activeElection = el;
             this.syncUrlElectionId(el.id);
             this.resultsData = null;
-            this.candForm.number = (el.candidates?.length || 0) + 1;
+            const existingNumbers = (el.candidates || []).map(c => Number(c.number || 0));
+            const maxNumber = existingNumbers.length > 0 ? Math.max(...existingNumbers) : 0;
+            this.candForm.number = maxNumber + 1;
             await this.loadVoters();
             if (el.status === 'closed') {
                 await this.loadResults();
@@ -1059,24 +1384,170 @@ function ppmtElectionManagePanel() {
             }
         },
 
+        onAddCandidatePhotoChange(event) {
+            const file = event?.target?.files?.[0] || null;
+            if (this.candPhotoPreviewUrl) {
+                URL.revokeObjectURL(this.candPhotoPreviewUrl);
+            }
+            this.candPhotoFile = file;
+            this.candPhotoPreviewUrl = file ? URL.createObjectURL(file) : '';
+        },
+
+        resetAddCandidatePhoto() {
+            if (this.candPhotoPreviewUrl) {
+                URL.revokeObjectURL(this.candPhotoPreviewUrl);
+            }
+            this.candPhotoFile = null;
+            this.candPhotoPreviewUrl = '';
+            if (this.$refs.candPhotoInput) {
+                this.$refs.candPhotoInput.value = '';
+            }
+        },
+
         async addCandidate() {
-            if (!this.activeElection) return;
-            const res = await fetch(`/api/v1/elections/manage/${this.activeElection.id}/candidates`, {
-                method: 'POST',
-                headers: this.headers(),
-                body: JSON.stringify(this.candForm)
-            });
-            const json = await res.json();
-            if (res.ok) {
-                this.notify('success', json.message);
-                this.candForm = {
-                    number: Number(this.candForm.number || 1) + 1,
-                    name: '',
-                    vision_mission: ''
-                };
-                await this.loadElections(this.activeElection.id);
-            } else {
-                this.notify('error', json.message || 'Gagal menambah kandidat.');
+            if (!this.activeElection || this.addingCandidate) return;
+            this.addingCandidate = true;
+            try {
+                const combinedVisionMission = this.composeVisionMission(
+                    this.candForm.vision,
+                    this.candForm.mission
+                );
+
+                const formData = new FormData();
+                formData.append('number', String(this.candForm.number ?? 1));
+                formData.append('name', this.candForm.name ?? '');
+                formData.append('vision_mission', combinedVisionMission);
+                if (this.candPhotoFile) {
+                    formData.append('photo', this.candPhotoFile);
+                }
+
+                const res = await fetch(`/api/v1/elections/manage/${this.activeElection.id}/candidates`, {
+                    method: 'POST',
+                    headers: this.uploadHeaders(),
+                    body: formData
+                });
+                const json = await res.json();
+                if (res.ok) {
+                    this.notify('success', json.message);
+                    this.candForm = {
+                        number: Number(this.candForm.number || 1) + 1,
+                        name: '',
+                        vision: '',
+                        mission: ''
+                    };
+                    this.resetAddCandidatePhoto();
+                    await this.loadElections(this.activeElection.id);
+                } else {
+                    this.notify('error', json.message || 'Gagal menambah kandidat.');
+                }
+            } finally {
+                this.addingCandidate = false;
+            }
+        },
+
+        openEditCandidateModal(cand) {
+            if (!cand) return;
+            if (this.editCandPreviewUrl) {
+                URL.revokeObjectURL(this.editCandPreviewUrl);
+            }
+            this.editCandPhotoFile = null;
+            this.editCandPreviewUrl = '';
+            this.editingCandidateId = cand.id;
+
+            const parsed = this.splitVisionMission(cand.vision_mission || '');
+            this.editCandForm = {
+                number: cand.number ?? 1,
+                name: cand.name || '',
+                vision: parsed.vision,
+                mission: parsed.mission,
+                existing_photo_path: cand.photo_path || '',
+                remove_photo: false
+            };
+            if (this.$refs.editCandPhotoInput) {
+                this.$refs.editCandPhotoInput.value = '';
+            }
+        },
+
+        closeEditCandidateModal() {
+            if (this.editCandPreviewUrl) {
+                URL.revokeObjectURL(this.editCandPreviewUrl);
+            }
+            this.editCandPhotoFile = null;
+            this.editCandPreviewUrl = '';
+            this.editingCandidateId = null;
+        },
+
+        onEditCandidatePhotoChange(event) {
+            const file = event?.target?.files?.[0] || null;
+            if (this.editCandPreviewUrl) {
+                URL.revokeObjectURL(this.editCandPreviewUrl);
+            }
+            this.editCandPhotoFile = file;
+            this.editCandPreviewUrl = file ? URL.createObjectURL(file) : '';
+            if (file) {
+                this.editCandForm.remove_photo = false;
+            }
+        },
+
+        async submitEditCandidate() {
+            if (!this.activeElection || !this.editingCandidateId || this.savingCandidateEdit) return;
+            this.savingCandidateEdit = true;
+            const candId = this.editingCandidateId;
+            try {
+                const combinedVisionMission = this.composeVisionMission(
+                    this.editCandForm.vision,
+                    this.editCandForm.mission
+                );
+
+                const formData = new FormData();
+                formData.append('_method', 'PATCH');
+                formData.append('number', String(this.editCandForm.number ?? 1));
+                formData.append('name', this.editCandForm.name ?? '');
+                formData.append('vision_mission', combinedVisionMission);
+                formData.append('remove_photo', this.editCandForm.remove_photo ? '1' : '0');
+                if (this.editCandPhotoFile) {
+                    formData.append('photo', this.editCandPhotoFile);
+                }
+
+                const res = await fetch(`/api/v1/elections/manage/${this.activeElection.id}/candidates/${candId}`, {
+                    method: 'POST',
+                    headers: this.uploadHeaders(),
+                    body: formData
+                });
+                const json = await res.json();
+                if (res.ok) {
+                    this.notify('success', json.message || 'Data kandidat berhasil diperbarui.');
+                    this.closeEditCandidateModal();
+                    await this.loadElections(this.activeElection.id);
+                } else {
+                    this.notify('error', json.message || 'Gagal memperbarui data kandidat.');
+                }
+            } finally {
+                this.savingCandidateEdit = false;
+            }
+        },
+
+        async deleteCandidate(cand) {
+            if (!this.activeElection || !cand || this.deletingCandidateId) return;
+            if (!confirm(`Hapus kandidat No. ${cand.number} — ${cand.name}?`)) {
+                return;
+            }
+
+            this.deletingCandidateId = cand.id;
+            try {
+                const res = await fetch(`/api/v1/elections/manage/${this.activeElection.id}/candidates/${cand.id}`, {
+                    method: 'DELETE',
+                    headers: this.headers()
+                });
+                const json = await res.json();
+                if (res.ok) {
+                    this.notify('success', json.message || 'Kandidat berhasil dihapus.');
+                    await this.loadElections(this.activeElection.id);
+                } else {
+                    this.notify('error', json.message || 'Gagal menghapus kandidat.');
+                }
+            } finally {
+                this.deletingCandidateId = null;
             }
         },
 

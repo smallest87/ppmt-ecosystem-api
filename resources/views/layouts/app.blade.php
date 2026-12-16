@@ -522,7 +522,6 @@
     <footer class="bg-rumah-charcoal dark:bg-[#1A1815] text-rumah-sand/75 dark:text-[#9E9587] border-t border-white/10 dark:border-[#38332C] text-xs py-6 mt-12">
         <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-center sm:text-left">
             <div>&copy; {{ date('Y') }} Paguyuban Warga Perumahan Pesona Mandiri Turen (PPMT).</div>
-            <div>Poncokusumo &bull; Turen, Kabupaten Malang</div>
         </div>
     </footer>
 

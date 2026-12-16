@@ -137,6 +137,9 @@ Route::prefix('v1')->group(function () {
                 Route::patch('/{election}', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'update']);
                 Route::delete('/{election}', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'destroy']);
                 Route::post('/{election}/candidates', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'storeCandidate']);
+                Route::post('/{election}/candidates', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'storeCandidate']);
+                Route::match(['put', 'patch', 'post'], '/{election}/candidates/{candidate}', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'updateCandidate']);
+                Route::delete('/{election}/candidates/{candidate}', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'destroyCandidate']);
                 Route::get('/{election}/dpt', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'masterDpt']);
                 Route::get('/{election}/dpt-candidates', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'dptUnitList']);
                 Route::post('/{election}/dpt-toggle', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'toggleDptMembership']);

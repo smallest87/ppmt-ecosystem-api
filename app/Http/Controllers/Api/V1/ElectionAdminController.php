@@ -17,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -89,6 +90,32 @@ class ElectionAdminController extends Controller
         ], 201);
     }
 
+    private function storeCandidatePhoto($request, int $electionId): string
+    {
+        $storedPath = $request->file('photo')->store(
+            "elections/candidates/{$electionId}",
+            'public'
+        );
+
+        return '/storage/' . ltrim($storedPath, '/');
+    }
+
+    private function deleteCandidatePhoto(?string $photoPath): void
+    {
+        if (! $photoPath) {
+            return;
+        }
+
+        $normalized = ltrim($photoPath, '/');
+        if (str_starts_with($normalized, 'storage/')) {
+            $normalized = substr($normalized, strlen('storage/'));
+        }
+
+        if ($normalized !== '' && Storage::disk('public')->exists($normalized)) {
+            Storage::disk('public')->delete($normalized);
+        }
+    }
+
     /**
      * Menambahkan kandidat pada sesi pemilihan
      */
@@ -111,13 +138,23 @@ class ElectionAdminController extends Controller
             ],
             'name' => ['required', 'string', 'max:150'],
             'vision_mission' => ['nullable', 'string', 'max:3000'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
             'number.unique' => 'Nomor urut kandidat sudah digunakan pada sesi pemilihan ini.',
+            'photo.image' => 'File foto kandidat harus berupa gambar.',
+            'photo.mimes' => 'Format foto kandidat harus JPG, JPEG, PNG, atau WEBP.',
+            'photo.max' => 'Ukuran foto kandidat maksimal 2 MB.',
         ]);
+
+        $photoPath = null;
+        if ($request->hasFile('photo')) {
+            $photoPath = $this->storeCandidatePhoto($request, $election->id);
+        }
 
         $candidate = $election->candidates()->create([
             'number' => $validated['number'],
             'name' => trim($validated['name']),
+            'photo_path' => $photoPath,
             'vision_mission' => $validated['vision_mission'] ?? null,
             'sort_order' => $validated['number'],
         ]);
@@ -126,6 +163,104 @@ class ElectionAdminController extends Controller
             'message' => "Kandidat nomor urut {$candidate->number} ({$candidate->name}) berhasil ditambahkan.",
             'data' => $candidate,
         ], 201);
+    }
+
+    /**
+     * Memperbarui data kandidat pada sesi pemilihan
+     */
+    public function updateCandidate(Request $request, Election $election, ElectionCandidate $candidate): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        if ((int) $candidate->election_id !== (int) $election->id) {
+            return response()->json(['message' => 'Data kandidat tidak cocok dengan sesi pemilihan.'], 422);
+        }
+
+        if ($election->status === 'closed') {
+            return response()->json(['message' => 'Sesi pemilihan sudah ditutup; data kandidat tidak dapat diubah.'], 422);
+        }
+
+        $validated = $request->validate([
+            'number' => [
+                'required',
+                'integer',
+                'min:1',
+                Rule::unique('election_candidates', 'number')
+                    ->where('election_id', $election->id)
+                    ->ignore($candidate->id),
+            ],
+            'name' => ['required', 'string', 'max:150'],
+            'vision_mission' => ['nullable', 'string', 'max:3000'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_photo' => ['sometimes', 'boolean'],
+        ], [
+            'number.unique' => 'Nomor urut kandidat sudah digunakan pada sesi pemilihan ini.',
+            'photo.image' => 'File foto kandidat harus berupa gambar.',
+            'photo.mimes' => 'Format foto kandidat harus JPG, JPEG, PNG, atau WEBP.',
+            'photo.max' => 'Ukuran foto kandidat maksimal 2 MB.',
+        ]);
+
+        $photoPath = $candidate->photo_path;
+        $removePhoto = filter_var($request->input('remove_photo', false), FILTER_VALIDATE_BOOLEAN);
+
+        if ($request->hasFile('photo')) {
+            $this->deleteCandidatePhoto($candidate->photo_path);
+            $photoPath = $this->storeCandidatePhoto($request, $election->id);
+        } elseif ($removePhoto) {
+            $this->deleteCandidatePhoto($candidate->photo_path);
+            $photoPath = null;
+        }
+
+        $candidate->update([
+            'number' => $validated['number'],
+            'name' => trim($validated['name']),
+            'photo_path' => $photoPath,
+            'vision_mission' => $validated['vision_mission'] ?? null,
+            'sort_order' => $validated['number'],
+        ]);
+
+        return response()->json([
+            'message' => "Data kandidat nomor urut {$candidate->number} ({$candidate->name}) berhasil diperbarui.",
+            'data' => $candidate->fresh(),
+        ]);
+    }
+
+    /**
+     * Menghapus kandidat dari sesi pemilihan
+     */
+    public function destroyCandidate(Request $request, Election $election, ElectionCandidate $candidate): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        if ((int) $candidate->election_id !== (int) $election->id) {
+            return response()->json(['message' => 'Data kandidat tidak cocok dengan sesi pemilihan.'], 422);
+        }
+
+        if ($election->status === 'closed') {
+            return response()->json(['message' => 'Sesi pemilihan sudah ditutup; kandidat tidak dapat dihapus.'], 422);
+        }
+
+        $hasBallots = ElectionBallot::where('election_id', $election->id)
+            ->where('candidate_id', $candidate->id)
+            ->exists();
+
+        if ($hasBallots) {
+            return response()->json([
+                'message' => 'Kandidat tidak dapat dihapus karena sudah memiliki suara masuk.',
+            ], 422);
+        }
+
+        $this->deleteCandidatePhoto($candidate->photo_path);
+        $info = "No. {$candidate->number} — {$candidate->name}";
+        $candidate->delete();
+
+        return response()->json([
+            'message' => "Kandidat {$info} berhasil dihapus.",
+        ]);
     }
 
     /**

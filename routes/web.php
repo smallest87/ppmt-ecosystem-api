@@ -30,6 +30,70 @@ Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
     Route::view('/lapak', 'pengaturan.lapak.index')->name('lapak');
 });
 
+// Halaman Publik Profil Kandidat Pemilihan (Tanpa Wajib Login)
+Route::get('/pemilihan/kandidat', function (Request $request) {
+    $elections = \App\Models\Election::query()
+        ->withCount('candidates')
+        ->orderByDesc('id')
+        ->get(['id', 'title', 'status', 'starts_at', 'ends_at']);
+
+    $requestedId = $request->query('election_id');
+
+    $selectedElection = null;
+    if ($requestedId !== null && $requestedId !== '' && ctype_digit((string) $requestedId)) {
+        $selectedElection = \App\Models\Election::with('candidates')
+            ->find((int) $requestedId);
+    }
+
+    if (! $selectedElection) {
+        $selectedElection = \App\Models\Election::with('candidates')
+            ->where('status', 'open')
+            ->latest('id')
+            ->first();
+    }
+
+    if (! $selectedElection) {
+        $selectedElection = \App\Models\Election::with('candidates')
+            ->latest('id')
+            ->first();
+    }
+
+    $candidates = $selectedElection
+        ? $selectedElection->candidates->sortBy('number')->values()
+        : collect();
+
+    $candidateNamesList = $candidates
+        ->map(fn ($c) => "No. {$c->number} {$c->name}")
+        ->implode(' • ');
+
+    $pageTitle = $selectedElection
+        ? "Calon Tetap — {$selectedElection->title}"
+        : 'Profil Kandidat Pemilihan — PPMT';
+
+    $ogTitle = $selectedElection
+        ? "Kenali Kandidat: {$selectedElection->title}"
+        : 'Profil Kandidat Pemilihan Warga PPMT';
+
+    $ogDescription = $candidates->isNotEmpty()
+        ? "Daftar calon tetap ({$candidates->count()} kandidat): {$candidateNamesList}."
+        : 'Informasi profil, nomor urut, dan visi-misi calon pemilihan warga Perumahan Pesona Mandiri Turen.';
+
+    // Thumbnail netral (bukan foto salah satu kandidat agar adil)
+    $ogImage = url('/images/pemilihan-kandidat-banner.png');
+    $ogUrl = $request->fullUrl();
+
+    return view('pemilihan.kandidat', [
+        'election' => $selectedElection,
+        'elections' => $elections,
+        'candidates' => $candidates,
+        'pageTitle' => $pageTitle,
+        'ogTitle' => $ogTitle,
+        'ogDescription' => $ogDescription,
+        'ogImage' => $ogImage,
+        'ogUrl' => $ogUrl,
+    ]);
+})->name('pemilihan.kandidat');
+
 // Ruang Detail & Partisipasi Warga (Mockup Bertahap)
 Route::prefix('warga')->name('warga.')->group(function () {
     Route::view('/pemilihan', 'warga.pemilihan')->name('pemilihan');
