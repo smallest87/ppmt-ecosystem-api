@@ -146,6 +146,8 @@ Route::get('/pemilihan/daftar-pemilih-tetap', function (Request $request) {
     ]);
 })->name('pemilihan.daftar-pemilih-tetap');
 
+Route::view('/pemilihan/tata-tertib', 'pemilihan.tata-tertib')->name('pemilihan.tata-tertib');
+
 // Ruang Detail & Partisipasi Warga (Mockup Bertahap)
 Route::prefix('warga')->name('warga.')->group(function () {
     Route::view('/pemilihan', 'warga.pemilihan')->name('pemilihan');
