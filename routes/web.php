@@ -94,6 +94,58 @@ Route::get('/pemilihan/kandidat', function (Request $request) {
     ]);
 })->name('pemilihan.kandidat');
 
+Route::get('/pemilihan/daftar-pemilih-tetap', function (Request $request) {
+    $elections = \App\Models\Election::query()
+        ->orderByDesc('id')
+        ->get(['id', 'title', 'status', 'starts_at', 'ends_at']);
+
+    $requestedId = $request->query('election_id');
+    $selectedElection = null;
+
+    if ($requestedId !== null && $requestedId !== '' && ctype_digit((string) $requestedId)) {
+        $selectedElection = \App\Models\Election::find((int) $requestedId);
+    }
+
+    if (! $selectedElection) {
+        $selectedElection = \App\Models\Election::where('status', 'open')
+            ->latest('id')
+            ->first()
+            ?? \App\Models\Election::latest('id')->first();
+    }
+
+    $dptEntries = collect();
+    if ($selectedElection) {
+        $dptEntries = \App\Models\ElectionUnitVoter::query()
+            ->select('election_unit_voters.*')
+            ->join('units', 'units.id', '=', 'election_unit_voters.unit_id')
+            ->with([
+                'unit:id,code,block,number,zone,occupancy_status,sort_order',
+                'voterUser:id,name',
+            ])
+            ->where('election_unit_voters.election_id', $selectedElection->id)
+            ->orderBy('units.id')
+            ->get()
+            ->map(function (\App\Models\ElectionUnitVoter $row) {
+                $voterName = $row->voterUser?->name ?: 'Belum ditetapkan';
+
+                return [
+                    'unit_id' => $row->unit_id,
+                    'unit_code' => $row->unit?->code ?? '-',
+                    'block' => $row->unit?->block ?? '',
+                    'voter_name' => $voterName,
+                    'voting_mode' => $row->voting_mode ?? 'onsite',
+                ];
+            })
+            ->values();
+    }
+
+    return view('pemilihan.daftar-pemilih-tetap', [
+        'election' => $selectedElection,
+        'elections' => $elections,
+        'dptEntries' => $dptEntries,
+    ]);
+})->name('pemilihan.daftar-pemilih-tetap');
+
 // Ruang Detail & Partisipasi Warga (Mockup Bertahap)
 Route::prefix('warga')->name('warga.')->group(function () {
     Route::view('/pemilihan', 'warga.pemilihan')->name('pemilihan');
