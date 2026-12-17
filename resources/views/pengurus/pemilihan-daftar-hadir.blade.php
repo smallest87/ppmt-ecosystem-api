@@ -113,7 +113,7 @@
                     </div>
                 </div>
 
-                <!-- Baris 2: Hadir & Tidak Hadir (Basis Pemilih Terdaftar di election_unit_voters) -->
+                <!-- Baris 2: Kehadiran Pemilih & Distribusi Kanal Hak Suara -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                     <div class="rounded-xl border border-slate-200 bg-slate-50/90 px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2">
                         <div class="min-w-0">
@@ -148,20 +148,20 @@
                     <div class="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">
-                                Hadir Luring
+                                Kanal Luring
                             </div>
                             <div class="text-xl sm:text-2xl font-black text-amber-950 mt-0.5 leading-tight"
-                                 x-text="presentOnsiteCount"></div>
+                                 x-text="channelOnsiteCount"></div>
                         </div>
                     </div>
 
                     <div class="rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">
-                                Hadir Daring
+                                Kanal Daring
                             </div>
                             <div class="text-xl sm:text-2xl font-black text-sky-950 mt-0.5 leading-tight"
-                                 x-text="presentOnlineCount"></div>
+                                 x-text="channelOnlineCount"></div>
                         </div>
                     </div>
                 </div>
@@ -245,7 +245,7 @@
                         <div class="flex-1 flex flex-col gap-1.5 sm:gap-2 min-w-0">
                             <template x-for="person in (unitGroup.members || [])" :key="person.key">
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 sm:py-1.5 sm:px-2.5 rounded-xl bg-slate-50/80 border border-slate-200/60">
-                                    <!-- Baris Identitas Pemilih (Tampil Penuh di Mobile) -->
+                                    <!-- Baris Identitas Pemilih & Kanal Hak Suara -->
                                     <div class="w-full sm:w-auto sm:flex-1 min-w-0 flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-start gap-1.5 sm:gap-2">
                                         <span class="text-sm font-extrabold text-slate-900 break-words sm:truncate leading-snug"
                                               x-text="person.name"></span>
@@ -258,9 +258,11 @@
                                                   x-text="(person.voting_mode || 'onsite') === 'online' ? 'Daring' : 'Luring'"></span>
 
                                             <span x-show="isPersonPresent(person)"
-                                                  class="inline-flex px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] sm:text-[11px] font-bold shrink-0">
-                                                Hadir
-                                            </span>
+                                                  class="inline-flex px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold shrink-0"
+                                                  :class="(person.voting_mode || 'onsite') === 'online'
+                                                      ? 'bg-sky-50 text-sky-800 border border-sky-200'
+                                                      : 'bg-emerald-50 text-emerald-800 border border-emerald-200'"
+                                                  x-text="(person.voting_mode || 'onsite') === 'online' ? 'Terkonfirmasi Daring' : 'Hadir'"></span>
 
                                             <span x-show="isPersonPresent(person) && person.attended_at"
                                                   class="hidden sm:inline text-[11px] text-slate-500 shrink-0"
@@ -268,39 +270,31 @@
                                         </div>
                                     </div>
 
-                                    <!-- 3 Pilihan Cepat: Belum Hadir | Hadir Luring | Hadir Daring -->
-                                    <div class="w-full sm:w-auto grid grid-cols-3 sm:inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shrink-0">
+                                    <!-- 2 Pilihan Cepat: Belum Hadir | Hadir / Terkonfirmasi Daring -->
+                                    <div class="w-full sm:w-auto grid grid-cols-2 sm:inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shrink-0">
                                         <button type="button"
                                                 :disabled="busyPersonKey === person.key || (!person.is_present && person.has_voted)"
                                                 @click="setVoterAttendance(person, 'absent')"
                                                 :class="!person.is_present
                                                     ? 'bg-slate-700 text-white'
                                                     : 'text-slate-600 hover:bg-slate-100'"
-                                                class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold text-center cursor-pointer transition disabled:opacity-40">
+                                                class="px-3 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold text-center cursor-pointer transition disabled:opacity-40">
                                             Belum Hadir
                                         </button>
                                         <button type="button"
-                                                :disabled="busyPersonKey === person.key || (person.has_voted && (person.voting_mode || 'onsite') !== 'onsite')"
-                                                @click="setVoterAttendance(person, 'present_onsite')"
-                                                :class="person.is_present && (person.voting_mode || 'onsite') === 'onsite'
-                                                    ? 'bg-emerald-600 text-white'
-                                                    : 'text-emerald-800 hover:bg-emerald-50'"
-                                                class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold text-center cursor-pointer transition disabled:opacity-40">
-                                            Hadir Luring
-                                        </button>
-                                        <button type="button"
-                                                :disabled="busyPersonKey === person.key || (person.has_voted && (person.voting_mode || 'onsite') !== 'online')"
-                                                @click="setVoterAttendance(person, 'present_online')"
-                                                :class="person.is_present && person.voting_mode === 'online'
-                                                    ? 'bg-sky-600 text-white'
-                                                    : 'text-sky-800 hover:bg-sky-50'"
-                                                class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold text-center cursor-pointer transition disabled:opacity-40">
-                                            Hadir Daring
+                                                :disabled="busyPersonKey === person.key"
+                                                @click="setVoterAttendance(person, 'present')"
+                                                :class="person.is_present
+                                                    ? ((person.voting_mode || 'onsite') === 'online' ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white')
+                                                    : ((person.voting_mode || 'onsite') === 'online' ? 'text-sky-800 hover:bg-sky-50' : 'text-emerald-800 hover:bg-emerald-50')"
+                                                class="px-3 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold text-center cursor-pointer transition disabled:opacity-40"
+                                                x-text="(person.voting_mode || 'onsite') === 'online' ? 'Terkonfirmasi Daring' : 'Hadir'">
                                         </button>
                                     </div>
                                 </div>
                             </template>
                         </div>
+
                     </div>
                 </template>
             </div>
@@ -533,16 +527,16 @@ function ppmtElectionAttendancePage() {
             }, 0);
         },
 
-        get presentOnsiteCount() {
+        get channelOnsiteCount() {
             return this.unitGroups.reduce((acc, g) => {
-                const count = (g.members || []).filter(p => this.isPersonPresent(p) && (p.voting_mode || 'onsite') === 'onsite').length;
+                const count = (g.members || []).filter(p => (p.voting_mode || 'onsite') === 'onsite').length;
                 return acc + count;
             }, 0);
         },
 
-        get presentOnlineCount() {
+        get channelOnlineCount() {
             return this.unitGroups.reduce((acc, g) => {
-                const count = (g.members || []).filter(p => this.isPersonPresent(p) && p.voting_mode === 'online').length;
+                const count = (g.members || []).filter(p => p.voting_mode === 'online').length;
                 return acc + count;
             }, 0);
         },
@@ -572,7 +566,11 @@ function ppmtElectionAttendancePage() {
                 );
                 const json = await res.json().catch(() => ({}));
                 if (res.ok) {
-                    this.notify(json.message || 'Status kehadiran berhasil diperbarui.', 'success');
+                    const isOnline = (person.voting_mode || 'onsite') === 'online';
+                    const defaultMsg = attendanceStatus === 'present'
+                        ? (isOnline ? 'Pemilih daring berhasil dikonfirmasi.' : 'Status kehadiran berhasil diperbarui.')
+                        : 'Status kehadiran dikembalikan ke Belum Hadir.';
+                    this.notify(json.message || defaultMsg, 'success');
                     await this.loadElectionUnitVoters();
                 } else {
                     this.notify(json.message || 'Gagal memperbarui status kehadiran.', 'error');

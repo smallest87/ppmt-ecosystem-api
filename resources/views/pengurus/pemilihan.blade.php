@@ -634,44 +634,26 @@
 
                     <!-- SECTION 1: DPT Yang Hadir -->
                     <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3 min-w-0">
-                        <div class="flex flex-col gap-3">
-                            <div class="flex items-start justify-between gap-2">
-                                <div>
-                                    <h3 class="text-sm font-extrabold text-slate-900">
-                                        DPT Yang Hadir (<span x-text="filteredVoters.length"></span>)
-                                    </h3>
-                                    <p class="text-[11px] text-slate-500">
-                                        Menampilkan DPT kavling yang berstatus hadir (<span class="font-mono">present</span>) pada acara sumber absensi terpilih.
-                                    </p>
-                                </div>
-                                <button type="button"
-                                        @click="refreshAttendance(true)"
-                                        :disabled="refreshingAttendance"
-                                        class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 disabled:opacity-50 text-xs font-bold text-slate-700 shrink-0 cursor-pointer">
-                                    <span x-text="refreshingAttendance ? '↻ Memperbarui...' : '↻ Perbarui Absensi'"></span>
-                                </button>
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900">
+                                    DPT Yang Hadir (<span x-text="filteredVoters.length"></span>)
+                                </h3>
+                                <p class="text-[11px] text-slate-500">
+                                    Menampilkan DPT kavling yang tercatat hadir (<span class="font-mono">is_present</span>) pada <span class="font-mono">election_unit_voters</span> sesi ini.
+                                </p>
                             </div>
-
-                            <!-- Dropdown Sumber Absensi di bawah DPT Yang Hadir -->
-                            <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
-                                <label for="attendanceSourceSelect" class="text-xs font-bold text-slate-700 shrink-0">
-                                    Sumber Absensi:
-                                </label>
-                                <select id="attendanceSourceSelect"
-                                        x-model="selectedAttendanceActivityId"
-                                        @change="loadVoters()"
-                                        class="w-full rounded-xl border-slate-300 bg-white text-xs font-semibold text-slate-800">
-                                    <template x-for="act in attendanceActivities" :key="act.id">
-                                        <option :value="String(act.id)"
-                                                x-text="`[ID: ${act.id}] ${act.title}` + (act.starts_at ? ` (${act.starts_at})` : '')"></option>
-                                    </template>
-                                </select>
-                            </div>
+                            <button type="button"
+                                    @click="refreshAttendance(true)"
+                                    :disabled="refreshingAttendance"
+                                    class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 disabled:opacity-50 text-xs font-bold text-slate-700 shrink-0 cursor-pointer">
+                                <span x-text="refreshingAttendance ? '↻ Memperbarui...' : '↻ Perbarui Absensi'"></span>
+                            </button>
                         </div>
 
                         <div x-show="filteredVoters.length === 0"
                              class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs text-slate-500">
-                            Belum ada DPT kavling yang tercatat hadir pada acara absensi terpilih (ID: <span class="font-mono" x-text="selectedAttendanceActivityId"></span>).
+                            Belum ada DPT kavling yang tercatat hadir pada sesi pemilihan ini.
                         </div>
 
                         <!-- MODE MOBILE (< md): Compact List + Collapse/Expand Detail -->
@@ -684,9 +666,14 @@
                                                 @click="toggleVoterExpand(v.id)"
                                                 class="min-w-0 flex-1 flex items-center gap-2 text-left cursor-pointer">
                                             <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono font-extrabold text-xs shrink-0"
-                                                  x-text="v.attendance_block_info || v.unit_code || '-'"></span>
+                                                  x-text="v.unit_code || '-'"></span>
                                             <span class="text-xs font-bold text-slate-900 truncate"
-                                                  x-text="v.attendance_name || v.voter_name || '-'"></span>
+                                                  x-text="v.voter_name || 'Belum ditetapkan'"></span>
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase shrink-0"
+                                                  :class="(v.voting_mode || 'onsite') === 'online'
+                                                      ? 'bg-sky-100 text-sky-800 border border-sky-200'
+                                                      : 'bg-amber-100 text-amber-900 border border-amber-200'"
+                                                  x-text="(v.voting_mode || 'onsite') === 'online' ? 'Daring • Non-Lokasi' : 'Luring'"></span>
                                         </button>
 
                                         <button type="button"
@@ -701,19 +688,25 @@
                                          x-cloak
                                          class="pt-2 border-t border-slate-100 space-y-1.5 text-xs bg-slate-50/70 -mx-3 px-3 pb-1">
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="text-[11px] text-slate-500">Kavling (Absen):</span>
+                                            <span class="text-[11px] text-slate-500">Kavling:</span>
                                             <span class="font-mono font-bold text-slate-900"
-                                                  x-text="v.attendance_block_info || v.unit_code || '-'"></span>
+                                                  x-text="v.unit_code || '-'"></span>
                                         </div>
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="text-[11px] text-slate-500">Pemegang Suara (Absen):</span>
+                                            <span class="text-[11px] text-slate-500">Pemegang Suara:</span>
                                             <span class="font-bold text-slate-900 text-right"
-                                                  x-text="v.attendance_name || v.voter_name || '-'"></span>
+                                                  x-text="v.voter_name || 'Belum ditetapkan'"></span>
                                         </div>
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="text-[11px] text-slate-500">Waktu Absen:</span>
+                                            <span class="text-[11px] text-slate-500">Kanal Hak Suara:</span>
+                                            <span class="font-bold text-right"
+                                                  :class="(v.voting_mode || 'onsite') === 'online' ? 'text-sky-700' : 'text-amber-800'"
+                                                  x-text="(v.voting_mode || 'onsite') === 'online' ? 'Daring (Tidak di lokasi)' : 'Luring (Di lokasi)'"></span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-[11px] text-slate-500">Waktu Hadir:</span>
                                             <span class="font-mono text-[11px] text-emerald-700"
-                                                  x-text="v.checked_in_at || '-'"></span>
+                                                  x-text="v.attended_at || v.checked_in_at || '-'"></span>
                                         </div>
                                     </div>
                                 </div>
@@ -734,12 +727,19 @@
                                     <template x-for="v in filteredVoters" :key="'desk-' + v.id">
                                         <tr class="hover:bg-slate-50/60">
                                             <td class="py-2.5 px-3 font-mono font-extrabold text-slate-900"
-                                                x-text="v.attendance_block_info || v.unit_code || '-'"></td>
+                                                x-text="v.unit_code || '-'"></td>
                                             <td class="py-2.5 px-3">
-                                                <div class="font-bold text-slate-800"
-                                                     x-text="v.attendance_name || v.voter_name || '-'"></div>
+                                                <div class="flex flex-wrap items-center gap-1.5">
+                                                    <span class="font-bold text-slate-800"
+                                                          x-text="v.voter_name || 'Belum ditetapkan'"></span>
+                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase"
+                                                          :class="(v.voting_mode || 'onsite') === 'online'
+                                                              ? 'bg-sky-100 text-sky-800 border border-sky-200'
+                                                              : 'bg-amber-100 text-amber-900 border border-amber-200'"
+                                                          x-text="(v.voting_mode || 'onsite') === 'online' ? 'Daring • Tidak di Lokasi' : 'Luring'"></span>
+                                                </div>
                                                 <div class="text-[11px] text-slate-500 font-mono mt-0.5"
-                                                     x-text="v.checked_in_at || '-'"></div>
+                                                     x-text="v.attended_at || v.checked_in_at || '-'"></div>
                                             </td>
                                         </tr>
                                     </template>
@@ -902,8 +902,6 @@ function ppmtElectionManagePanel() {
         activeElection: null,
         voters: [],
         onlineVoters: [],
-        attendanceActivities: [],
-        selectedAttendanceActivityId: '1',
         selectedOnlineActivityId: '',
         expandedVoterIds: [],
         expandedOnlineVoterIds: [],
@@ -1107,7 +1105,7 @@ function ppmtElectionManagePanel() {
             if (rawBlock && BLOCK_ORDER[rawBlock] !== undefined) {
                 return rawBlock;
             }
-            const code = String(voter?.attendance_block_info || voter?.unit_code || '').trim().toUpperCase();
+            const code = String(voter?.unit_code || voter?.attendance_block_info || '').trim().toUpperCase();
             const match = code.match(/^([A-Z]+)/);
             return match ? match[1] : rawBlock;
         },
@@ -1126,8 +1124,8 @@ function ppmtElectionManagePanel() {
                 return blockA.localeCompare(blockB, 'id', { sensitivity: 'base' });
             }
 
-            const codeA = String(a?.attendance_block_info || a?.unit_code || '');
-            const codeB = String(b?.attendance_block_info || b?.unit_code || '');
+            const codeA = String(a?.unit_code || a?.attendance_block_info || '');
+            const codeB = String(b?.unit_code || b?.attendance_block_info || '');
 
             return codeA.localeCompare(codeB, 'id', {
                 numeric: true,
@@ -1140,9 +1138,9 @@ function ppmtElectionManagePanel() {
             const list = !q
                 ? [...sourceList]
                 : sourceList.filter(v =>
-                    (v.attendance_block_info || v.unit_code || '').toLowerCase().includes(q) ||
-                    (v.attendance_name || v.voter_name || '').toLowerCase().includes(q) ||
-                    (v.checked_in_at || '').toLowerCase().includes(q)
+                    (v.unit_code || v.attendance_block_info || '').toLowerCase().includes(q) ||
+                    (v.voter_name || v.attendance_name || '').toLowerCase().includes(q) ||
+                    (v.attended_at || v.checked_in_at || '').toLowerCase().includes(q)
                 );
 
             return list.sort((a, b) => this.compareVoterUnits(a, b));
@@ -1320,30 +1318,13 @@ function ppmtElectionManagePanel() {
 
         async loadVoters() {
             if (!this.activeElection) return false;
-            const params = new URLSearchParams();
-            if (this.selectedAttendanceActivityId) {
-                params.set('activity_id', this.selectedAttendanceActivityId);
-            }
-            if (this.selectedOnlineActivityId) {
-                params.set('online_activity_id', this.selectedOnlineActivityId);
-            }
-            const queryString = params.toString() ? `?${params.toString()}` : '';
-            const res = await fetch(`/api/v1/elections/manage/${this.activeElection.id}/voters${queryString}`, {
+            const res = await fetch(`/api/v1/elections/manage/${this.activeElection.id}/voters`, {
                 headers: this.headers()
             });
             if (res.ok) {
                 const json = await res.json();
                 this.voters = json.data || [];
                 this.onlineVoters = json.online_voters || [];
-                if (Array.isArray(json.meta?.activities)) {
-                    this.attendanceActivities = json.meta.activities;
-                }
-                if (json.meta?.attendance_activity_id !== undefined && json.meta?.attendance_activity_id !== null) {
-                    this.selectedAttendanceActivityId = String(json.meta.attendance_activity_id);
-                }
-                if (json.meta?.online_attendance_activity_id !== undefined && json.meta?.online_attendance_activity_id !== null) {
-                    this.selectedOnlineActivityId = String(json.meta.online_attendance_activity_id);
-                }
                 return true;
             }
             return false;
