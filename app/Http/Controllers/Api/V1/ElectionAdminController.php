@@ -266,7 +266,7 @@ class ElectionAdminController extends Controller
     /**
      * Mengubah status sesi pemilihan (draft / open / closed)
      */
-    public function updateStatus(Request $request, Election $election, ElectionVoterResolver $resolver): JsonResponse
+    public function updateStatus(Request $request, Election $election): JsonResponse
     {
         if (! $this->canManageElection($request->user())) {
             return response()->json(['message' => 'Akses ditolak.'], 403);
@@ -283,8 +283,11 @@ class ElectionAdminController extends Controller
                 ], 422);
             }
 
-            // Pastikan daftar pemilih kavling mutakhir sebelum dibuka
-            $resolver->syncUnitVotersForElection($election);
+            if ($election->unitVoters()->whereNotNull('voter_user_id')->count() === 0) {
+                return response()->json([
+                    'message' => 'Minimal harus ada 1 DPT kavling dengan pemegang suara sebelum pemungutan suara dibuka.',
+                ], 422);
+            }
         }
 
         $election->update(['status' => $validated['status']]);
@@ -298,7 +301,7 @@ class ElectionAdminController extends Controller
     /**
      * Memperbarui detail acara pemilihan (judul, deskripsi, jadwal, opsi daring, dan status)
      */
-    public function update(Request $request, Election $election, ElectionVoterResolver $resolver): JsonResponse
+    public function update(Request $request, Election $election): JsonResponse
     {
         if (! $this->canManageElection($request->user())) {
             return response()->json(['message' => 'Akses ditolak.'], 403);
@@ -322,7 +325,11 @@ class ElectionAdminController extends Controller
                 ], 422);
             }
 
-            $resolver->syncUnitVotersForElection($election);
+            if ($election->unitVoters()->whereNotNull('voter_user_id')->count() === 0) {
+                return response()->json([
+                    'message' => 'Minimal harus ada 1 DPT kavling dengan pemegang suara sebelum status sesi diatur menjadi OPEN.',
+                ], 422);
+            }
         }
 
         $election->update([
@@ -347,7 +354,7 @@ class ElectionAdminController extends Controller
             'data' => $fresh,
         ]);
     }
-
+    
     /**
      * Menghapus acara pemilihan jika belum memiliki hak suara terpakai atau surat suara masuk
      */
