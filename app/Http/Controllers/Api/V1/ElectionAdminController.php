@@ -552,7 +552,7 @@ class ElectionAdminController extends Controller
         $onlineRows = $rawVoters
             ->filter(fn (ElectionUnitVoter $r) => ($r->voting_mode ?? 'onsite') === 'online' || ! empty($r->magic_token_hash))
             ->map(function (ElectionUnitVoter $r) {
-                $displayName = $r->voterUser?->profile?->display_name ?: $r->voterUser?->name;
+                $voterName = $r->voterUser?->name;
 
                 return [
                     'id' => $r->id,
@@ -562,13 +562,13 @@ class ElectionAdminController extends Controller
                     'zone' => $r->unit?->zone,
                     'occupancy_status' => $r->unit?->occupancy_status,
                     'voter_user_id' => $r->voter_user_id,
-                    'voter_name' => $displayName,
+                    'voter_name' => $voterName,
                     'voter_phone' => $r->voterUser?->profile?->phone,
                     'voter_username' => $r->voterUser?->username,
                     'voting_mode' => $r->voting_mode ?? 'onsite',
                     'is_present' => (bool) $r->is_present,
                     'is_present_online' => true,
-                    'attendance_name' => $displayName,
+                    'attendance_name' => $voterName,
                     'attendance_block_info' => $r->unit?->code,
                     'checked_in_at' => $r->attended_at?->format('d M Y H:i'),
                     'has_active_token' => ! empty($r->access_token_hash)
@@ -656,7 +656,7 @@ class ElectionAdminController extends Controller
             'token_expires_at' => $expiresAt,
         ]);
 
-        $voterName = $unitVoter->voterUser->profile?->display_name ?: $unitVoter->voterUser->name;
+        $voterName = $unitVoter->voterUser->name;
         $unitCode = $unitVoter->unit?->code ?? '-';
         $loginId = $unitVoter->voterUser->profile?->phone ?: $unitVoter->voterUser->username;
         $panelUrl = url('/warga/pemilihan?election_id=' . $election->id);
@@ -759,8 +759,6 @@ class ElectionAdminController extends Controller
             ->orderBy('units.id')
             ->get()
             ->map(function (ElectionUnitVoter $r) {
-                $displayName = $r->voterUser?->profile?->display_name ?: $r->voterUser?->name;
-
                 return [
                     'id' => $r->id,
                     'unit_id' => $r->unit_id,
@@ -771,7 +769,7 @@ class ElectionAdminController extends Controller
                     'unit_type' => $r->unit?->unit_type,
                     'occupancy_status' => $r->unit?->occupancy_status,
                     'voter_user_id' => $r->voter_user_id,
-                    'voter_name' => $displayName,
+                    'voter_name' => $r->voterUser?->name,
                     'voter_phone' => $r->voterUser?->profile?->phone,
                     'voter_username' => $r->voterUser?->username,
                     'voter_is_verified' => (bool) ($r->voterUser?->profile?->is_verified ?? false),
@@ -1180,7 +1178,7 @@ class ElectionAdminController extends Controller
             'magic_token_expires_at' => $expiresAt,
         ]);
 
-        $voterName = $unitVoter->voterUser->profile?->display_name ?: $unitVoter->voterUser->name;
+        $voterName = $unitVoter->voterUser->name;
         $unitCode = $unitVoter->unit?->code ?? '-';
         $magicUrl = url('/pemilihan/undangan/' . $plainMagicToken);
 

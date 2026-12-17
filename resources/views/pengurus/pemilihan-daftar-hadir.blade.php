@@ -244,35 +244,39 @@
                         <!-- Pemilih Terdaftar pada election_unit_voters -->
                         <div class="flex-1 flex flex-col gap-1.5 sm:gap-2 min-w-0">
                             <template x-for="person in (unitGroup.members || [])" :key="person.key">
-                                <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-slate-50/80 border border-slate-200/60">
-                                    <div class="min-w-0 flex-1 flex items-center gap-1.5 sm:gap-2">
-                                        <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate" x-text="person.name"></span>
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 sm:py-1.5 sm:px-2.5 rounded-xl bg-slate-50/80 border border-slate-200/60">
+                                    <!-- Baris Identitas Pemilih (Tampil Penuh di Mobile) -->
+                                    <div class="w-full sm:w-auto sm:flex-1 min-w-0 flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-start gap-1.5 sm:gap-2">
+                                        <span class="text-sm font-extrabold text-slate-900 break-words sm:truncate leading-snug"
+                                              x-text="person.name"></span>
 
-                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0"
-                                              :class="(person.voting_mode || 'onsite') === 'online'
-                                                  ? 'bg-sky-50 text-sky-700 border border-sky-200'
-                                                  : 'bg-amber-50 text-amber-800 border border-amber-200'"
-                                              x-text="(person.voting_mode || 'onsite') === 'online' ? 'Daring' : 'Luring'"></span>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0"
+                                                  :class="(person.voting_mode || 'onsite') === 'online'
+                                                      ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                                                      : 'bg-amber-50 text-amber-800 border border-amber-200'"
+                                                  x-text="(person.voting_mode || 'onsite') === 'online' ? 'Daring' : 'Luring'"></span>
 
-                                        <span x-show="isPersonPresent(person)"
-                                              class="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold shrink-0">
-                                            Hadir
-                                        </span>
+                                            <span x-show="isPersonPresent(person)"
+                                                  class="inline-flex px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] sm:text-[11px] font-bold shrink-0">
+                                                Hadir
+                                            </span>
 
-                                        <span x-show="isPersonPresent(person) && person.attended_at"
-                                              class="hidden sm:inline text-[11px] text-slate-500 shrink-0"
-                                              x-text="person.attended_at ? ('Pukul ' + formatTimeOnly(person.attended_at)) : ''"></span>
+                                            <span x-show="isPersonPresent(person) && person.attended_at"
+                                                  class="hidden sm:inline text-[11px] text-slate-500 shrink-0"
+                                                  x-text="person.attended_at ? ('Pukul ' + formatTimeOnly(person.attended_at)) : ''"></span>
+                                        </div>
                                     </div>
 
                                     <!-- 3 Pilihan Cepat: Belum Hadir | Hadir Luring | Hadir Daring -->
-                                    <div class="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shrink-0">
+                                    <div class="w-full sm:w-auto grid grid-cols-3 sm:inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shrink-0">
                                         <button type="button"
                                                 :disabled="busyPersonKey === person.key || (!person.is_present && person.has_voted)"
                                                 @click="setVoterAttendance(person, 'absent')"
                                                 :class="!person.is_present
                                                     ? 'bg-slate-700 text-white'
                                                     : 'text-slate-600 hover:bg-slate-100'"
-                                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition disabled:opacity-40">
+                                                class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold text-center cursor-pointer transition disabled:opacity-40">
                                             Belum Hadir
                                         </button>
                                         <button type="button"
@@ -281,7 +285,7 @@
                                                 :class="person.is_present && (person.voting_mode || 'onsite') === 'onsite'
                                                     ? 'bg-emerald-600 text-white'
                                                     : 'text-emerald-800 hover:bg-emerald-50'"
-                                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition disabled:opacity-40">
+                                                class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold text-center cursor-pointer transition disabled:opacity-40">
                                             Hadir Luring
                                         </button>
                                         <button type="button"
@@ -290,7 +294,7 @@
                                                 :class="person.is_present && person.voting_mode === 'online'
                                                     ? 'bg-sky-600 text-white'
                                                     : 'text-sky-800 hover:bg-sky-50'"
-                                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition disabled:opacity-40">
+                                                class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold text-center cursor-pointer transition disabled:opacity-40">
                                             Hadir Daring
                                         </button>
                                     </div>
