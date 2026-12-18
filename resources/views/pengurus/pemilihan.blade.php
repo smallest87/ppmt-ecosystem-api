@@ -673,7 +673,7 @@
                                                   :class="(v.voting_mode || 'onsite') === 'online'
                                                       ? 'bg-sky-100 text-sky-800 border border-sky-200'
                                                       : 'bg-amber-100 text-amber-900 border border-amber-200'"
-                                                  x-text="(v.voting_mode || 'onsite') === 'online' ? 'Daring • Non-Lokasi' : 'Luring'"></span>
+                                                  x-text="(v.voting_mode || 'onsite') === 'online' ? 'Daring • Tidak di Lokasi' : 'Luring'"></span>
                                         </button>
 
                                         <button type="button"
@@ -683,6 +683,23 @@
                                             <span x-text="isVoterExpanded(v.id) ? 'Tutup ▲' : 'Detail ▼'"></span>
                                         </button>
                                     </div>
+
+                                    <!-- Aksi Penyerahan Surat Suara Khusus Pemilih LURING (Mobile) -->
+                                    <template x-if="(v.voting_mode || 'onsite') !== 'online'">
+                                        <div class="flex items-center justify-between gap-2 pt-1">
+                                            <span x-show="v.has_voted"
+                                                class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
+                                                ✓ Surat Suara Diserahkan
+                                            </span>
+                                            <button x-show="!v.has_voted && activeElection?.status === 'open'"
+                                                    type="button"
+                                                    :disabled="handingOverVoterId === v.id"
+                                                    @click.stop="handOverBallot(v)"
+                                                    class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-[10px] font-bold cursor-pointer">
+                                                <span x-text="handingOverVoterId === v.id ? '...' : 'Serahkan Surat Suara'"></span>
+                                            </button>
+                                        </div>
+                                    </template>
 
                                     <div x-show="isVoterExpanded(v.id)"
                                          x-cloak
@@ -708,6 +725,12 @@
                                             <span class="font-mono text-[11px] text-emerald-700"
                                                   x-text="v.attended_at || v.checked_in_at || '-'"></span>
                                         </div>
+                                        <div x-show="(v.voting_mode || 'onsite') !== 'online' && v.has_voted && v.voted_at"
+                                            class="flex items-center justify-between gap-2">
+                                            <span class="text-[11px] text-slate-500">Waktu Diserahkan:</span>
+                                            <span class="font-mono text-[11px] font-semibold text-emerald-700"
+                                                x-text="v.voted_at"></span>
+                                        </div>
                                     </div>
                                 </div>
                             </template>
@@ -715,7 +738,7 @@
 
                         <!-- MODE DESKTOP (>= md): Tabel Setengah Layar (2 Kolom) -->
                         <div x-show="filteredVoters.length > 0"
-                             class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
+                            class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
                                     <tr>
@@ -729,17 +752,39 @@
                                             <td class="py-2.5 px-3 font-mono font-extrabold text-slate-900"
                                                 x-text="v.unit_code || '-'"></td>
                                             <td class="py-2.5 px-3">
-                                                <div class="flex flex-wrap items-center gap-1.5">
-                                                    <span class="font-bold text-slate-800"
-                                                          x-text="v.voter_name || 'Belum ditetapkan'"></span>
-                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase"
-                                                          :class="(v.voting_mode || 'onsite') === 'online'
-                                                              ? 'bg-sky-100 text-sky-800 border border-sky-200'
-                                                              : 'bg-amber-100 text-amber-900 border border-amber-200'"
-                                                          x-text="(v.voting_mode || 'onsite') === 'online' ? 'Daring • Tidak di Lokasi' : 'Luring'"></span>
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                                                        <span class="font-bold text-slate-800"
+                                                            x-text="v.voter_name || 'Belum ditetapkan'"></span>
+                                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase"
+                                                            :class="(v.voting_mode || 'onsite') === 'online'
+                                                                ? 'bg-sky-100 text-sky-800 border border-sky-200'
+                                                                : 'bg-amber-100 text-amber-900 border border-amber-200'"
+                                                            x-text="(v.voting_mode || 'onsite') === 'online' ? 'Daring • Tidak di Lokasi' : 'Luring'"></span>
+                                                    </div>
+
+                                                    <template x-if="(v.voting_mode || 'onsite') !== 'online'">
+                                                        <div class="flex items-center gap-1.5 shrink-0" @click.stop>
+                                                            <span x-show="v.has_voted"
+                                                                class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
+                                                                ✓ Surat Suara Diserahkan
+                                                            </span>
+                                                            <button x-show="!v.has_voted && activeElection?.status === 'open'"
+                                                                    type="button"
+                                                                    :disabled="handingOverVoterId === v.id"
+                                                                    @click="handOverBallot(v)"
+                                                                    class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-[10px] font-bold cursor-pointer">
+                                                                <span x-text="handingOverVoterId === v.id ? '...' : 'Serahkan Surat Suara'"></span>
+                                                            </button>
+                                                        </div>
+                                                    </template>
                                                 </div>
+
                                                 <div class="text-[11px] text-slate-500 font-mono mt-0.5"
-                                                     x-text="v.attended_at || v.checked_in_at || '-'"></div>
+                                                    x-text="'Hadir: ' + (v.attended_at || v.checked_in_at || '-')"></div>
+                                                <div x-show="(v.voting_mode || 'onsite') !== 'online' && v.has_voted && v.voted_at"
+                                                    class="text-[11px] text-emerald-700 font-mono font-semibold mt-0.5"
+                                                    x-text="'Diserahkan: ' + v.voted_at"></div>
                                             </td>
                                         </tr>
                                     </template>
@@ -898,6 +943,7 @@ function ppmtElectionManagePanel() {
         editCandPreviewUrl: '',
         refreshingAttendance: false,
         issuingTokenId: null,
+        handingOverVoterId: null,
         elections: [],
         activeElection: null,
         voters: [],
@@ -1562,6 +1608,29 @@ function ppmtElectionManagePanel() {
                 await this.loadElections(this.activeElection.id);
             } else {
                 this.notify('error', json.message || 'Gagal mengubah status sesi.');
+            }
+        },
+
+        async handOverBallot(voterRow) {
+            if (!this.activeElection || !voterRow || this.handingOverVoterId) return;
+            this.handingOverVoterId = voterRow.id;
+            try {
+                const res = await fetch(
+                    `/api/v1/elections/manage/${this.activeElection.id}/voters/${voterRow.id}/handover-ballot`,
+                    {
+                        method: 'PATCH',
+                        headers: this.headers()
+                    }
+                );
+                const json = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    this.notify('success', json.message || 'Surat suara berhasil diserahkan.');
+                    await this.loadElections(this.activeElection.id);
+                } else {
+                    this.notify('error', json.message || 'Gagal mencatat penyerahan surat suara.');
+                }
+            } finally {
+                this.handingOverVoterId = null;
             }
         },
 

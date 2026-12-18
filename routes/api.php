@@ -1,13 +1,19 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AccountRecoveryController;
+use App\Http\Controllers\Api\V1\ActivityController;
 use App\Http\Controllers\Api\V1\AgendaController;
 use App\Http\Controllers\Api\V1\AnnouncementController;
 use App\Http\Controllers\Api\V1\AspirationController;
+use App\Http\Controllers\Api\V1\AssetController;
 use App\Http\Controllers\Api\V1\AuthClaimController;
+use App\Http\Controllers\Api\V1\BudgetController;
+use App\Http\Controllers\Api\V1\ElectionAdminController;
 use App\Http\Controllers\Api\V1\GovernanceController;
+use App\Http\Controllers\Api\V1\MagicElectionController;
 use App\Http\Controllers\Api\V1\MeetingMinuteController;
 use App\Http\Controllers\Api\V1\NewsController;
+use App\Http\Controllers\Api\V1\OnlineElectionController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\PublicUnitController;
 use App\Http\Controllers\Api\V1\SiteplanController;
@@ -16,9 +22,6 @@ use App\Http\Controllers\Api\V1\UmkmStoreController;
 use App\Http\Controllers\Api\V1\UnitInviteController;
 use App\Http\Controllers\Api\V1\VerificationController;
 use App\Http\Controllers\Api\V1\WhatsappContactReconciliationController;
-use App\Http\Controllers\Api\V1\BudgetController;
-use App\Http\Controllers\Api\V1\AssetController;
-use App\Http\Controllers\Api\V1\ActivityController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -46,9 +49,9 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/reset-password', [AccountRecoveryController::class, 'confirmReset'])->middleware('throttle:5,1');
 
     // Surat Suara Langsung via Link Ajaib (Tanpa Wajib Login, Sekali Pakai)
-    Route::get('/elections/magic/{token}', [\App\Http\Controllers\Api\V1\MagicElectionController::class, 'show'])
+    Route::get('/elections/magic/{token}', [MagicElectionController::class, 'show'])
         ->middleware('throttle:30,1');
-    Route::post('/elections/magic/{token}/vote', [\App\Http\Controllers\Api\V1\MagicElectionController::class, 'castVote'])
+    Route::post('/elections/magic/{token}/vote', [MagicElectionController::class, 'castVote'])
         ->middleware('throttle:10,1');
 
     // 2. Endpoint Terautentikasi Dasar (Termasuk akun Pending untuk cek status profil)
@@ -125,33 +128,33 @@ Route::prefix('v1')->group(function () {
         Route::middleware('warga.ppmt')->group(function () {
 
             // Pemungutan Suara Daring Warga (1 Kavling = 1 Suara)
-            Route::get('/elections/online/status', [\App\Http\Controllers\Api\V1\OnlineElectionController::class, 'status']);
-            Route::post('/elections/{election}/vote', [\App\Http\Controllers\Api\V1\OnlineElectionController::class, 'castVote'])
+            Route::get('/elections/online/status', [OnlineElectionController::class, 'status']);
+            Route::post('/elections/{election}/vote', [OnlineElectionController::class, 'castVote'])
                 ->middleware('throttle:10,1');
-            Route::patch('/elections/{election}/units/{unit}/voting-mode', [\App\Http\Controllers\Api\V1\OnlineElectionController::class, 'updateVotingMode']);
+            Route::patch('/elections/{election}/units/{unit}/voting-mode', [OnlineElectionController::class, 'updateVotingMode']);
 
             // Pengelolaan Pemilihan & Token Pemilih Daring (Panitia / Formatur / Pengurus Pusat)
             Route::prefix('elections/manage')->group(function () {
-                Route::get('/', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'index']);
-                Route::post('/', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'store']);
-                Route::patch('/{election}', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'update']);
-                Route::delete('/{election}', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'destroy']);
-                Route::post('/{election}/candidates', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'storeCandidate']);
-                Route::post('/{election}/candidates', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'storeCandidate']);
-                Route::match(['put', 'patch', 'post'], '/{election}/candidates/{candidate}', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'updateCandidate']);
-                Route::delete('/{election}/candidates/{candidate}', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'destroyCandidate']);
-                Route::get('/{election}/dpt', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'masterDpt']);
-                Route::get('/{election}/dpt-candidates', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'dptUnitList']);
-                Route::post('/{election}/dpt-toggle', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'toggleDptMembership']);
-                Route::patch('/{election}/dpt/voting-mode', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'updateDptVotingMode']);
-                Route::delete('/{election}/dpt', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'clearAllDpt']);
-                Route::patch('/{election}/status', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'updateStatus']);
-                Route::get('/{election}/voters', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'unitVoters']);
-                Route::patch('/{election}/voters/{unitVoter}/attendance', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'updateVoterAttendance']);
-                Route::post('/{election}/sync-voters', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'syncVoters']);
-                Route::post('/{election}/voters/{unitVoter}/token', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'issueOnlineToken']);
-                Route::post('/{election}/voters/{unitVoter}/magic-link', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'issueMagicLink']);
-                Route::get('/{election}/results', [\App\Http\Controllers\Api\V1\ElectionAdminController::class, 'results']);
+                Route::get('/', [ElectionAdminController::class, 'index']);
+                Route::post('/', [ElectionAdminController::class, 'store']);
+                Route::patch('/{election}', [ElectionAdminController::class, 'update']);
+                Route::delete('/{election}', [ElectionAdminController::class, 'destroy']);
+                Route::post('/{election}/candidates', [ElectionAdminController::class, 'storeCandidate']);
+                Route::match(['put', 'patch', 'post'], '/{election}/candidates/{candidate}', [ElectionAdminController::class, 'updateCandidate']);
+                Route::delete('/{election}/candidates/{candidate}', [ElectionAdminController::class, 'destroyCandidate']);
+                Route::get('/{election}/dpt', [ElectionAdminController::class, 'masterDpt']);
+                Route::get('/{election}/dpt-candidates', [ElectionAdminController::class, 'dptUnitList']);
+                Route::post('/{election}/dpt-toggle', [ElectionAdminController::class, 'toggleDptMembership']);
+                Route::patch('/{election}/dpt/voting-mode', [ElectionAdminController::class, 'updateDptVotingMode']);
+                Route::delete('/{election}/dpt', [ElectionAdminController::class, 'clearAllDpt']);
+                Route::patch('/{election}/status', [ElectionAdminController::class, 'updateStatus']);
+                Route::get('/{election}/voters', [ElectionAdminController::class, 'unitVoters']);
+                Route::patch('/{election}/voters/{unitVoter}/attendance', [ElectionAdminController::class, 'updateVoterAttendance']);
+                Route::patch('/{election}/voters/{unitVoter}/handover-ballot', [ElectionAdminController::class, 'markBallotHandedOver']);
+                Route::post('/{election}/sync-voters', [ElectionAdminController::class, 'syncVoters']);
+                Route::post('/{election}/voters/{unitVoter}/token', [ElectionAdminController::class, 'issueOnlineToken']);
+                Route::post('/{election}/voters/{unitVoter}/magic-link', [ElectionAdminController::class, 'issueMagicLink']);
+                Route::get('/{election}/results', [ElectionAdminController::class, 'results']);
             });
 
             // Inventaris Aset (Mushola, Paguyuban & Fasum/PSU)

@@ -354,7 +354,7 @@ class ElectionAdminController extends Controller
             'data' => $fresh,
         ]);
     }
-    
+
     /**
      * Menghapus acara pemilihan jika belum memiliki hak suara terpakai atau surat suara masuk
      */
@@ -1210,6 +1210,62 @@ class ElectionAdminController extends Controller
                 'expires_at' => $expiresAt->format('d M Y H:i') . ' WIB',
                 'wa_message' => $waMessage,
                 'wa_url' => $waUrl,
+            ],
+        ]);
+    }
+
+    /**
+     * Menandai surat suara luring telah diserahkan (mengisi has_voted = true)
+     */
+    public function markBallotHandedOver(Request $request, Election $election, ElectionUnitVoter $unitVoter): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        if ((int) $unitVoter->election_id !== (int) $election->id) {
+            return response()->json(['message' => 'Data kavling tidak cocok dengan sesi pemilihan.'], 422);
+        }
+
+        if ($election->status !== 'open') {
+            return response()->json([
+                'message' => 'Penyerahan surat suara hanya dapat dilakukan saat sesi pemilihan berstatus OPEN.',
+            ], 422);
+        }
+
+        if (($unitVoter->voting_mode ?? 'onsite') === 'online') {
+            return response()->json([
+                'message' => 'Kavling ini menggunakan kanal Daring; gunakan penerbitan Token WA atau Link Ajaib.',
+            ], 422);
+        }
+
+        $unitVoter->loadMissing(['unit:id,code']);
+
+        if (! $unitVoter->is_present) {
+            return response()->json([
+                'message' => "Kavling {$unitVoter->unit?->code} belum tercatat Hadir.",
+            ], 422);
+        }
+
+        if ($unitVoter->has_voted) {
+            return response()->json([
+                'message' => "Surat suara Kavling {$unitVoter->unit?->code} sudah tercatat diserahkan.",
+            ], 422);
+        }
+
+        $now = now();
+        $unitVoter->update([
+            'has_voted' => true,
+            'voted_at' => $now,
+            'voted_by_user_id' => $request->user()->id,
+        ]);
+
+        return response()->json([
+            'message' => "Surat suara Kavling {$unitVoter->unit?->code} telah diserahkan.",
+            'data' => [
+                'id' => $unitVoter->id,
+                'has_voted' => true,
+                'voted_at' => $now->format('d M Y H:i'),
             ],
         ]);
     }

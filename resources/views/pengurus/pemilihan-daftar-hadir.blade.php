@@ -247,8 +247,22 @@
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 sm:py-1.5 sm:px-2.5 rounded-xl bg-slate-50/80 border border-slate-200/60">
                                     <!-- Baris Identitas Pemilih & Kanal Hak Suara -->
                                     <div class="w-full sm:w-auto sm:flex-1 min-w-0 flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-start gap-1.5 sm:gap-2">
-                                        <span class="text-sm font-extrabold text-slate-900 break-words sm:truncate leading-snug"
-                                              x-text="person.name"></span>
+                                        <template x-if="getOnlineWaUrl(person)">
+                                            <a :href="getOnlineWaUrl(person)"
+                                               target="_blank"
+                                               rel="noopener noreferrer"
+                                               :title="person.is_present
+                                                   ? 'Kirim pengingat waktu pencoblosan via WhatsApp'
+                                                   : 'Kirim konfirmasi kesiapan via WhatsApp'"
+                                               class="text-sm font-extrabold text-sky-700 hover:text-sky-900 underline decoration-sky-400 underline-offset-2 break-words sm:truncate leading-snug inline-flex items-center gap-1">
+                                                <span x-text="person.name"></span>
+                                                <span class="text-[11px] no-underline shrink-0" aria-hidden="true">↗</span>
+                                            </a>
+                                        </template>
+                                        <template x-if="!getOnlineWaUrl(person)">
+                                            <span class="text-sm font-extrabold text-slate-900 break-words sm:truncate leading-snug"
+                                                  x-text="person.name"></span>
+                                        </template>
 
                                         <div class="flex items-center gap-1.5 shrink-0">
                                             <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0"
@@ -262,7 +276,7 @@
                                                   :class="(person.voting_mode || 'onsite') === 'online'
                                                       ? 'bg-sky-50 text-sky-800 border border-sky-200'
                                                       : 'bg-emerald-50 text-emerald-800 border border-emerald-200'"
-                                                  x-text="(person.voting_mode || 'onsite') === 'online' ? 'Terkonfirmasi Daring' : 'Hadir'"></span>
+                                                  x-text="(person.voting_mode || 'onsite') === 'online' ? 'Siap Memilih' : 'Hadir'"></span>
 
                                             <span x-show="isPersonPresent(person) && person.attended_at"
                                                   class="hidden sm:inline text-[11px] text-slate-500 shrink-0"
@@ -270,7 +284,7 @@
                                         </div>
                                     </div>
 
-                                    <!-- 2 Pilihan Cepat: Belum Hadir | Hadir / Terkonfirmasi Daring -->
+                                    <!-- 2 Pilihan Cepat: Belum Hadir / Belum Respon | Hadir / Siap Memilih -->
                                     <div class="w-full sm:w-auto grid grid-cols-2 sm:inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shrink-0">
                                         <button type="button"
                                                 :disabled="busyPersonKey === person.key || (!person.is_present && person.has_voted)"
@@ -278,8 +292,8 @@
                                                 :class="!person.is_present
                                                     ? 'bg-slate-700 text-white'
                                                     : 'text-slate-600 hover:bg-slate-100'"
-                                                class="px-3 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold text-center cursor-pointer transition disabled:opacity-40">
-                                            Belum Hadir
+                                                class="px-3 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold text-center cursor-pointer transition disabled:opacity-40"
+                                                x-text="(person.voting_mode || 'onsite') === 'online' ? 'Belum Respon' : 'Belum Hadir'">
                                         </button>
                                         <button type="button"
                                                 :disabled="busyPersonKey === person.key"
@@ -288,7 +302,7 @@
                                                     ? ((person.voting_mode || 'onsite') === 'online' ? 'bg-sky-600 text-white' : 'bg-emerald-600 text-white')
                                                     : ((person.voting_mode || 'onsite') === 'online' ? 'text-sky-800 hover:bg-sky-50' : 'text-emerald-800 hover:bg-emerald-50')"
                                                 class="px-3 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold text-center cursor-pointer transition disabled:opacity-40"
-                                                x-text="(person.voting_mode || 'onsite') === 'online' ? 'Terkonfirmasi Daring' : 'Hadir'">
+                                                x-text="(person.voting_mode || 'onsite') === 'online' ? 'Siap Memilih' : 'Hadir'">
                                         </button>
                                     </div>
                                 </div>
@@ -322,6 +336,7 @@ function ppmtElectionAttendancePage() {
         busyPersonKey: '',
         toastMessage: '',
         toastType: 'success',
+        officerName: '',
 
         headers() {
             return {
@@ -336,14 +351,106 @@ function ppmtElectionAttendancePage() {
             this.toastType = type;
         },
 
+        get activeElection() {
+            return this.elections.find(e => String(e.id) === String(this.selectedElectionId)) || null;
+        },
+
+        normalizeWaDigits(rawPhone) {
+            let digits = String(rawPhone || '').replace(/\D+/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) {
+                digits = '62' + digits.slice(1);
+            } else if (digits.startsWith('8')) {
+                digits = '62' + digits;
+            }
+            return digits;
+        },
+
+        formatDeadlineDisplay(val) {
+            if (!val) return 'belum ditentukan';
+            const d = new Date(val);
+            if (Number.isNaN(d.getTime())) return String(val);
+            return d.toLocaleString('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }) + ' WIB';
+        },
+
+        formatRemainingTime(endsAtVal) {
+            if (!endsAtVal) return 'sebentar lagi';
+            const end = new Date(endsAtVal);
+            if (Number.isNaN(end.getTime())) return 'sebentar lagi';
+
+            const diffMs = end.getTime() - Date.now();
+            if (diffMs <= 0) return '0 menit (batas waktu telah berakhir)';
+
+            const totalMinutes = Math.floor(diffMs / 60000);
+            const days = Math.floor(totalMinutes / (60 * 24));
+            const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+            const minutes = totalMinutes % 60;
+
+            const parts = [];
+            if (days > 0) parts.push(`${days} hari`);
+            if (hours > 0) parts.push(`${hours} jam`);
+            if (minutes > 0 || parts.length === 0) parts.push(`${minutes} menit`);
+
+            return parts.join(' ');
+        },
+
+        getOnlineWaUrl(person) {
+            if (!person || (person.voting_mode || 'onsite') !== 'online' || person.has_voted) {
+                return null;
+            }
+
+            const digits = this.normalizeWaDigits(person.phone);
+            if (!digits) return null;
+
+            const voterName = (person.name && person.name !== 'Belum ditetapkan')
+                ? person.name.trim()
+                : 'Warga';
+            const electionTitle = this.activeElection?.title || 'pemilihan';
+            const deadlineText = this.formatDeadlineDisplay(this.activeElection?.ends_at);
+            const officerText = this.officerName
+                ? `\n\nPetugas: ${this.officerName} (Tim Pemungutan Suara)`
+                : `\n\nPetugas: Tim Pemungutan Suara`;
+
+            let message = '';
+            if (!person.is_present) {
+                message = `Selamat malam Bapak/Ibu/Saudara *${voterName}*, maaf mengganggu aktivitasnya.\n\nKami dari Tim Pemungutan Suara belum mendapatkan konfirmasi kesiapan _njenengan_ untuk melakukan pencoblosan pada kegiatan *${electionTitle}*.\n\nMohon segera dilakukan konfirmasi bahwa njenengan sudah siap menggunakan hak pilih njenengan secara online, mengingat batas waktu pencoblosan berakhir pada *${deadlineText}*.${officerText}`;
+            } else {
+                const remainingText = this.formatRemainingTime(this.activeElection?.ends_at);
+                message = `Selamat malam Bapak/Ibu/Saudara *${voterName}*.\n\nWaktu pencoblosan kurang *${remainingText}*, mohon segera digunakan hak pilihnya secara online melalui tautan yang sudah dikirimkan sebelumnya.${officerText}`;
+            }
+
+            return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+        },
+
         async init() {
             if (!this.token) {
                 window.location.href = '/';
                 return;
             }
-            await this.loadElections();
+            await Promise.all([
+                this.loadMe(),
+                this.loadElections()
+            ]);
             if (this.selectedElectionId) {
                 await this.refreshAll();
+            }
+        },
+
+        async loadMe() {
+            try {
+                const res = await fetch('/api/v1/me', { headers: this.headers() });
+                if (!res.ok) return;
+                const json = await res.json().catch(() => ({}));
+                this.officerName = json.data?.display_name || json.data?.name || '';
+            } catch (e) {
+                // Abaikan jika gagal mengambil nama petugas
             }
         },
 
@@ -417,6 +524,7 @@ function ppmtElectionAttendancePage() {
                         election_unit_voter_id: row.id || null,
                         user_id: row.voter_user_id || null,
                         name: voterName,
+                        phone: row.voter_phone || null,
                         unit_label: unitCode,
                         block_label: blockLabel,
                         voting_mode: row.voting_mode || 'onsite',
@@ -568,8 +676,8 @@ function ppmtElectionAttendancePage() {
                 if (res.ok) {
                     const isOnline = (person.voting_mode || 'onsite') === 'online';
                     const defaultMsg = attendanceStatus === 'present'
-                        ? (isOnline ? 'Pemilih daring berhasil dikonfirmasi.' : 'Status kehadiran berhasil diperbarui.')
-                        : 'Status kehadiran dikembalikan ke Belum Hadir.';
+                        ? (isOnline ? 'Pemilih daring ditandai Siap Memilih.' : 'Status kehadiran berhasil diperbarui.')
+                        : (isOnline ? 'Status pemilih daring dikembalikan ke Belum Respon.' : 'Status kehadiran dikembalikan ke Belum Hadir.');
                     this.notify(json.message || defaultMsg, 'success');
                     await this.loadElectionUnitVoters();
                 } else {
