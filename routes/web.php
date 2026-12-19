@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Election;
 use App\Models\UmkmStore;
 use App\Http\Controllers\Api\V1\TimFormaturController;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
 
 // Halaman Publik Profil Kandidat Pemilihan (Tanpa Wajib Login)
 Route::get('/pemilihan/kandidat', function (Request $request) {
-    $elections = \App\Models\Election::query()
+    $elections = Election::query()
         ->withCount('candidates')
         ->orderByDesc('id')
         ->get(['id', 'title', 'status', 'starts_at', 'ends_at']);
@@ -41,19 +42,19 @@ Route::get('/pemilihan/kandidat', function (Request $request) {
 
     $selectedElection = null;
     if ($requestedId !== null && $requestedId !== '' && ctype_digit((string) $requestedId)) {
-        $selectedElection = \App\Models\Election::with('candidates')
+        $selectedElection = Election::with('candidates')
             ->find((int) $requestedId);
     }
 
     if (! $selectedElection) {
-        $selectedElection = \App\Models\Election::with('candidates')
+        $selectedElection = Election::with('candidates')
             ->where('status', 'open')
             ->latest('id')
             ->first();
     }
 
     if (! $selectedElection) {
-        $selectedElection = \App\Models\Election::with('candidates')
+        $selectedElection = Election::with('candidates')
             ->latest('id')
             ->first();
     }
@@ -95,7 +96,7 @@ Route::get('/pemilihan/kandidat', function (Request $request) {
 })->name('pemilihan.kandidat');
 
 Route::get('/pemilihan/daftar-pemilih-tetap', function (Request $request) {
-    $elections = \App\Models\Election::query()
+    $elections = Election::query()
         ->orderByDesc('id')
         ->get(['id', 'title', 'status', 'starts_at', 'ends_at']);
 
@@ -103,14 +104,14 @@ Route::get('/pemilihan/daftar-pemilih-tetap', function (Request $request) {
     $selectedElection = null;
 
     if ($requestedId !== null && $requestedId !== '' && ctype_digit((string) $requestedId)) {
-        $selectedElection = \App\Models\Election::find((int) $requestedId);
+        $selectedElection = Election::find((int) $requestedId);
     }
 
     if (! $selectedElection) {
-        $selectedElection = \App\Models\Election::where('status', 'open')
+        $selectedElection = Election::where('status', 'open')
             ->latest('id')
             ->first()
-            ?? \App\Models\Election::latest('id')->first();
+            ?? Election::latest('id')->first();
     }
 
     $dptEntries = collect();
@@ -147,6 +148,51 @@ Route::get('/pemilihan/daftar-pemilih-tetap', function (Request $request) {
 })->name('pemilihan.daftar-pemilih-tetap');
 
 Route::view('/pemilihan/tata-tertib', 'pemilihan.tata-tertib')->name('pemilihan.tata-tertib');
+
+// Dashboard Live Data OBS (Tanpa Login) — mendukung fallback aktif/terbaru & eksplisit {election}
+$renderLiveData = function (Request $request, ?Election $election = null) {
+    $allowedScenes = ['dpt', 'hadir', 'suara', 'partisipasi', 'countdown', 'ringkasan'];
+    $scene = in_array($request->query('s'), $allowedScenes, true)
+        ? $request->query('s')
+        : 'ringkasan';
+
+    $bg = in_array($request->query('bg'), ['transparent', 'dark', 'light'], true)
+        ? $request->query('bg')
+        : 'transparent';
+
+    $pos = in_array($request->query('pos'), ['center', 'top', 'bottom', 'left', 'right'], true)
+        ? $request->query('pos')
+        : 'center';
+
+    $showLabel = $request->query('label', '1') !== '0';
+    $interval = max(2, min(30, (int) $request->query('interval', 2)));
+    $pad = max(0, min(64, (int) $request->query('pad', 12)));
+
+    $electionId = $election?->id;
+    if (! $electionId) {
+        $reqId = $request->query('election_id');
+        if ($reqId !== null && ctype_digit((string) $reqId)) {
+            $electionId = (int) $reqId;
+        }
+    }
+
+    return view('pemilihan.live-data', [
+        'scene' => $scene,
+        'bg' => $bg,
+        'pos' => $pos,
+        'showLabel' => $showLabel,
+        'interval' => $interval,
+        'pad' => $pad,
+        'electionId' => $electionId,
+    ]);
+};
+
+Route::get('/pemilihan/live-data', fn (Request $request) => $renderLiveData($request, null))
+    ->name('pemilihan.live-data');
+
+Route::get('/pemilihan/{election}/live-data', fn (Request $request, Election $election) => $renderLiveData($request, $election))
+    ->where('election', '[0-9]+')
+    ->name('pemilihan.live-data.election');
 
 // Ruang Detail & Partisipasi Warga (Mockup Bertahap)
 Route::prefix('warga')->name('warga.')->group(function () {

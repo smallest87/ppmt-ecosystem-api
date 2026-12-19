@@ -279,4 +279,101 @@ Route::prefix('v1')->group(function () {
             Route::delete('/activity-tasks/{task}', [ActivityController::class, 'destroyTask']);
         });
     });
+
+    // Endpoint Publik Live Stats untuk OBS (Mendukung {election} di path atau fallback auto-resolve)
+    $resolveLiveStats = function (Request $request, ?int $electionId = null) {
+        $election = null;
+
+        if ($electionId !== null) {
+            $election = \App\Models\Election::with('candidates')->find($electionId);
+            if (! $election) {
+                return response()->json(['message' => 'Acara pemilihan tidak ditemukan.'], 404);
+            }
+        } else {
+            $reqId = $request->query('election_id');
+            if ($reqId !== null && ctype_digit((string) $reqId)) {
+                $election = \App\Models\Election::with('candidates')->find((int) $reqId);
+            }
+        }
+
+        if (! $election && $electionId === null) {
+            $election = \App\Models\Election::with('candidates')
+                ->where('status', 'open')
+                ->latest('id')
+                ->first()
+                ?? \App\Models\Election::with('candidates')->latest('id')->first();
+        }
+
+        if (! $election) {
+            return response()->json([
+                'election' => null,
+                'dpt_total' => 0,
+                'hadir_total' => 0,
+                'hadir_onsite' => 0,
+                'hadir_online' => 0,
+                'voted_total' => 0,
+                'participation_pct' => 0,
+                'results_locked' => true,
+                'total_ballots' => null,
+                'candidates' => [],
+                'server_now' => now()->toIso8601String(),
+            ])->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+        }
+
+        $voters = \App\Models\ElectionUnitVoter::query()
+            ->where('election_id', $election->id)
+            ->get(['voting_mode', 'is_present', 'has_voted']);
+
+        $dptTotal = $voters->count();
+        $hadirOnsite = $voters->filter(fn ($v) => ($v->voting_mode ?? 'onsite') !== 'online' && (bool) $v->is_present)->count();
+        $hadirOnline = $voters->filter(fn ($v) => ($v->voting_mode ?? 'onsite') === 'online' && (bool) $v->is_present)->count();
+        $hadirTotal = $voters->filter(fn ($v) => (bool) $v->is_present || (bool) $v->has_voted)->count();
+        $votedTotal = $voters->where('has_voted', true)->count();
+        $participationPct = $dptTotal > 0 ? round(($votedTotal / $dptTotal) * 100, 1) : 0;
+
+        $isClosed = $election->status === 'closed';
+        $counts = $isClosed
+            ? \App\Models\ElectionBallot::where('election_id', $election->id)
+                ->selectRaw('candidate_id, COUNT(*) as total')
+                ->groupBy('candidate_id')
+                ->pluck('total', 'candidate_id')
+            : collect();
+
+        $candidates = $election->candidates
+            ->sortBy('number')
+            ->values()
+            ->map(fn ($c) => [
+                'id' => $c->id,
+                'number' => $c->number,
+                'name' => $c->name,
+                'votes' => $isClosed ? (int) ($counts[$c->id] ?? 0) : null,
+            ]);
+
+        return response()->json([
+            'election' => [
+                'id' => $election->id,
+                'title' => $election->title,
+                'status' => $election->status,
+                'starts_at' => $election->starts_at?->toIso8601String(),
+                'ends_at' => $election->ends_at?->toIso8601String(),
+            ],
+            'dpt_total' => $dptTotal,
+            'hadir_total' => $hadirTotal,
+            'hadir_onsite' => $hadirOnsite,
+            'hadir_online' => $hadirOnline,
+            'voted_total' => $votedTotal,
+            'participation_pct' => $participationPct,
+            'results_locked' => ! $isClosed,
+            'total_ballots' => $isClosed ? (int) $counts->sum() : null,
+            'candidates' => $candidates,
+            'server_now' => now()->toIso8601String(),
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+    };
+
+    Route::get('/public/elections/live-stats', fn (Request $request) => $resolveLiveStats($request, null))
+        ->middleware('throttle:300,1');
+
+    Route::get('/public/elections/{election}/live-stats', fn (Request $request, int $election) => $resolveLiveStats($request, $election))
+        ->where('election', '[0-9]+')
+        ->middleware('throttle:300,1');
 });
