@@ -151,7 +151,21 @@ Route::view('/pemilihan/tata-tertib', 'pemilihan.tata-tertib')->name('pemilihan.
 
 // Dashboard Live Data OBS (Tanpa Login) — mendukung fallback aktif/terbaru & eksplisit {election}
 $renderLiveData = function (Request $request, ?Election $election = null) {
-    $allowedScenes = ['dpt', 'hadir', 'suara', 'partisipasi', 'countdown', 'ringkasan'];
+    $allowedScenes = [
+        'dpt',
+        'dpt-luring',
+        'dpt-daring',
+        'luring',
+        'daring',
+        'hadir',
+        'hadir-total',
+        'hadir-luring',
+        'hadir-daring',
+        'suara',
+        'partisipasi',
+        'countdown',
+        'ringkasan',
+    ];
     $scene = in_array($request->query('s'), $allowedScenes, true)
         ? $request->query('s')
         : 'ringkasan';

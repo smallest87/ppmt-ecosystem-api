@@ -19,7 +19,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: {{ $pad }}px;
         }
         .pill {
             display: inline-flex;
@@ -66,6 +66,17 @@
             flex-wrap: wrap;
             justify-content: center;
         }
+        .raw-mode .pill,
+        .raw-mode .cand {
+            background: transparent;
+            backdrop-filter: none;
+            padding: 0;
+            border-radius: 0;
+        }
+        .raw-mode .value,
+        .raw-mode .cand-votes {
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+        }
         .pop {
             animation: popScale 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
         }
@@ -76,7 +87,7 @@
         }
     </style>
 </head>
-<body>
+<body class="{{ (! $showLabel && $bg === 'transparent') ? 'raw-mode' : '' }}">
 <div class="wrap" id="app">Memuat...</div>
 
 <script>
@@ -172,14 +183,22 @@
             return;
         }
 
+        const dptTotal = Number(data.dpt_total ?? 0);
+        const dptOnline = Number(data.dpt_online ?? 0);
+        const dptOffline = Number(data.dpt_offline ?? Math.max(0, dptTotal - dptOnline));
+
         const signature = JSON.stringify({
             scene,
             status: data.election?.status,
-            dpt_total: data.dpt_total,
+            dpt_total: dptTotal,
+            dpt_online: dptOnline,
+            dpt_offline: dptOffline,
             hadir_total: data.hadir_total,
             hadir_onsite: data.hadir_onsite,
             hadir_online: data.hadir_online,
             voted_total: data.voted_total,
+            voted_online: data.voted_online,
+            voted_offline: data.voted_offline,
             participation_pct: data.participation_pct,
             results_locked: data.results_locked,
             candidates: data.candidates,
@@ -193,8 +212,23 @@
         const nextValues = {};
 
         if (scene === 'dpt') {
-            nextValues.dpt = data.dpt_total ?? 0;
+            nextValues.dpt = dptTotal;
             app.innerHTML = `<div class="pill">${labelHtml('Total DPT')}<span class="value" data-pop-key="dpt">${nextValues.dpt}</span></div>`;
+        } else if (scene === 'dpt-luring' || scene === 'luring') {
+            nextValues.dpt_luring = dptOffline;
+            app.innerHTML = `<div class="pill">${labelHtml('DPT Luring')}<span class="value" data-pop-key="dpt_luring">${nextValues.dpt_luring}</span></div>`;
+        } else if (scene === 'dpt-daring' || scene === 'daring') {
+            nextValues.dpt_daring = dptOnline;
+            app.innerHTML = `<div class="pill">${labelHtml('DPT Daring')}<span class="value" data-pop-key="dpt_daring">${nextValues.dpt_daring}</span></div>`;
+        } else if (scene === 'hadir-total') {
+            nextValues.hadir = data.hadir_total ?? 0;
+            app.innerHTML = `<div class="pill">${labelHtml('Total Hadir')}<span class="value" data-pop-key="hadir">${nextValues.hadir}</span></div>`;
+        } else if (scene === 'hadir-luring') {
+            nextValues.onsite = data.hadir_onsite ?? 0;
+            app.innerHTML = `<div class="pill">${labelHtml('Hadir Luring')}<span class="value" data-pop-key="onsite">${nextValues.onsite}</span></div>`;
+        } else if (scene === 'hadir-daring') {
+            nextValues.online = data.hadir_online ?? 0;
+            app.innerHTML = `<div class="pill">${labelHtml('Hadir Daring')}<span class="value" data-pop-key="online">${nextValues.online}</span></div>`;
         } else if (scene === 'hadir') {
             nextValues.hadir = data.hadir_total ?? 0;
             nextValues.onsite = data.hadir_onsite ?? 0;
@@ -226,7 +260,7 @@
                 }).join('') + `</div>`;
             }
         } else {
-            nextValues.dpt = data.dpt_total ?? 0;
+            nextValues.dpt = dptTotal;
             nextValues.hadir = data.hadir_total ?? 0;
             nextValues.voted = data.voted_total ?? 0;
             nextValues.pct = `${data.participation_pct ?? 0}%`;

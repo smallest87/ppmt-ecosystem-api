@@ -308,10 +308,14 @@ Route::prefix('v1')->group(function () {
             return response()->json([
                 'election' => null,
                 'dpt_total' => 0,
+                'dpt_online' => 0,
+                'dpt_offline' => 0,
                 'hadir_total' => 0,
                 'hadir_onsite' => 0,
                 'hadir_online' => 0,
                 'voted_total' => 0,
+                'voted_online' => 0,
+                'voted_offline' => 0,
                 'participation_pct' => 0,
                 'results_locked' => true,
                 'total_ballots' => null,
@@ -325,10 +329,14 @@ Route::prefix('v1')->group(function () {
             ->get(['voting_mode', 'is_present', 'has_voted']);
 
         $dptTotal = $voters->count();
+        $dptOnline = $voters->filter(fn ($v) => ($v->voting_mode ?? 'onsite') === 'online')->count();
+        $dptOffline = max(0, $dptTotal - $dptOnline);
         $hadirOnsite = $voters->filter(fn ($v) => ($v->voting_mode ?? 'onsite') !== 'online' && (bool) $v->is_present)->count();
         $hadirOnline = $voters->filter(fn ($v) => ($v->voting_mode ?? 'onsite') === 'online' && (bool) $v->is_present)->count();
         $hadirTotal = $voters->filter(fn ($v) => (bool) $v->is_present || (bool) $v->has_voted)->count();
         $votedTotal = $voters->where('has_voted', true)->count();
+        $votedOnline = $voters->filter(fn ($v) => ($v->voting_mode ?? 'onsite') === 'online' && (bool) $v->has_voted)->count();
+        $votedOffline = max(0, $votedTotal - $votedOnline);
         $participationPct = $dptTotal > 0 ? round(($votedTotal / $dptTotal) * 100, 1) : 0;
 
         $isClosed = $election->status === 'closed';
@@ -358,10 +366,14 @@ Route::prefix('v1')->group(function () {
                 'ends_at' => $election->ends_at?->toIso8601String(),
             ],
             'dpt_total' => $dptTotal,
+            'dpt_online' => $dptOnline,
+            'dpt_offline' => $dptOffline,
             'hadir_total' => $hadirTotal,
             'hadir_onsite' => $hadirOnsite,
             'hadir_online' => $hadirOnline,
             'voted_total' => $votedTotal,
+            'voted_online' => $votedOnline,
+            'voted_offline' => $votedOffline,
             'participation_pct' => $participationPct,
             'results_locked' => ! $isClosed,
             'total_ballots' => $isClosed ? (int) $counts->sum() : null,
