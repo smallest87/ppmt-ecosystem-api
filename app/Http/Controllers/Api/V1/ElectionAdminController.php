@@ -1269,4 +1269,148 @@ class ElectionAdminController extends Controller
             ],
         ]);
     }
+
+    /**
+     * Tambah (+1) atau koreksi (-1) suara sah untuk satu kandidat secara atomik.
+     */
+    public function tallyCandidateVote(Request $request, Election $election): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $validated = $request->validate([
+            'candidate_id' => ['required', 'integer', 'exists:election_candidates,id'],
+            'delta' => ['sometimes', 'integer', Rule::in([-1, 1])],
+            'channel' => ['sometimes', 'string', 'max:30'],
+        ]);
+
+        $delta = (int) ($validated['delta'] ?? 1);
+        $channel = $validated['channel'] ?? 'manual_tally';
+
+        $candidate = ElectionCandidate::where('id', $validated['candidate_id'])
+            ->where('election_id', $election->id)
+            ->first();
+
+        if (! $candidate) {
+            return response()->json(['message' => 'Kandidat tidak terdaftar pada pemilihan ini.'], 422);
+        }
+
+        try {
+            $summary = DB::transaction(function () use ($election, $candidate, $delta, $channel, $request) {
+                $lockedElection = Election::where('id', $election->id)->lockForUpdate()->firstOrFail();
+
+                if ($delta === 1) {
+                    ElectionBallot::create([
+                        'election_id' => $lockedElection->id,
+                        'candidate_id' => $candidate->id,
+                        'channel' => $channel,
+                        'created_at' => now(),
+                    ]);
+                } else {
+                    $latestManualBallot = ElectionBallot::where('election_id', $lockedElection->id)
+                        ->where('candidate_id', $candidate->id)
+                        ->where('channel', '!=', 'online')
+                        ->orderByDesc('id')
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (! $latestManualBallot) {
+                        throw new \RuntimeException('Tidak ada surat suara rekap manual yang dapat dikurangi untuk kandidat ini.');
+                    }
+
+                    $latestManualBallot->delete();
+                }
+
+                $counts = ElectionBallot::where('election_id', $lockedElection->id)
+                    ->selectRaw('candidate_id, COUNT(*) as total')
+                    ->groupBy('candidate_id')
+                    ->pluck('total', 'candidate_id');
+
+                $validTotal = (int) $counts->sum();
+                $invalidTotal = (int) ($lockedElection->invalid_votes ?? 0);
+
+                AccountAuditLog::create([
+                    'target_user_id' => $request->user()->id,
+                    'actor_user_id' => $request->user()->id,
+                    'action' => 'election_tally_candidate',
+                    'reason' => ($delta > 0 ? '+1 suara sah' : '-1 koreksi suara sah') . " No. {$candidate->number} ({$candidate->name}) pada '{$lockedElection->title}'.",
+                    'ip_address' => $request->ip(),
+                ]);
+
+                return [
+                    'candidate_id' => $candidate->id,
+                    'candidate_votes' => (int) ($counts[$candidate->id] ?? 0),
+                    'valid_votes_total' => $validTotal,
+                    'invalid_votes' => $invalidTotal,
+                    'incoming_votes_total' => $validTotal + $invalidTotal,
+                ];
+            });
+
+            return response()->json([
+                'message' => $delta > 0
+                    ? "+1 suara sah untuk No. {$candidate->number} {$candidate->name} tercatat."
+                    : "Koreksi -1 suara sah untuk No. {$candidate->number} {$candidate->name} tercatat.",
+                'data' => $summary,
+            ]);
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+    }
+
+    /**
+     * Tambah (+1) atau koreksi (-1) suara tidak sah secara atomik.
+     */
+    public function tallyInvalidVote(Request $request, Election $election): JsonResponse
+    {
+        if (! $this->canManageElection($request->user())) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $validated = $request->validate([
+            'delta' => ['sometimes', 'integer', Rule::in([-1, 1])],
+            'reason' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $delta = (int) ($validated['delta'] ?? 1);
+
+        try {
+            $summary = DB::transaction(function () use ($election, $delta, $validated, $request) {
+                $lockedElection = Election::where('id', $election->id)->lockForUpdate()->firstOrFail();
+                $currentInvalid = (int) ($lockedElection->invalid_votes ?? 0);
+
+                if ($delta < 0 && $currentInvalid <= 0) {
+                    throw new \RuntimeException('Jumlah suara tidak sah sudah 0.');
+                }
+
+                $nextInvalid = max(0, $currentInvalid + $delta);
+                $lockedElection->update(['invalid_votes' => $nextInvalid]);
+
+                $validTotal = (int) ElectionBallot::where('election_id', $lockedElection->id)->count();
+
+                AccountAuditLog::create([
+                    'target_user_id' => $request->user()->id,
+                    'actor_user_id' => $request->user()->id,
+                    'action' => 'election_tally_invalid',
+                    'reason' => ($delta > 0 ? '+1 suara tidak sah' : '-1 koreksi suara tidak sah')
+                        . " pada '{$lockedElection->title}'"
+                        . (! empty($validated['reason']) ? " ({$validated['reason']})" : '.'),
+                    'ip_address' => $request->ip(),
+                ]);
+
+                return [
+                    'valid_votes_total' => $validTotal,
+                    'invalid_votes' => $nextInvalid,
+                    'incoming_votes_total' => $validTotal + $nextInvalid,
+                ];
+            });
+
+            return response()->json([
+                'message' => $delta > 0 ? '+1 suara tidak sah tercatat.' : 'Koreksi -1 suara tidak sah tercatat.',
+                'data' => $summary,
+            ]);
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+    }
 }

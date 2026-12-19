@@ -17,6 +17,7 @@
         .wrap {
             min-height: 100%;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: {{ $pad }}px;
@@ -187,6 +188,12 @@
         const dptOnline = Number(data.dpt_online ?? 0);
         const dptOffline = Number(data.dpt_offline ?? Math.max(0, dptTotal - dptOnline));
 
+        const cands = Array.isArray(data.candidates) ? data.candidates : [];
+        const candVotesSum = cands.reduce((acc, c) => acc + Number(c.votes ?? 0), 0);
+        const validVotesTotal = Number(data.valid_votes_total ?? candVotesSum);
+        const invalidVotes = Number(data.invalid_votes ?? 0);
+        const incomingVotesTotal = Number(data.incoming_votes_total ?? (validVotesTotal + invalidVotes));
+
         const signature = JSON.stringify({
             scene,
             status: data.election?.status,
@@ -199,6 +206,9 @@
             voted_total: data.voted_total,
             voted_online: data.voted_online,
             voted_offline: data.voted_offline,
+            valid_votes_total: validVotesTotal,
+            invalid_votes: invalidVotes,
+            incoming_votes_total: incomingVotesTotal,
             participation_pct: data.participation_pct,
             results_locked: data.results_locked,
             candidates: data.candidates,
@@ -243,11 +253,34 @@
         } else if (scene === 'partisipasi') {
             nextValues.pct = `${data.participation_pct ?? 0}%`;
             app.innerHTML = `<div class="pill">${labelHtml('Partisipasi')}<span class="value" data-pop-key="pct">${nextValues.pct}</span></div>`;
+        } else if (scene === 'penghitungan') {
+            nextValues.incoming = incomingVotesTotal;
+            nextValues.valid = validVotesTotal;
+            nextValues.invalid = invalidVotes;
+
+            const candCards = cands.map(c => {
+                const key = `cand_${c.id}`;
+                nextValues[key] = Number(c.votes ?? 0);
+                return `
+                    <div class="cand">
+                        ${showLabel ? `<div class="cand-name">No. ${c.number} ${c.name}</div>` : ''}
+                        <div class="cand-votes" data-pop-key="${key}">${nextValues[key]}</div>
+                    </div>
+                `;
+            }).join('');
+
+            app.innerHTML = `
+                <div class="summary">
+                    <div class="pill">${labelHtml('Total Suara Masuk')}<span class="value" data-pop-key="incoming">${nextValues.incoming}</span></div>
+                    <div class="pill">${labelHtml('Sah')}<span class="value" data-pop-key="valid">${nextValues.valid}</span></div>
+                    <div class="pill">${labelHtml('Tidak Sah')}<span class="value" data-pop-key="invalid">${nextValues.invalid}</span></div>
+                </div>
+                ${candCards ? `<div class="grid-suara" style="margin-top:14px;">${candCards}</div>` : ''}
+            `;
         } else if (scene === 'suara') {
             if (data.results_locked) {
                 app.innerHTML = `<div class="pill">${labelHtml('Perolehan Suara')}<span class="value" style="font-size:32px;">TERKUNCI</span></div>`;
             } else {
-                const cands = Array.isArray(data.candidates) ? data.candidates : [];
                 app.innerHTML = `<div class="grid-suara">` + cands.map(c => {
                     const key = `cand_${c.id}`;
                     nextValues[key] = c.votes ?? 0;

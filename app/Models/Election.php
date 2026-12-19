@@ -14,6 +14,7 @@ class Election extends Model
         'ends_at',
         'status',
         'allow_online',
+        'invalid_votes',
     ];
 
     protected function casts(): array
@@ -22,6 +23,7 @@ class Election extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'allow_online' => 'boolean',
+            'invalid_votes' => 'integer',
         ];
     }
 

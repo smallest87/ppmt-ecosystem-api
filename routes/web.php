@@ -165,6 +165,7 @@ $renderLiveData = function (Request $request, ?Election $election = null) {
         'partisipasi',
         'countdown',
         'ringkasan',
+        'penghitungan'
     ];
     $scene = in_array($request->query('s'), $allowedScenes, true)
         ? $request->query('s')
@@ -356,3 +357,16 @@ Route::get('/berita/{year}/{month}/{day}/{slug}', function (string $year, string
     'day'   => '\d{2}',
     'slug'  => '[A-Za-z0-9\-]+',
 ]);
+
+Route::get('/pemilihan/{election}/penghitungan-suara', function (int $election) {
+    $electionModel = Election::with('candidates')->findOrFail($election);
+
+    return view('pemilihan.penghitungan-suara', [
+        'election' => $electionModel,
+    ]);
+})->where('election', '[0-9]+')->name('pemilihan.penghitungan-suara');
+
+Route::get('/pemilihan/{election}/obs-penghitungan', function (Request $request, Election $election) use ($renderLiveData) {
+    $request->query->set('s', 'penghitungan');
+    return $renderLiveData($request, $election);
+})->where('election', '[0-9]+')->name('pemilihan.obs-penghitungan');
