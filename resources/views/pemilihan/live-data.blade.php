@@ -97,6 +97,8 @@
     const showLabel = @json($showLabel);
     const intervalSec = @json($interval);
     const electionId = @json($electionId);
+    const candidateId = @json($candidateId ?? null);
+    const candidateNumber = @json($candidateNumber ?? null);
     const app = document.getElementById('app');
 
     const endpoint = electionId
@@ -175,11 +177,21 @@
         prevValues = nextValues;
     }
 
+    function findTargetCandidate(cands) {
+        if (!Array.isArray(cands) || cands.length === 0) return null;
+        if (candidateId !== null) {
+            return cands.find(c => Number(c.id) === Number(candidateId)) || null;
+        }
+        if (candidateNumber !== null) {
+            return cands.find(c => Number(c.number) === Number(candidateNumber)) || null;
+        }
+        return cands[0];
+    }
+
     function render(data, force = false) {
         if (!data) return;
 
-        const isCountdown = scene === 'countdown';
-        if (isCountdown) {
+        if (scene === 'countdown') {
             updateCountdownDom(data);
             return;
         }
@@ -196,6 +208,8 @@
 
         const signature = JSON.stringify({
             scene,
+            candidateId,
+            candidateNumber,
             status: data.election?.status,
             dpt_total: dptTotal,
             dpt_online: dptOnline,
@@ -250,6 +264,33 @@
                     <div class="pill">${labelHtml('Daring')}<span class="value" data-pop-key="online">${nextValues.online}</span></div>
                 </div>
             `;
+        } else if (scene === 'suara-masuk') {
+            nextValues.incoming = incomingVotesTotal;
+            app.innerHTML = `<div class="pill">${labelHtml('Total Suara Masuk')}<span class="value" data-pop-key="incoming">${nextValues.incoming}</span></div>`;
+        } else if (scene === 'suara-sah') {
+            nextValues.valid = validVotesTotal;
+            app.innerHTML = `<div class="pill">${labelHtml('Total Suara Sah')}<span class="value" data-pop-key="valid">${nextValues.valid}</span></div>`;
+        } else if (scene === 'suara-tidak-sah') {
+            nextValues.invalid = invalidVotes;
+            app.innerHTML = `<div class="pill">${labelHtml('Suara Tidak Sah')}<span class="value" data-pop-key="invalid">${nextValues.invalid}</span></div>`;
+        } else if (scene === 'kandidat') {
+            if (data.results_locked) {
+                app.innerHTML = `<div class="pill">${labelHtml('Kandidat')}<span class="value" style="font-size:32px;">-</span></div>`;
+            } else {
+                const target = findTargetCandidate(cands);
+                if (!target) {
+                    app.innerHTML = `<div class="pill">${labelHtml('Kandidat')}<span class="value" style="font-size:32px;">-</span></div>`;
+                } else {
+                    const key = `cand_${target.id}`;
+                    nextValues[key] = Number(target.votes ?? 0);
+                    app.innerHTML = `
+                        <div class="cand">
+                            ${showLabel ? `<div class="cand-name">No. ${target.number} ${target.name}</div>` : ''}
+                            <div class="cand-votes" data-pop-key="${key}">${nextValues[key]}</div>
+                        </div>
+                    `;
+                }
+            }
         } else if (scene === 'partisipasi') {
             nextValues.pct = `${data.participation_pct ?? 0}%`;
             app.innerHTML = `<div class="pill">${labelHtml('Partisipasi')}<span class="value" data-pop-key="pct">${nextValues.pct}</span></div>`;
@@ -279,7 +320,7 @@
             `;
         } else if (scene === 'suara') {
             if (data.results_locked) {
-                app.innerHTML = `<div class="pill">${labelHtml('Perolehan Suara')}<span class="value" style="font-size:32px;">TERKUNCI</span></div>`;
+                app.innerHTML = `<div class="pill">${labelHtml('Perolehan Suara')}<span class="value" style="font-size:32px;">-</span></div>`;
             } else {
                 app.innerHTML = `<div class="grid-suara">` + cands.map(c => {
                     const key = `cand_${c.id}`;

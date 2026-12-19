@@ -162,10 +162,14 @@ $renderLiveData = function (Request $request, ?Election $election = null) {
         'hadir-luring',
         'hadir-daring',
         'suara',
+        'suara-masuk',
+        'suara-sah',
+        'suara-tidak-sah',
+        'kandidat',
+        'penghitungan',
         'partisipasi',
         'countdown',
         'ringkasan',
-        'penghitungan'
     ];
     $scene = in_array($request->query('s'), $allowedScenes, true)
         ? $request->query('s')
@@ -199,6 +203,12 @@ $renderLiveData = function (Request $request, ?Election $election = null) {
         'interval' => $interval,
         'pad' => $pad,
         'electionId' => $electionId,
+        'candidateId' => ctype_digit((string) $request->query('candidate_id'))
+            ? (int) $request->query('candidate_id')
+            : null,
+        'candidateNumber' => ctype_digit((string) $request->query('number'))
+            ? (int) $request->query('number')
+            : null,
     ]);
 };
 
