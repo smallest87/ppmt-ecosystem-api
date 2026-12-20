@@ -285,6 +285,12 @@ class User extends Authenticatable
                 ->pluck('role_code')
                 ->all();
             $roles = array_merge($roles, $customSystemCodes);
+
+            $formaturCodes = $allDefs
+                ->where('entity_type', 'formatur')
+                ->pluck('role_code')
+                ->all();
+            $roles = array_merge($roles, $formaturCodes);
         }
 
         if ($this->isKetuaPaguyuban()) {
@@ -315,11 +321,21 @@ class User extends Authenticatable
 
     public function canRevokeGovernanceRole(UserGovernanceRole $role): bool
     {
-        if ((int) $role->user_id === (int) $this->id) {
+        if (! $this->canAssignGovernanceRole($role->role_code)) {
             return false;
         }
 
-        return $this->canAssignGovernanceRole($role->role_code);
+        if ((int) $role->user_id === (int) $this->id) {
+            $otherActiveRolesCount = $this->governanceRoles()
+                ->where('id', '!=', $role->id)
+                ->count();
+
+            if ($otherActiveRolesCount === 0) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function isGlobalGovernor(): bool

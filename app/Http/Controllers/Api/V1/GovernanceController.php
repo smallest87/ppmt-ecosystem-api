@@ -345,16 +345,14 @@ class GovernanceController extends Controller
             return response()->json(['message' => 'Akses ditolak.'], 403);
         }
 
-        if ((int) $role->user_id === (int) $actor->id) {
-            return response()->json([
-                'message' => 'Anda tidak dapat mencabut jabatan aktif milik Anda sendiri.',
-            ], 422);
-        }
-
         if (! $actor->canRevokeGovernanceRole($role)) {
+            $isLastOwnRole = (int) $role->user_id === (int) $actor->id;
+
             return response()->json([
-                'message' => "Jabatan '{$role->display_label}' berada di luar batas kewenangan pencabutan Anda.",
-            ], 403);
+                'message' => $isLastOwnRole
+                    ? 'Anda tidak dapat mencabut jabatan aktif terakhir milik Anda sendiri.'
+                    : "Jabatan '{$role->display_label}' berada di luar batas kewenangan pencabutan Anda.",
+            ], $isLastOwnRole ? 422 : 403);
         }
 
         if (in_array($role->role_code, ['admin', 'operator_aplikasi'], true)) {
