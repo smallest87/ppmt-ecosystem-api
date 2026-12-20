@@ -34,11 +34,11 @@
                 </div>
                 <h1 class="text-xl sm:text-2xl font-extrabold">Role Management &amp; Audit Hak Akses PPMT</h1>
                 <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    <strong>Admin Sistem</strong> mengelola skema role, mandat teknis, serta pelantikan <strong>Tim Formatur</strong> maupun <strong>Ketua Paguyuban</strong>; <strong>Operator Aplikasi</strong> memiliki akses audit matriks (mode baca); dan pimpinan organisasi menyusun kabinetnya secara otonom.
+                    <strong>Admin Sistem</strong> mengelola arsitektur skema role, status inti (<code>is_core</code>), mandat teknis, serta pelantikan <strong>Tim Formatur</strong> maupun <strong>Ketua Paguyuban</strong>; <strong>Operator Aplikasi</strong> mengelola seksi/jabatan non-inti via UI serta audit matriks; dan pimpinan organisasi menyusun kabinetnya secara otonom.
                 </p>
             </div>
 
-            <div x-show="user?.is_pure_system_admin" class="shrink-0">
+            <div x-show="canManageRoleDefinitions" class="shrink-0">
                 <button type="button"
                         @click="openCreateRoleModal()"
                         class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">
@@ -95,7 +95,11 @@
                     </button>
                 </div>
                 <span class="text-xs text-slate-500"
-                      x-text="user?.is_pure_system_admin ? 'Mode Arsitek (Admin Sistem): Dapat menambah, mengedit, & menghapus role kustom' : 'Mode Audit (Operator): Hanya baca skema role'"></span>
+                      x-text="user?.is_pure_system_admin
+                          ? 'Mode Arsitek (Admin Sistem): Kelola semua role, toggle is_core, & hapus role non-inti'
+                          : (canManageRoleDefinitions
+                              ? 'Mode Operasional (Operator): Kelola seksi/role non-inti (tanpa akses is_core & domain sistem)'
+                              : 'Mode Audit: Hanya baca skema role')"></span>
             </div>
 
             <div class="space-y-4">
@@ -132,15 +136,29 @@
                                 <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold"
                                       x-text="countHoldersForRole(role.code) + ' personel aktif'"></span>
 
-                                <!-- Tombol Edit & Hapus (Hanya Admin Sistem Murni) -->
+                                <!-- Toggle is_core (Khusus Admin Sistem Murni) -->
                                 <template x-if="user?.is_pure_system_admin && role.id">
+                                    <button type="button"
+                                            :disabled="togglingCoreId === role.id"
+                                            @click="toggleCoreDefinition(role)"
+                                            :class="role.is_core
+                                                ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300'
+                                                : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-300'"
+                                            class="px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                            x-text="togglingCoreId === role.id ? 'Menyimpan...' : (role.is_core ? 'Lepas Inti' : 'Jadikan Inti')">
+                                    </button>
+                                </template>
+
+                                <!-- Tombol Edit & Hapus (Admin Sistem penuh; Operator terbatas role non-inti non-sistem) -->
+                                <template x-if="canEditRole(role) || canDeleteRole(role)">
                                     <div class="flex items-center gap-1.5 ml-1">
-                                        <button type="button"
+                                        <button x-show="canEditRole(role)"
+                                                type="button"
                                                 @click="openEditRoleModal(role)"
                                                 class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">
                                             Edit Matriks
                                         </button>
-                                        <button x-show="!role.is_core"
+                                        <button x-show="canDeleteRole(role)"
                                                 type="button"
                                                 @click="deleteRoleDefinition(role)"
                                                 class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold cursor-pointer">
@@ -324,7 +342,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL ROLE & PERMISSION BUILDER (KHUSUS ADMIN SISTEM MURNI)           -->
+    <!-- MODAL ROLE & PERMISSION BUILDER                                      -->
     <!-- ===================================================================== -->
     <div x-show="showRoleModal"
          x-cloak
@@ -372,7 +390,7 @@
                                 class="w-full rounded-xl border-slate-300 text-sm disabled:bg-slate-100">
                             <option value="formatur">Tim Formatur (Transisi)</option>
                             <option value="paguyuban">Organisasi Paguyuban</option>
-                            <option value="system">Teknis Sistem (Admin)</option>
+                            <option x-show="user?.is_pure_system_admin" value="system">Teknis Sistem (Admin)</option>
                         </select>
                     </div>
 
@@ -452,6 +470,7 @@ function ppmtRoleAuditPanel() {
         user: null,
         loading: true,
         saving: false,
+        togglingCoreId: null,
         tab: 'matrix',
         domainFilter: 'all',
         matrix: [],
@@ -464,11 +483,11 @@ function ppmtRoleAuditPanel() {
         roleForm: {
             role_code: '',
             label: '',
-            entity_type: 'formatur',
+            entity_type: 'paguyuban',
             domain: 'organization',
-            domain_label: 'Tim Formatur (Transisi)',
+            domain_label: 'Kabinet / Bidang Paguyuban',
             scope: 'global',
-            appointed_by: 'Admin Sistem / Ketua Tim Formatur',
+            appointed_by: 'Ketua Paguyuban',
             permissions_text: '',
             restrictions_text: '',
             is_core: false
@@ -480,6 +499,14 @@ function ppmtRoleAuditPanel() {
             scope_value: ''
         },
 
+        get canManageRoleDefinitions() {
+            if (!this.user) return false;
+            if (typeof this.user.can_manage_role_definitions === 'boolean') {
+                return this.user.can_manage_role_definitions;
+            }
+            return Boolean(this.user.is_pure_system_admin || this.user.is_operator_aplikasi);
+        },
+
         getRoleEntityType(role) {
             if (!role) return 'paguyuban';
             if (role.entity_type) return role.entity_type;
@@ -487,6 +514,20 @@ function ppmtRoleAuditPanel() {
             if (code.includes('formatur')) return 'formatur';
             if (role.domain === 'system' || ['admin', 'admin_sistem', 'operator_aplikasi'].includes(code)) return 'system';
             return 'paguyuban';
+        },
+
+        canEditRole(role) {
+            if (!role?.id || !this.canManageRoleDefinitions) return false;
+            if (this.user?.is_pure_system_admin) return true;
+            const entityType = this.getRoleEntityType(role);
+            return !role.is_core && role.domain !== 'system' && entityType !== 'system';
+        },
+
+        canDeleteRole(role) {
+            if (!role?.id || role.is_core || !this.canManageRoleDefinitions) return false;
+            if (this.user?.is_pure_system_admin) return true;
+            const entityType = this.getRoleEntityType(role);
+            return role.domain !== 'system' && entityType !== 'system';
         },
 
         get formaturAssignableOptions() {
@@ -602,11 +643,11 @@ function ppmtRoleAuditPanel() {
             this.roleForm = {
                 role_code: '',
                 label: '',
-                entity_type: 'formatur',
+                entity_type: 'paguyuban',
                 domain: 'organization',
-                domain_label: 'Tim Formatur (Transisi)',
+                domain_label: 'Kabinet / Bidang Paguyuban',
                 scope: 'global',
-                appointed_by: 'Admin Sistem / Ketua Tim Formatur',
+                appointed_by: 'Ketua Paguyuban',
                 permissions_text: '',
                 restrictions_text: 'Tertutup penuh dari angka mentah NIB SHM dan NIK/KK terenkripsi',
                 is_core: false
@@ -677,6 +718,37 @@ function ppmtRoleAuditPanel() {
                 }
             } finally {
                 this.saving = false;
+            }
+        },
+
+        async toggleCoreDefinition(role) {
+            if (!this.user?.is_pure_system_admin || !role?.id) return;
+
+            const nextCore = !Boolean(role.is_core);
+            const msg = nextCore
+                ? `Jadikan "${role.label}" (${role.code}) sebagai Inti Sistem? Cakupan wilayahnya akan ikut terkunci.`
+                : `Lepas status Inti Sistem dari "${role.label}" (${role.code}) agar dapat dihapus oleh pihak berwenang?`;
+
+            if (!confirm(msg)) return;
+
+            this.togglingCoreId = role.id;
+            try {
+                const res = await fetch(`/api/v1/governance/role-definitions/${role.id}/core`, {
+                    method: 'PATCH',
+                    headers: this.headers(),
+                    body: JSON.stringify({ is_core: nextCore })
+                });
+                const json = await res.json();
+                if (res.ok) {
+                    this.toastType = 'success';
+                    this.toastMessage = json.message;
+                    await this.loadAuditData();
+                } else {
+                    this.toastType = 'error';
+                    this.toastMessage = json.message || 'Gagal mengubah status inti role.';
+                }
+            } finally {
+                this.togglingCoreId = null;
             }
         },
 

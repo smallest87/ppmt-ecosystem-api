@@ -4,17 +4,19 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
+use App\Models\GovernanceRoleDefinition;
 use App\Models\MeetingMinute;
 use App\Models\OwnershipVerification;
+use App\Models\ResidentProfile;
+use App\Models\Unit;
 use App\Models\UnitMembership;
 use App\Models\User;
 use App\Models\UserGovernanceRole;
-use App\Models\Unit;
 use App\Models\VerificationVoucher;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class GovernanceController extends Controller
@@ -525,7 +527,7 @@ class GovernanceController extends Controller
 
         if (! $actor->isSystemAdmin()) {
             return response()->json([
-                'message' => 'Akses ditolak. Halaman Role Management & Audit Hak Akses hanya untuk Admin Sistem.',
+                'message' => 'Akses ditolak. Halaman Role Management & Audit Hak Akses hanya untuk Admin Sistem & Operator Aplikasi.',
             ], 403);
         }
 
@@ -552,7 +554,7 @@ class GovernanceController extends Controller
                         'id' => $r->id,
                         'role_code' => $r->role_code,
                         'display_label' => $r->display_label,
-                        'domain' => UserGovernanceRole::ROLES[$r->role_code]['domain'] ?? 'organization',
+                        'domain' => UserGovernanceRole::domainFor($r->role_code),
                         'scope_type' => $r->scope_type,
                         'scope_value' => $r->scope_value,
                         'assigned_by' => $r->assignedBy?->name ?? 'Sistem Genesis',
@@ -573,9 +575,17 @@ class GovernanceController extends Controller
 
     public function storeRoleDefinition(Request $request): JsonResponse
     {
-        if (! $request->user()->isPureSystemAdmin()) {
+        $actor = $request->user();
+
+        if ($this->isImpersonationToken($actor->currentAccessToken())) {
             return response()->json([
-                'message' => 'Akses ditolak. Hanya Admin Sistem (bukan Operator) yang berhak menciptakan definisi role baru.',
+                'message' => 'Pembuatan definisi role baru dilarang dilakukan menggunakan sesi pinjam akun.',
+            ], 403);
+        }
+
+        if (! $actor->canManageRoleDefinitions()) {
+            return response()->json([
+                'message' => 'Akses ditolak. Hanya Admin Sistem atau Operator Aplikasi yang berhak menambahkan definisi role baru.',
             ], 403);
         }
 
@@ -600,14 +610,22 @@ class GovernanceController extends Controller
             'permissions.*' => ['required', 'string', 'max:300'],
             'restrictions' => ['required', 'array', 'min:1'],
             'restrictions.*' => ['required', 'string', 'max:300'],
-            'entity_type' => ['sometimes', Rule::in(['system', 'formatur', 'paguyuban'])]
+            'entity_type' => ['sometimes', Rule::in(['system', 'formatur', 'paguyuban'])],
         ], [
             'role_code.regex' => 'Kode role harus diawali huruf kecil dan hanya boleh berisi huruf kecil, angka, serta garis bawah (_).',
             'role_code.unique' => 'Kode role tersebut sudah terdaftar di sistem.',
         ]);
 
+        $domain = $validated['domain'];
         $entityType = $validated['entity_type']
-            ?? ($validated['domain'] === 'system' ? 'system' : 'paguyuban');
+            ?? ($domain === 'system' ? 'system' : 'paguyuban');
+
+        // Operator Aplikasi dilarang membuat role teknis/system
+        if (! $actor->isPureSystemAdmin() && ($domain === 'system' || $entityType === 'system')) {
+            return response()->json([
+                'message' => 'Akses ditolak. Operator Aplikasi tidak berhak membuat definisi role pada domain teknis sistem.',
+            ], 403);
+        }
 
         $defaultDomainLabel = match ($entityType) {
             'system' => 'Teknis & Infrastruktur Sistem',
@@ -621,10 +639,10 @@ class GovernanceController extends Controller
             default => 'Ketua Paguyuban',
         };
 
-        $def = \App\Models\GovernanceRoleDefinition::create([
+        $def = GovernanceRoleDefinition::create([
             'role_code' => $validated['role_code'],
             'label' => trim($validated['label']),
-            'domain' => $validated['domain'],
+            'domain' => $domain,
             'entity_type' => $entityType,
             'domain_label' => trim($validated['domain_label'] ?? '') ?: $defaultDomainLabel,
             'scope' => $validated['scope'],
@@ -635,7 +653,7 @@ class GovernanceController extends Controller
             'is_active' => true,
         ]);
 
-        \App\Models\GovernanceRoleDefinition::flushCache();
+        GovernanceRoleDefinition::flushCache();
 
         return response()->json([
             'message' => "Role baru '{$def->label}' ({$def->role_code}) berhasil dibuat dan masuk ke matriks sistem.",
@@ -643,11 +661,21 @@ class GovernanceController extends Controller
         ], 201);
     }
 
-    public function updateRoleDefinition(Request $request, \App\Models\GovernanceRoleDefinition $definition): JsonResponse
+    public function updateRoleDefinition(Request $request, GovernanceRoleDefinition $definition): JsonResponse
     {
-        if (! $request->user()->isPureSystemAdmin()) {
+        $actor = $request->user();
+
+        if ($this->isImpersonationToken($actor->currentAccessToken())) {
             return response()->json([
-                'message' => 'Akses ditolak. Hanya Admin Sistem yang berhak mengubah matriks role.',
+                'message' => 'Perubahan matriks role dilarang dilakukan menggunakan sesi pinjam akun.',
+            ], 403);
+        }
+
+        if (! $actor->canManageRoleDefinition($definition)) {
+            return response()->json([
+                'message' => $definition->is_core
+                    ? "Akses ditolak. Role '{$definition->label}' berstatus Inti Sistem dan hanya dapat diubah oleh Admin Sistem."
+                    : 'Akses ditolak. Anda tidak memiliki wewenang untuk mengubah matriks role ini.',
             ], 403);
         }
 
@@ -672,7 +700,7 @@ class GovernanceController extends Controller
             'restrictions' => array_values(array_filter(array_map('trim', $validated['restrictions']))),
         ]);
 
-        \App\Models\GovernanceRoleDefinition::flushCache();
+        GovernanceRoleDefinition::flushCache();
 
         return response()->json([
             'message' => "Matriks role '{$definition->label}' berhasil diperbarui.",
@@ -680,11 +708,66 @@ class GovernanceController extends Controller
         ]);
     }
 
-    public function destroyRoleDefinition(Request $request, \App\Models\GovernanceRoleDefinition $definition): JsonResponse
+    public function toggleRoleDefinitionCore(Request $request, GovernanceRoleDefinition $definition): JsonResponse
     {
-        if (! $request->user()->isPureSystemAdmin()) {
+        $actor = $request->user();
+
+        if ($this->isImpersonationToken($actor->currentAccessToken())) {
             return response()->json([
-                'message' => 'Akses ditolak. Hanya Admin Sistem yang berhak menghapus role.',
+                'message' => 'Perubahan status inti role dilarang dilakukan menggunakan sesi pinjam akun.',
+            ], 403);
+        }
+
+        if (! $actor->isPureSystemAdmin()) {
+            return response()->json([
+                'message' => 'Akses ditolak. Hanya Admin Sistem yang berhak mengubah status Inti Sistem (is_core).',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'is_core' => ['required', 'boolean'],
+        ]);
+
+        $nextCore = (bool) $validated['is_core'];
+
+        if (! $nextCore && $definition->role_code === 'admin') {
+            $activeAdminCount = UserGovernanceRole::whereIn('role_code', ['admin', 'operator_aplikasi'])
+                ->where('is_active', true)
+                ->count();
+
+            if ($activeAdminCount <= 1) {
+                return response()->json([
+                    'message' => 'Tidak dapat melepas status inti Admin saat jumlah pemegang aktif Admin/Operator tinggal 1.',
+                ], 422);
+            }
+        }
+
+        $definition->update(['is_core' => $nextCore]);
+        GovernanceRoleDefinition::flushCache();
+
+        $statusLabel = $nextCore ? 'Inti Sistem' : 'Role Kustom (non-inti)';
+
+        return response()->json([
+            'message' => "Status definisi '{$definition->label}' diubah menjadi {$statusLabel}.",
+            'data' => $definition,
+        ]);
+    }
+
+    public function destroyRoleDefinition(Request $request, GovernanceRoleDefinition $definition): JsonResponse
+    {
+        $actor = $request->user();
+
+        if ($this->isImpersonationToken($actor->currentAccessToken())) {
+            return response()->json([
+                'message' => 'Penghapusan definisi role dilarang dilakukan menggunakan sesi pinjam akun.',
+            ], 403);
+        }
+
+        if (! $actor->canManageRoleDefinition($definition)) {
+            return response()->json([
+                'message' => $definition->is_core
+                    ? "Role '{$definition->label}' adalah role inti bawaan arsitektur sistem sehingga tidak dapat dihapus."
+                    : 'Akses ditolak. Anda tidak memiliki wewenang untuk menghapus definisi role ini.',
             ], 403);
         }
 
@@ -706,7 +789,7 @@ class GovernanceController extends Controller
 
         $label = $definition->label;
         $definition->delete();
-        \App\Models\GovernanceRoleDefinition::flushCache();
+        GovernanceRoleDefinition::flushCache();
 
         return response()->json([
             'message' => "Definisi role kustom '{$label}' telah dihapus dari sistem.",
@@ -821,7 +904,7 @@ class GovernanceController extends Controller
                         : null;
 
                     if ($cleanPhone !== null) {
-                        $duplicatePhone = \App\Models\ResidentProfile::where('phone', $cleanPhone)
+                        $duplicatePhone = ResidentProfile::where('phone', $cleanPhone)
                             ->where('user_id', '!=', $membership->user_id)
                             ->exists();
 
@@ -864,7 +947,7 @@ class GovernanceController extends Controller
 
                     $existingUser = null;
                     if ($phone) {
-                        $profileMatch = \App\Models\ResidentProfile::where('phone', $phone)->first();
+                        $profileMatch = ResidentProfile::where('phone', $phone)->first();
                         if ($profileMatch) {
                             $existingUser = User::find($profileMatch->user_id);
                         }

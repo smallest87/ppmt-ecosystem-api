@@ -22,6 +22,10 @@ use App\Http\Controllers\Api\V1\UmkmStoreController;
 use App\Http\Controllers\Api\V1\UnitInviteController;
 use App\Http\Controllers\Api\V1\VerificationController;
 use App\Http\Controllers\Api\V1\WhatsappContactReconciliationController;
+use App\Models\Election;
+use App\Models\ElectionBallot;
+use App\Models\ElectionUnitVoter;
+use App\Models\UserGovernanceRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -78,6 +82,7 @@ Route::prefix('v1')->group(function () {
                     'reputation_badge' => $user->profile?->reputation_badge,
                     'is_pure_system_admin' => $user->isPureSystemAdmin(),
                     'is_operator_aplikasi' => $user->isSystemAdmin(),
+                    'can_manage_role_definitions' => $user->canManageRoleDefinitions(),
                     'is_ketua_paguyuban' => $user->isKetuaPaguyuban(),
                     'is_sekretaris_paguyuban' => $user->isSekretarisPaguyuban(),
                     'is_bendahara_paguyuban' => $user->isBendaharaPaguyuban(),
@@ -85,10 +90,10 @@ Route::prefix('v1')->group(function () {
                     'can_manage_marketplace' => $user->canManageMarketplace(),
                     'assignable_role_options' => collect($user->assignableGovernanceRoles())->map(fn ($code) => [
                         'code' => $code,
-                        'label' => \App\Models\UserGovernanceRole::labelFor($code),
-                        'scope' => \App\Models\UserGovernanceRole::requiredScopeFor($code),
-                        'scope_type' => \App\Models\UserGovernanceRole::requiredScopeFor($code),
-                        'entity_type' => \App\Models\UserGovernanceRole::entityTypeFor($code),
+                        'label' => UserGovernanceRole::labelFor($code),
+                        'scope' => UserGovernanceRole::requiredScopeFor($code),
+                        'scope_type' => UserGovernanceRole::requiredScopeFor($code),
+                        'entity_type' => UserGovernanceRole::entityTypeFor($code),
                     ])->values(),
                     'can_manage_announcements' => $user->canManageAnnouncements(),
                     'can_manage_treasury' => $user->canManageTreasury(),
@@ -103,7 +108,7 @@ Route::prefix('v1')->group(function () {
                         'id' => $r->id,
                         'role_code' => $r->role_code,
                         'display_label' => $r->display_label,
-                        'entity_type' => $r->entity_type ?? \App\Models\UserGovernanceRole::entityTypeFor($r->role_code),
+                        'entity_type' => $r->entity_type ?? UserGovernanceRole::entityTypeFor($r->role_code),
                     ]),
                     'vehicles' => $user->profile?->vehicles ?? [],
                     'privacy_settings' => array_merge([
@@ -223,6 +228,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/governance/role-definitions', [GovernanceController::class, 'storeRoleDefinition']);
             Route::patch('/governance/role-definitions/{definition}', [GovernanceController::class, 'updateRoleDefinition']);
             Route::delete('/governance/role-definitions/{definition}', [GovernanceController::class, 'destroyRoleDefinition']);
+            Route::patch('/governance/role-definitions/{definition}/core', [GovernanceController::class, 'toggleRoleDefinitionCore']);
             Route::patch('/governance/unit-memberships/{membership}/primary-contact', [GovernanceController::class, 'setPrimaryContact']);
 
             Route::get('/governance/recovery-tickets', [AccountRecoveryController::class, 'pendingTickets']);
@@ -287,23 +293,23 @@ Route::prefix('v1')->group(function () {
         $election = null;
 
         if ($electionId !== null) {
-            $election = \App\Models\Election::with('candidates')->find($electionId);
+            $election = Election::with('candidates')->find($electionId);
             if (! $election) {
                 return response()->json(['message' => 'Acara pemilihan tidak ditemukan.'], 404);
             }
         } else {
             $reqId = $request->query('election_id');
             if ($reqId !== null && ctype_digit((string) $reqId)) {
-                $election = \App\Models\Election::with('candidates')->find((int) $reqId);
+                $election = Election::with('candidates')->find((int) $reqId);
             }
         }
 
         if (! $election && $electionId === null) {
-            $election = \App\Models\Election::with('candidates')
+            $election = Election::with('candidates')
                 ->where('status', 'open')
                 ->latest('id')
                 ->first()
-                ?? \App\Models\Election::with('candidates')->latest('id')->first();
+                ?? Election::with('candidates')->latest('id')->first();
         }
 
         if (! $election) {
@@ -329,7 +335,7 @@ Route::prefix('v1')->group(function () {
             ])->header('Cache-Control', 'no-store, no-cache, must-revalidate');
         }
 
-        $voters = \App\Models\ElectionUnitVoter::query()
+        $voters = ElectionUnitVoter::query()
             ->where('election_id', $election->id)
             ->get(['voting_mode', 'is_present', 'has_voted']);
 
@@ -346,7 +352,7 @@ Route::prefix('v1')->group(function () {
 
         $isClosed = $election->status === 'closed';
         $counts = $isClosed
-            ? \App\Models\ElectionBallot::where('election_id', $election->id)
+            ? ElectionBallot::where('election_id', $election->id)
                 ->selectRaw('candidate_id, COUNT(*) as total')
                 ->groupBy('candidate_id')
                 ->pluck('total', 'candidate_id')

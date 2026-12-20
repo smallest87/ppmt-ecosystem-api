@@ -429,4 +429,26 @@ class User extends Authenticatable
     {
         return $this->isPendataanPemilihFormatur();
     }
+
+    public function canManageRoleDefinitions(): bool
+    {
+        return $this->isPureSystemAdmin() || $this->hasGovernanceRole('operator_aplikasi');
+    }
+
+    public function canManageRoleDefinition(\App\Models\GovernanceRoleDefinition $definition): bool
+    {
+        if ($this->isPureSystemAdmin()) {
+            return true;
+        }
+
+        if (! $this->hasGovernanceRole('operator_aplikasi')) {
+            return false;
+        }
+
+        $entityType = $definition->entity_type ?? UserGovernanceRole::entityTypeFor($definition->role_code);
+
+        return ! $definition->is_core
+            && $definition->domain !== 'system'
+            && $entityType !== 'system';
+    }
 }
