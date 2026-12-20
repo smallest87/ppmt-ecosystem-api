@@ -6,23 +6,23 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('elections', function (Blueprint $table) {
-            //
+            if (! Schema::hasColumn('elections', 'invalid_votes')) {
+                $table->unsignedInteger('invalid_votes')
+                    ->default(0)
+                    ->after('allow_online');
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('elections', function (Blueprint $table) {
-            //
+            if (Schema::hasColumn('elections', 'invalid_votes')) {
+                $table->dropColumn('invalid_votes');
+            }
         });
     }
 };

@@ -141,21 +141,43 @@
         return `${h}:${m}:${s}`;
     }
 
+    function getCountdownPrefix(election) {
+        if (election?.status === 'closed') return 'Status';
+        if (election?.status === 'open') return 'Sisa Waktu';
+        return 'Mulai Dalam';
+    }
+
     function updateCountdownDom(data) {
         const election = data?.election;
-        const prefix = election?.status === 'open' ? 'Sisa Waktu' : 'Mulai Dalam';
+        const prefix = getCountdownPrefix(election);
+        const showPrefix = showLabel && election?.status !== 'closed';
 
         if (!countdownValueEl || !app.contains(countdownValueEl)) {
             app.innerHTML = `
                 <div class="pill">
-                    ${showLabel ? `<span class="label" data-countdown-label>${prefix}</span>` : ''}
+                    ${showPrefix ? `<span class="label" data-countdown-label>${prefix}</span>` : ''}
                     <span class="value" data-countdown-value>--:--:--</span>
                 </div>
             `;
             countdownValueEl = app.querySelector('[data-countdown-value]');
             countdownLabelEl = app.querySelector('[data-countdown-label]');
-        } else if (countdownLabelEl && countdownLabelEl.textContent !== prefix) {
-            countdownLabelEl.textContent = prefix;
+        } else if (countdownLabelEl) {
+            if (!showPrefix) {
+                countdownLabelEl.remove();
+                countdownLabelEl = null;
+            } else if (countdownLabelEl.textContent !== prefix) {
+                countdownLabelEl.textContent = prefix;
+            }
+        } else if (showPrefix) {
+            const pillEl = app.querySelector('.pill');
+            if (pillEl) {
+                const span = document.createElement('span');
+                span.className = 'label';
+                span.setAttribute('data-countdown-label', '');
+                span.textContent = prefix;
+                pillEl.prepend(span);
+                countdownLabelEl = span;
+            }
         }
 
         const nextText = computeCountdownText(election);

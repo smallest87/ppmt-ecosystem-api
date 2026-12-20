@@ -3,266 +3,168 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>OBS Live Data</title>
+    <title>{{ $pageTitle ?? 'Profil Kandidat Pemilihan — PPMT' }}</title>
+    <meta property="og:title" content="{{ $ogTitle ?? 'Profil Kandidat Pemilihan Warga PPMT' }}">
+    <meta property="og:description" content="{{ $ogDescription ?? '' }}">
+    @if (!empty($ogImage))
+        <meta property="og:image" content="{{ $ogImage }}">
+    @endif
+    @if (!empty($ogUrl))
+        <meta property="og:url" content="{{ $ogUrl }}">
+    @endif
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
+        body {
             font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-            background: {{ $bg === 'dark' ? '#0f172a' : ($bg === 'light' ? '#f8fafc' : 'transparent') }};
-            color: {{ $bg === 'light' ? '#0f172a' : '#ffffff' }};
+            background: #f8fafc;
+            color: #0f172a;
+            padding: 24px 16px;
         }
-        .wrap {
+        .container { max-width: 960px; margin: 0 auto; }
+        .header {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+        .header h1 { font-size: 22px; margin-bottom: 6px; }
+        .meta { color: #475569; font-size: 14px; }
+        .switcher { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .switcher a {
+            text-decoration: none;
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            background: #f1f5f9;
+        }
+        .switcher a.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px;
+        }
+        .photo-wrap {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .photo-wrap img {
             width: 100%;
             height: 100%;
-            display: flex;
-            padding: {{ $pad }}px;
-            @if ($pos === 'top')
-                align-items: flex-start; justify-content: center;
-            @elseif ($pos === 'bottom')
-                align-items: flex-end; justify-content: center;
-            @elseif ($pos === 'left')
-                align-items: center; justify-content: flex-start;
-            @elseif ($pos === 'right')
-                align-items: center; justify-content: flex-end;
-            @else
-                align-items: center; justify-content: center;
-            @endif
+            object-fit: cover;
+            object-position: center top;
+            display: block;
         }
-        .pill {
-            display: inline-flex;
-            align-items: baseline;
-            gap: 14px;
-            padding: 12px 22px;
-            border-radius: 14px;
-            background: rgba(15, 23, 42, 0.78);
-            color: #ffffff;
-            backdrop-filter: blur(6px);
+        .photo-placeholder {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
         }
-        .label {
-            font-size: clamp(14px, 2.2vw, 20px);
-            font-weight: 600;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            opacity: 0.85;
-        }
-        .value {
-            font-size: clamp(32px, 8vw, 72px);
-            font-weight: 800;
-            line-height: 1;
-            font-variant-numeric: tabular-nums;
+        .badge {
             display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: #0f172a;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
         }
-        .grid-suara {
-            width: 100%;
-            display: flex;
-            gap: 14px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        .cand {
-            flex: 1 1 0;
-            min-width: 0;
-            max-width: 380px;
-            padding: 14px 20px;
+        .name { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        .mission { font-size: 14px; color: #334155; line-height: 1.55; white-space: pre-line; }
+        .empty {
+            background: #ffffff;
+            border: 1px dashed #cbd5e1;
             border-radius: 14px;
-            background: rgba(15, 23, 42, 0.82);
-            color: #ffffff;
+            padding: 28px;
             text-align: center;
-        }
-        .cand-name { font-size: clamp(15px, 2.4vw, 22px); font-weight: 700; margin-bottom: 6px; }
-        .cand-votes {
-            font-size: clamp(34px, 8.5vw, 72px);
-            font-weight: 800;
-            line-height: 1;
-            font-variant-numeric: tabular-nums;
-            display: inline-block;
-        }
-        .summary {
-            width: 100%;
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        /* Mode angka mentah untuk menempel langsung ke template OBS */
-        .raw-mode .pill,
-        .raw-mode .cand {
-            background: transparent;
-            backdrop-filter: none;
-            padding: 0;
-            border-radius: 0;
-        }
-        .raw-mode .value,
-        .raw-mode .cand-votes {
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
-        }
-
-        .is-stale { opacity: 0.55; transition: opacity 200ms ease; }
-        .pop {
-            animation: popScale 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
-        }
-        @keyframes popScale {
-            0% { transform: scale(1); color: #38bdf8; }
-            50% { transform: scale(1.16); color: #facc15; }
-            100% { transform: scale(1); color: inherit; }
+            color: #475569;
         }
     </style>
 </head>
-<body class="{{ (! $showLabel && $bg === 'transparent') ? 'raw-mode' : '' }}">
-<div class="wrap" id="app">Memuat...</div>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>{{ $pageTitle ?? 'Profil Kandidat Pemilihan' }}</h1>
+        @if ($election)
+            <div class="meta">
+                Status: <strong>{{ strtoupper((string) $election->status) }}</strong>
+                @if ($election->starts_at || $election->ends_at)
+                    · Jadwal: {{ $election->starts_at ?? '-' }} s/d {{ $election->ends_at ?? '-' }}
+                @endif
+            </div>
+        @endif
 
-<script>
-(() => {
-    const scene = @json($scene);
-    const showLabel = @json($showLabel);
-    const intervalSec = @json($interval);
-    const electionId = @json($electionId);
-    const app = document.getElementById('app');
+        @if (isset($elections) && $elections->isNotEmpty())
+            <div class="switcher">
+                @foreach ($elections as $item)
+                    <a href="{{ route('pemilihan.kandidat', ['election_id' => $item->id]) }}"
+                       class="{{ optional($election)->id === $item->id ? 'active' : '' }}">
+                        {{ $item->title }}
+                    </a>
+                @endforeach
+            </div>
+        @endif
+    </div>
 
-    const endpoint = electionId
-        ? `/api/v1/public/elections/${electionId}/live-stats`
-        : '/api/v1/public/elections/live-stats';
+    @if (isset($candidates) && $candidates->isNotEmpty())
+        <div class="grid">
+            @foreach ($candidates as $cand)
+                @php
+                    $rawPhoto = $cand->photo_url
+                        ?? $cand->photo_path
+                        ?? $cand->photo
+                        ?? $cand->image_url
+                        ?? $cand->image
+                        ?? null;
 
-    let latestData = null;
-    let lastSignature = '';
-    let prevValues = {};
-
-    const labelHtml = (text) => showLabel ? `<span class="label">${text}</span>` : '';
-
-    function formatCountdown(election) {
-        if (!election) return '--:--:--';
-        if (election.status === 'closed') return 'SELESAI';
-
-        const targetIso = election.status === 'open' ? election.ends_at : election.starts_at;
-        if (!targetIso) return election.status === 'open' ? 'BERLANGSUNG' : 'MENUNGGU';
-
-        const diffSec = Math.max(0, Math.floor((new Date(targetIso).getTime() - Date.now()) / 1000));
-        const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
-        const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
-        const s = String(diffSec % 60).padStart(2, '0');
-        return `${h}:${m}:${s}`;
-    }
-
-    function applyPopAnimations(nextValues) {
-        app.querySelectorAll('[data-pop-key]').forEach((el) => {
-            const key = el.getAttribute('data-pop-key');
-            const nextVal = String(nextValues[key] ?? '');
-            if (prevValues[key] !== undefined && prevValues[key] !== nextVal) {
-                el.classList.remove('pop');
-                void el.offsetWidth;
-                el.classList.add('pop');
-            }
-        });
-        prevValues = nextValues;
-    }
-
-    function render(data, force = false) {
-        if (!data) return;
-
-        const signature = JSON.stringify({
-            scene,
-            status: data.election?.status,
-            dpt_total: data.dpt_total,
-            hadir_total: data.hadir_total,
-            hadir_onsite: data.hadir_onsite,
-            hadir_online: data.hadir_online,
-            voted_total: data.voted_total,
-            participation_pct: data.participation_pct,
-            results_locked: data.results_locked,
-            candidates: data.candidates,
-        });
-
-        const isCountdown = scene === 'countdown';
-        if (!force && !isCountdown && signature === lastSignature) {
-            return;
-        }
-        lastSignature = signature;
-
-        const nextValues = {};
-
-        if (scene === 'dpt') {
-            nextValues.dpt = data.dpt_total ?? 0;
-            app.innerHTML = `<div class="pill">${labelHtml('Total DPT')}<span class="value" data-pop-key="dpt">${nextValues.dpt}</span></div>`;
-        } else if (scene === 'hadir') {
-            nextValues.hadir = data.hadir_total ?? 0;
-            nextValues.onsite = data.hadir_onsite ?? 0;
-            nextValues.online = data.hadir_online ?? 0;
-            app.innerHTML = `
-                <div class="summary">
-                    <div class="pill">${labelHtml('Hadir')}<span class="value" data-pop-key="hadir">${nextValues.hadir}</span></div>
-                    <div class="pill">${labelHtml('Luring')}<span class="value" data-pop-key="onsite">${nextValues.onsite}</span></div>
-                    <div class="pill">${labelHtml('Daring')}<span class="value" data-pop-key="online">${nextValues.online}</span></div>
-                </div>
-            `;
-        } else if (scene === 'partisipasi') {
-            nextValues.pct = `${data.participation_pct ?? 0}%`;
-            app.innerHTML = `<div class="pill">${labelHtml('Partisipasi')}<span class="value" data-pop-key="pct">${nextValues.pct}</span></div>`;
-        } else if (isCountdown) {
-            const prefix = data.election?.status === 'open' ? 'Sisa Waktu' : 'Mulai Dalam';
-            const cd = formatCountdown(data.election);
-            app.innerHTML = `<div class="pill">${labelHtml(prefix)}<span class="value">${cd}</span></div>`;
-            return;
-        } else if (scene === 'suara') {
-            if (data.results_locked) {
-                app.innerHTML = `<div class="pill">${labelHtml('Perolehan Suara')}<span class="value" style="font-size:32px;">TERKUNCI</span></div>`;
-            } else {
-                const cands = Array.isArray(data.candidates) ? data.candidates : [];
-                app.innerHTML = `<div class="grid-suara">` + cands.map(c => {
-                    const key = `cand_${c.id}`;
-                    nextValues[key] = c.votes ?? 0;
-                    return `
-                        <div class="cand">
-                            ${showLabel ? `<div class="cand-name">No. ${c.number} ${c.name}</div>` : ''}
-                            <div class="cand-votes" data-pop-key="${key}">${nextValues[key]}</div>
-                        </div>
-                    `;
-                }).join('') + `</div>`;
-            }
-        } else {
-            nextValues.dpt = data.dpt_total ?? 0;
-            nextValues.hadir = data.hadir_total ?? 0;
-            nextValues.voted = data.voted_total ?? 0;
-            nextValues.pct = `${data.participation_pct ?? 0}%`;
-            app.innerHTML = `
-                <div class="summary">
-                    <div class="pill">${labelHtml('DPT')}<span class="value" data-pop-key="dpt">${nextValues.dpt}</span></div>
-                    <div class="pill">${labelHtml('Hadir')}<span class="value" data-pop-key="hadir">${nextValues.hadir}</span></div>
-                    <div class="pill">${labelHtml('Suara Masuk')}<span class="value" data-pop-key="voted">${nextValues.voted}</span></div>
-                    <div class="pill">${labelHtml('Partisipasi')}<span class="value" data-pop-key="pct">${nextValues.pct}</span></div>
-                </div>
-            `;
-        }
-
-        applyPopAnimations(nextValues);
-    }
-
-    async function tick() {
-        try {
-            const res = await fetch(endpoint, { cache: 'no-store' });
-            if (!res.ok) {
-                app.classList.add('is-stale');
-                return;
-            }
-            app.classList.remove('is-stale');
-            latestData = await res.json();
-            render(latestData);
-        } catch (_) {
-            app.classList.add('is-stale');
-        }
-    }
-
-    tick();
-    setInterval(tick, intervalSec * 1000);
-    if (scene === 'countdown') {
-        setInterval(() => {
-            if (latestData) render(latestData, true);
-        }, 1000);
-    }
-})();
-</script>
+                    $photoSrc = null;
+                    if (is_string($rawPhoto) && trim($rawPhoto) !== '') {
+                        $trimmed = trim($rawPhoto);
+                        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, '/')) {
+                            $photoSrc = $trimmed;
+                        } else {
+                            $photoSrc = asset('storage/' . ltrim($trimmed, '/'));
+                        }
+                    }
+                @endphp
+                <article class="card">
+                    <div class="photo-wrap">
+                        @if ($photoSrc)
+                            <img src="{{ $photoSrc }}" alt="Foto {{ $cand->name }}" loading="lazy">
+                        @else
+                            <span class="photo-placeholder">Foto belum tersedia</span>
+                        @endif
+                    </div>
+                    <div class="badge">Nomor Urut {{ $cand->number }}</div>
+                    <div class="name">{{ $cand->name }}</div>
+                    <div class="mission">{{ $cand->vision_mission ?? $cand->description ?? 'Profil visi-misi belum dicantumkan.' }}</div>
+                </article>
+            @endforeach
+        </div>
+    @else
+        <div class="empty">Belum ada data kandidat untuk acara pemilihan ini.</div>
+    @endif
+</div>
 </body>
 </html>

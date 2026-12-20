@@ -154,6 +154,8 @@ Route::prefix('v1')->group(function () {
                 Route::post('/{election}/sync-voters', [ElectionAdminController::class, 'syncVoters']);
                 Route::post('/{election}/voters/{unitVoter}/token', [ElectionAdminController::class, 'issueOnlineToken']);
                 Route::post('/{election}/voters/{unitVoter}/magic-link', [ElectionAdminController::class, 'issueMagicLink']);
+                Route::post('/{election}/tally/candidate', [ElectionAdminController::class, 'tallyCandidateVote']);
+                Route::post('/{election}/tally/invalid', [ElectionAdminController::class, 'tallyInvalidVote']);
                 Route::get('/{election}/results', [ElectionAdminController::class, 'results']);
             });
 
@@ -319,6 +321,9 @@ Route::prefix('v1')->group(function () {
                 'participation_pct' => 0,
                 'results_locked' => true,
                 'total_ballots' => null,
+                'valid_votes_total' => null,
+                'invalid_votes' => null,
+                'incoming_votes_total' => null,
                 'candidates' => [],
                 'server_now' => now()->toIso8601String(),
             ])->header('Cache-Control', 'no-store, no-cache, must-revalidate');
@@ -346,6 +351,10 @@ Route::prefix('v1')->group(function () {
                 ->groupBy('candidate_id')
                 ->pluck('total', 'candidate_id')
             : collect();
+
+        $validVotesTotal = $isClosed ? (int) $counts->sum() : null;
+        $invalidVotes = $isClosed ? (int) ($election->invalid_votes ?? 0) : null;
+        $incomingVotesTotal = $isClosed ? ($validVotesTotal + $invalidVotes) : null;
 
         $candidates = $election->candidates
             ->sortBy('number')
@@ -376,7 +385,10 @@ Route::prefix('v1')->group(function () {
             'voted_offline' => $votedOffline,
             'participation_pct' => $participationPct,
             'results_locked' => ! $isClosed,
-            'total_ballots' => $isClosed ? (int) $counts->sum() : null,
+            'total_ballots' => $validVotesTotal,
+            'valid_votes_total' => $validVotesTotal,
+            'invalid_votes' => $invalidVotes,
+            'incoming_votes_total' => $incomingVotesTotal,
             'candidates' => $candidates,
             'server_now' => now()->toIso8601String(),
         ])->header('Cache-Control', 'no-store, no-cache, must-revalidate');

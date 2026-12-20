@@ -20,10 +20,20 @@
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
         }
         .title { font-size: 24px; font-weight: 800; }
         .meta { color: #94a3b8; font-size: 14px; }
+        .note-banner {
+            background: #172554;
+            border: 1px solid #1d4ed8;
+            color: #dbeafe;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
         .obs-link {
             display: inline-block;
             padding: 8px 14px;
@@ -50,6 +60,7 @@
         .stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; }
         .stat-value { font-size: 36px; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
         .stat-value.accent { color: #facc15; }
+        .stat-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
         .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; color: #e2e8f0; }
         .candidates-grid {
             display: grid;
@@ -124,10 +135,16 @@
         </a>
     </div>
 
+    <div class="note-banner">
+        <strong>Catatan Rekonsiliasi:</strong> <em>Total Suara Masuk</em> dihitung dari <code>election_ballots</code> (suara sah + rekap manual) ditambah <code>invalid_votes</code>.
+        Penyerahan surat suara luring (<em>Hak Suara DPT Terpakai</em>) tidak otomatis menambah <code>election_ballots</code>, jadi surat suara fisik yang belum ter-tally perlu diinput lewat tombol <strong>+1 Suara Sah / Tidak Sah</strong>.
+    </div>
+
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-label">Total Suara Masuk</div>
             <div class="stat-value accent" id="incomingVotesTotal">0</div>
+            <div class="stat-sub" id="reconciliationNote">Menunggu sinkronisasi...</div>
         </div>
         <div class="stat-card">
             <div class="stat-label">Total Suara Sah</div>
@@ -220,15 +237,28 @@
             if (el) el.textContent = String(votes);
         });
 
-        const validTotal = Number(data.valid_votes_total ?? validSum);
+        const validTotal = Number(data.valid_votes_total ?? data.total_ballots ?? validSum);
         const invalidTotal = Number(data.invalid_votes ?? 0);
         const incomingTotal = Number(data.incoming_votes_total ?? (validTotal + invalidTotal));
+        const votedDpt = Number(data.voted_total ?? 0);
 
         document.getElementById('validVotesTotal').textContent = String(validTotal);
         document.getElementById('invalidVotesTotal').textContent = String(invalidTotal);
         document.getElementById('invalidVotesBox').textContent = String(invalidTotal);
         document.getElementById('incomingVotesTotal').textContent = String(incomingTotal);
-        document.getElementById('votedDptTotal').textContent = String(Number(data.voted_total ?? 0));
+        document.getElementById('votedDptTotal').textContent = String(votedDpt);
+
+        const diff = votedDpt - incomingTotal;
+        const noteEl = document.getElementById('reconciliationNote');
+        if (noteEl) {
+            if (diff > 0) {
+                noteEl.textContent = `Selisih ${diff} suara belum ter-tally vs DPT terpakai`;
+            } else if (diff < 0) {
+                noteEl.textContent = `Suara masuk melebihi DPT terpakai (${Math.abs(diff)})`;
+            } else {
+                noteEl.textContent = 'Selaras dengan DPT terpakai';
+            }
+        }
 
         if (data.election?.status) {
             document.getElementById('electionStatus').textContent = String(data.election.status).toUpperCase();
