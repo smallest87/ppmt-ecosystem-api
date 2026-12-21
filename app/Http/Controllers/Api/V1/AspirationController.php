@@ -7,6 +7,7 @@ use App\Models\Aspiration;
 use App\Models\AspirationSignature;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AspirationController extends Controller
 {
@@ -44,7 +45,7 @@ class AspirationController extends Controller
             });
         }
 
-        $aspirations = $query->get()->map(function (Aspiration $item) use ($myUnitIds) {
+        $aspirations = $query->get()->map(function (Aspiration $item) use ($myUnitIds, $isAdmin) {
             $signedUnitCodes = $item->signatures
                 ->map(fn ($s) => $s->unit?->code)
                 ->filter()
@@ -62,7 +63,7 @@ class AspirationController extends Controller
             $testimonials = $item->signatures
                 ->filter(fn ($s) => ! empty($s->note))
                 ->map(fn ($s) => [
-                    'unit_code' => $s->unit?->code ?? '-',
+                    'unit_code' => $isAdmin ? ($s->unit?->code ?? '-') : null,
                     'note' => $s->note,
                     'created_at' => $s->created_at?->format('d M Y'),
                 ])
@@ -78,13 +79,15 @@ class AspirationController extends Controller
                 'status' => $item->status,
                 'target_signatures' => $item->target_signatures,
                 'signatures_count' => count($signedUnitCodes),
-                'signed_unit_codes' => $signedUnitCodes,
+                'signed_unit_codes' => $isAdmin ? $signedUnitCodes : [],
                 'signed_by_my_unit_ids' => $signedByMyUnits,
                 'is_signed_by_me' => count($signedByMyUnits) > 0,
                 'testimonials' => $testimonials,
                 'developer_response' => $item->developer_response,
-                'author_name' => $item->author?->profile?->display_name ?: ($item->author?->name ?? 'Warga PPMT'),
-                'author_unit' => $item->unit?->code,
+                'author_name' => $isAdmin
+                    ? ($item->author?->profile?->display_name ?: ($item->author?->name ?? 'Warga PPMT'))
+                    : 'Anonim',
+                'author_unit' => $isAdmin ? $item->unit?->code : null,
                 'created_at' => $item->created_at?->format('d M Y'),
             ];
         });
@@ -236,6 +239,26 @@ class AspirationController extends Controller
         return response()->json([
             'message' => 'Status dan catatan tindak lanjut aspirasi berhasil diperbarui.',
             'data' => $aspiration,
+        ]);
+    }
+
+    public function destroy(Request $request, Aspiration $aspiration): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user->hasAdminAccess()) {
+            return response()->json([
+                'message' => 'Hanya pengurus yang dapat menghapus aspirasi.',
+            ], 403);
+        }
+
+        DB::transaction(function () use ($aspiration): void {
+            $aspiration->signatures()->delete();
+            $aspiration->delete();
+        });
+
+        return response()->json([
+            'message' => 'Aspirasi berhasil dihapus.',
         ]);
     }
 }

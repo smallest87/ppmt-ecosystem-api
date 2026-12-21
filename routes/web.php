@@ -238,6 +238,7 @@ Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::get('/tim-formatur', TimFormaturController::class)->name('tim-formatur');
 
     Route::view('/aset', 'pengurus.aset')->name('aset');
+    Route::view('/aspirasi', 'pengurus.aspirasi')->name('aspirasi');
     Route::view('/publikasi/berita', 'pengurus.publikasi.berita')->name('publikasi.berita');
     Route::view('/publikasi', 'pengurus.publikasi')->name('publikasi');
     Route::view('/kegiatan', 'pengurus.kegiatan-sumber-daya')->name('kegiatan');
@@ -255,6 +256,7 @@ Route::redirect('/admin', '/pengurus');
 // Komunitas, Agenda & Pasar Tetangga
 Route::prefix('komunitas')->group(function () {
     Route::view('/', 'komunitas.index')->name('komunitas');
+    Route::view('/aspirasi', 'komunitas.aspirasi')->name('komunitas.aspirasi');
     Route::view('/agenda', 'komunitas.agenda')->name('komunitas.agenda');
     Route::view('/pasar-tetangga', 'komunitas.pasar-tetangga.index')->name('komunitas.pasar-tetangga');
     Route::view('/my-ppmt', 'komunitas.my-ppmt')->name('komunitas.my-ppmt');

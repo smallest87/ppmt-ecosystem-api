@@ -240,6 +240,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/aspirations', [AspirationController::class, 'store']);
             Route::post('/aspirations/{aspiration}/sign', [AspirationController::class, 'sign']);
             Route::patch('/aspirations/{aspiration}/status', [AspirationController::class, 'updateStatus']);
+            Route::delete('/aspirations/{aspiration}', [AspirationController::class, 'destroy']);
 
             Route::get('/news', [NewsController::class, 'index']);
             Route::get('/news/{slug}', [NewsController::class, 'show']);

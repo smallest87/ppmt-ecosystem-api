@@ -102,9 +102,7 @@
                     <div class="hidden lg:block my-2 border-t border-rumah-pebble/15 dark:border-[#322E28]"></div>
 
                     <!-- Grup Tab Internal -->
-                    <button type="button" @click="setTab('aspirasi')"
-                            :class="tab === 'aspirasi' ? 'bg-rumah-charcoal dark:bg-rumah-amber text-white dark:text-rumah-charcoal shadow-xs' : 'text-rumah-pebble dark:text-[#B5ADA0] hover:bg-rumah-sand/60 dark:hover:bg-[#26231F] hover:text-rumah-charcoal dark:hover:text-white'"
-                            class="relative w-[68px] h-[68px] lg:w-full lg:h-auto shrink-0 p-1 lg:px-3 lg:py-2 rounded-lg lg:rounded-xl transition cursor-pointer flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-1 lg:gap-2 text-center lg:text-left">
+                    <a href="/komunitas/aspirasi">
                         <span class="flex flex-col lg:flex-row items-center gap-1 lg:gap-2.5 min-w-0 w-full">
                             <span :class="tab === 'aspirasi' ? 'bg-white/15 dark:bg-black/10 lg:bg-transparent' : 'bg-rumah-sand/70 dark:bg-[#26231F] lg:bg-transparent'"
                                   class="w-8 h-8 lg:w-auto lg:h-auto rounded-lg flex items-center justify-center shrink-0">
@@ -118,7 +116,7 @@
                               :class="tab === 'aspirasi' ? 'bg-rumah-amber text-rumah-charcoal' : 'bg-rumah-sage/25 text-rumah-charcoal dark:text-[#C5DC9E]'"
                               class="absolute top-1 right-1 lg:static px-1.5 py-0.2 rounded-full text-[9px] lg:text-[10px] font-extrabold shrink-0"
                               x-text="openAspirationsCount"></span>
-                    </button>
+                    </a>
 
                     <button type="button" @click="setTab('kas')"
                             :class="tab === 'kas' ? 'bg-rumah-charcoal dark:bg-rumah-amber text-white dark:text-rumah-charcoal shadow-xs' : 'text-rumah-pebble dark:text-[#B5ADA0] hover:bg-rumah-sand/60 dark:hover:bg-[#26231F] hover:text-rumah-charcoal dark:hover:text-white'"
@@ -830,6 +828,8 @@ function ppmtCommunity() {
         window.location.replace('/komunitas/agenda');
     } else if (requestedTab === 'siteplan') {
         window.location.replace('/peta-kavling');
+    } else if (requestedTab === 'aspirasi') {
+        window.location.replace('/komunitas/aspirasi');
     }
 
     const validTabs = ['aspirasi', 'kas', 'directory', 'minutes'];
