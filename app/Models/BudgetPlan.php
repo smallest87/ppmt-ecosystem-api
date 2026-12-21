@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -15,6 +16,11 @@ class BudgetPlan extends Model
         'period_month',
         'title',
         'status',
+        'opening_balance_mode',
+        'opening_balance_manual',
+        'opening_balance_note',
+        'opening_balance_updated_by',
+        'opening_balance_updated_at',
         'agenda_id',
         'meeting_minute_id',
         'tatib_id',
@@ -26,8 +32,15 @@ class BudgetPlan extends Model
     protected function casts(): array
     {
         return [
+            'opening_balance_manual' => 'integer',
+            'opening_balance_updated_at' => 'datetime',
             'established_at' => 'datetime',
         ];
+    }
+
+    public function openingBalanceUpdater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'opening_balance_updated_by');
     }
 
     public function positions(): HasMany
@@ -45,6 +58,19 @@ class BudgetPlan extends Model
         return $this->status === 'established';
     }
 
+    public function hasManualOpeningBalance(): bool
+    {
+        return ($this->opening_balance_mode ?? 'auto') === 'manual'
+            && $this->opening_balance_manual !== null;
+    }
+
+    public function resolveOpeningBalance(int $systemCalculated): int
+    {
+        return $this->hasManualOpeningBalance()
+            ? (int) $this->opening_balance_manual
+            : $systemCalculated;
+    }
+
     public function getTotalPaguAttribute(): int
     {
         return (int) $this->positions->sum(fn (BudgetPosition $pos) => $pos->effective_pagu);
@@ -56,6 +82,7 @@ class BudgetPlan extends Model
             ->where('type', 'expense')
             ->sum('amount');
     }
+
     public function getRemainingPaguAttribute(): int
     {
         return $this->total_pagu - $this->total_realized;

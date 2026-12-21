@@ -1050,33 +1050,40 @@ function ppmtBudgetLedgerPage() {
             this.showOpeningBalanceModal = false;
         },
 
-        saveOpeningBalanceMock() {
-            if (this.openingForm.mode === 'manual') {
-                const note = (this.openingForm.note || '').trim();
-                if (!note) {
-                    this.notify('Alasan / dasar rujukan wajib diisi untuk saldo awal manual.', 'error');
+        async saveOpeningBalanceMock() {
+            if (!this.plan?.id || !this.permissions.can_manage_budget || this.busy) return;
+
+            const mode = this.openingForm.mode;
+            const note = (this.openingForm.note || '').trim();
+            if (mode === 'manual' && !note) {
+                this.notify('Alasan / dasar rujukan wajib diisi untuk saldo awal manual.', 'error');
+                return;
+            }
+
+            this.busy = true;
+            try {
+                const res = await fetch('/api/v1/budget/plans/' + encodeURIComponent(this.plan.id) + '/opening-balance', {
+                    method: 'PUT',
+                    headers: this.headers(),
+                    body: JSON.stringify({
+                        mode,
+                        manual_amount: mode === 'manual' ? Number(this.openingForm.manualAmount || 0) : null,
+                        note: mode === 'manual' ? note : null
+                    })
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    this.notify(json.message || 'Gagal menyimpan saldo awal periode.', 'error');
                     return;
                 }
-                const manualVal = Number(this.openingForm.manualAmount || 0);
-                this.openingBalanceMeta = {
-                    mode: 'manual',
-                    systemCalculated: this.openingBalanceMeta.systemCalculated,
-                    manualAmount: manualVal,
-                    note
-                };
-                this.openingBalance = manualVal;
-                this.notify('Saldo awal (mockup) disetel ke Input Manual.');
-            } else {
-                this.openingBalanceMeta = {
-                    mode: 'auto',
-                    systemCalculated: this.openingBalanceMeta.systemCalculated,
-                    manualAmount: null,
-                    note: ''
-                };
-                this.openingBalance = this.openingBalanceMeta.systemCalculated;
-                this.notify('Saldo awal (mockup) dikembalikan ke Hitungan Sistem.');
+                this.closeOpeningBalanceModal();
+                await this.loadOverview();
+                this.notify(json.message || 'Saldo awal periode berhasil diperbarui.');
+            } catch (e) {
+                this.notify('Terjadi kesalahan jaringan saat menyimpan saldo awal.', 'error');
+            } finally {
+                this.busy = false;
             }
-            this.closeOpeningBalanceModal();
         },
 
         validateLedgerForm(form) {
@@ -1230,13 +1237,30 @@ function ppmtBudgetLedgerPage() {
             this.confirmDeleteEntry = false;
         },
 
-        deleteEntryMock() {
-            if (!this.selectedEntry || !this.permissions.can_manage_budget) return;
+        async deleteEntryMock() {
+            if (!this.selectedEntry || !this.permissions.can_manage_budget || this.busy) return;
             const targetId = this.selectedEntry.id;
             const label = this.selectedEntry.reference_code || this.selectedEntry.description;
-            this.ledgerEntries = this.ledgerEntries.filter(e => e.id !== targetId);
-            this.closeEntryModal();
-            this.notify(`Transaksi "${label}" dihapus dari daftar aktif (mockup soft-delete).`);
+
+            this.busy = true;
+            try {
+                const res = await fetch('/api/v1/budget/ledger/' + encodeURIComponent(targetId), {
+                    method: 'DELETE',
+                    headers: this.headers()
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    this.notify(json.message || 'Gagal menghapus transaksi Buku Besar.', 'error');
+                    return;
+                }
+                this.closeEntryModal();
+                await this.loadOverview();
+                this.notify(json.message || `Transaksi "${label}" dihapus (soft-delete).`);
+            } catch (e) {
+                this.notify('Terjadi kesalahan jaringan saat menghapus transaksi.', 'error');
+            } finally {
+                this.busy = false;
+            }
         },
 
         startEditEntry() {
@@ -1400,12 +1424,13 @@ function ppmtBudgetLedgerPage() {
                 this.budgetItemsFlat = data.budget_items_flat || [];
                 this.ledgerEntries = data.ledger_entries || [];
                 const sysOpening = data.opening_balance ?? 1250000;
+                const meta = data.opening_balance_meta || {};
                 this.openingBalance = sysOpening;
                 this.openingBalanceMeta = {
-                    mode: 'auto',
-                    systemCalculated: sysOpening,
-                    manualAmount: null,
-                    note: ''
+                    mode: meta.mode || 'auto',
+                    systemCalculated: meta.system_calculated ?? sysOpening,
+                    manualAmount: meta.manual_amount ?? null,
+                    note: meta.note || ''
                 };
                 this.permissions = data.permissions || { can_manage_budget: true, can_establish_budget: true };
             } catch (e) {
@@ -1457,7 +1482,7 @@ function ppmtBudgetLedgerPage() {
                         realized_at: this.newRowForm.realized_at
                     })
                 });
-                const json = await res.json();
+                const json = await res.json().catch(() => ({}));
                 if (res.ok) {
                     this.isAddingRow = false;
                     await this.loadOverview();
@@ -1465,6 +1490,8 @@ function ppmtBudgetLedgerPage() {
                 } else {
                     this.notify(json.message || 'Gagal menyimpan transaksi ke Buku Besar.', 'error');
                 }
+            } catch (e) {
+                this.notify('Terjadi kesalahan jaringan saat menyimpan transaksi.', 'error');
             } finally {
                 this.busy = false;
             }

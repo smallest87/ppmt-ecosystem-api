@@ -54,19 +54,15 @@ class BudgetController extends Controller
             return false;
         }
 
-        if (method_exists($user, 'isBendaharaPaguyuban') && $user->isBendaharaPaguyuban()) {
-            return true;
+        if (method_exists($user, 'canManageTreasury')) {
+            return $user->canManageTreasury();
         }
 
-        if ((bool) ($user->can_manage_treasury ?? false)) {
-            return true;
+        if (method_exists($user, 'isBendaharaPaguyuban')) {
+            return $user->isBendaharaPaguyuban();
         }
 
-        if (method_exists($user, 'hasRole')) {
-            return $user->hasRole(['bendahara']);
-        }
-
-        return false;
+        return (bool) ($user->can_manage_treasury ?? false);
     }
 
     private function canEstablish(Request $request): bool
@@ -84,9 +80,8 @@ class BudgetController extends Controller
             return true;
         }
 
-        if (method_exists($user, 'hasRole')) {
-            return $user->hasRole(['bendahara', 'ketua_paguyuban'])
-                || (bool) ($user->can_manage_treasury ?? false);
+        if (method_exists($user, 'canViewTreasury')) {
+            return $user->canViewTreasury();
         }
 
         return (bool) ($user->can_manage_treasury ?? false);
@@ -354,14 +349,10 @@ class BudgetController extends Controller
 
         DB::transaction(function () use ($validated, $position) {
             $updateData = [];
-            if (array_key_exists('name', $validated)) {
-                $updateData['name'] = $validated['name'];
-            }
-            if (array_key_exists('purpose', $validated)) {
-                $updateData['purpose'] = $validated['purpose'];
-            }
-            if (array_key_exists('pagu_amount', $validated)) {
-                $updateData['pagu_amount'] = $validated['pagu_amount'];
+            foreach (['name', 'purpose', 'pagu_amount'] as $field) {
+                if (array_key_exists($field, $validated)) {
+                    $updateData[$field] = $validated[$field];
+                }
             }
             if (array_key_exists('is_agreed', $validated)) {
                 $updateData['is_agreed'] = (bool) $validated['is_agreed'];
