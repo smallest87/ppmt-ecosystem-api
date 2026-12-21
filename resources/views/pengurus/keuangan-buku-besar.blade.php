@@ -29,7 +29,7 @@
                               :class="permissions.can_manage_budget
                                   ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/40'
                                   : 'bg-amber-50 dark:bg-[#2E2514]/80 text-amber-900 dark:text-[#F3D28A] border border-amber-200 dark:border-[#E6B85C]/35'"
-                              x-text="permissions.can_manage_budget ? 'Mode Mockup: Bendahara (CRUD)' : 'Mode Mockup: Ketua RT / Sekretaris (Read-Only)'"></span>
+                              x-text="permissions.can_manage_budget ? 'Bendahara (CRUD)' : 'Ketua RT / Sekretaris (Read-Only)'"></span>
                     </div>
                     <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-[#F3EFE6]">
                         Buku Besar Kas
@@ -40,12 +40,6 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <!-- Toggle Simulasi Peran (Mockup UI) -->
-                    <button type="button"
-                            @click="toggleMockRole()"
-                            class="px-3 py-2 rounded-xl border border-dashed border-indigo-300 dark:border-indigo-700 bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-950/70 text-indigo-800 dark:text-indigo-200 text-xs font-bold transition cursor-pointer">
-                        <span x-text="permissions.can_manage_budget ? 'Simulasi: Read-Only' : 'Simulasi: Bendahara'"></span>
-                    </button>
                     <a :href="planningPageUrl"
                        class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#26231F] hover:bg-slate-100 dark:hover:bg-[#2F2B26] text-slate-800 dark:text-[#F3EFE6] text-xs font-bold transition">
                         &larr; Perancangan Pagu
@@ -99,7 +93,7 @@
         <!-- Ringkasan Aliran Kas Buku Besar -->
         <section class="bg-emerald-950 text-white rounded-2xl p-5 sm:p-6 shadow-sm">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <!-- Kartu Saldo Awal Hybrid (Mockup) -->
+                <!-- Kartu Saldo Awal Periode -->
                 <div @click="openOpeningBalanceModal()"
                      :class="permissions.can_manage_budget ? 'cursor-pointer hover:border-emerald-500/80 transition' : ''"
                      class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800 space-y-1">
@@ -604,7 +598,7 @@
             </div>
         </section>
 
-        <!-- Modal Atur Saldo Awal Periode (Mockup Hybrid) -->
+        <!-- Modal Atur Saldo Awal Periode -->
         <div x-show="showOpeningBalanceModal"
              x-cloak
              @click.self="closeOpeningBalanceModal()"
@@ -614,7 +608,7 @@
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-[#322E28] pb-3">
                     <div>
                         <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-[#9CB576]">
-                            Mockup Rekonsiliasi Saldo Awal
+                            Rekonsiliasi Saldo Awal
                         </div>
                         <h3 class="text-base font-extrabold text-slate-900 dark:text-[#F3EFE6]">
                             Atur Saldo Awal Periode <span x-text="treasuryMonth"></span>
@@ -677,16 +671,16 @@
                         Batal
                     </button>
                     <button type="button"
-                            @click="saveOpeningBalanceMock()"
-                            :disabled="openingForm.mode === 'manual' && !(openingForm.note || '').trim()"
+                            @click="saveOpeningBalance()"
+                            :disabled="busy || (openingForm.mode === 'manual' && !(openingForm.note || '').trim())"
                             class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-300 dark:disabled:bg-[#322E28] disabled:text-slate-500 text-white text-xs font-extrabold cursor-pointer disabled:cursor-not-allowed">
-                        Terapkan (Mockup)
+                        Terapkan
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Modal Detail, Edit & Hapus Aman (Soft-Delete Mockup) -->
+        <!-- Modal Detail, Edit & Hapus Aman -->
         <div x-show="selectedEntry"
              x-cloak
              @click.self="closeEntryModal()"
@@ -734,24 +728,24 @@
                             </div>
 
                             <div class="col-span-2 p-3 rounded-xl bg-slate-50 dark:bg-[#26231F] space-y-1">
-                                <div class="text-[10px] text-slate-500 dark:text-[#9E9587]">Mockup Lampiran Bukti &amp; Catatan Evaluasi</div>
+                                <div class="text-[10px] text-slate-500 dark:text-[#9E9587]">Catatan Evaluasi &amp; Bukti</div>
                                 <p class="text-slate-700 dark:text-[#EAE4D7]"
-                                   x-text="selectedEntry?.mockup_note"></p>
+                                   x-text="selectedEntry?.entry_note"></p>
                             </div>
                         </div>
 
-                        <!-- Konfirmasi Inline Hapus Aman (Soft-Delete Mockup) -->
+                        <!-- Konfirmasi Inline Hapus Aman (Soft-Delete) -->
                         <div x-show="confirmDeleteEntry"
                              x-cloak
                              class="p-3.5 rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/90 dark:bg-rose-950/30 space-y-2.5 text-xs">
                             <div class="font-extrabold text-rose-800 dark:text-rose-300">
-                                Konfirmasi Hapus Transaksi (Soft-Delete Mockup)
+                                Konfirmasi Hapus Transaksi
                             </div>
                             <p class="text-rose-700 dark:text-rose-200/90 leading-relaxed">
                                 Baris <strong class="font-mono" x-text="selectedEntry?.reference_code"></strong> —
                                 <strong x-text="selectedEntry?.description"></strong>
                                 (<strong class="font-mono" x-text="formatRupiah(selectedEntry?.amount)"></strong>)
-                                akan dihapus dari daftar aktif dan saldo berjalan dihitung ulang.
+                                akan diarsipkan (soft-delete) dari daftar aktif dan saldo berjalan dihitung ulang.
                             </p>
                             <div class="flex items-center justify-end gap-2">
                                 <button type="button"
@@ -760,8 +754,9 @@
                                     Batal
                                 </button>
                                 <button type="button"
-                                        @click="deleteEntryMock()"
-                                        class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-extrabold cursor-pointer">
+                                        @click="deleteEntry()"
+                                        :disabled="busy"
+                                        class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-extrabold cursor-pointer">
                                     Ya, Hapus
                                 </button>
                             </div>
@@ -962,7 +957,6 @@ function ppmtBudgetLedgerPage() {
         mobileMetric: 'balance',
         expandedMobileRows: {},
 
-        // State inline add-row
         isAddingRow: false,
         newRowForm: {
             realized_at: currentLocalDateTime(),
@@ -976,7 +970,6 @@ function ppmtBudgetLedgerPage() {
             proof_status: 'verified'
         },
 
-        // State edit transaksi
         editRowForm: {
             id: null,
             realized_at: currentLocalDateTime(),
@@ -990,18 +983,17 @@ function ppmtBudgetLedgerPage() {
             proof_status: 'verified'
         },
 
-        // Mockup saldo awal hybrid
-        openingBalance: 1250000,
+        openingBalance: 0,
         openingBalanceMeta: {
             mode: 'auto',
-            systemCalculated: 1250000,
+            systemCalculated: 0,
             manualAmount: null,
             note: ''
         },
         showOpeningBalanceModal: false,
         openingForm: {
             mode: 'auto',
-            manualAmount: 1250000,
+            manualAmount: 0,
             note: ''
         },
 
@@ -1010,8 +1002,8 @@ function ppmtBudgetLedgerPage() {
         budgetItemsFlat: [],
         ledgerEntries: [],
         permissions: {
-            can_manage_budget: true,
-            can_establish_budget: true
+            can_manage_budget: false,
+            can_establish_budget: false
         },
 
         get planningPageUrl() {
@@ -1020,20 +1012,6 @@ function ppmtBudgetLedgerPage() {
 
         get ledgerPageUrl() {
             return '/pengurus/keuangan/buku-besar?month=' + encodeURIComponent(this.treasuryMonth);
-        },
-
-        toggleMockRole() {
-            this.permissions.can_manage_budget = !this.permissions.can_manage_budget;
-            if (!this.permissions.can_manage_budget) {
-                this.isAddingRow = false;
-                this.isEditingEntry = false;
-                this.confirmDeleteEntry = false;
-            }
-            this.notify(
-                this.permissions.can_manage_budget
-                    ? 'Simulasi aktif: Bendahara (CRUD aktif).'
-                    : 'Simulasi aktif: Ketua RT / Sekretaris (Read-Only).'
-            );
         },
 
         openOpeningBalanceModal() {
@@ -1050,7 +1028,7 @@ function ppmtBudgetLedgerPage() {
             this.showOpeningBalanceModal = false;
         },
 
-        async saveOpeningBalanceMock() {
+        async saveOpeningBalance() {
             if (!this.plan?.id || !this.permissions.can_manage_budget || this.busy) return;
 
             const mode = this.openingForm.mode;
@@ -1158,9 +1136,9 @@ function ppmtBudgetLedgerPage() {
                     pagu_label: paguLabel,
                     is_linked_pagu: Boolean(paguLabel),
                     running_balance: running,
-                    mockup_note: entry.mockup_note || (paguLabel
-                        ? ('[Mockup Bukti & Evaluasi] Tertaut ke pos pagu "' + paguLabel + '". Siap dicocokkan dengan nota/bukti transfer.')
-                        : '[Mockup Bukti & Evaluasi] Transaksi non-pagu. Tercatat untuk memantau frekuensi & akumulasi sebelum diusulkan ke pagu.')
+                    entry_note: entry.entry_note || (paguLabel
+                        ? ('Tertaut ke pos pagu "' + paguLabel + '". Siap dicocokkan dengan nota atau bukti transfer.')
+                        : 'Transaksi non-pagu. Tercatat untuk memantau frekuensi & akumulasi sebelum diusulkan ke pagu.')
                 };
             });
 
@@ -1237,7 +1215,7 @@ function ppmtBudgetLedgerPage() {
             this.confirmDeleteEntry = false;
         },
 
-        async deleteEntryMock() {
+        async deleteEntry() {
             if (!this.selectedEntry || !this.permissions.can_manage_budget || this.busy) return;
             const targetId = this.selectedEntry.id;
             const label = this.selectedEntry.reference_code || this.selectedEntry.description;
@@ -1413,7 +1391,7 @@ function ppmtBudgetLedgerPage() {
                     window.location.href = '/';
                     return;
                 }
-                const json = await res.json();
+                const json = await res.json().catch(() => ({}));
                 if (!res.ok) {
                     this.notify(json.message || 'Gagal memuat data buku besar.', 'error');
                     return;
@@ -1423,16 +1401,16 @@ function ppmtBudgetLedgerPage() {
                 this.posList = data.positions || [];
                 this.budgetItemsFlat = data.budget_items_flat || [];
                 this.ledgerEntries = data.ledger_entries || [];
-                const sysOpening = data.opening_balance ?? 1250000;
+                const sysOpening = Number(data.opening_balance ?? 0);
                 const meta = data.opening_balance_meta || {};
                 this.openingBalance = sysOpening;
                 this.openingBalanceMeta = {
                     mode: meta.mode || 'auto',
-                    systemCalculated: meta.system_calculated ?? sysOpening,
+                    systemCalculated: Number(meta.system_calculated ?? sysOpening),
                     manualAmount: meta.manual_amount ?? null,
                     note: meta.note || ''
                 };
-                this.permissions = data.permissions || { can_manage_budget: true, can_establish_budget: true };
+                this.permissions = data.permissions || { can_manage_budget: false, can_establish_budget: false };
             } catch (e) {
                 this.notify('Terjadi kesalahan jaringan saat memuat buku besar.', 'error');
             } finally {
@@ -1529,7 +1507,7 @@ function ppmtBudgetLedgerPage() {
                         realized_at: this.editRowForm.realized_at
                     })
                 });
-                const json = await res.json();
+                const json = await res.json().catch(() => ({}));
                 if (res.ok) {
                     this.closeEntryModal();
                     await this.loadOverview();
