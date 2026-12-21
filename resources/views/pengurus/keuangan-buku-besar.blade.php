@@ -25,6 +25,11 @@
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-[#26231F] text-slate-700 dark:text-[#B5ADA0]">
                             Kebenaran Tunggal Aliran Kas
                         </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                              :class="permissions.can_manage_budget
+                                  ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/40'
+                                  : 'bg-amber-50 dark:bg-[#2E2514]/80 text-amber-900 dark:text-[#F3D28A] border border-amber-200 dark:border-[#E6B85C]/35'"
+                              x-text="permissions.can_manage_budget ? 'Mode Mockup: Bendahara (CRUD)' : 'Mode Mockup: Ketua RT / Sekretaris (Read-Only)'"></span>
                     </div>
                     <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-[#F3EFE6]">
                         Buku Besar Kas
@@ -35,6 +40,12 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <!-- Toggle Simulasi Peran (Mockup UI) -->
+                    <button type="button"
+                            @click="toggleMockRole()"
+                            class="px-3 py-2 rounded-xl border border-dashed border-indigo-300 dark:border-indigo-700 bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-950/70 text-indigo-800 dark:text-indigo-200 text-xs font-bold transition cursor-pointer">
+                        <span x-text="permissions.can_manage_budget ? 'Simulasi: Read-Only' : 'Simulasi: Bendahara'"></span>
+                    </button>
                     <a :href="planningPageUrl"
                        class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#26231F] hover:bg-slate-100 dark:hover:bg-[#2F2B26] text-slate-800 dark:text-[#F3EFE6] text-xs font-bold transition">
                         &larr; Perancangan Pagu
@@ -88,11 +99,28 @@
         <!-- Ringkasan Aliran Kas Buku Besar -->
         <section class="bg-emerald-950 text-white rounded-2xl p-5 sm:p-6 shadow-sm">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
-                    <div class="text-[11px] text-emerald-300 font-semibold">Saldo Awal Periode</div>
-                    <div class="text-lg sm:text-xl font-extrabold text-white mt-1 font-mono tabular-nums"
+                <!-- Kartu Saldo Awal Hybrid (Mockup) -->
+                <div @click="openOpeningBalanceModal()"
+                     :class="permissions.can_manage_budget ? 'cursor-pointer hover:border-emerald-500/80 transition' : ''"
+                     class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="text-[11px] text-emerald-300 font-semibold">Saldo Awal Periode</div>
+                        <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold"
+                              :class="openingBalanceMeta.mode === 'manual'
+                                  ? 'bg-amber-400/20 text-amber-200 border border-amber-300/40'
+                                  : 'bg-emerald-800 text-emerald-200'"
+                              x-text="openingBalanceMeta.mode === 'manual' ? 'Input Manual' : 'Otomatis Sistem'"></span>
+                    </div>
+                    <div class="text-lg sm:text-xl font-extrabold text-white font-mono tabular-nums"
                          x-text="formatRupiah(openingBalance)"></div>
-                    <div class="text-[11px] text-emerald-200/80 mt-0.5" x-text="'Periode ' + treasuryMonth"></div>
+                    <div class="text-[11px] text-emerald-200/80">
+                        <template x-if="openingBalanceMeta.mode === 'manual'">
+                            <span x-text="'Sistem: ' + formatRupiah(openingBalanceMeta.systemCalculated) + ' • Klik untuk detail'"></span>
+                        </template>
+                        <template x-if="openingBalanceMeta.mode !== 'manual'">
+                            <span x-text="permissions.can_manage_budget ? 'Periode ' + treasuryMonth + ' • Klik untuk atur' : 'Periode ' + treasuryMonth"></span>
+                        </template>
+                    </div>
                 </div>
 
                 <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
@@ -122,28 +150,28 @@
         <!-- Tabel Buku Besar Terintegrasi (Dengan Inline Quick-Add Row) -->
         <section class="bg-white dark:bg-[#1D1B18] rounded-2xl shadow-sm border border-slate-200 dark:border-[#38332C] overflow-hidden">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-4 py-3.5 sm:px-5 border-b border-slate-200 dark:border-[#38332C]">
-                <div>
+                <div class="min-w-0">
                     <h2 class="text-base font-bold text-slate-900 dark:text-[#F3EFE6]">Tabel Buku Besar</h2>
                     <p class="text-xs text-slate-500 dark:text-[#B5ADA0] mt-0.5">
                         Klik baris mutasi untuk melihat detail bukti &amp; mengedit transaksi, atau tambah transaksi langsung di baris paling bawah tabel.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 lg:w-auto">
+                <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 shrink-0">
                     <input type="text"
                            x-model="searchQuery"
                            placeholder="Cari uraian / no. bukti / pos..."
-                           class="rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs">
+                           class="w-full sm:w-52 rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs">
 
                     <select x-model="filterType"
-                            class="rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs font-semibold">
+                            class="w-full sm:w-36 rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs font-semibold">
                         <option value="">Semua Arus Kas</option>
                         <option value="income">Kas Masuk</option>
                         <option value="expense">Kas Keluar</option>
                     </select>
 
                     <select x-model="filterPaguMode"
-                            class="rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs font-semibold">
+                            class="w-full sm:w-44 rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs font-semibold">
                         <option value="">Semua Tautan Pagu</option>
                         <option value="linked">Tertaut Pos Pagu</option>
                         <option value="non_pagu">Non-Pagu (Akumulasi)</option>
@@ -199,7 +227,7 @@
                                     <div class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="row.description"></div>
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <span x-show="row.pagu_label"
-                                              class="py-0 text-[10px]  dark:bg-[#242C1A] text-slate-500 dark:text-[#C5DC9E]"
+                                              class="py-0 text-[10px] dark:bg-[#242C1A] text-slate-500 dark:text-[#C5DC9E]"
                                               x-text="'Pagu: ' + row.pagu_label"></span>
                                         <span x-show="!row.pagu_label"
                                               class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 dark:bg-[#2E2514]/80 text-amber-900 dark:text-[#F3D28A] border border-amber-200/80 dark:border-[#E6B85C]/30">
@@ -256,7 +284,6 @@
                             x-cloak
                             @keydown.escape.prevent="cancelAddRow()"
                             class="align-top bg-emerald-50/35 dark:bg-[#242C1A]/25">
-                            <!-- Kolom 1: Tanggal -->
                             <td class="py-2.5 pl-4 pr-2 whitespace-nowrap">
                                 <input type="datetime-local"
                                        x-model="newRowForm.realized_at"
@@ -265,7 +292,6 @@
                                        class="w-40 rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-[11px] py-1 px-2">
                             </td>
 
-                            <!-- Kolom 2: No. Bukti / Ref -->
                             <td class="py-2.5 px-2 whitespace-nowrap">
                                 <input type="text"
                                        x-model="newRowForm.reference_code"
@@ -275,7 +301,6 @@
                                        class="w-28 rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-[11px] font-mono py-1 px-2">
                             </td>
 
-                            <!-- Kolom 3: Uraian Transaksi + Tautan Pos Pagu & Mandat di Bawah -->
                             <td class="py-2.5 px-2 space-y-1">
                                 <input type="text"
                                        x-model="newRowForm.description"
@@ -303,7 +328,6 @@
                                 </div>
                             </td>
 
-                            <!-- Kolom 4: Pos / Kategori Kas -->
                             <td class="py-2.5 px-2 whitespace-nowrap">
                                 <input type="text"
                                        x-model="newRowForm.cash_category"
@@ -314,7 +338,6 @@
                                        class="w-32 rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-[11px] py-1 px-2">
                             </td>
 
-                            <!-- Kolom 5: Kas Masuk -->
                             <td class="py-2.5 px-2 whitespace-nowrap">
                                 <input type="number"
                                        x-model="newRowForm.income_amount"
@@ -328,7 +351,6 @@
                                        class="w-24 text-right rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] text-emerald-700 dark:text-[#9CB576] font-mono tabular-nums text-[11px] font-bold py-1 px-2">
                             </td>
 
-                            <!-- Kolom 6: Kas Keluar -->
                             <td class="py-2.5 px-2 whitespace-nowrap">
                                 <input type="number"
                                        x-model="newRowForm.expense_amount"
@@ -342,11 +364,9 @@
                                        class="w-24 text-right rounded-lg border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] text-rose-600 dark:text-rose-400 font-mono tabular-nums text-[11px] font-bold py-1 px-2">
                             </td>
 
-                            <!-- Kolom 7: Pratinjau Saldo Berjalan -->
                             <td class="py-2.5 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-[11px] font-bold text-slate-600 dark:text-[#B5ADA0]"
                                 x-text="formatRupiah(previewNewRowBalance)"></td>
 
-                            <!-- Kolom 8: Status Bukti & Aksi Simpan / Batal -->
                             <td class="py-2.5 pl-4 pr-4 whitespace-nowrap border-l border-slate-200/70 dark:border-[#38332C]/70 space-y-1.5">
                                 <select x-model="newRowForm.proof_status"
                                         :disabled="busy"
@@ -360,7 +380,6 @@
                                     <button type="button"
                                             @click="submitNewRow()"
                                             :disabled="busy || !isNewRowValid"
-                                            :title="isNewRowValid ? 'Simpan transaksi ke Buku Besar' : 'Lengkapi tanggal, uraian, pos kas, dan nominal masuk/keluar'"
                                             class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-300 dark:disabled:bg-[#322E28] disabled:text-slate-500 text-white text-[10px] font-bold transition cursor-pointer disabled:cursor-not-allowed">
                                         Simpan
                                     </button>
@@ -585,7 +604,89 @@
             </div>
         </section>
 
-        <!-- Modal Detail & Edit Transaksi -->
+        <!-- Modal Atur Saldo Awal Periode (Mockup Hybrid) -->
+        <div x-show="showOpeningBalanceModal"
+             x-cloak
+             @click.self="closeOpeningBalanceModal()"
+             @keydown.escape.prevent="closeOpeningBalanceModal()"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+            <div class="bg-white dark:bg-[#1D1B18] rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-[#38332C] shadow-2xl space-y-4">
+                <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-[#322E28] pb-3">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-[#9CB576]">
+                            Mockup Rekonsiliasi Saldo Awal
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900 dark:text-[#F3EFE6]">
+                            Atur Saldo Awal Periode <span x-text="treasuryMonth"></span>
+                        </h3>
+                    </div>
+                    <button type="button"
+                            @click="closeOpeningBalanceModal()"
+                            class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-sm font-bold cursor-pointer">✕</button>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#26231F] text-xs flex items-center justify-between">
+                    <span class="text-slate-600 dark:text-[#B5ADA0]">Hitungan Sistem (Carry-Over):</span>
+                    <span class="font-mono font-extrabold text-slate-900 dark:text-[#F3EFE6]"
+                          x-text="formatRupiah(openingBalanceMeta.systemCalculated)"></span>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-[#38332C] cursor-pointer">
+                        <input type="radio" value="auto" x-model="openingForm.mode" class="text-emerald-700 focus:ring-emerald-600">
+                        <div>
+                            <div class="font-bold text-slate-900 dark:text-[#F3EFE6]">Ikuti Hitungan Sistem</div>
+                            <div class="text-[10px] text-slate-500 dark:text-[#9E9587]">Otomatis dari saldo akhir periode sebelumnya</div>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-[#38332C] cursor-pointer">
+                        <input type="radio" value="manual" x-model="openingForm.mode" class="text-emerald-700 focus:ring-emerald-600">
+                        <div>
+                            <div class="font-bold text-slate-900 dark:text-[#F3EFE6]">Input Manual (Penyesuaian Teraudit)</div>
+                            <div class="text-[10px] text-slate-500 dark:text-[#9E9587]">Wajib menyertakan alasan &amp; dasar rujukan</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div x-show="openingForm.mode === 'manual'" class="space-y-3 text-xs">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 dark:text-[#B5ADA0] mb-1">Nominal Saldo Awal Manual (Rp) *</label>
+                        <input type="number"
+                               x-model="openingForm.manualAmount"
+                               step="100"
+                               class="w-full text-right rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] font-mono font-bold text-sm py-2 px-3">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 dark:text-[#B5ADA0] mb-1">Alasan / Dasar Rujukan *</label>
+                        <textarea x-model="openingForm.note"
+                                  rows="2"
+                                  placeholder="Contoh: Serah terima kas fisik sesuai BA No. 02..."
+                                  class="w-full rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs py-2 px-3"></textarea>
+                    </div>
+                </div>
+
+                <div x-show="openingBalanceMeta.note" class="text-[11px] text-slate-500 dark:text-[#9E9587] italic">
+                    Catatan aktif: <span x-text="openingBalanceMeta.note"></span>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#322E28]">
+                    <button type="button"
+                            @click="closeOpeningBalanceModal()"
+                            class="px-4 py-2 rounded-xl border border-slate-300 dark:border-[#38332C] text-xs font-bold text-slate-700 dark:text-[#EAE4D7] cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button"
+                            @click="saveOpeningBalanceMock()"
+                            :disabled="openingForm.mode === 'manual' && !(openingForm.note || '').trim()"
+                            class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-300 dark:disabled:bg-[#322E28] disabled:text-slate-500 text-white text-xs font-extrabold cursor-pointer disabled:cursor-not-allowed">
+                        Terapkan (Mockup)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Detail, Edit & Hapus Aman (Soft-Delete Mockup) -->
         <div x-show="selectedEntry"
              x-cloak
              @click.self="closeEntryModal()"
@@ -639,13 +740,46 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-[#322E28]">
-                            <div>
+                        <!-- Konfirmasi Inline Hapus Aman (Soft-Delete Mockup) -->
+                        <div x-show="confirmDeleteEntry"
+                             x-cloak
+                             class="p-3.5 rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/90 dark:bg-rose-950/30 space-y-2.5 text-xs">
+                            <div class="font-extrabold text-rose-800 dark:text-rose-300">
+                                Konfirmasi Hapus Transaksi (Soft-Delete Mockup)
+                            </div>
+                            <p class="text-rose-700 dark:text-rose-200/90 leading-relaxed">
+                                Baris <strong class="font-mono" x-text="selectedEntry?.reference_code"></strong> —
+                                <strong x-text="selectedEntry?.description"></strong>
+                                (<strong class="font-mono" x-text="formatRupiah(selectedEntry?.amount)"></strong>)
+                                akan dihapus dari daftar aktif dan saldo berjalan dihitung ulang.
+                            </p>
+                            <div class="flex items-center justify-end gap-2">
+                                <button type="button"
+                                        @click="confirmDeleteEntry = false"
+                                        class="px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 font-bold cursor-pointer">
+                                    Batal
+                                </button>
+                                <button type="button"
+                                        @click="deleteEntryMock()"
+                                        class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-extrabold cursor-pointer">
+                                    Ya, Hapus
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-[#322E28]">
+                            <div class="flex items-center gap-2">
                                 <button x-show="permissions.can_manage_budget"
                                         type="button"
                                         @click="startEditEntry()"
                                         class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition cursor-pointer">
                                     Edit Transaksi
+                                </button>
+                                <button x-show="permissions.can_manage_budget && !confirmDeleteEntry"
+                                        type="button"
+                                        @click="confirmDeleteEntry = true"
+                                        class="px-3.5 py-2 rounded-xl border border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 text-xs font-bold transition cursor-pointer">
+                                    Hapus
                                 </button>
                             </div>
                             <button type="button"
@@ -802,12 +936,10 @@ function ppmtBudgetLedgerPage() {
         if (!val) return currentLocalDateTime();
         const str = String(val).trim();
 
-        // Jika sudah format lokal polos 'YYYY-MM-DDTHH:mm' atau 'YYYY-MM-DD HH:mm:ss' tanpa Z / offset
         if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(str)) {
             return str.replace(' ', 'T').slice(0, 16);
         }
 
-        // Jika ber-zona waktu (misalnya ISO UTC '...Z' atau '+07:00'), konversi ke waktu lokal browser
         const d = new Date(str);
         if (Number.isNaN(d.getTime())) return currentLocalDateTime();
 
@@ -826,6 +958,7 @@ function ppmtBudgetLedgerPage() {
         searchQuery: '',
         selectedEntry: null,
         isEditingEntry: false,
+        confirmDeleteEntry: false,
         mobileMetric: 'balance',
         expandedMobileRows: {},
 
@@ -857,8 +990,20 @@ function ppmtBudgetLedgerPage() {
             proof_status: 'verified'
         },
 
-        // Mockup saldo awal periode jika belum dikirim API
+        // Mockup saldo awal hybrid
         openingBalance: 1250000,
+        openingBalanceMeta: {
+            mode: 'auto',
+            systemCalculated: 1250000,
+            manualAmount: null,
+            note: ''
+        },
+        showOpeningBalanceModal: false,
+        openingForm: {
+            mode: 'auto',
+            manualAmount: 1250000,
+            note: ''
+        },
 
         plan: null,
         posList: [],
@@ -875,6 +1020,63 @@ function ppmtBudgetLedgerPage() {
 
         get ledgerPageUrl() {
             return '/pengurus/keuangan/buku-besar?month=' + encodeURIComponent(this.treasuryMonth);
+        },
+
+        toggleMockRole() {
+            this.permissions.can_manage_budget = !this.permissions.can_manage_budget;
+            if (!this.permissions.can_manage_budget) {
+                this.isAddingRow = false;
+                this.isEditingEntry = false;
+                this.confirmDeleteEntry = false;
+            }
+            this.notify(
+                this.permissions.can_manage_budget
+                    ? 'Simulasi aktif: Bendahara (CRUD aktif).'
+                    : 'Simulasi aktif: Ketua RT / Sekretaris (Read-Only).'
+            );
+        },
+
+        openOpeningBalanceModal() {
+            if (!this.permissions.can_manage_budget) return;
+            this.openingForm = {
+                mode: this.openingBalanceMeta.mode || 'auto',
+                manualAmount: this.openingBalanceMeta.manualAmount ?? this.openingBalance,
+                note: this.openingBalanceMeta.note || ''
+            };
+            this.showOpeningBalanceModal = true;
+        },
+
+        closeOpeningBalanceModal() {
+            this.showOpeningBalanceModal = false;
+        },
+
+        saveOpeningBalanceMock() {
+            if (this.openingForm.mode === 'manual') {
+                const note = (this.openingForm.note || '').trim();
+                if (!note) {
+                    this.notify('Alasan / dasar rujukan wajib diisi untuk saldo awal manual.', 'error');
+                    return;
+                }
+                const manualVal = Number(this.openingForm.manualAmount || 0);
+                this.openingBalanceMeta = {
+                    mode: 'manual',
+                    systemCalculated: this.openingBalanceMeta.systemCalculated,
+                    manualAmount: manualVal,
+                    note
+                };
+                this.openingBalance = manualVal;
+                this.notify('Saldo awal (mockup) disetel ke Input Manual.');
+            } else {
+                this.openingBalanceMeta = {
+                    mode: 'auto',
+                    systemCalculated: this.openingBalanceMeta.systemCalculated,
+                    manualAmount: null,
+                    note: ''
+                };
+                this.openingBalance = this.openingBalanceMeta.systemCalculated;
+                this.notify('Saldo awal (mockup) dikembalikan ke Hitungan Sistem.');
+            }
+            this.closeOpeningBalanceModal();
         },
 
         validateLedgerForm(form) {
@@ -918,9 +1120,11 @@ function ppmtBudgetLedgerPage() {
         },
 
         get enrichedLedgerRows() {
-            const sortedAsc = [...this.ledgerEntries].sort(
-                (a, b) => new Date(a.realized_at) - new Date(b.realized_at)
-            );
+            const sortedAsc = [...this.ledgerEntries].sort((a, b) => {
+                const diff = new Date(a.realized_at) - new Date(b.realized_at);
+                if (diff !== 0) return diff;
+                return Number(a.id || 0) - Number(b.id || 0);
+            });
             let running = Number(this.openingBalance || 0);
 
             const rows = sortedAsc.map((entry, idx) => {
@@ -1017,17 +1221,29 @@ function ppmtBudgetLedgerPage() {
         openEntryDetail(row) {
             this.selectedEntry = row;
             this.isEditingEntry = false;
+            this.confirmDeleteEntry = false;
         },
 
         closeEntryModal() {
             this.selectedEntry = null;
             this.isEditingEntry = false;
+            this.confirmDeleteEntry = false;
+        },
+
+        deleteEntryMock() {
+            if (!this.selectedEntry || !this.permissions.can_manage_budget) return;
+            const targetId = this.selectedEntry.id;
+            const label = this.selectedEntry.reference_code || this.selectedEntry.description;
+            this.ledgerEntries = this.ledgerEntries.filter(e => e.id !== targetId);
+            this.closeEntryModal();
+            this.notify(`Transaksi "${label}" dihapus dari daftar aktif (mockup soft-delete).`);
         },
 
         startEditEntry() {
             if (!this.selectedEntry) return;
             const row = this.selectedEntry;
             const amt = Number(row.amount || 0);
+            this.confirmDeleteEntry = false;
             this.editRowForm = {
                 id: row.id,
                 realized_at: toDateTimeLocalInput(row.realized_at),
@@ -1183,7 +1399,14 @@ function ppmtBudgetLedgerPage() {
                 this.posList = data.positions || [];
                 this.budgetItemsFlat = data.budget_items_flat || [];
                 this.ledgerEntries = data.ledger_entries || [];
-                this.openingBalance = data.opening_balance ?? 1250000;
+                const sysOpening = data.opening_balance ?? 1250000;
+                this.openingBalance = sysOpening;
+                this.openingBalanceMeta = {
+                    mode: 'auto',
+                    systemCalculated: sysOpening,
+                    manualAmount: null,
+                    note: ''
+                };
                 this.permissions = data.permissions || { can_manage_budget: true, can_establish_budget: true };
             } catch (e) {
                 this.notify('Terjadi kesalahan jaringan saat memuat buku besar.', 'error');
