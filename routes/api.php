@@ -42,6 +42,9 @@ Route::middleware('auth:sanctum')->prefix('v1/budget')->group(function () {
     Route::patch('/position-items/{item}', [BudgetController::class, 'updatePositionItem']);
     Route::put('/ledger/{entry}', [BudgetController::class, 'updateLedgerEntry']);
     Route::patch('/ledger/{entry}', [BudgetController::class, 'updateLedgerEntry']);
+    Route::put('/plans/{plan}/opening-balance', [BudgetController::class, 'updateOpeningBalance']);
+    Route::patch('/plans/{plan}/opening-balance', [BudgetController::class, 'updateOpeningBalance']);
+    Route::delete('/ledger/{entry}', [BudgetController::class, 'destroyLedgerEntry']);
 });
 
 Route::prefix('v1')->group(function () {

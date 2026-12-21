@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\BudgetPlan;
 use App\Models\BudgetPosition;
 use App\Models\BudgetPositionItem;
-use App\Models\LedgerEntry;
 use App\Models\BudgetReferencePosition;
+use App\Models\LedgerEntry;
 use App\Services\BudgetPlanService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class BudgetController extends Controller
@@ -51,11 +53,20 @@ class BudgetController extends Controller
         if (! $user) {
             return false;
         }
-        if (method_exists($user, 'hasRole')) {
-            return $user->hasRole(['bendahara', 'admin']) || (bool) ($user->can_manage_treasury ?? false);
+
+        if (method_exists($user, 'isBendaharaPaguyuban') && $user->isBendaharaPaguyuban()) {
+            return true;
         }
 
-        return (bool) ($user->can_manage_treasury ?? true);
+        if ((bool) ($user->can_manage_treasury ?? false)) {
+            return true;
+        }
+
+        if (method_exists($user, 'hasRole')) {
+            return $user->hasRole(['bendahara']);
+        }
+
+        return false;
     }
 
     private function canEstablish(Request $request): bool
@@ -64,12 +75,39 @@ class BudgetController extends Controller
         if (! $user) {
             return false;
         }
+
+        if (method_exists($user, 'isBendaharaPaguyuban') && $user->isBendaharaPaguyuban()) {
+            return true;
+        }
+
+        if (method_exists($user, 'isKetuaPaguyuban') && $user->isKetuaPaguyuban()) {
+            return true;
+        }
+
         if (method_exists($user, 'hasRole')) {
-            return $user->hasRole(['bendahara', 'ketua_paguyuban', 'admin'])
+            return $user->hasRole(['bendahara', 'ketua_paguyuban'])
                 || (bool) ($user->can_manage_treasury ?? false);
         }
 
-        return true;
+        return (bool) ($user->can_manage_treasury ?? false);
+    }
+
+    private function calculateSystemOpeningBalance(string $month): int
+    {
+        try {
+            $periodStart = CarbonImmutable::createFromFormat('Y-m', $month)->startOfMonth();
+        } catch (\Throwable) {
+            $periodStart = CarbonImmutable::now()->startOfMonth();
+        }
+
+        $priorEntries = LedgerEntry::query()
+            ->where('realized_at', '<', $periodStart)
+            ->get(['type', 'amount']);
+
+        $income = (int) $priorEntries->where('type', 'income')->sum('amount');
+        $expense = (int) $priorEntries->where('type', 'expense')->sum('amount');
+
+        return $income - $expense;
     }
 
     public function overview(Request $request): JsonResponse
@@ -158,6 +196,13 @@ class BudgetController extends Controller
             ];
         });
 
+        $systemOpening = $this->calculateSystemOpeningBalance($month);
+        $openingMode = (string) ($plan->opening_balance_mode ?? 'auto');
+        $manualOpening = $plan->opening_balance_manual !== null ? (int) $plan->opening_balance_manual : null;
+        $effectiveOpening = ($openingMode === 'manual' && $manualOpening !== null)
+            ? $manualOpening
+            : $systemOpening;
+
         return response()->json([
             'data' => [
                 'plan' => $plan,
@@ -165,6 +210,14 @@ class BudgetController extends Controller
                 'positions' => $positionsData,
                 'budget_items_flat' => $budgetItemsFlat,
                 'ledger_entries' => $plan->ledgerEntries,
+                'opening_balance' => $effectiveOpening,
+                'opening_balance_meta' => [
+                    'mode' => $openingMode,
+                    'system_calculated' => $systemOpening,
+                    'manual_amount' => $manualOpening,
+                    'note' => $plan->opening_balance_note,
+                    'updated_at' => $plan->opening_balance_updated_at?->toIso8601String(),
+                ],
                 'summary' => [
                     'total_pagu' => $plan->total_pagu,
                     'total_realized' => $plan->total_realized,
@@ -175,6 +228,41 @@ class BudgetController extends Controller
                     'can_establish_budget' => $this->canEstablish($request),
                 ],
             ],
+        ]);
+    }
+
+    public function updateOpeningBalance(Request $request, BudgetPlan $plan): JsonResponse
+    {
+        if (! $this->canManage($request)) {
+            return response()->json(['message' => 'Akses ditolak untuk mengubah saldo awal periode.'], 403);
+        }
+
+        $validated = $request->validate([
+            'mode' => ['required', 'string', 'in:auto,manual'],
+            'manual_amount' => ['nullable', 'integer'],
+            'note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        if ($validated['mode'] === 'manual') {
+            if ($validated['manual_amount'] === null) {
+                return response()->json(['message' => 'Nominal saldo awal manual wajib diisi.'], 422);
+            }
+            if (blank($validated['note'] ?? null)) {
+                return response()->json(['message' => 'Alasan / dasar rujukan wajib diisi untuk saldo awal manual.'], 422);
+            }
+        }
+
+        $plan->update([
+            'opening_balance_mode' => $validated['mode'],
+            'opening_balance_manual' => $validated['mode'] === 'manual' ? (int) $validated['manual_amount'] : null,
+            'opening_balance_note' => $validated['mode'] === 'manual' ? trim((string) $validated['note']) : null,
+            'opening_balance_updated_by' => $request->user()?->id,
+            'opening_balance_updated_at' => now(),
+        ]);
+
+        return response()->json([
+            'message' => 'Saldo awal periode berhasil diperbarui.',
+            'data' => $plan->fresh(),
         ]);
     }
 
@@ -204,7 +292,7 @@ class BudgetController extends Controller
         ]);
 
         $position = DB::transaction(function () use ($validated) {
-           $pos = BudgetPosition::create([
+            $pos = BudgetPosition::create([
                 'budget_plan_id' => $validated['budget_plan_id'],
                 'reference_code' => $validated['reference_code'] ?? null,
                 'name' => $validated['name'],
@@ -469,15 +557,13 @@ class BudgetController extends Controller
             'type' => ['required', 'string', 'in:expense,income'],
             'amount' => ['required', 'integer', 'min:100'],
             'payment_method' => ['nullable', 'string', 'max:50'],
+            'reference_code' => ['nullable', 'string', 'max:80'],
+            'cash_category' => ['nullable', 'string', 'max:150'],
+            'mandate_holder' => ['nullable', 'string', 'max:150'],
+            'proof_status' => ['nullable', 'string', 'in:verified,pending_proof'],
             'description' => ['required', 'string', 'max:255'],
             'realized_at' => ['required', 'date'],
         ]);
-
-        if ($validated['type'] === 'expense' && empty($validated['budget_position_id']) && empty($validated['budget_position_item_id'])) {
-            return response()->json([
-                'message' => 'Pengeluaran harus dikaitkan ke kategori atau item anggaran.',
-            ], 422);
-        }
 
         $positionId = $validated['budget_position_id'] ?? null;
         $planId = $validated['budget_plan_id'] ?? null;
@@ -493,7 +579,7 @@ class BudgetController extends Controller
             $planId = $pos?->budget_plan_id;
         }
 
-        $entry = LedgerEntry::create([
+        $payload = [
             'budget_plan_id' => $planId,
             'budget_position_id' => $positionId,
             'budget_position_item_id' => $validated['budget_position_item_id'] ?? null,
@@ -503,7 +589,16 @@ class BudgetController extends Controller
             'description' => $validated['description'],
             'realized_at' => $validated['realized_at'],
             'recorded_by' => $request->user()?->id,
-        ]);
+        ];
+
+        $entryModel = new LedgerEntry();
+        foreach (['reference_code', 'cash_category', 'mandate_holder', 'proof_status'] as $col) {
+            if (array_key_exists($col, $validated) && Schema::hasColumn($entryModel->getTable(), $col)) {
+                $payload[$col] = $validated[$col];
+            }
+        }
+
+        $entry = LedgerEntry::create($payload);
 
         return response()->json([
             'message' => 'Catatan realisasi/mutasi disimpan ke Buku Besar.',
@@ -556,9 +651,8 @@ class BudgetController extends Controller
             'realized_at' => $validated['realized_at'],
         ];
 
-        // Isi kolom opsional hanya jika kolom tersebut tersedia di skema tabel ledger_entries
         foreach (['payment_method', 'reference_code', 'cash_category', 'mandate_holder', 'proof_status'] as $col) {
-            if (array_key_exists($col, $validated) && \Illuminate\Support\Facades\Schema::hasColumn($entry->getTable(), $col)) {
+            if (array_key_exists($col, $validated) && Schema::hasColumn($entry->getTable(), $col)) {
                 $updatePayload[$col] = $validated[$col];
             }
         }
@@ -568,6 +662,19 @@ class BudgetController extends Controller
         return response()->json([
             'message' => 'Perubahan transaksi Buku Besar berhasil disimpan.',
             'data' => $entry->fresh(),
+        ]);
+    }
+
+    public function destroyLedgerEntry(Request $request, LedgerEntry $entry): JsonResponse
+    {
+        if (! $this->canManage($request)) {
+            return response()->json(['message' => 'Akses ditolak untuk menghapus mutasi Buku Besar.'], 403);
+        }
+
+        $entry->delete();
+
+        return response()->json([
+            'message' => 'Transaksi Buku Besar dihapus (soft-delete).',
         ]);
     }
 }
