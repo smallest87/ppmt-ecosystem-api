@@ -207,7 +207,7 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2 min-w-0">
                         <span class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-emerald-800 transition">
-                            Kas Paguyuban &amp; Iuran Sampah
+                            Kas Paguyuban &amp; Iuran Warga
                         </span>
                         <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
                             Bendahara &amp; Ketua
