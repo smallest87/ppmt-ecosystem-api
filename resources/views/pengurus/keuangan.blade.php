@@ -74,7 +74,7 @@
                     </a>
                 </nav>
 
-                <div class="text-[11px] text-slate-500 dark:text-[#B5ADA0]">
+                <div class="text-[11px] text-slate-500 dark:text-[#B5ADA0] shrink-0">
                     Periode: <strong class="text-slate-700 dark:text-[#EAE4D7]" x-text="treasuryMonth"></strong> &bull; Tersimpan di Database
                 </div>
             </div>
@@ -100,17 +100,18 @@
 
         <!-- Ringkasan Posisi Keuangan -->
         <section class="bg-emerald-950 text-white rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-800/80 pb-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-800/80 pb-3">
                 <div>
                     <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Ringkasan Pagu &amp; Buku Besar</div>
                     <h2 class="text-base sm:text-lg font-extrabold">Pagu Disiapkan, Realisasi &amp; Sisa Anggaran</h2>
                 </div>
-                <div class="flex items-center gap-2">
-                    <label class="text-xs text-emerald-200 font-semibold">Periode:</label>
-                    <input type="month"
+                <div class="flex items-center gap-2 shrink-0">
+                    <label for="planning-month-input" class="text-xs text-emerald-200 font-semibold">Periode:</label>
+                    <input id="planning-month-input"
+                           type="month"
                            x-model="treasuryMonth"
                            @change="onMonthChange()"
-                           class="rounded-xl border-emerald-700 bg-emerald-900 text-white text-xs font-bold focus:border-amber-400 focus:ring-amber-400">
+                           class="w-40 rounded-xl border-emerald-700 bg-emerald-900 text-white text-xs font-bold py-1.5 px-2.5 focus:border-amber-400 focus:ring-amber-400">
                 </div>
             </div>
 
@@ -118,22 +119,22 @@
                 <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
                     <div class="text-[11px] text-emerald-300 font-semibold"
                          x-text="plan?.status === 'established' ? 'Pagu Disiapkan (Sah)' : 'Total Rancangan Pagu'"></div>
-                    <div class="text-lg sm:text-xl font-extrabold text-white mt-1"
+                    <div class="text-lg sm:text-xl font-extrabold text-white mt-1 font-mono tabular-nums"
                          x-text="formatRupiah(summary.total_pagu)"></div>
                     <div class="text-[11px] text-emerald-200/80 mt-0.5" x-text="posList.length + ' kategori anggaran'"></div>
                 </div>
 
                 <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
                     <div class="text-[11px] text-emerald-300 font-semibold">Realisasi Pembayaran</div>
-                    <div class="text-lg sm:text-xl font-extrabold text-rose-300 mt-1"
+                    <div class="text-lg sm:text-xl font-extrabold text-rose-300 mt-1 font-mono tabular-nums"
                          x-text="formatRupiah(summary.total_realized)"></div>
                     <div class="text-[11px] text-emerald-200/80 mt-0.5"
-                         x-text="budgetItemsFlat.filter(i => i.realized_amount > 0).length + ' item sudah terealisasi'"></div>
+                         x-text="realizedItemsCount + ' item sudah terealisasi'"></div>
                 </div>
 
                 <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
                     <div class="text-[11px] text-emerald-300 font-semibold">Sisa Pagu Tersedia</div>
-                    <div class="text-lg sm:text-xl font-extrabold text-emerald-300 mt-1"
+                    <div class="text-lg sm:text-xl font-extrabold text-emerald-300 mt-1 font-mono tabular-nums"
                          x-text="formatRupiah(summary.remaining_pagu)"></div>
                     <div class="text-[11px] text-emerald-200/80 mt-0.5">Ruang pagu tersisa periode ini</div>
                 </div>
@@ -160,13 +161,15 @@
                     <button x-show="permissions.can_establish_budget && posList.length > 0 && plan?.status !== 'established'"
                             type="button"
                             @click="establishPlan()"
-                            class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-sm transition cursor-pointer">
+                            :disabled="busy"
+                            class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-slate-950 text-xs font-extrabold shadow-sm transition cursor-pointer">
                         Tetapkan via Musyawarah
                     </button>
                     <button x-show="permissions.can_establish_budget && plan?.status === 'established'"
                             type="button"
                             @click="reopenPlan()"
-                            class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-[#38332C] hover:bg-slate-100 dark:hover:bg-[#26231F] text-slate-700 dark:text-[#EAE4D7] text-xs font-bold transition cursor-pointer">
+                            :disabled="busy"
+                            class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-[#38332C] hover:bg-slate-100 dark:hover:bg-[#26231F] disabled:opacity-60 text-slate-700 dark:text-[#EAE4D7] text-xs font-bold transition cursor-pointer">
                         Buka Draf Revisi
                     </button>
                 </div>
@@ -199,7 +202,7 @@
                     <template x-for="pos in posList" :key="pos.id">
                         <tbody class="divide-y divide-slate-100 dark:divide-[#322E28] border-b border-slate-200 dark:border-[#38332C]">
 
-                            <!-- Heading Kelompok Kategori (Indentasi Level 1) -->
+                            <!-- Heading Kelompok Kategori -->
                             <tr class="bg-slate-50/95 dark:bg-[#26231F]/85">
                                 <td colspan="5" class="py-2 pl-4 pr-4">
                                     <div class="flex flex-wrap items-center gap-2">
@@ -211,14 +214,14 @@
                                 </td>
                             </tr>
 
-                            <!-- Baris Rincian Item (Indentasi Level 2) -->
+                            <!-- Baris Rincian Item -->
                             <template x-for="sub in (pos.items || [])" :key="sub.id">
                                 <tr class="align-middle hover:bg-slate-50/70 dark:hover:bg-[#26231F]/40 transition">
                                     <td class="py-2 pl-7 pr-3">
                                         <div class="flex items-center gap-2">
                                             <span class="text-slate-400 dark:text-[#6E6558] font-mono text-[11px] select-none">&lfloor;</span>
                                             <span class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></span>
-                                            <span x-show="(sub.ledger_entries_count || 0) > 0 || (sub.realized_amount || 0) > 0"
+                                            <span x-show="hasLedgerLink(sub)"
                                                   class="px-1.5 py-0.5 rounded bg-amber-100/80 dark:bg-[#2E2514] text-amber-900 dark:text-[#F3D28A] text-[10px] font-semibold leading-none">
                                                 Terkait Buku Besar
                                             </span>
@@ -247,7 +250,7 @@
                                 </tr>
                             </template>
 
-                            <!-- Kategori Tanpa Rincian Item (Indentasi Level 2) -->
+                            <!-- Kategori Tanpa Rincian Item -->
                             <template x-if="!pos.items || pos.items.length === 0">
                                 <tr class="align-middle hover:bg-slate-50/70 dark:hover:bg-[#26231F]/40 transition">
                                     <td class="py-2 pl-7 pr-3">
@@ -279,7 +282,7 @@
                                 </tr>
                             </template>
 
-                            <!-- Baris Tambah Item Cepat di Bawah Item Terakhir Setiap Kategori -->
+                            <!-- Baris Tambah Item Cepat -->
                             <tr x-show="permissions.can_manage_budget && plan?.status !== 'established'"
                                 class="bg-white/60 dark:bg-[#1D1B18]/60">
                                 <td colspan="5" class="py-1.5 pl-7 pr-4">
@@ -339,7 +342,7 @@
                 </table>
             </div>
 
-            <!-- Tampilan Mobile Ringkas + Dropdown Metrik + Akordion Detail Item -->
+            <!-- Tampilan Mobile Ringkas -->
             <div class="md:hidden divide-y divide-slate-200 dark:divide-[#38332C] text-xs">
                 <div x-show="posList.length === 0" class="py-8 px-4 text-center space-y-1">
                     <div class="text-sm font-bold text-slate-700 dark:text-[#EAE4D7]">Belum Ada Kategori Anggaran</div>
@@ -350,7 +353,6 @@
 
                 <template x-for="pos in posList" :key="'mob-pos-' + pos.id">
                     <div class="divide-y divide-slate-100 dark:divide-[#322E28]">
-                        <!-- Heading Kategori -->
                         <div class="bg-slate-50/95 dark:bg-[#26231F]/85 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
                             <span class="font-extrabold text-xs uppercase tracking-wide text-slate-900 dark:text-[#F3EFE6]"
                                   x-text="pos.name"></span>
@@ -358,7 +360,6 @@
                                   x-text="originLabel(pos.origin)"></span>
                         </div>
 
-                        <!-- Header Kolom Item & Dropdown Metrik Aktif -->
                         <div class="bg-slate-100/70 dark:bg-[#26231F]/50 px-4 py-2 flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">
                             <span>ITEM</span>
                             <label class="inline-flex items-center gap-1 cursor-pointer">
@@ -372,7 +373,6 @@
                             </label>
                         </div>
 
-                        <!-- Baris Rincian Item + Akordion Detail -->
                         <template x-for="sub in (pos.items || [])" :key="'mob-sub-' + sub.id">
                             <div class="bg-white dark:bg-[#1D1B18]">
                                 <div class="px-4 py-2.5 flex items-center justify-between gap-3">
@@ -389,10 +389,9 @@
                                             @click="openMusyawarahModal(pos, sub)"
                                             :class="mobileSubRowClass(sub)"
                                             class="font-mono tabular-nums text-xs whitespace-nowrap shrink-0 hover:underline cursor-pointer"
-                                            x-text="mobileSubRowValue(sub, pos)"></button>
+                                            x-text="mobileSubRowValue(sub)"></button>
                                 </div>
 
-                                <!-- Panel Akordion Detail Item -->
                                 <div x-show="isMobileItemExpanded('sub_' + sub.id)"
                                      x-cloak
                                      class="px-4 pb-3 pt-1.5 ml-4 border-l-2 border-slate-200 dark:border-[#38332C] bg-slate-50/60 dark:bg-[#23201C]/60 space-y-2 text-[11px]">
@@ -416,7 +415,7 @@
                                         <span x-text="sub.note || pos.purpose || '—'"></span>
                                     </div>
 
-                                    <div x-show="(sub.ledger_entries_count || 0) > 0 || (sub.realized_amount || 0) > 0">
+                                    <div x-show="hasLedgerLink(sub)">
                                         <span class="px-1.5 py-0.5 rounded bg-amber-100/80 dark:bg-[#2E2514] text-amber-900 dark:text-[#F3D28A] text-[10px] font-semibold">
                                             Terkait Buku Besar
                                         </span>
@@ -425,7 +424,6 @@
                             </div>
                         </template>
 
-                        <!-- Kategori Tanpa Rincian Item + Akordion Detail -->
                         <template x-if="!pos.items || pos.items.length === 0">
                             <div class="bg-white dark:bg-[#1D1B18]">
                                 <div class="px-4 py-2.5 flex items-center justify-between gap-3">
@@ -442,7 +440,7 @@
                                             @click="openMusyawarahModal(pos, null)"
                                             :class="mobileSubRowClass({ amount: pos.pagu_amount, _agreed: pos._agreed, realized_amount: pos.realized_amount, remaining_pagu: pos.remaining_pagu })"
                                             class="font-mono tabular-nums text-xs whitespace-nowrap shrink-0 hover:underline cursor-pointer"
-                                            x-text="mobileSubRowValue({ amount: pos.pagu_amount, _agreed: pos._agreed, realized_amount: pos.realized_amount, remaining_pagu: pos.remaining_pagu }, pos)"></button>
+                                            x-text="mobileSubRowValue({ amount: pos.pagu_amount, _agreed: pos._agreed, realized_amount: pos.realized_amount, remaining_pagu: pos.remaining_pagu })"></button>
                                 </div>
 
                                 <div x-show="isMobileItemExpanded('pos_' + pos.id)"
@@ -474,7 +472,6 @@
                             </div>
                         </template>
 
-                        <!-- Tambah Item Cepat Mobile -->
                         <div x-show="permissions.can_manage_budget && plan?.status !== 'established'"
                              class="px-4 py-2 bg-white/70 dark:bg-[#1D1B18]/70">
                             <template x-if="quickAddPosId !== pos.id">
@@ -510,7 +507,6 @@
                             </template>
                         </div>
 
-                        <!-- Subtotal Kategori di Mobile -->
                         <div class="bg-slate-50 dark:bg-[#26231F]/80 px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-slate-800 dark:text-[#EAE4D7]">
                             <span>SUBTOTAL <span class="text-[10px] font-semibold text-slate-500 dark:text-[#9E9587]" x-text="'(' + mobileMetricLabel() + ')'"></span></span>
                             <span :class="mobilePosSubtotalClass(pos)" x-text="mobilePosSubtotalValue(pos)"></span>
@@ -518,7 +514,6 @@
                     </div>
                 </template>
 
-                <!-- Ringkasan Akhir Mobile -->
                 <div x-show="posList.length > 0"
                      class="bg-slate-100/95 dark:bg-[#26231F] px-4 py-3 space-y-1.5 text-xs font-extrabold text-slate-900 dark:text-[#F3EFE6]">
                     <div class="flex items-center justify-between">
@@ -602,14 +597,14 @@
                                 <td class="py-3 px-3 min-w-[220px]">
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <span class="font-bold text-slate-900 dark:text-[#F3EFE6]" x-text="row.name"></span>
-                                        <span x-show="(row.ledger_entries_count || 0) > 0 || (row.realized_amount || 0) > 0"
+                                        <span x-show="hasLedgerLink(row)"
                                               class="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-[#2E2514] text-amber-800 dark:text-[#F3D28A] border border-amber-200 dark:border-[#E6B85C]/35 text-[10px] font-semibold">
                                             Terkait Buku Besar
                                         </span>
                                     </div>
                                 </td>
 
-                                <td class="py-3 px-3 text-right whitespace-nowrap font-mono font-extrabold text-slate-900 dark:text-[#F3EFE6]"
+                                <td class="py-3 px-3 text-right whitespace-nowrap font-mono tabular-nums font-extrabold text-slate-900 dark:text-[#F3EFE6]"
                                     x-text="row.amount !== '' && row.amount !== null ? formatRupiah(row.amount) : 'Belum ada'"></td>
 
                                 <td class="py-3 px-4 text-right whitespace-nowrap">
@@ -621,8 +616,9 @@
                                         </button>
                                         <button type="button"
                                                 @click="deletePositionItem(row)"
-                                                :title="((row.ledger_entries_count || 0) > 0 || (row.realized_amount || 0) > 0) ? 'Tidak dapat dihapus karena sudah tercatat di Buku Besar' : 'Hapus rincian item'"
-                                                class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#38332C] hover:bg-rose-50 dark:hover:bg-rose-950/30 text-[11px] font-semibold text-rose-600 dark:text-rose-400 transition cursor-pointer">
+                                                :disabled="busy || hasLedgerLink(row)"
+                                                :title="hasLedgerLink(row) ? 'Terkunci karena sudah tercatat di Buku Besar' : 'Hapus rincian item'"
+                                                class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#38332C] hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-45 disabled:cursor-not-allowed text-[11px] font-semibold text-rose-600 dark:text-rose-400 transition cursor-pointer">
                                             Hapus
                                         </button>
                                     </div>
@@ -640,10 +636,10 @@
              role="dialog"
              aria-modal="true"
              aria-labelledby="musyawarah-pagu-title"
+             @click.self="closeMusyawarahModal()"
              @keydown.escape.window="closeMusyawarahModal()"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-slate-950/60 backdrop-blur-xs">
-            <div @click.outside="closeMusyawarahModal()"
-                 class="w-full max-w-lg my-auto bg-white dark:bg-[#1D1B18] rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-[#38332C] shadow-2xl space-y-5">
+            <div class="w-full max-w-lg my-auto bg-white dark:bg-[#1D1B18] rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-[#38332C] shadow-2xl space-y-5">
                 <div class="space-y-1">
                     <div class="flex items-center justify-between gap-2">
                         <h3 id="musyawarah-pagu-title"
@@ -668,7 +664,7 @@
                         <div class="text-xs text-slate-500 dark:text-[#B5ADA0]">
                             <span>Usulan:</span>
                             <button type="button"
-                                    @click="musyawarahForm.nominal = musyawarahForm.suggestedAmount > 0 ? musyawarahForm.suggestedAmount : musyawarahForm.nominal"
+                                    @click="if (musyawarahForm.suggestedAmount > 0) musyawarahForm.nominal = musyawarahForm.suggestedAmount"
                                     class="font-bold text-slate-700 dark:text-[#EAE4D7] hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer"
                                     x-text="musyawarahForm.suggestedAmount > 0 ? formatRupiah(musyawarahForm.suggestedAmount) : '-'"></button>
                         </div>
@@ -701,7 +697,8 @@
                             </button>
                             <button type="button"
                                     @click="applyMusyawarahModal()"
-                                    class="px-5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
+                                    :disabled="busy"
+                                    class="px-5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 disabled:opacity-60 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
                                 Tetapkan
                             </button>
                         </div>
@@ -723,10 +720,10 @@
         <!-- Modal Tambah Kategori Baru -->
         <div x-show="showAddPosModal"
              x-cloak
+             @click.self="closeAddPosModal()"
              @keydown.escape.window="closeAddPosModal()"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-            <div @click.outside="closeAddPosModal()"
-                 class="w-full max-w-lg bg-white dark:bg-[#1D1B18] rounded-2xl border border-slate-200 dark:border-[#38332C] shadow-xl overflow-hidden">
+            <div class="w-full max-w-lg bg-white dark:bg-[#1D1B18] rounded-2xl border border-slate-200 dark:border-[#38332C] shadow-xl overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 dark:border-[#322E28] flex items-center justify-between gap-2">
                     <div>
                         <h3 class="text-base font-bold text-slate-900 dark:text-[#F3EFE6]">Tambah Kategori Anggaran</h3>
@@ -797,10 +794,10 @@
         <!-- Modal Tambah / Edit Pos Item -->
         <div x-show="showItemModal"
              x-cloak
+             @click.self="closeItemModal()"
              @keydown.escape.window="closeItemModal()"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-            <div @click.outside="closeItemModal()"
-                 class="w-full max-w-md bg-white dark:bg-[#1D1B18] rounded-2xl border border-slate-200 dark:border-[#38332C] shadow-xl overflow-hidden">
+            <div class="w-full max-w-md bg-white dark:bg-[#1D1B18] rounded-2xl border border-slate-200 dark:border-[#38332C] shadow-xl overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 dark:border-[#322E28] flex items-center justify-between gap-2">
                     <div>
                         <h3 class="text-base font-bold text-slate-900 dark:text-[#F3EFE6]"
@@ -886,7 +883,7 @@ function ppmtBudgetPlanningPage() {
         budgetItemsFlat: [],
         ledgerEntries: [],
         summary: { total_pagu: 0, total_realized: 0, remaining_pagu: 0 },
-        permissions: { can_manage_budget: true, can_establish_budget: true },
+        permissions: { can_manage_budget: false, can_establish_budget: false },
 
         musyawarahForm: {
             posId: null,
@@ -922,6 +919,10 @@ function ppmtBudgetPlanningPage() {
             return '/pengurus/keuangan/buku-besar?month=' + encodeURIComponent(this.treasuryMonth);
         },
 
+        get realizedItemsCount() {
+            return this.budgetItemsFlat.filter(i => Number(i.realized_amount || 0) > 0).length;
+        },
+
         get unfilledPosCount() {
             return this.posList.filter(item => {
                 if (item.items && item.items.length > 0) {
@@ -950,6 +951,10 @@ function ppmtBudgetPlanningPage() {
             return this.registeredPosItems.filter(
                 row => String(row.budget_position_id) === String(this.itemFilterPosId)
             );
+        },
+
+        hasLedgerLink(row) {
+            return Number(row?.ledger_entries_count || 0) > 0 || Number(row?.realized_amount || 0) > 0;
         },
 
         headers() {
@@ -1067,22 +1072,14 @@ function ppmtBudgetPlanningPage() {
         },
 
         mobileSubRowValue(sub) {
-            if (this.mobileMetric === 'realized') {
-                return this.realizedCellText(sub);
-            }
-            if (this.mobileMetric === 'remaining') {
-                return this.remainingCellText(sub);
-            }
+            if (this.mobileMetric === 'realized') return this.realizedCellText(sub);
+            if (this.mobileMetric === 'remaining') return this.remainingCellText(sub);
             return this.paguCellText(sub);
         },
 
         mobileSubRowClass(sub) {
-            if (this.mobileMetric === 'realized') {
-                return this.realizedCellClass(sub);
-            }
-            if (this.mobileMetric === 'remaining') {
-                return this.remainingCellClass(sub);
-            }
+            if (this.mobileMetric === 'realized') return this.realizedCellClass(sub);
+            if (this.mobileMetric === 'remaining') return this.remainingCellClass(sub);
             return this.paguCellClass(sub);
         },
 
@@ -1096,12 +1093,8 @@ function ppmtBudgetPlanningPage() {
                 : Number(pos.realized_amount || 0);
             const remainingTotal = paguTotal - realizedTotal;
 
-            if (this.mobileMetric === 'realized') {
-                return this.formatRupiah(realizedTotal);
-            }
-            if (this.mobileMetric === 'remaining') {
-                return this.formatRupiah(remainingTotal);
-            }
+            if (this.mobileMetric === 'realized') return this.formatRupiah(realizedTotal);
+            if (this.mobileMetric === 'remaining') return this.formatRupiah(remainingTotal);
             return this.formatRupiah(paguTotal);
         },
 
@@ -1115,9 +1108,7 @@ function ppmtBudgetPlanningPage() {
                 : Number(pos.realized_amount || 0);
             const remainingTotal = paguTotal - realizedTotal;
 
-            if (this.mobileMetric === 'realized') {
-                return 'text-rose-600 dark:text-rose-400 font-mono font-extrabold';
-            }
+            if (this.mobileMetric === 'realized') return 'text-rose-600 dark:text-rose-400 font-mono font-extrabold';
             if (this.mobileMetric === 'remaining') {
                 return remainingTotal < 0
                     ? 'text-rose-600 dark:text-rose-400 font-mono font-extrabold'
@@ -1194,11 +1185,7 @@ function ppmtBudgetPlanningPage() {
             await this.runBusyAction(async () => {
                 const { ok, json } = await this.apiRequest(`/api/v1/budget/positions/${pos.id}/items`, {
                     method: 'POST',
-                    body: JSON.stringify({
-                        name,
-                        amount: null,
-                        is_agreed: false
-                    })
+                    body: JSON.stringify({ name, amount: null, is_agreed: false })
                 });
                 if (ok) {
                     this.cancelQuickAddItem();
@@ -1212,7 +1199,7 @@ function ppmtBudgetPlanningPage() {
 
         openMusyawarahModal(pos, sub) {
             const target = sub || pos;
-            const suggested = Number(target.suggested_amount || 300000);
+            const suggested = Number(target.suggested_amount || 0);
             const currentAmount = (target.amount !== '' && target.amount !== null)
                 ? Number(target.amount)
                 : (pos.pagu_amount !== '' && pos.pagu_amount !== null && !sub ? Number(pos.pagu_amount) : suggested);
@@ -1238,33 +1225,20 @@ function ppmtBudgetPlanningPage() {
             const trimmedNote = (this.musyawarahForm.note || '').trim() || null;
 
             await this.runBusyAction(async () => {
-                if (this.musyawarahForm.subId !== null) {
-                    const { ok, json } = await this.apiRequest(`/api/v1/budget/position-items/${this.musyawarahForm.subId}`, {
-                        method: 'PATCH',
-                        body: JSON.stringify({
-                            name: this.musyawarahForm.itemLabel,
-                            amount: parsedNominal,
-                            note: trimmedNote,
-                            is_agreed: true
-                        })
-                    });
-                    if (!ok) {
-                        this.notify(json.message || 'Gagal menetapkan nominal pagu item.', 'error');
-                        return;
-                    }
-                } else {
-                    const { ok, json } = await this.apiRequest(`/api/v1/budget/positions/${this.musyawarahForm.posId}`, {
-                        method: 'PATCH',
-                        body: JSON.stringify({
-                            pagu_amount: parsedNominal,
-                            purpose: trimmedNote,
-                            is_agreed: true
-                        })
-                    });
-                    if (!ok) {
-                        this.notify(json.message || 'Gagal menetapkan nominal pagu kategori.', 'error');
-                        return;
-                    }
+                const url = this.musyawarahForm.subId !== null
+                    ? `/api/v1/budget/position-items/${this.musyawarahForm.subId}`
+                    : `/api/v1/budget/positions/${this.musyawarahForm.posId}`;
+                const payload = this.musyawarahForm.subId !== null
+                    ? { name: this.musyawarahForm.itemLabel, amount: parsedNominal, note: trimmedNote, is_agreed: true }
+                    : { pagu_amount: parsedNominal, purpose: trimmedNote, is_agreed: true };
+
+                const { ok, json } = await this.apiRequest(url, {
+                    method: 'PATCH',
+                    body: JSON.stringify(payload)
+                });
+                if (!ok) {
+                    this.notify(json.message || 'Gagal menetapkan nominal pagu.', 'error');
+                    return;
                 }
 
                 this.closeMusyawarahModal();
@@ -1273,13 +1247,8 @@ function ppmtBudgetPlanningPage() {
             });
         },
 
-        openAddPosModal() {
-            this.showAddPosModal = true;
-        },
-
-        closeAddPosModal() {
-            this.showAddPosModal = false;
-        },
+        openAddPosModal() { this.showAddPosModal = true; },
+        closeAddPosModal() { this.showAddPosModal = false; },
 
         async addManualPosition() {
             if (!this.plan?.id) return;
@@ -1330,9 +1299,7 @@ function ppmtBudgetPlanningPage() {
             this.showItemModal = true;
         },
 
-        closeItemModal() {
-            this.showItemModal = false;
-        },
+        closeItemModal() { this.showItemModal = false; },
 
         async savePositionItemForm() {
             const name = (this.itemForm.name || '').trim();
