@@ -410,8 +410,8 @@
                 </table>
             </div>
 
-            <!-- Tampilan Mobile Ringkas + Dropdown Metrik + Akordion Detail + Inline Quick-Add -->
-            <div class="md:hidden divide-y divide-slate-200 dark:divide-[#38332C] text-xs">
+            <!-- Tampilan Mobile Ala Financisto (Rapi, Proporsional & Akordion Reaktif) -->
+            <div class="md:hidden divide-y divide-slate-100 dark:divide-[#322E28] text-xs">
                 <div x-show="displayedLedgerRows.length === 0 && !isAddingRow" class="py-8 px-4 text-center space-y-1">
                     <div class="text-sm font-bold text-slate-700 dark:text-[#EAE4D7]">Belum Ada Mutasi Buku Besar</div>
                     <p class="text-xs text-slate-500 dark:text-[#B5ADA0]">
@@ -420,43 +420,70 @@
                 </div>
 
                 <div x-show="displayedLedgerRows.length > 0"
-                     class="bg-slate-100/70 dark:bg-[#26231F]/50 px-4 py-2 flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">
+                     class="bg-slate-50/90 dark:bg-[#26231F]/60 px-4 py-2 flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">
                     <span>MUTASI</span>
-                    <label class="inline-flex items-center gap-1 cursor-pointer">
-                        <span class="sr-only">Pilih kolom nominal</span>
-                        <select x-model="mobileMetric"
-                                class="rounded-lg border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] text-slate-700 dark:text-[#EAE4D7] text-[10px] font-extrabold py-0.5 pl-2 pr-6 focus:border-emerald-600 focus:ring-emerald-600">
-                            <option value="balance">SALDO</option>
-                            <option value="income">KAS MASUK</option>
-                            <option value="expense">KAS KELUAR</option>
-                        </select>
-                    </label>
+                    <span>NOMINAL / SALDO</span>
                 </div>
 
                 <template x-for="row in displayedLedgerRows" :key="'mob-row-' + row.id">
                     <div class="bg-white dark:bg-[#1D1B18]">
-                        <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                        <div class="px-4 py-3 flex items-center justify-between gap-3">
                             <button type="button"
                                     @click="toggleMobileRow(row.id)"
-                                    class="flex items-start gap-2 text-left min-w-0 flex-1 cursor-pointer">
-                                <span class="text-slate-400 dark:text-[#8E8577] font-mono text-[11px] shrink-0 mt-0.5"
-                                      x-text="isMobileRowExpanded(row.id) ? 'v' : '>'"></span>
-                                <span class="min-w-0">
+                                    class="flex items-start gap-2.5 text-left min-w-0 flex-1 cursor-pointer">
+                                <span class="text-slate-400 dark:text-[#8E8577] font-mono text-[11px] shrink-0 mt-0.5 w-3 text-center"
+                                      x-text="expandedMobileRows[row.id] ? 'v' : '>'"></span>
+                                <span class="min-w-0 space-y-0.5">
                                     <span class="block font-semibold text-slate-800 dark:text-[#EAE4D7] leading-snug"
                                           x-text="row.description"></span>
-                                    <span class="block text-[10px] text-slate-500 dark:text-[#9E9587]"
+                                    <span class="block text-[10px] text-slate-500 dark:text-[#9E9587] truncate"
                                           x-text="formatDateTimeLabel(row.realized_at) + ' • ' + row.cash_category"></span>
                                 </span>
                             </button>
 
                             <button type="button"
                                     @click="openEntryDetail(row)"
-                                    :class="mobileRowMetricClass(row)"
-                                    class="font-mono tabular-nums text-xs whitespace-nowrap shrink-0 cursor-pointer"
-                                    x-text="mobileRowMetricValue(row)"></button>
+                                    class="text-right shrink-0 cursor-pointer flex flex-col items-end leading-none gap-0.5 pl-1">
+                                <span class="inline-flex items-center justify-end opacity-85"
+                                      :class="row.type === 'income'
+                                          ? 'text-emerald-700 dark:text-[#9CB576]'
+                                          : 'text-rose-600 dark:text-rose-400'">
+                                    <svg x-show="row.type === 'income'"
+                                         class="w-2.5 h-2.5 shrink-0"
+                                         viewBox="0 0 16 16"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="2"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round"
+                                         aria-hidden="true">
+                                        <path d="M13 3L3 13" />
+                                        <path d="M10.5 13H3V5.5" />
+                                    </svg>
+                                    <svg x-show="row.type !== 'income'"
+                                         class="w-2.5 h-2.5 shrink-0"
+                                         viewBox="0 0 16 16"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="2"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round"
+                                         aria-hidden="true">
+                                        <path d="M3 13L13 3" />
+                                        <path d="M5.5 3H13V10.5" />
+                                    </svg>
+                                </span>
+                                <span class="font-mono tabular-nums text-[12px] font-bold whitespace-nowrap tracking-tight leading-tight"
+                                      :class="row.type === 'income'
+                                          ? 'text-emerald-700 dark:text-[#9CB576]'
+                                          : 'text-rose-600 dark:text-rose-400'"
+                                      x-text="(row.type === 'income' ? '+' : '-') + formatRupiah(row.amount)"></span>
+                                <span class="font-mono tabular-nums text-[10px] font-medium text-slate-500 dark:text-[#9E9587] whitespace-nowrap leading-tight"
+                                      x-text="formatRupiah(row.running_balance)"></span>
+                            </button>
                         </div>
 
-                        <div x-show="isMobileRowExpanded(row.id)"
+                        <div x-show="expandedMobileRows[row.id]"
                              x-cloak
                              class="px-4 pb-3 pt-1.5 ml-4 border-l-2 border-slate-200 dark:border-[#38332C] bg-slate-50/60 dark:bg-[#23201C]/60 space-y-2 text-[11px]">
                             <div class="grid grid-cols-3 gap-2 font-mono tabular-nums">
@@ -954,7 +981,6 @@ function ppmtBudgetLedgerPage() {
         selectedEntry: null,
         isEditingEntry: false,
         confirmDeleteEntry: false,
-        mobileMetric: 'balance',
         expandedMobileRows: {},
 
         isAddingRow: false,
@@ -1309,31 +1335,10 @@ function ppmtBudgetLedgerPage() {
         },
 
         toggleMobileRow(id) {
-            this.expandedMobileRows[id] = !this.expandedMobileRows[id];
-        },
-
-        isMobileRowExpanded(id) {
-            return Boolean(this.expandedMobileRows[id]);
-        },
-
-        mobileRowMetricValue(row) {
-            if (this.mobileMetric === 'income') {
-                return row.type === 'income' ? this.formatRupiah(row.amount) : '—';
-            }
-            if (this.mobileMetric === 'expense') {
-                return row.type === 'expense' ? this.formatRupiah(row.amount) : '—';
-            }
-            return this.formatRupiah(row.running_balance);
-        },
-
-        mobileRowMetricClass(row) {
-            if (this.mobileMetric === 'income') {
-                return 'text-emerald-700 dark:text-[#9CB576] font-bold';
-            }
-            if (this.mobileMetric === 'expense') {
-                return 'text-rose-600 dark:text-rose-400 font-bold';
-            }
-            return 'text-slate-900 dark:text-[#F3EFE6] font-bold';
+            this.expandedMobileRows = {
+                ...this.expandedMobileRows,
+                [id]: !this.expandedMobileRows[id]
+            };
         },
 
         headers() {
