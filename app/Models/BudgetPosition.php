@@ -82,13 +82,14 @@ class BudgetPosition extends Model
 
     public function getTotalIncomeRealizedAttribute(): int
     {
-        if ($this->relationLoaded('items') ? $this->items->isNotEmpty() : $this->items()->exists()) {
-            return (int) $this->items->sum(fn (BudgetPositionItem $item) => $item->total_income_realized);
-        }
-
-        return (int) $this->ledgerEntries
+        $directIncome = $this->ledgerEntries
             ->where('type', 'income')
+            ->whereNull('budget_position_item_id')
             ->sum('amount');
+
+        $itemsIncome = $this->items->sum(fn (BudgetPositionItem $item) => $item->total_income_realized);
+
+        return (int) ($directIncome + $itemsIncome);
     }
 
     public function getRemainingPaguAttribute(): int
