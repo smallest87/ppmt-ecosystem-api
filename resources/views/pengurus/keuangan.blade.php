@@ -271,23 +271,49 @@
                                     </div>
                                 </td>
                                 <td class="py-2 px-3.5 text-right font-mono tabular-nums">
-                                    <template x-if="pos.is_non_target">
+                                    <template x-if="pos.is_non_target && (!pos.items || pos.items.length === 0)">
                                         <span class="text-slate-400">—</span>
                                     </template>
-                                    <template x-if="!pos.is_non_target">
+                                    <template x-if="!(pos.is_non_target && (!pos.items || pos.items.length === 0))">
                                         <button type="button"
                                                 @click="openMusyawarahModal(pos, null)"
-                                                :class="paguCellClass({ amount: pos.pagu_amount, _agreed: pos._agreed })"
+                                                :class="paguCellClass({ amount: posSubtotalPagu(pos), _agreed: pos._agreed })"
                                                 class="hover:underline cursor-pointer font-mono tabular-nums"
-                                                x-text="paguCellText({ amount: pos.pagu_amount, _agreed: pos._agreed })"></button>
+                                                x-text="paguCellText({ amount: posSubtotalPagu(pos), _agreed: pos._agreed })"></button>
                                     </template>
                                 </td>
                                 <td class="py-2 px-3.5 text-right font-mono tabular-nums text-emerald-700 dark:text-[#9CB576]"
                                     x-text="formatRupiah(posSubtotalRealized(pos))"></td>
                                 <td class="py-2 px-3 text-right font-mono tabular-nums"
-                                    x-text="pos.is_non_target ? '—' : percentText(posSubtotalRealized(pos), posSubtotalPagu(pos))"></td>
+                                    x-text="percentText(posSubtotalRealized(pos), posSubtotalPagu(pos))"></td>
                                 <td class="py-2 pl-3.5 pr-5 text-right font-mono tabular-nums border-l border-amber-200/50 dark:border-[#38332C]">—</td>
                             </tr>
+
+                            <template x-for="sub in (pos.items || [])" :key="'inc-sub-' + sub.id">
+                                <tr class="align-middle hover:bg-slate-50/70 dark:hover:bg-[#26231F]/40 transition">
+                                    <td class="py-2 pl-14 pr-3">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></span>
+                                            <span x-show="sub.is_non_target || pos.is_non_target"
+                                                  class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#26231F] text-slate-500 dark:text-[#9E9587] text-[9px] font-semibold">
+                                                Non-Target
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="py-2 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-xs">
+                                        <button type="button"
+                                                @click="openMusyawarahModal(pos, sub)"
+                                                :class="paguCellClass(sub)"
+                                                class="hover:underline cursor-pointer font-mono tabular-nums"
+                                                x-text="paguCellText(sub)"></button>
+                                    </td>
+                                    <td class="py-2 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-xs text-emerald-700 dark:text-[#9CB576]"
+                                        x-text="formatRupiah(sub.income_realized_amount ?? sub.realized_amount ?? 0)"></td>
+                                    <td class="py-2 px-3 text-right whitespace-nowrap font-mono tabular-nums text-[11px] text-slate-600 dark:text-[#B5ADA0]"
+                                        x-text="percentText(sub.income_realized_amount ?? sub.realized_amount ?? 0, sub.amount)"></td>
+                                    <td class="py-2 pl-3.5 pr-5 text-right whitespace-nowrap font-mono tabular-nums text-xs border-l border-slate-100 dark:border-[#322E28]">—</td>
+                                </tr>
+                            </template>
                         </tbody>
                     </template>
 
@@ -506,21 +532,29 @@
                         </template>
 
                         <template x-for="pos in incomePosList" :key="'mob-inc-pos-' + pos.id">
-                            <div class="bg-white dark:bg-[#1D1B18] px-4 py-2.5 flex items-center justify-between gap-3">
-                                <div class="min-w-0">
-                                    <div class="font-bold text-slate-900 dark:text-[#F3EFE6] truncate" x-text="pos.name"></div>
-                                    <div class="text-[10px] text-emerald-700 dark:text-[#9CB576] font-mono tabular-nums"
-                                         x-text="'Masuk: ' + formatRupiah(posSubtotalRealized(pos))"></div>
-                                </div>
-                                <template x-if="pos.is_non_target">
-                                    <span class="text-slate-400 font-mono">—</span>
-                                </template>
-                                <template x-if="!pos.is_non_target">
+                            <div class="divide-y divide-slate-100 dark:divide-[#322E28]">
+                                <div class="bg-amber-50/70 dark:bg-[#2E2514]/40 px-4 py-2.5 flex items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-900 dark:text-[#F3EFE6] truncate" x-text="pos.name"></div>
+                                        <div class="text-[10px] text-emerald-700 dark:text-[#9CB576] font-mono tabular-nums"
+                                             x-text="'Masuk: ' + formatRupiah(posSubtotalRealized(pos))"></div>
+                                    </div>
                                     <button type="button"
                                             @click="openMusyawarahModal(pos, null)"
-                                            :class="paguCellClass({ amount: pos.pagu_amount, _agreed: pos._agreed })"
+                                            :class="paguCellClass({ amount: posSubtotalPagu(pos), _agreed: pos._agreed })"
                                             class="font-mono tabular-nums text-xs whitespace-nowrap shrink-0 hover:underline cursor-pointer"
-                                            x-text="paguCellText({ amount: pos.pagu_amount, _agreed: pos._agreed })"></button>
+                                            x-text="paguCellText({ amount: posSubtotalPagu(pos), _agreed: pos._agreed })"></button>
+                                </div>
+
+                                <template x-for="sub in (pos.items || [])" :key="'mob-inc-sub-' + sub.id">
+                                    <div class="bg-white dark:bg-[#1D1B18] pl-7 pr-4 py-2 flex items-center justify-between gap-3 text-[11px]">
+                                        <span class="text-slate-700 dark:text-[#CFC8BA]" x-text="sub.name"></span>
+                                        <button type="button"
+                                                @click="openMusyawarahModal(pos, sub)"
+                                                :class="paguCellClass(sub)"
+                                                class="font-mono tabular-nums whitespace-nowrap shrink-0 hover:underline cursor-pointer"
+                                                x-text="paguCellText(sub)"></button>
+                                    </div>
                                 </template>
                             </div>
                         </template>

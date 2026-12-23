@@ -33,6 +33,13 @@ class BudgetPlanService
             }
 
             foreach ($plan->positions as $position) {
+                $posType = (string) ($position->type ?? 'expense');
+
+                // Estimasi pendapatan tidak memblokir penetapan pagu belanja
+                if ($posType === 'income') {
+                    continue;
+                }
+
                 $posIsNonTarget = (bool) ($position->is_non_target ?? false);
 
                 if ($position->items->isNotEmpty()) {
