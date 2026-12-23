@@ -193,6 +193,10 @@
                                 class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-[#38332C] hover:bg-slate-100 dark:hover:bg-[#26231F] disabled:opacity-60 text-slate-700 dark:text-[#EAE4D7] text-xs font-bold transition cursor-pointer">
                             Buka Draf Revisi
                         </button>
+                        <button type="button"
+                                @click="toggleAllAccordions()"
+                                class="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#38332C] bg-slate-50 dark:bg-[#26231F] hover:bg-slate-100 dark:hover:bg-[#2F2B26] text-slate-700 dark:text-[#EAE4D7] text-xs font-bold transition cursor-pointer"
+                                x-text="allCollapsed ? 'Buka Semua' : 'Lipat Semua'"></button>
                     </div>
                 </div>
             </div>
@@ -214,13 +218,16 @@
                     <tbody class="divide-y divide-slate-100 dark:divide-[#322E28]">
                         <tr class="bg-sky-100/75 dark:bg-sky-950/35 font-bold text-slate-900 dark:text-[#F3EFE6]">
                             <td class="py-2.5 pl-5 pr-3">
-                                <div class="flex items-center gap-2">
+                                <button type="button"
+                                        @click="toggleAccordion('sec-income')"
+                                        class="inline-flex items-center gap-2 text-left cursor-pointer hover:opacity-80">
+                                    <span class="text-[10px] w-3 text-slate-500" x-text="isCollapsed('sec-income') ? '▸' : '▾'"></span>
                                     <span>Pendapatan Lingkungan</span>
                                     <span x-show="incomePosList.length === 0"
                                           class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-sky-200/80 dark:bg-sky-900/60 text-sky-900 dark:text-sky-200">
                                         Referensi
                                     </span>
-                                </div>
+                                </button>
                             </td>
                             <td class="py-2.5 px-3.5 text-right font-mono tabular-nums"
                                 x-text="formatRupiah(incomePosList.length > 0 ? realIncomeSummary.pagu : mockupIncomeSummary.pagu)"></td>
@@ -231,7 +238,7 @@
                             <td class="py-2.5 pl-3.5 pr-5 text-right font-mono tabular-nums border-l border-slate-200/70 dark:border-[#38332C]/70">—</td>
                         </tr>
 
-                        <template x-if="incomePosList.length === 0">
+                        <template x-if="!isCollapsed('sec-income') && incomePosList.length === 0">
                             <template x-for="incGroup in mockupIncomeGroups" :key="'inc-grp-' + incGroup.code">
                                 <tr class="bg-amber-50/75 dark:bg-[#2E2514]/45 font-bold text-slate-900 dark:text-[#F3EFE6]">
                                     <td class="py-2 pl-9 pr-3" x-text="incGroup.name"></td>
@@ -248,7 +255,7 @@
 
                     <!-- Kategori Pendapatan Asli -->
                     <template x-for="pos in incomePosList" :key="'inc-pos-' + pos.id">
-                        <tbody class="divide-y divide-slate-100 dark:divide-[#322E28] border-b border-slate-200 dark:border-[#38332C]">
+                        <tbody x-show="!isCollapsed('sec-income')" class="divide-y divide-slate-100 dark:divide-[#322E28] border-b border-slate-200 dark:border-[#38332C]">
                             <tr class="bg-amber-50/90 dark:bg-[#2E2514]/55 font-bold text-slate-900 dark:text-[#F3EFE6]">
                                 <td class="py-2 pl-9 pr-3">
                                     <div class="flex flex-wrap items-center gap-2">
@@ -287,7 +294,14 @@
                     <!-- II. BELANJA & PAGU ANGGARAN -->
                     <tbody class="divide-y divide-slate-100 dark:divide-[#322E28]">
                         <tr class="bg-sky-100/75 dark:bg-sky-950/35 font-bold text-slate-900 dark:text-[#F3EFE6] border-t-2 border-slate-200 dark:border-[#38332C]">
-                            <td class="py-2.5 pl-5 pr-3">Belanja &amp; Pagu Anggaran</td>
+                            <td class="py-2.5 pl-5 pr-3">
+                                <button type="button"
+                                        @click="toggleAccordion('sec-expense')"
+                                        class="inline-flex items-center gap-2 text-left cursor-pointer hover:opacity-80">
+                                    <span class="text-[10px] w-3 text-slate-500" x-text="isCollapsed('sec-expense') ? '▸' : '▾'"></span>
+                                    <span>Belanja &amp; Pagu Anggaran</span>
+                                </button>
+                            </td>
                             <td class="py-2.5 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(summary.total_pagu)"></td>
                             <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-rose-700 dark:text-rose-300" x-text="formatRupiah(summary.total_realized)"></td>
                             <td class="py-2.5 px-3 text-right font-mono tabular-nums" x-text="percentText(summary.total_realized, summary.total_pagu)"></td>
@@ -296,7 +310,7 @@
                         </tr>
                     </tbody>
 
-                    <tbody x-show="expensePosList.length === 0">
+                    <tbody x-show="!isCollapsed('sec-expense') && expensePosList.length === 0">
                         <tr>
                             <td colspan="5" class="py-8 px-4 text-center space-y-1">
                                 <div class="text-sm font-bold text-slate-700 dark:text-[#EAE4D7]">Belum Ada Kategori Belanja</div>
@@ -308,11 +322,16 @@
                     </tbody>
 
                     <template x-for="pos in expensePosList" :key="pos.id">
-                        <tbody class="divide-y divide-slate-100 dark:divide-[#322E28] border-b border-slate-200 dark:border-[#38332C]">
+                        <tbody x-show="!isCollapsed('sec-expense')" class="divide-y divide-slate-100 dark:divide-[#322E28] border-b border-slate-200 dark:border-[#38332C]">
                             <tr class="bg-amber-50/90 dark:bg-[#2E2514]/55 font-bold text-slate-900 dark:text-[#F3EFE6]">
                                 <td class="py-2 pl-9 pr-3">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <span x-text="pos.name"></span>
+                                        <button type="button"
+                                                @click="toggleAccordion('pos-' + pos.id)"
+                                                class="inline-flex items-center gap-1.5 text-left cursor-pointer hover:opacity-80">
+                                            <span class="text-[10px] w-3 text-slate-500" x-text="isCollapsed('pos-' + pos.id) ? '▸' : '▾'"></span>
+                                            <span x-text="pos.name"></span>
+                                        </button>
                                         <span x-show="pos.is_non_target"
                                               class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#26231F] text-slate-500 dark:text-[#9E9587] text-[9px] font-semibold">
                                             Non-Target
@@ -334,7 +353,7 @@
                             </tr>
 
                             <template x-for="sub in (pos.items || [])" :key="sub.id">
-                                <tr class="align-middle hover:bg-slate-50/70 dark:hover:bg-[#26231F]/40 transition">
+                                <tr x-show="!isCollapsed('pos-' + pos.id)" class="align-middle hover:bg-slate-50/70 dark:hover:bg-[#26231F]/40 transition">
                                     <td class="py-2 pl-14 pr-3">
                                         <div class="flex flex-wrap items-center gap-2">
                                             <span class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></span>
@@ -371,7 +390,7 @@
                             </template>
 
                             <template x-if="!pos.items || pos.items.length === 0">
-                                <tr class="align-middle hover:bg-slate-50/70 dark:hover:bg-[#26231F]/40 transition">
+                                <tr x-show="!isCollapsed('pos-' + pos.id)" class="align-middle hover:bg-slate-50/70 dark:hover:bg-[#26231F]/40 transition">
                                     <td class="py-2 pl-14 pr-3">
                                         <span class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="pos.name"></span>
                                     </td>
@@ -393,7 +412,7 @@
                                 </tr>
                             </template>
 
-                            <tr x-show="permissions.can_manage_budget && plan?.status !== 'established'"
+                            <tr x-show="!isCollapsed('pos-' + pos.id) && permissions.can_manage_budget && plan?.status !== 'established'"
                                 class="bg-white/60 dark:bg-[#1D1B18]/60">
                                 <td colspan="5" class="py-1.5 pl-14 pr-4">
                                     <template x-if="quickAddPosId !== pos.id">
@@ -447,43 +466,128 @@
                 </table>
             </div>
 
-            <!-- Tampilan Mobile Ringkas -->
+            <!-- Tampilan Mobile Terintegrasi (Selaras dengan Desktop + Accordion) -->
             <div class="md:hidden divide-y divide-slate-200 dark:divide-[#38332C] text-xs">
-                <div class="bg-sky-100/75 dark:bg-sky-950/35 px-4 py-2.5 flex items-center justify-between gap-2 font-bold text-slate-900 dark:text-[#F3EFE6]">
-                    <span>Pendapatan Lingkungan</span>
-                    <span class="font-mono tabular-nums whitespace-nowrap text-emerald-700 dark:text-[#9CB576]"
-                          x-text="formatRupiah(incomePosList.length > 0 ? realIncomeSummary.realized : mockupIncomeSummary.realized)"></span>
-                </div>
+                <!-- I. Pendapatan Lingkungan (Mobile) -->
+                <div>
+                    <button type="button"
+                            @click="toggleAccordion('sec-income')"
+                            class="w-full bg-sky-100/75 dark:bg-sky-950/35 px-4 py-2.5 flex items-center justify-between gap-2 font-bold text-slate-900 dark:text-[#F3EFE6] cursor-pointer">
+                        <span class="inline-flex items-center gap-2 text-left">
+                            <span class="text-[10px] w-3 text-slate-500" x-text="isCollapsed('sec-income') ? '▸' : '▾'"></span>
+                            <span>Pendapatan Lingkungan</span>
+                            <span x-show="incomePosList.length === 0"
+                                  class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-sky-200/80 text-sky-900">
+                                Referensi
+                            </span>
+                        </span>
+                        <span class="font-mono tabular-nums whitespace-nowrap text-emerald-700 dark:text-[#9CB576]"
+                              x-text="formatRupiah(incomePosList.length > 0 ? realIncomeSummary.pagu : mockupIncomeSummary.pagu)"></span>
+                    </button>
 
-                <div class="bg-sky-100/75 dark:bg-sky-950/35 px-4 py-2.5 flex items-center justify-between gap-2 font-bold text-slate-900 dark:text-[#F3EFE6]">
-                    <span>Belanja &amp; Pagu Anggaran</span>
-                    <span class="font-mono tabular-nums whitespace-nowrap"
-                          x-text="formatRupiah(summary.total_pagu)"></span>
-                </div>
+                    <div x-show="!isCollapsed('sec-income')" class="divide-y divide-slate-100 dark:divide-[#322E28]">
+                        <template x-if="incomePosList.length === 0">
+                            <template x-for="incGroup in mockupIncomeGroups" :key="'mob-inc-grp-' + incGroup.code">
+                                <div class="bg-amber-50/60 dark:bg-[#2E2514]/40">
+                                    <div class="px-4 py-2 flex items-center justify-between gap-2 font-bold text-slate-800 dark:text-[#EAE4D7]">
+                                        <span x-text="incGroup.name"></span>
+                                        <span class="font-mono tabular-nums whitespace-nowrap"
+                                              x-text="formatRupiah(incGroup.items.reduce((s, x) => s + Number(x.pagu || 0), 0))"></span>
+                                    </div>
+                                    <template x-for="incItem in incGroup.items" :key="'mob-inc-item-' + incItem.code">
+                                        <div class="bg-white dark:bg-[#1D1B18] pl-7 pr-4 py-2 flex items-center justify-between gap-3 text-[11px]">
+                                            <span class="text-slate-700 dark:text-[#CFC8BA]" x-text="incItem.name"></span>
+                                            <span class="font-mono tabular-nums text-emerald-700 dark:text-[#9CB576] whitespace-nowrap"
+                                                  x-text="'Masuk ' + formatRupiah(incItem.realized)"></span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </template>
 
-                <template x-for="pos in expensePosList" :key="'mob-pos-' + pos.id">
-                    <div class="divide-y divide-slate-100 dark:divide-[#322E28]">
-                        <div class="bg-amber-50/90 dark:bg-[#2E2514]/55 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                            <span class="font-extrabold text-xs tracking-wide text-slate-900 dark:text-[#F3EFE6]"
-                                  x-text="pos.name"></span>
-                            <div class="flex items-center gap-1.5">
-                                <span x-show="pos.is_non_target" class="px-1.5 py-0.5 rounded bg-slate-100 text-[9px] font-semibold">Non-Target</span>
-                                <span x-show="pos.is_locked" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-semibold">Terkunci</span>
-                            </div>
-                        </div>
-
-                        <template x-for="sub in (pos.items || [])" :key="'mob-sub-' + sub.id">
+                        <template x-for="pos in incomePosList" :key="'mob-inc-pos-' + pos.id">
                             <div class="bg-white dark:bg-[#1D1B18] px-4 py-2.5 flex items-center justify-between gap-3">
-                                <span class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></span>
-                                <button type="button"
-                                        @click="openMusyawarahModal(pos, sub)"
-                                        :class="paguCellClass(sub)"
-                                        class="font-mono tabular-nums text-xs whitespace-nowrap shrink-0 hover:underline cursor-pointer"
-                                        x-text="paguCellText(sub)"></button>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-900 dark:text-[#F3EFE6] truncate" x-text="pos.name"></div>
+                                    <div class="text-[10px] text-emerald-700 dark:text-[#9CB576] font-mono tabular-nums"
+                                         x-text="'Masuk: ' + formatRupiah(posSubtotalRealized(pos))"></div>
+                                </div>
+                                <template x-if="pos.is_non_target">
+                                    <span class="text-slate-400 font-mono">—</span>
+                                </template>
+                                <template x-if="!pos.is_non_target">
+                                    <button type="button"
+                                            @click="openMusyawarahModal(pos, null)"
+                                            :class="paguCellClass({ amount: pos.pagu_amount, _agreed: pos._agreed })"
+                                            class="font-mono tabular-nums text-xs whitespace-nowrap shrink-0 hover:underline cursor-pointer"
+                                            x-text="paguCellText({ amount: pos.pagu_amount, _agreed: pos._agreed })"></button>
+                                </template>
                             </div>
                         </template>
                     </div>
-                </template>
+                </div>
+
+                <!-- II. Belanja & Pagu Anggaran (Mobile) -->
+                <div>
+                    <button type="button"
+                            @click="toggleAccordion('sec-expense')"
+                            class="w-full bg-sky-100/75 dark:bg-sky-950/35 px-4 py-2.5 flex items-center justify-between gap-2 font-bold text-slate-900 dark:text-[#F3EFE6] cursor-pointer">
+                        <span class="inline-flex items-center gap-2 text-left">
+                            <span class="text-[10px] w-3 text-slate-500" x-text="isCollapsed('sec-expense') ? '▸' : '▾'"></span>
+                            <span>Belanja &amp; Pagu Anggaran</span>
+                        </span>
+                        <span class="font-mono tabular-nums whitespace-nowrap"
+                              x-text="formatRupiah(summary.total_pagu)"></span>
+                    </button>
+
+                    <div x-show="!isCollapsed('sec-expense')" class="divide-y divide-slate-200 dark:divide-[#38332C]">
+                        <template x-for="pos in expensePosList" :key="'mob-pos-' + pos.id">
+                            <div class="divide-y divide-slate-100 dark:divide-[#322E28]">
+                                <button type="button"
+                                        @click="toggleAccordion('pos-' + pos.id)"
+                                        class="w-full bg-amber-50/90 dark:bg-[#2E2514]/55 px-4 py-2.5 flex items-center justify-between gap-2 cursor-pointer text-left">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="text-[10px] w-3 text-slate-500" x-text="isCollapsed('pos-' + pos.id) ? '▸' : '▾'"></span>
+                                        <span class="font-extrabold text-xs tracking-wide text-slate-900 dark:text-[#F3EFE6]"
+                                              x-text="pos.name"></span>
+                                        <span x-show="pos.is_non_target" class="px-1.5 py-0.5 rounded bg-slate-100 text-[9px] font-semibold">Non-Target</span>
+                                        <span x-show="pos.is_locked" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-semibold">Terkunci</span>
+                                    </div>
+                                    <span class="font-mono tabular-nums text-[11px] font-bold text-slate-700 dark:text-[#EAE4D7] whitespace-nowrap"
+                                          x-text="formatRupiah(posSubtotalPagu(pos))"></span>
+                                </button>
+
+                                <div x-show="!isCollapsed('pos-' + pos.id)" class="divide-y divide-slate-100 dark:divide-[#322E28]">
+                                    <template x-for="sub in (pos.items || [])" :key="'mob-sub-' + sub.id">
+                                        <div class="bg-white dark:bg-[#1D1B18] px-4 py-2.5 flex items-center justify-between gap-3">
+                                            <div class="min-w-0">
+                                                <div class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></div>
+                                                <div class="text-[10px] text-slate-500 dark:text-[#B5ADA0] font-mono tabular-nums"
+                                                     x-text="'Realisasi: ' + formatRupiah(sub.realized_amount || 0)"></div>
+                                            </div>
+                                            <button type="button"
+                                                    @click="openMusyawarahModal(pos, sub)"
+                                                    :class="paguCellClass(sub)"
+                                                    class="font-mono tabular-nums text-xs whitespace-nowrap shrink-0 hover:underline cursor-pointer"
+                                                    x-text="paguCellText(sub)"></button>
+                                        </div>
+                                    </template>
+
+                                    <template x-if="!pos.items || pos.items.length === 0">
+                                        <div class="bg-white dark:bg-[#1D1B18] px-4 py-2.5 flex items-center justify-between gap-3">
+                                            <span class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="pos.name"></span>
+                                            <button type="button"
+                                                    @click="openMusyawarahModal(pos, null)"
+                                                    :class="paguCellClass({ amount: pos.pagu_amount, _agreed: pos._agreed })"
+                                                    class="font-mono tabular-nums text-xs whitespace-nowrap shrink-0 hover:underline cursor-pointer"
+                                                    x-text="paguCellText({ amount: pos.pagu_amount, _agreed: pos._agreed })"></button>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -795,6 +899,7 @@ function ppmtBudgetPlanningPage() {
         itemFilterPosId: '',
         quickAddPosId: null,
         quickAddName: '',
+        collapsedGroups: {},
 
         plan: null,
         posList: [],
@@ -860,6 +965,30 @@ function ppmtBudgetPlanningPage() {
 
         get ledgerPageUrl() {
             return '/pengurus/keuangan/buku-besar?month=' + encodeURIComponent(this.treasuryMonth);
+        },
+
+        get accordionKeys() {
+            return ['sec-income', 'sec-expense', ...this.expensePosList.map(p => 'pos-' + p.id)];
+        },
+
+        get allCollapsed() {
+            const keys = this.accordionKeys;
+            return keys.length > 0 && keys.every(k => Boolean(this.collapsedGroups[k]));
+        },
+
+        isCollapsed(key) {
+            return Boolean(this.collapsedGroups[key]);
+        },
+
+        toggleAccordion(key) {
+            this.collapsedGroups[key] = !this.collapsedGroups[key];
+        },
+
+        toggleAllAccordions() {
+            const nextState = !this.allCollapsed;
+            const updated = {};
+            this.accordionKeys.forEach(k => { updated[k] = nextState; });
+            this.collapsedGroups = updated;
         },
 
         get mockupIncomeFlat() {
