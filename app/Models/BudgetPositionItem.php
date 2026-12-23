@@ -54,6 +54,13 @@ class BudgetPositionItem extends Model
             ->sum('amount');
     }
 
+    public function getTotalIncomeRealizedAttribute(): int
+    {
+        return (int) $this->ledgerEntries
+            ->where('type', 'income')
+            ->sum('amount');
+    }
+
     public function getRemainingPaguAttribute(): int
     {
         return (int) ($this->amount ?? 0) - $this->total_realized;

@@ -166,6 +166,7 @@ class BudgetController extends Controller
                         'parent_name' => $pos->name,
                         'pagu_amount' => (int) ($sub->amount ?? 0),
                         'realized_amount' => $sub->total_realized,
+                        'income_realized_amount' => $sub->total_income_realized,
                         'remaining_pagu' => $sub->remaining_pagu,
                         'last_realized_at' => $sub->last_realized_at,
                     ];
@@ -183,6 +184,7 @@ class BudgetController extends Controller
                     'parent_name' => null,
                     'pagu_amount' => (int) ($pos->pagu_amount ?? 0),
                     'realized_amount' => $pos->total_realized,
+                    'income_realized_amount' => $pos->total_income_realized,
                     'remaining_pagu' => $pos->remaining_pagu,
                     'last_realized_at' => null,
                 ];
@@ -209,6 +211,7 @@ class BudgetController extends Controller
                     'is_locked' => $hasItemLocked ? (bool) $sub->is_locked : false,
                     'is_non_target' => $hasItemNonTarget ? (bool) $sub->is_non_target : false,
                     'realized_amount' => $sub->total_realized,
+                    'income_realized_amount' => $sub->total_income_realized,
                     'remaining_pagu' => $sub->remaining_pagu,
                     'last_realized_at' => $sub->last_realized_at,
                     'ledger_entries_count' => $sub->ledgerEntries()->count(),
@@ -231,6 +234,7 @@ class BudgetController extends Controller
                 'is_non_target' => $hasPosNonTarget ? (bool) $pos->is_non_target : false,
                 'effective_pagu' => $pos->effective_pagu,
                 'realized_amount' => $pos->total_realized,
+                'income_realized_amount' => $pos->total_income_realized,
                 'remaining_pagu' => $pos->remaining_pagu,
                 'items' => $itemsData,
             ];
@@ -249,7 +253,7 @@ class BudgetController extends Controller
         $incomePagu = (int) $incomePositions
             ->filter(fn ($p) => ! ($p['is_non_target'] ?? false))
             ->sum('effective_pagu');
-        $incomeRealized = (int) $incomePositions->sum('realized_amount');
+        $incomeRealized = (int) $incomePositions->sum('income_realized_amount');
 
         return response()->json([
             'data' => [
