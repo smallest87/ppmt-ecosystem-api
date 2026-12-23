@@ -33,15 +33,18 @@ class BudgetPlanService
             }
 
             foreach ($plan->positions as $position) {
+                $posIsNonTarget = (bool) ($position->is_non_target ?? false);
+
                 if ($position->items->isNotEmpty()) {
                     foreach ($position->items as $item) {
-                        if ($item->amount === null || (int) $item->amount <= 0) {
+                        $itemIsNonTarget = $posIsNonTarget || (bool) ($item->is_non_target ?? false);
+                        if (! $itemIsNonTarget && ($item->amount === null || (int) $item->amount <= 0)) {
                             throw ValidationException::withMessages([
                                 'items' => "Rincian \"{$item->name}\" pada pos \"{$position->name}\" belum memiliki nominal anggaran.",
                             ]);
                         }
                     }
-                } elseif ($position->pagu_amount === null || (int) $position->pagu_amount <= 0) {
+                } elseif (! $posIsNonTarget && ($position->pagu_amount === null || (int) $position->pagu_amount <= 0)) {
                     throw ValidationException::withMessages([
                         'positions' => "Pos \"{$position->name}\" belum memiliki nominal anggaran.",
                     ]);
@@ -75,10 +78,16 @@ class BudgetPlanService
     }
 
     /**
-     * Hapus pos anggaran hanya jika belum memiliki catatan realisasi di Buku Besar.
+     * Hapus pos anggaran hanya jika tidak terkunci dan belum memiliki catatan realisasi di Buku Besar.
      */
     public function deletePositionSafely(BudgetPosition $position): void
     {
+        if ((bool) ($position->is_locked ?? false)) {
+            throw ValidationException::withMessages([
+                'position' => "Kategori \"{$position->name}\" terkunci (is_locked) dan tidak dapat dihapus.",
+            ]);
+        }
+
         $directCount = $position->ledgerEntries()->count();
         $itemCount = (int) $position->items()
             ->withCount('ledgerEntries')
@@ -100,10 +109,16 @@ class BudgetPlanService
     }
 
     /**
-     * Hapus sub-item pos hanya jika belum memiliki catatan realisasi di Buku Besar.
+     * Hapus sub-item pos hanya jika tidak terkunci dan belum memiliki catatan realisasi di Buku Besar.
      */
     public function deletePositionItemSafely(BudgetPositionItem $item): void
     {
+        if ((bool) ($item->is_locked ?? false)) {
+            throw ValidationException::withMessages([
+                'item' => "Rincian \"{$item->name}\" terkunci (is_locked) dan tidak dapat dihapus.",
+            ]);
+        }
+
         $entryCount = $item->ledgerEntries()->count();
 
         if ($entryCount > 0) {

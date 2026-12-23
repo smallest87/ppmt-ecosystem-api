@@ -15,6 +15,7 @@ class BudgetPosition extends Model
     protected $fillable = [
         'budget_plan_id',
         'reference_code',
+        'type',
         'name',
         'purpose',
         'origin',
@@ -22,6 +23,8 @@ class BudgetPosition extends Model
         'pagu_amount',
         'suggested_amount',
         'is_agreed',
+        'is_locked',
+        'is_non_target',
         'budget_user_id',
         'sort_order',
     ];
@@ -32,6 +35,8 @@ class BudgetPosition extends Model
             'pagu_amount' => 'integer',
             'suggested_amount' => 'integer',
             'is_agreed' => 'boolean',
+            'is_locked' => 'boolean',
+            'is_non_target' => 'boolean',
             'sort_order' => 'integer',
         ];
     }

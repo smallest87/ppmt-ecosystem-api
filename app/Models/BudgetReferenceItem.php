@@ -16,6 +16,14 @@ class BudgetReferenceItem extends Model
         'sort_order',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'suggested_amount' => 'integer',
+            'sort_order' => 'integer',
+        ];
+    }
+
     public function position(): BelongsTo
     {
         return $this->belongsTo(BudgetReferencePosition::class, 'budget_reference_position_id');

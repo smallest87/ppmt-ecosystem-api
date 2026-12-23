@@ -20,6 +20,8 @@ class BudgetPositionItem extends Model
         'amount',
         'suggested_amount',
         'is_agreed',
+        'is_locked',
+        'is_non_target',
         'sort_order',
     ];
 
@@ -29,6 +31,8 @@ class BudgetPositionItem extends Model
             'amount' => 'integer',
             'suggested_amount' => 'integer',
             'is_agreed' => 'boolean',
+            'is_locked' => 'boolean',
+            'is_non_target' => 'boolean',
             'sort_order' => 'integer',
         ];
     }

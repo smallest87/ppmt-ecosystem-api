@@ -9,11 +9,20 @@ class BudgetReferencePosition extends Model
 {
     protected $fillable = [
         'code',
+        'type',
         'name',
         'purpose',
         'suggested_amount',
         'sort_order',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'suggested_amount' => 'integer',
+            'sort_order' => 'integer',
+        ];
+    }
 
     public function items(): HasMany
     {

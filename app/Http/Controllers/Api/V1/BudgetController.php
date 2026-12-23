@@ -22,14 +22,32 @@ class BudgetController extends Controller
         private readonly BudgetPlanService $budgetPlanService
     ) {}
 
+    private function hasPositionColumn(string $column): bool
+    {
+        return Schema::hasColumn('budget_positions', $column);
+    }
+
+    private function hasItemColumn(string $column): bool
+    {
+        return Schema::hasColumn('budget_position_items', $column);
+    }
+
+    private function hasReferencePositionColumn(string $column): bool
+    {
+        return Schema::hasColumn('budget_reference_positions', $column);
+    }
+
     private function referencePool(): array
     {
+        $hasRefType = $this->hasReferencePositionColumn('type');
+
         return BudgetReferencePosition::with('items')
             ->orderBy('sort_order')
             ->get()
-            ->map(function (BudgetReferencePosition $ref) {
+            ->map(function (BudgetReferencePosition $ref) use ($hasRefType) {
                 return [
                     'code' => $ref->code,
+                    'type' => $hasRefType ? ($ref->type ?: 'expense') : 'expense',
                     'name' => $ref->name,
                     'purpose' => $ref->purpose,
                     'suggested_amount' => (int) ($ref->suggested_amount ?? 0),
@@ -122,8 +140,18 @@ class BudgetController extends Controller
             $plan->load(['positions.items', 'ledgerEntries']);
         }
 
+        $hasPosType = $this->hasPositionColumn('type');
+        $hasPosLocked = $this->hasPositionColumn('is_locked');
+        $hasPosNonTarget = $this->hasPositionColumn('is_non_target');
+        $hasItemLocked = $this->hasItemColumn('is_locked');
+        $hasItemNonTarget = $this->hasItemColumn('is_non_target');
+
         $budgetItemsFlat = [];
         foreach ($plan->positions as $pos) {
+            $posType = $hasPosType ? ($pos->type ?: 'expense') : 'expense';
+            $posLocked = $hasPosLocked ? (bool) $pos->is_locked : false;
+            $posNonTarget = $hasPosNonTarget ? (bool) $pos->is_non_target : false;
+
             if ($pos->items->isNotEmpty()) {
                 foreach ($pos->items as $sub) {
                     $key = 'sub_' . $pos->id . '_' . $sub->id;
@@ -131,6 +159,9 @@ class BudgetController extends Controller
                         'key' => $key,
                         'budget_position_id' => $pos->id,
                         'budget_position_item_id' => $sub->id,
+                        'type' => $posType,
+                        'is_locked' => $posLocked || ($hasItemLocked ? (bool) $sub->is_locked : false),
+                        'is_non_target' => $posNonTarget || ($hasItemNonTarget ? (bool) $sub->is_non_target : false),
                         'label' => $sub->name,
                         'parent_name' => $pos->name,
                         'pagu_amount' => (int) ($sub->amount ?? 0),
@@ -145,6 +176,9 @@ class BudgetController extends Controller
                     'key' => $key,
                     'budget_position_id' => $pos->id,
                     'budget_position_item_id' => null,
+                    'type' => $posType,
+                    'is_locked' => $posLocked,
+                    'is_non_target' => $posNonTarget,
                     'label' => $pos->name,
                     'parent_name' => null,
                     'pagu_amount' => (int) ($pos->pagu_amount ?? 0),
@@ -155,8 +189,14 @@ class BudgetController extends Controller
             }
         }
 
-        $positionsData = $plan->positions->map(function (BudgetPosition $pos) {
-            $itemsData = $pos->items->map(function (BudgetPositionItem $sub) {
+        $positionsData = $plan->positions->map(function (BudgetPosition $pos) use (
+            $hasPosType,
+            $hasPosLocked,
+            $hasPosNonTarget,
+            $hasItemLocked,
+            $hasItemNonTarget
+        ) {
+            $itemsData = $pos->items->map(function (BudgetPositionItem $sub) use ($hasItemLocked, $hasItemNonTarget) {
                 return [
                     'id' => $sub->id,
                     'budget_position_id' => $sub->budget_position_id,
@@ -166,6 +206,8 @@ class BudgetController extends Controller
                     'amount' => $sub->amount,
                     'suggested_amount' => $sub->suggested_amount,
                     'is_agreed' => (bool) $sub->is_agreed,
+                    'is_locked' => $hasItemLocked ? (bool) $sub->is_locked : false,
+                    'is_non_target' => $hasItemNonTarget ? (bool) $sub->is_non_target : false,
                     'realized_amount' => $sub->total_realized,
                     'remaining_pagu' => $sub->remaining_pagu,
                     'last_realized_at' => $sub->last_realized_at,
@@ -177,6 +219,7 @@ class BudgetController extends Controller
                 'id' => $pos->id,
                 'budget_plan_id' => $pos->budget_plan_id,
                 'reference_code' => $pos->reference_code,
+                'type' => $hasPosType ? ($pos->type ?: 'expense') : 'expense',
                 'name' => $pos->name,
                 'purpose' => $pos->purpose,
                 'origin' => $pos->origin,
@@ -184,6 +227,8 @@ class BudgetController extends Controller
                 'pagu_amount' => $pos->pagu_amount,
                 'suggested_amount' => $pos->suggested_amount,
                 'is_agreed' => (bool) $pos->is_agreed,
+                'is_locked' => $hasPosLocked ? (bool) $pos->is_locked : false,
+                'is_non_target' => $hasPosNonTarget ? (bool) $pos->is_non_target : false,
                 'effective_pagu' => $pos->effective_pagu,
                 'realized_amount' => $pos->total_realized,
                 'remaining_pagu' => $pos->remaining_pagu,
@@ -198,11 +243,23 @@ class BudgetController extends Controller
             ? $manualOpening
             : $systemOpening;
 
+        $incomePositions = $positionsData->where('type', 'income')->values();
+        $expensePositions = $positionsData->where('type', '!=', 'income')->values();
+
+        $incomePagu = (int) $incomePositions
+            ->filter(fn ($p) => ! ($p['is_non_target'] ?? false))
+            ->sum('effective_pagu');
+        $incomeRealized = (int) $incomePositions->sum('realized_amount');
+
         return response()->json([
             'data' => [
                 'plan' => $plan,
                 'reference_pool' => $this->referencePool(),
                 'positions' => $positionsData,
+                'grouped_positions' => [
+                    'income' => $incomePositions,
+                    'expense' => $expensePositions,
+                ],
                 'budget_items_flat' => $budgetItemsFlat,
                 'ledger_entries' => $plan->ledgerEntries,
                 'opening_balance' => $effectiveOpening,
@@ -217,6 +274,8 @@ class BudgetController extends Controller
                     'total_pagu' => $plan->total_pagu,
                     'total_realized' => $plan->total_realized,
                     'remaining_pagu' => $plan->remaining_pagu,
+                    'income_target_pagu' => $incomePagu,
+                    'income_realized' => $incomeRealized,
                 ],
                 'permissions' => [
                     'can_manage_budget' => $this->canManage($request),
@@ -270,6 +329,7 @@ class BudgetController extends Controller
         $validated = $request->validate([
             'budget_plan_id' => ['required', 'integer', 'exists:budget_plans,id'],
             'reference_code' => ['nullable', 'string', 'max:60'],
+            'type' => ['nullable', 'string', 'in:income,expense'],
             'name' => ['required', 'string', 'max:150'],
             'purpose' => ['nullable', 'string', 'max:500'],
             'origin' => ['nullable', 'string', 'in:reference_previous,resident_input,board_proposal,manual'],
@@ -277,6 +337,8 @@ class BudgetController extends Controller
             'pagu_amount' => ['nullable', 'integer', 'min:0'],
             'suggested_amount' => ['nullable', 'integer', 'min:0'],
             'is_agreed' => ['nullable', 'boolean'],
+            'is_locked' => ['nullable', 'boolean'],
+            'is_non_target' => ['nullable', 'boolean'],
             'sub_items' => ['nullable', 'array'],
             'sub_items.*.item_code' => ['nullable', 'string', 'max:60'],
             'sub_items.*.name' => ['required_with:sub_items', 'string', 'max:150'],
@@ -284,10 +346,25 @@ class BudgetController extends Controller
             'sub_items.*.amount' => ['nullable', 'integer', 'min:0'],
             'sub_items.*.suggested_amount' => ['nullable', 'integer', 'min:0'],
             'sub_items.*.is_agreed' => ['nullable', 'boolean'],
+            'sub_items.*.is_locked' => ['nullable', 'boolean'],
+            'sub_items.*.is_non_target' => ['nullable', 'boolean'],
         ]);
 
-        $position = DB::transaction(function () use ($validated) {
-            $pos = BudgetPosition::create([
+        $hasPosType = $this->hasPositionColumn('type');
+        $hasPosLocked = $this->hasPositionColumn('is_locked');
+        $hasPosNonTarget = $this->hasPositionColumn('is_non_target');
+        $hasItemLocked = $this->hasItemColumn('is_locked');
+        $hasItemNonTarget = $this->hasItemColumn('is_non_target');
+
+        $position = DB::transaction(function () use (
+            $validated,
+            $hasPosType,
+            $hasPosLocked,
+            $hasPosNonTarget,
+            $hasItemLocked,
+            $hasItemNonTarget
+        ) {
+            $posPayload = [
                 'budget_plan_id' => $validated['budget_plan_id'],
                 'reference_code' => $validated['reference_code'] ?? null,
                 'name' => $validated['name'],
@@ -297,10 +374,22 @@ class BudgetController extends Controller
                 'pagu_amount' => $validated['pagu_amount'] ?? null,
                 'suggested_amount' => $validated['suggested_amount'] ?? null,
                 'is_agreed' => (bool) ($validated['is_agreed'] ?? false),
-            ]);
+            ];
+
+            if ($hasPosType) {
+                $posPayload['type'] = $validated['type'] ?? 'expense';
+            }
+            if ($hasPosLocked) {
+                $posPayload['is_locked'] = (bool) ($validated['is_locked'] ?? false);
+            }
+            if ($hasPosNonTarget) {
+                $posPayload['is_non_target'] = (bool) ($validated['is_non_target'] ?? false);
+            }
+
+            $pos = BudgetPosition::create($posPayload);
 
             foreach (($validated['sub_items'] ?? []) as $index => $sub) {
-                $pos->items()->create([
+                $subPayload = [
                     'item_code' => $sub['item_code'] ?? null,
                     'name' => $sub['name'],
                     'note' => $sub['note'] ?? null,
@@ -308,7 +397,16 @@ class BudgetController extends Controller
                     'suggested_amount' => $sub['suggested_amount'] ?? null,
                     'is_agreed' => (bool) ($sub['is_agreed'] ?? false),
                     'sort_order' => $index,
-                ]);
+                ];
+
+                if ($hasItemLocked) {
+                    $subPayload['is_locked'] = (bool) ($sub['is_locked'] ?? false);
+                }
+                if ($hasItemNonTarget) {
+                    $subPayload['is_non_target'] = (bool) ($sub['is_non_target'] ?? false);
+                }
+
+                $pos->items()->create($subPayload);
             }
 
             return $pos->load('items');
@@ -337,25 +435,55 @@ class BudgetController extends Controller
         }
 
         $validated = $request->validate([
+            'type' => ['sometimes', 'required', 'string', 'in:income,expense'],
             'name' => ['sometimes', 'required', 'string', 'max:150'],
             'purpose' => ['nullable', 'string', 'max:500'],
             'pagu_amount' => ['nullable', 'integer', 'min:0'],
             'is_agreed' => ['nullable', 'boolean'],
+            'is_locked' => ['nullable', 'boolean'],
+            'is_non_target' => ['nullable', 'boolean'],
             'items' => ['nullable', 'array'],
             'items.*.id' => ['required_with:items', 'integer', 'exists:budget_position_items,id'],
             'items.*.amount' => ['nullable', 'integer', 'min:0'],
             'items.*.is_agreed' => ['nullable', 'boolean'],
         ]);
 
-        DB::transaction(function () use ($validated, $position) {
+        $isCurrentlyLocked = $this->hasPositionColumn('is_locked') ? (bool) $position->is_locked : false;
+        $tryingToUnlock = array_key_exists('is_locked', $validated) && (bool) $validated['is_locked'] === false;
+        $tryingToMutateLockedMeta = $isCurrentlyLocked && (
+            (array_key_exists('name', $validated) && $validated['name'] !== $position->name)
+            || (array_key_exists('type', $validated) && $this->hasPositionColumn('type') && $validated['type'] !== ($position->type ?: 'expense'))
+            || $tryingToUnlock
+        );
+
+        if ($tryingToMutateLockedMeta) {
+            return response()->json([
+                'message' => 'Kategori ini terkunci (is_locked) sehingga identitas/jenisnya tidak dapat diubah langsung.',
+            ], 422);
+        }
+
+        $hasPosType = $this->hasPositionColumn('type');
+        $hasPosLocked = $this->hasPositionColumn('is_locked');
+        $hasPosNonTarget = $this->hasPositionColumn('is_non_target');
+
+        DB::transaction(function () use ($validated, $position, $hasPosType, $hasPosLocked, $hasPosNonTarget) {
             $updateData = [];
             foreach (['name', 'purpose', 'pagu_amount'] as $field) {
                 if (array_key_exists($field, $validated)) {
                     $updateData[$field] = $validated[$field];
                 }
             }
+            if ($hasPosType && array_key_exists('type', $validated)) {
+                $updateData['type'] = $validated['type'];
+            }
             if (array_key_exists('is_agreed', $validated)) {
                 $updateData['is_agreed'] = (bool) $validated['is_agreed'];
+            }
+            if ($hasPosLocked && array_key_exists('is_locked', $validated)) {
+                $updateData['is_locked'] = (bool) $validated['is_locked'];
+            }
+            if ($hasPosNonTarget && array_key_exists('is_non_target', $validated)) {
+                $updateData['is_non_target'] = (bool) $validated['is_non_target'];
             }
 
             if (! empty($updateData)) {
@@ -385,6 +513,12 @@ class BudgetController extends Controller
             return response()->json(['message' => 'Akses ditolak untuk peran jabatan Anda.'], 403);
         }
 
+        if ($this->hasPositionColumn('is_locked') && (bool) $position->is_locked) {
+            return response()->json([
+                'message' => 'Kategori terkunci tidak dapat dihapus.',
+            ], 422);
+        }
+
         try {
             $this->budgetPlanService->deletePositionSafely($position);
 
@@ -410,11 +544,13 @@ class BudgetController extends Controller
             'amount' => ['nullable', 'integer', 'min:0'],
             'suggested_amount' => ['nullable', 'integer', 'min:0'],
             'is_agreed' => ['nullable', 'boolean'],
+            'is_locked' => ['nullable', 'boolean'],
+            'is_non_target' => ['nullable', 'boolean'],
         ]);
 
         $nextOrder = ((int) $position->items()->max('sort_order')) + 1;
 
-        $item = $position->items()->create([
+        $payload = [
             'item_code' => $validated['item_code'] ?? null,
             'name' => $validated['name'],
             'note' => $validated['note'] ?? null,
@@ -422,7 +558,16 @@ class BudgetController extends Controller
             'suggested_amount' => $validated['suggested_amount'] ?? null,
             'is_agreed' => (bool) ($validated['is_agreed'] ?? false),
             'sort_order' => $nextOrder,
-        ]);
+        ];
+
+        if ($this->hasItemColumn('is_locked')) {
+            $payload['is_locked'] = (bool) ($validated['is_locked'] ?? false);
+        }
+        if ($this->hasItemColumn('is_non_target')) {
+            $payload['is_non_target'] = (bool) ($validated['is_non_target'] ?? false);
+        }
+
+        $item = $position->items()->create($payload);
 
         return response()->json([
             'message' => 'Rincian pos item berhasil ditambahkan.',
@@ -452,7 +597,18 @@ class BudgetController extends Controller
             'amount' => ['nullable', 'integer', 'min:0'],
             'suggested_amount' => ['nullable', 'integer', 'min:0'],
             'is_agreed' => ['nullable', 'boolean'],
+            'is_locked' => ['nullable', 'boolean'],
+            'is_non_target' => ['nullable', 'boolean'],
         ]);
+
+        if ($this->hasItemColumn('is_locked') && (bool) $item->is_locked) {
+            $tryingToUnlock = array_key_exists('is_locked', $validated) && (bool) $validated['is_locked'] === false;
+            if ((array_key_exists('name', $validated) && $validated['name'] !== $item->name) || $tryingToUnlock) {
+                return response()->json([
+                    'message' => 'Rincian pos item ini terkunci sehingga tidak dapat diubah langsung.',
+                ], 422);
+            }
+        }
 
         $updateData = [];
         foreach (['name', 'note', 'amount', 'suggested_amount'] as $field) {
@@ -462,6 +618,12 @@ class BudgetController extends Controller
         }
         if (array_key_exists('is_agreed', $validated)) {
             $updateData['is_agreed'] = (bool) $validated['is_agreed'];
+        }
+        if ($this->hasItemColumn('is_locked') && array_key_exists('is_locked', $validated)) {
+            $updateData['is_locked'] = (bool) $validated['is_locked'];
+        }
+        if ($this->hasItemColumn('is_non_target') && array_key_exists('is_non_target', $validated)) {
+            $updateData['is_non_target'] = (bool) $validated['is_non_target'];
         }
 
         $item->update($updateData);
@@ -476,6 +638,12 @@ class BudgetController extends Controller
     {
         if (! $this->canManage($request)) {
             return response()->json(['message' => 'Akses ditolak untuk peran jabatan Anda.'], 403);
+        }
+
+        if ($this->hasItemColumn('is_locked') && (bool) $item->is_locked) {
+            return response()->json([
+                'message' => 'Rincian pos item terkunci tidak dapat dihapus.',
+            ], 422);
         }
 
         try {
@@ -558,16 +726,29 @@ class BudgetController extends Controller
 
         $positionId = $validated['budget_position_id'] ?? null;
         $planId = $validated['budget_plan_id'] ?? null;
+        $item = null;
+        $position = null;
 
         if (! empty($validated['budget_position_item_id'])) {
             $item = BudgetPositionItem::with('position')->find($validated['budget_position_item_id']);
             if ($item) {
+                $position = $item->position;
                 $positionId = $positionId ?: $item->budget_position_id;
-                $planId = $planId ?: $item->position?->budget_plan_id;
+                $planId = $planId ?: $position?->budget_plan_id;
             }
-        } elseif (! empty($positionId) && ! $planId) {
-            $pos = BudgetPosition::find($positionId);
-            $planId = $pos?->budget_plan_id;
+        } elseif (! empty($positionId)) {
+            $position = BudgetPosition::find($positionId);
+            $planId = $planId ?: $position?->budget_plan_id;
+        }
+
+        // Guard pos kondisional/non-target (mis. hibah takmir) agar tetap punya jejak berita acara/referensi
+        $isNonTarget = ($this->hasPositionColumn('is_non_target') && (bool) ($position?->is_non_target ?? false))
+            || ($this->hasItemColumn('is_non_target') && (bool) ($item?->is_non_target ?? false));
+
+        if ($isNonTarget && blank($validated['reference_code'] ?? null)) {
+            return response()->json([
+                'message' => 'Transaksi pada pos non-target wajib menyertakan nomor referensi / berita acara kesepakatan.',
+            ], 422);
         }
 
         $payload = [
@@ -620,16 +801,29 @@ class BudgetController extends Controller
 
         $positionId = $validated['budget_position_id'] ?? null;
         $planId = $validated['budget_plan_id'] ?? $entry->budget_plan_id;
+        $item = null;
+        $position = null;
 
         if (! empty($validated['budget_position_item_id'])) {
             $item = BudgetPositionItem::with('position')->find($validated['budget_position_item_id']);
             if ($item) {
+                $position = $item->position;
                 $positionId = $positionId ?: $item->budget_position_id;
-                $planId = $planId ?: $item->position?->budget_plan_id;
+                $planId = $planId ?: $position?->budget_plan_id;
             }
-        } elseif (! empty($positionId) && ! $planId) {
-            $pos = BudgetPosition::find($positionId);
-            $planId = $pos?->budget_plan_id;
+        } elseif (! empty($positionId)) {
+            $position = BudgetPosition::find($positionId);
+            $planId = $planId ?: $position?->budget_plan_id;
+        }
+
+        $isNonTarget = ($this->hasPositionColumn('is_non_target') && (bool) ($position?->is_non_target ?? false))
+            || ($this->hasItemColumn('is_non_target') && (bool) ($item?->is_non_target ?? false));
+        $effectiveReference = $validated['reference_code'] ?? $entry->reference_code;
+
+        if ($isNonTarget && blank($effectiveReference)) {
+            return response()->json([
+                'message' => 'Transaksi pada pos non-target wajib menyertakan nomor referensi / berita acara kesepakatan.',
+            ], 422);
         }
 
         $updatePayload = [
