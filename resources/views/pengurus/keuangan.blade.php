@@ -129,9 +129,9 @@
 
                 <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
                     <div class="text-[11px] text-emerald-300 font-semibold"
-                         x-text="plan?.status === 'established' ? 'Pagu Belanja (Sah)' : 'Total Rancangan Pagu'"></div>
+                         x-text="plan?.status === 'established' ? 'Pagu Belanja (Sah)' : 'Total Rancangan Pagu Belanja'"></div>
                     <div class="text-lg sm:text-xl font-extrabold text-white mt-1 font-mono tabular-nums"
-                         x-text="formatRupiah(summary.total_pagu)"></div>
+                         x-text="formatRupiah(expenseSummary.pagu)"></div>
                     <div class="text-[11px] text-emerald-200/80 mt-0.5"
                          x-text="incomePosList.length + ' pendapatan • ' + expensePosList.length + ' belanja'"></div>
                 </div>
@@ -139,16 +139,16 @@
                 <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
                     <div class="text-[11px] text-emerald-300 font-semibold">Realisasi Belanja</div>
                     <div class="text-lg sm:text-xl font-extrabold text-rose-300 mt-1 font-mono tabular-nums"
-                         x-text="formatRupiah(summary.total_realized)"></div>
+                         x-text="formatRupiah(expenseSummary.realized)"></div>
                     <div class="text-[11px] text-emerald-200/80 mt-0.5"
                          x-text="realizedItemsCount + ' item sudah terealisasi • ' + overallAbsorptionText()"></div>
                 </div>
 
                 <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
-                    <div class="text-[11px] text-emerald-300 font-semibold">Sisa Pagu Tersedia</div>
+                    <div class="text-[11px] text-emerald-300 font-semibold">Sisa Pagu Belanja</div>
                     <div class="text-lg sm:text-xl font-extrabold text-emerald-300 mt-1 font-mono tabular-nums"
-                         x-text="formatRupiah(summary.remaining_pagu)"></div>
-                    <div class="text-[11px] text-emerald-200/80 mt-0.5">Ruang pagu tersisa periode ini</div>
+                         x-text="formatRupiah(expenseSummary.remaining)"></div>
+                    <div class="text-[11px] text-emerald-200/80 mt-0.5">Ruang pagu belanja tersisa</div>
                 </div>
             </div>
         </section>
@@ -168,7 +168,7 @@
                             Periode <span x-text="treasuryMonth"></span>
                         </p>
                         <p class="text-[11px] italic text-slate-500 dark:text-[#9E9587] pt-0.5">
-                            Keterangan: Estimasi pendapatan (target penerimaan) &amp; pagu belanja (batas atas) terintegrasi Buku Besar.
+                            Keterangan: Estimasi pendapatan (target penerimaan) &amp; pagu belanja (batas atas) terpisah perhitungannya &amp; terintegrasi Buku Besar.
                         </p>
                     </div>
 
@@ -325,14 +325,14 @@
                                         @click="toggleAccordion('sec-expense')"
                                         class="inline-flex items-center gap-2 text-left cursor-pointer hover:opacity-80">
                                     <span class="text-[10px] w-3 text-slate-500" x-text="isCollapsed('sec-expense') ? '▸' : '▾'"></span>
-                                    <span>Belanja &amp; Pagu Anggaran</span>
+                                    <span>Belanja Lingkungan Perumahan</span>
                                 </button>
                             </td>
-                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(summary.total_pagu)"></td>
-                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-rose-700 dark:text-rose-300" x-text="formatRupiah(summary.total_realized)"></td>
-                            <td class="py-2.5 px-3 text-right font-mono tabular-nums" x-text="percentText(summary.total_realized, summary.total_pagu)"></td>
+                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(expenseSummary.pagu)"></td>
+                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-rose-700 dark:text-rose-300" x-text="formatRupiah(expenseSummary.realized)"></td>
+                            <td class="py-2.5 px-3 text-right font-mono tabular-nums" x-text="percentText(expenseSummary.realized, expenseSummary.pagu)"></td>
                             <td class="py-2.5 pl-3.5 pr-5 text-right font-mono tabular-nums text-emerald-800 dark:text-[#C5DC9E] border-l border-slate-200/70 dark:border-[#38332C]/70"
-                                x-text="formatRupiah(summary.remaining_pagu)"></td>
+                                x-text="formatRupiah(expenseSummary.remaining)"></td>
                         </tr>
                     </tbody>
 
@@ -482,11 +482,11 @@
                             <td class="py-2.5 pl-5 pr-3 text-[11px] uppercase tracking-wider">
                                 TOTAL BELANJA (<span x-text="expensePosList.length"></span> KATEGORI &bull; <span x-text="unfilledPosCount"></span> BELUM DIISI)
                             </td>
-                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap" x-text="formatRupiah(summary.total_pagu)"></td>
-                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap text-rose-600 dark:text-rose-400" x-text="formatRupiah(summary.total_realized)"></td>
-                            <td class="py-2.5 px-3 text-right font-mono tabular-nums text-xs whitespace-nowrap" x-text="percentText(summary.total_realized, summary.total_pagu)"></td>
+                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap" x-text="formatRupiah(expenseSummary.pagu)"></td>
+                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap text-rose-600 dark:text-rose-400" x-text="formatRupiah(expenseSummary.realized)"></td>
+                            <td class="py-2.5 px-3 text-right font-mono tabular-nums text-xs whitespace-nowrap" x-text="percentText(expenseSummary.realized, expenseSummary.pagu)"></td>
                             <td class="py-2.5 pl-3.5 pr-5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap text-emerald-700 dark:text-[#9CB576] border-l border-slate-200/80 dark:border-[#38332C]"
-                                x-text="formatRupiah(summary.remaining_pagu)"></td>
+                                x-text="formatRupiah(expenseSummary.remaining)"></td>
                         </tr>
                     </tfoot>
                 </table>
@@ -571,7 +571,7 @@
                             <span>Belanja &amp; Pagu Anggaran</span>
                         </span>
                         <span class="font-mono tabular-nums whitespace-nowrap"
-                              x-text="formatRupiah(summary.total_pagu)"></span>
+                              x-text="formatRupiah(expenseSummary.pagu)"></span>
                     </button>
 
                     <div x-show="!isCollapsed('sec-expense')" class="divide-y divide-slate-200 dark:divide-[#38332C]">
@@ -1044,8 +1044,20 @@ function ppmtBudgetPlanningPage() {
             return { pagu, realized };
         },
 
+        get expenseSummary() {
+            const pagu = this.expensePosList
+                .reduce((s, p) => s + this.posSubtotalPagu(p), 0);
+            const realized = this.expensePosList
+                .reduce((s, p) => s + this.posSubtotalRealized(p), 0);
+            return {
+                pagu,
+                realized,
+                remaining: pagu - realized
+            };
+        },
+
         get realizedItemsCount() {
-            return this.budgetItemsFlat.filter(i => Number(i.realized_amount || 0) > 0).length;
+            return this.budgetItemsFlat.filter(i => i.type !== 'income' && Number(i.realized_amount || 0) > 0).length;
         },
 
         get unfilledPosCount() {
@@ -1065,6 +1077,7 @@ function ppmtBudgetPlanningPage() {
                     list.push({
                         ...sub,
                         budget_position_id: pos.id,
+                        position_type: pos.type || 'expense',
                         position_name: pos.name
                     });
                 });
@@ -1080,6 +1093,9 @@ function ppmtBudgetPlanningPage() {
         },
 
         hasLedgerLink(row) {
+            if (row?.position_type === 'income' || row?.type === 'income') {
+                return Number(row?.ledger_entries_count || 0) > 0 || Number(row?.income_realized_amount || 0) > 0;
+            }
             return Number(row?.ledger_entries_count || 0) > 0 || Number(row?.realized_amount || 0) > 0;
         },
 
@@ -1106,8 +1122,8 @@ function ppmtBudgetPlanningPage() {
         },
 
         overallAbsorptionText() {
-            const p = Number(this.summary?.total_pagu || 0);
-            const r = Number(this.summary?.total_realized || 0);
+            const p = Number(this.expenseSummary.pagu || 0);
+            const r = Number(this.expenseSummary.realized || 0);
             if (p <= 0) return '0,00% serapan';
             return ((r / p) * 100).toFixed(2).replace('.', ',') + '% serapan';
         },
