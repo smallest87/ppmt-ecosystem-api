@@ -1033,7 +1033,7 @@ function ppmtBudgetLedgerPage() {
         },
 
         get planningPageUrl() {
-            return '/pengurus/keuangan?month=' + encodeURIComponent(this.treasuryMonth);
+            return '/pengurus/keuangan/pagu-anggaran?month=' + encodeURIComponent(this.treasuryMonth);
         },
 
         get ledgerPageUrl() {

@@ -2,7 +2,7 @@
 
 @section('title', 'Perancangan Pagu Anggaran — Panel Pengurus PPMT')
 @section('subpage_title', 'Perancangan Pagu Anggaran')
-@section('subpage_back_url', '/pengurus')
+@section('subpage_back_url', '/pengurus/keuangan')
 
 @section('content')
 <div x-data="ppmtBudgetPlanningPage()"
@@ -35,12 +35,12 @@
             </div>
         </div>
 
-        <!-- Ringkasan Pagu Anggaran (3 Kartu Fokus Belanja - Diperpadat & Langsung Menjadi Header Utama) -->
+        <!-- Header Utama Pagu Anggaran -->
         <section class="bg-emerald-950 text-white rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-800/80 pb-3">
                 <div>
-                    <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
-                        <span>Pagu Anggaran &amp; Realisasi</span>
+                    <h2 class="text-base sm:text-lg font-extrabold flex flex-wrap items-center gap-2">
+                        <span>Perancangan Pagu Anggaran</span>
                         <span :class="plan?.status === 'established'
                                 ? 'bg-emerald-800 text-emerald-200 border border-emerald-700'
                                 : 'bg-amber-600/70 text-amber-100 border border-amber-500/50'"
@@ -51,20 +51,24 @@
                         Klik nominal baris untuk Musyawarah Pagu Belanja &bull; RT.05B RW.02 Pesona Mandiri
                     </p>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
                     <label for="planning-month-input" class="text-xs text-emerald-200 font-semibold">Periode:</label>
                     <input id="planning-month-input"
                            type="month"
                            x-model="treasuryMonth"
                            @change="onMonthChange()"
                            class="w-36 rounded-xl border-emerald-700 bg-emerald-900 text-white text-xs font-bold py-1 px-2 focus:border-amber-400 focus:ring-amber-400">
+                    <a :href="posturePageUrl"
+                       class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-bold transition">
+                        Lihat Postur &rarr;
+                    </a>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
                     <div class="text-[11px] text-emerald-300 font-semibold"
-                         x-text="plan?.status === 'established' ? 'Pagu Anggaran (Sah)' : 'Total Rancangan Pagu'"></div>
+                         x-text="plan?.status === 'established' ? 'Total Pagu (Sah)' : 'Total Rancangan Pagu'"></div>
                     <div class="text-base sm:text-lg font-extrabold text-white mt-0.5 font-mono tabular-nums"
                          x-text="formatRupiah(expenseSummary.pagu)"></div>
                     <div class="text-[10px] text-emerald-200/80"
@@ -72,18 +76,20 @@
                 </div>
 
                 <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
-                    <div class="text-[11px] text-emerald-300 font-semibold">Realisasi Belanja</div>
-                    <div class="text-base sm:text-lg font-extrabold text-rose-300 mt-0.5 font-mono tabular-nums"
-                         x-text="formatRupiah(expenseSummary.realized)"></div>
+                    <div class="text-[11px] text-emerald-300 font-semibold">Pos Item Terdaftar</div>
+                    <div class="text-base sm:text-lg font-extrabold text-emerald-200 mt-0.5 font-mono tabular-nums"
+                         x-text="registeredPosItems.length + ' item'"></div>
                     <div class="text-[10px] text-emerald-200/80"
-                         x-text="realizedItemsCount + ' item terealisasi • ' + overallAbsorptionText()"></div>
+                         x-text="unfilledPosCount + ' kategori belum terisi pagu'"></div>
                 </div>
 
                 <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
-                    <div class="text-[11px] text-emerald-300 font-semibold">Sisa Pagu Anggaran</div>
-                    <div class="text-base sm:text-lg font-extrabold text-emerald-300 mt-0.5 font-mono tabular-nums"
-                         x-text="formatRupiah(expenseSummary.remaining)"></div>
-                    <div class="text-[10px] text-emerald-200/80">Ruang pagu tersisa</div>
+                    <div class="text-[11px] text-emerald-300 font-semibold">Status Penetapan</div>
+                    <div class="text-base sm:text-lg font-extrabold text-amber-200 mt-0.5"
+                         x-text="plan?.status === 'established' ? 'Terkunci Musyawarah' : 'Draf Aktif'"></div>
+                    <div class="text-[10px] text-emerald-200/80">
+                        Realisasi &amp; serapan dipantau di Postur Anggaran
+                    </div>
                 </div>
             </div>
         </section>
@@ -132,11 +138,8 @@
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-slate-200 dark:border-[#38332C] text-[11px] font-bold text-slate-600 dark:text-[#B5ADA0] bg-slate-50/70 dark:bg-[#26231F]/60">
-                            <th class="py-2.5 pl-5 pr-3 min-w-[260px]">Akun / Kategori</th>
-                            <th class="py-2.5 px-3.5 text-right whitespace-nowrap w-36">Pagu Anggaran</th>
-                            <th class="py-2.5 px-3.5 text-right whitespace-nowrap w-32">Realisasi</th>
-                            <th class="py-2.5 px-3 text-right whitespace-nowrap w-20">%</th>
-                            <th class="py-2.5 pl-3.5 pr-5 text-right whitespace-nowrap w-32 border-l border-slate-200/70 dark:border-[#38332C]/70">Sisa Pagu</th>
+                            <th class="py-2.5 pl-5 pr-3">Akun / Kategori / Pos Item</th>
+                            <th class="py-2.5 px-5 text-right whitespace-nowrap w-48">Pagu Anggaran</th>
                         </tr>
                     </thead>
 
@@ -150,17 +153,13 @@
                                     <span>Pagu Anggaran</span>
                                 </button>
                             </td>
-                            <td class="py-2 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(expenseSummary.pagu)"></td>
-                            <td class="py-2 px-3.5 text-right font-mono tabular-nums text-rose-700 dark:text-rose-300" x-text="formatRupiah(expenseSummary.realized)"></td>
-                            <td class="py-2 px-3 text-right font-mono tabular-nums" x-text="percentText(expenseSummary.realized, expenseSummary.pagu)"></td>
-                            <td class="py-2 pl-3.5 pr-5 text-right font-mono tabular-nums text-emerald-800 dark:text-[#C5DC9E] border-l border-slate-200/70 dark:border-[#38332C]/70"
-                                x-text="formatRupiah(expenseSummary.remaining)"></td>
+                            <td class="py-2 px-5 text-right font-mono tabular-nums" x-text="formatRupiah(expenseSummary.pagu)"></td>
                         </tr>
                     </tbody>
 
                     <tbody x-show="!isCollapsed('sec-expense') && expensePosList.length === 0">
                         <tr>
-                            <td colspan="5" class="py-8 px-4 text-center space-y-1">
+                            <td colspan="2" class="py-8 px-4 text-center space-y-1">
                                 <div class="text-sm font-bold text-slate-700 dark:text-[#EAE4D7]">Belum Ada Kategori Pagu Anggaran</div>
                                 <p class="text-xs text-slate-500 dark:text-[#B5ADA0] max-w-md mx-auto">
                                     Tekan <strong>+ Tambah Kategori</strong> untuk membuat kategori belanja sesuai konteks Anda.
@@ -192,12 +191,7 @@
                                               x-text="originLabel(pos.origin)"></span>
                                     </div>
                                 </td>
-                                <td class="py-2 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(posSubtotalPagu(pos))"></td>
-                                <td class="py-2 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(posSubtotalRealized(pos))"></td>
-                                <td class="py-2 px-3 text-right font-mono tabular-nums"
-                                    x-text="percentText(posSubtotalRealized(pos), posSubtotalPagu(pos))"></td>
-                                <td class="py-2 pl-3.5 pr-5 text-right font-mono tabular-nums border-l border-amber-200/50 dark:border-[#38332C]"
-                                    x-text="formatRupiah(posSubtotalPagu(pos) - posSubtotalRealized(pos))"></td>
+                                <td class="py-2 px-5 text-right font-mono tabular-nums" x-text="formatRupiah(posSubtotalPagu(pos))"></td>
                             </tr>
 
                             <template x-for="sub in (pos.items || [])" :key="sub.id">
@@ -219,21 +213,13 @@
                                             </span>
                                         </div>
                                     </td>
-                                    <td class="py-2 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-xs">
+                                    <td class="py-2 px-5 text-right whitespace-nowrap font-mono tabular-nums text-xs">
                                         <button type="button"
                                                 @click="openMusyawarahModal(pos, sub)"
                                                 :class="paguCellClass(sub)"
                                                 class="hover:underline cursor-pointer font-mono tabular-nums"
                                                 x-text="paguCellText(sub)"></button>
                                     </td>
-                                    <td class="py-2 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-xs"
-                                        :class="realizedCellClass(sub)"
-                                        x-text="realizedCellText(sub)"></td>
-                                    <td class="py-2 px-3 text-right whitespace-nowrap font-mono tabular-nums text-[11px] text-slate-600 dark:text-[#B5ADA0]"
-                                        x-text="percentText(sub.realized_amount, sub.amount)"></td>
-                                    <td class="py-2 pl-3.5 pr-5 text-right whitespace-nowrap font-mono tabular-nums text-xs border-l border-slate-100 dark:border-[#322E28]"
-                                        :class="remainingCellClass(sub)"
-                                        x-text="remainingCellText(sub)"></td>
                                 </tr>
                             </template>
 
@@ -242,27 +228,19 @@
                                     <td class="py-2 pl-14 pr-3">
                                         <span class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="pos.name"></span>
                                     </td>
-                                    <td class="py-2 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-xs">
+                                    <td class="py-2 px-5 text-right whitespace-nowrap font-mono tabular-nums text-xs">
                                         <button type="button"
                                                 @click="openMusyawarahModal(pos, null)"
                                                 :class="paguCellClass({ amount: pos.pagu_amount, _agreed: pos._agreed })"
                                                 class="hover:underline cursor-pointer font-mono tabular-nums"
                                                 x-text="paguCellText({ amount: pos.pagu_amount, _agreed: pos._agreed })"></button>
                                     </td>
-                                    <td class="py-2 px-3.5 text-right whitespace-nowrap font-mono tabular-nums text-xs"
-                                        :class="realizedCellClass({ amount: pos.pagu_amount, realized_amount: pos.realized_amount })"
-                                        x-text="realizedCellText({ amount: pos.pagu_amount, realized_amount: pos.realized_amount })"></td>
-                                    <td class="py-2 px-3 text-right whitespace-nowrap font-mono tabular-nums text-[11px] text-slate-600 dark:text-[#B5ADA0]"
-                                        x-text="percentText(pos.realized_amount, pos.pagu_amount)"></td>
-                                    <td class="py-2 pl-3.5 pr-5 text-right whitespace-nowrap font-mono tabular-nums text-xs border-l border-slate-100 dark:border-[#322E28]"
-                                        :class="remainingCellClass({ amount: pos.pagu_amount, realized_amount: pos.realized_amount, remaining_pagu: pos.remaining_pagu })"
-                                        x-text="remainingCellText({ amount: pos.pagu_amount, realized_amount: pos.realized_amount, remaining_pagu: pos.remaining_pagu })"></td>
                                 </tr>
                             </template>
 
                             <tr x-show="!isCollapsed('pos-' + pos.id) && permissions.can_manage_budget && plan?.status !== 'established'"
                                 class="bg-white/60 dark:bg-[#1D1B18]/60">
-                                <td colspan="5" class="py-1.5 pl-14 pr-4">
+                                <td colspan="2" class="py-1.5 pl-14 pr-4">
                                     <template x-if="quickAddPosId !== pos.id">
                                         <button type="button"
                                                 @click="startQuickAddItem(pos)"
@@ -304,11 +282,7 @@
                             <td class="py-2.5 pl-5 pr-3 text-[11px] uppercase tracking-wider">
                                 TOTAL PAGU ANGGARAN (<span x-text="expensePosList.length"></span> KATEGORI &bull; <span x-text="unfilledPosCount"></span> BELUM DIISI)
                             </td>
-                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap" x-text="formatRupiah(expenseSummary.pagu)"></td>
-                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap text-rose-600 dark:text-rose-400" x-text="formatRupiah(expenseSummary.realized)"></td>
-                            <td class="py-2.5 px-3 text-right font-mono tabular-nums text-xs whitespace-nowrap" x-text="percentText(expenseSummary.realized, expenseSummary.pagu)"></td>
-                            <td class="py-2.5 pl-3.5 pr-5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap text-emerald-700 dark:text-[#9CB576] border-l border-slate-200/80 dark:border-[#38332C]"
-                                x-text="formatRupiah(expenseSummary.remaining)"></td>
+                            <td class="py-2.5 px-5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap" x-text="formatRupiah(expenseSummary.pagu)"></td>
                         </tr>
                     </tfoot>
                 </table>
@@ -348,11 +322,7 @@
                                 <div x-show="!isCollapsed('pos-' + pos.id)" class="divide-y divide-slate-100 dark:divide-[#322E28]">
                                     <template x-for="sub in (pos.items || [])" :key="'mob-sub-' + sub.id">
                                         <div class="bg-white dark:bg-[#1D1B18] px-4 py-2.5 flex items-center justify-between gap-3">
-                                            <div class="min-w-0">
-                                                <div class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></div>
-                                                <div class="text-[10px] text-slate-500 dark:text-[#B5ADA0] font-mono tabular-nums"
-                                                     x-text="'Realisasi: ' + formatRupiah(sub.realized_amount || 0)"></div>
-                                            </div>
+                                            <span class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></span>
                                             <button type="button"
                                                     @click="openMusyawarahModal(pos, sub)"
                                                     :class="paguCellClass(sub)"
@@ -382,12 +352,10 @@
         <!-- Section 2: Manajemen Rincian Pos Items Terdaftar -->
         <section class="bg-white dark:bg-[#1D1B18] rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-[#38332C] space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-[#322E28] pb-3">
-                <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-[#F3EFE6]">Rincian Pos Items Terdaftar</h3>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-[#26231F] text-slate-700 dark:text-[#EAE4D7]"
-                              x-text="registeredPosItems.length + ' Item'"></span>
-                    </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-[#F3EFE6]">Rincian Pos Items Terdaftar</h3>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-[#26231F] text-slate-700 dark:text-[#EAE4D7]"
+                          x-text="registeredPosItems.length + ' Item'"></span>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -683,8 +651,6 @@ function ppmtBudgetPlanningPage() {
         posList: [],
         expensePosList: [],
         budgetItemsFlat: [],
-        ledgerEntries: [],
-        summary: { total_pagu: 0, total_realized: 0, remaining_pagu: 0 },
         permissions: { can_manage_budget: false, can_establish_budget: false },
 
         musyawarahForm: {
@@ -715,8 +681,8 @@ function ppmtBudgetPlanningPage() {
             suggested_amount: ''
         },
 
-        get planningPageUrl() {
-            return '/pengurus/keuangan/pagu-anggaran?month=' + encodeURIComponent(this.treasuryMonth);
+        get posturePageUrl() {
+            return '/pengurus/keuangan/postur-anggaran?month=' + encodeURIComponent(this.treasuryMonth);
         },
 
         get ledgerPageUrl() {
@@ -750,17 +716,7 @@ function ppmtBudgetPlanningPage() {
         get expenseSummary() {
             const pagu = this.expensePosList
                 .reduce((s, p) => s + this.posSubtotalPagu(p), 0);
-            const realized = this.expensePosList
-                .reduce((s, p) => s + this.posSubtotalRealized(p), 0);
-            return {
-                pagu,
-                realized,
-                remaining: pagu - realized
-            };
-        },
-
-        get realizedItemsCount() {
-            return this.budgetItemsFlat.filter(i => i.type !== 'income' && Number(i.realized_amount || 0) > 0).length;
+            return { pagu };
         },
 
         get unfilledPosCount() {
@@ -814,32 +770,11 @@ function ppmtBudgetPlanningPage() {
             return 'Rp ' + Number(value || 0).toLocaleString('id-ID');
         },
 
-        percentText(realized, pagu) {
-            const p = Number(pagu || 0);
-            const r = Number(realized || 0);
-            if (p <= 0) return '—';
-            return ((r / p) * 100).toFixed(2).replace('.', ',') + '%';
-        },
-
-        overallAbsorptionText() {
-            const p = Number(this.expenseSummary.pagu || 0);
-            const r = Number(this.expenseSummary.realized || 0);
-            if (p <= 0) return '0,00% serapan';
-            return ((r / p) * 100).toFixed(2).replace('.', ',') + '% serapan';
-        },
-
         posSubtotalPagu(pos) {
             const items = pos.items || [];
             return items.length > 0
                 ? items.reduce((s, sub) => s + Number(sub.amount || 0), 0)
                 : Number(pos.pagu_amount || 0);
-        },
-
-        posSubtotalRealized(pos) {
-            const items = pos.items || [];
-            return items.length > 0
-                ? items.reduce((s, sub) => s + Number(sub.realized_amount || 0), 0)
-                : Number(pos.realized_amount || 0);
         },
 
         originLabel(origin) {
@@ -897,36 +832,6 @@ function ppmtBudgetPlanningPage() {
             return 'text-slate-800 dark:text-[#EAE4D7] font-semibold';
         },
 
-        realizedCellText(row) {
-            const rel = Number(row.realized_amount || 0);
-            if (!this.hasNumericPagu(row.amount)) return 'Menunggu';
-            if (rel <= 0) return 'Proses';
-            return this.formatRupiah(rel);
-        },
-
-        realizedCellClass(row) {
-            const rel = Number(row.realized_amount || 0);
-            if (!this.hasNumericPagu(row.amount)) return 'text-slate-400 dark:text-[#8E8577] font-medium';
-            if (rel <= 0) return 'text-amber-600 dark:text-amber-400 font-medium';
-            return 'text-slate-700 dark:text-[#CFC8BA] font-medium';
-        },
-
-        remainingCellText(row) {
-            const rel = Number(row.realized_amount || 0);
-            if (!this.hasNumericPagu(row.amount) || rel <= 0) return 'Menunggu';
-            const rem = row.remaining_pagu ?? (Number(row.amount) - rel);
-            return this.formatRupiah(rem);
-        },
-
-        remainingCellClass(row) {
-            const rel = Number(row.realized_amount || 0);
-            if (!this.hasNumericPagu(row.amount) || rel <= 0) return 'text-slate-400 dark:text-[#8E8577] font-medium';
-            const rem = row.remaining_pagu ?? (Number(row.amount) - rel);
-            return rem < 0
-                ? 'text-rose-600 dark:text-rose-400 font-bold'
-                : 'text-emerald-700 dark:text-[#9CB576] font-bold';
-        },
-
         async init() {
             if (!this.token) {
                 window.location.href = '/';
@@ -971,8 +876,6 @@ function ppmtBudgetPlanningPage() {
                 }));
                 this.expensePosList = this.posList.filter(p => p.type !== 'income');
                 this.budgetItemsFlat = (data.budget_items_flat || []).filter(i => i.type !== 'income');
-                this.ledgerEntries = data.ledger_entries || [];
-                this.summary = data.summary || { total_pagu: 0, total_realized: 0, remaining_pagu: 0 };
                 this.permissions = data.permissions || { can_manage_budget: false, can_establish_budget: false };
             } catch (e) {
                 this.notify('Terjadi kesalahan jaringan saat memuat pagu anggaran.', 'error');
