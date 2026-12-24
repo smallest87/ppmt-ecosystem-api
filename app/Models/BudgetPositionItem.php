@@ -75,4 +75,9 @@ class BudgetPositionItem extends Model
 
         return $latest?->realized_at?->format('Y-m-d H:i');
     }
+
+    public function inKindContributions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(InKindContribution::class, 'budget_position_item_id');
+    }
 }

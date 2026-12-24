@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\BudgetPlan;
 use App\Models\BudgetPosition;
 use App\Models\BudgetPositionItem;
+use App\Models\InKindContribution;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -85,7 +86,8 @@ class BudgetPlanService
     }
 
     /**
-     * Hapus pos anggaran hanya jika tidak terkunci dan belum memiliki catatan realisasi di Buku Besar.
+     * Hapus pos anggaran hanya jika tidak terkunci, belum memiliki realisasi Buku Besar,
+     * dan belum memiliki catatan kontribusi non-kas (in-kind).
      */
     public function deletePositionSafely(BudgetPosition $position): void
     {
@@ -109,6 +111,16 @@ class BudgetPlanService
             ]);
         }
 
+        $inKindCount = InKindContribution::query()
+            ->where('budget_position_id', $position->id)
+            ->count();
+
+        if ($inKindCount > 0) {
+            throw ValidationException::withMessages([
+                'position' => "Kategori \"{$position->name}\" tidak dapat dihapus karena masih memiliki {$inKindCount} catatan kontribusi non-kas/donatur.",
+            ]);
+        }
+
         DB::transaction(function () use ($position) {
             $position->items()->delete();
             $position->delete();
@@ -116,7 +128,8 @@ class BudgetPlanService
     }
 
     /**
-     * Hapus sub-item pos hanya jika tidak terkunci dan belum memiliki catatan realisasi di Buku Besar.
+     * Hapus sub-item pos hanya jika tidak terkunci, belum memiliki realisasi Buku Besar,
+     * dan belum memiliki catatan kontribusi non-kas (in-kind).
      */
     public function deletePositionItemSafely(BudgetPositionItem $item): void
     {
@@ -132,6 +145,24 @@ class BudgetPlanService
             $realized = number_format((int) ($item->total_realized ?? 0), 0, ',', '.');
             throw ValidationException::withMessages([
                 'item' => "Rincian \"{$item->name}\" tidak dapat dihapus karena sudah memiliki {$entryCount} catatan realisasi di Buku Besar (total realisasi: Rp {$realized}). Jika ada perubahan rincian, gunakan tombol Edit.",
+            ]);
+        }
+
+        $inKindCount = InKindContribution::query()
+            ->where('budget_position_item_id', $item->id)
+            ->count();
+
+        if ($inKindCount > 0) {
+            $inKindTotal = number_format(
+                (int) InKindContribution::query()
+                    ->where('budget_position_item_id', $item->id)
+                    ->sum('estimated_amount'),
+                0,
+                ',',
+                '.'
+            );
+            throw ValidationException::withMessages([
+                'item' => "Rincian \"{$item->name}\" tidak dapat dihapus karena sudah memiliki {$inKindCount} bukti kontribusi non-kas/donatur (total valuasi: Rp {$inKindTotal}).",
             ]);
         }
 

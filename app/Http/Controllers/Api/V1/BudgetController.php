@@ -7,6 +7,7 @@ use App\Models\BudgetPlan;
 use App\Models\BudgetPosition;
 use App\Models\BudgetPositionItem;
 use App\Models\BudgetReferencePosition;
+use App\Models\InKindContribution;
 use App\Models\LedgerEntry;
 use App\Services\BudgetPlanService;
 use Carbon\CarbonImmutable;
@@ -261,6 +262,21 @@ class BudgetController extends Controller
             ->sum('effective_pagu');
         $incomeRealized = (int) $incomePositions->sum('income_realized_amount');
 
+        $inKindEntries = InKindContribution::query()
+            ->with(['position:id,name,type', 'item:id,name'])
+            ->where('budget_plan_id', $plan->id)
+            ->orderByDesc('paid_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $inKindByItem = $inKindEntries
+            ->groupBy('budget_position_item_id')
+            ->map(fn ($rows) => (int) $rows->sum('estimated_amount'));
+
+        $inKindByPosition = $inKindEntries
+            ->groupBy('budget_position_id')
+            ->map(fn ($rows) => (int) $rows->sum('estimated_amount'));
+
         return response()->json([
             'data' => [
                 'plan' => $plan,
@@ -272,6 +288,13 @@ class BudgetController extends Controller
                 ],
                 'budget_items_flat' => $budgetItemsFlat,
                 'ledger_entries' => $plan->ledgerEntries,
+                'in_kind_entries' => $inKindEntries,
+                'in_kind_summary' => [
+                    'total_estimated' => (int) $inKindEntries->sum('estimated_amount'),
+                    'count' => $inKindEntries->count(),
+                    'by_item' => $inKindByItem,
+                    'by_position' => $inKindByPosition,
+                ],
                 'opening_balance' => $effectiveOpening,
                 'opening_balance_meta' => [
                     'mode' => $openingMode,
@@ -880,6 +903,103 @@ class BudgetController extends Controller
 
         return response()->json([
             'message' => 'Transaksi Buku Besar dihapus (soft-delete).',
+        ]);
+    }
+
+    public function storeInKindContribution(Request $request): JsonResponse
+    {
+        if (! $this->canManage($request)) {
+            return response()->json(['message' => 'Akses ditolak untuk mencatat kontribusi non-kas.'], 403);
+        }
+
+        $validated = $request->validate([
+            'budget_position_item_id' => ['required', 'integer', 'exists:budget_position_items,id'],
+            'donor_name' => ['required', 'string', 'max:150'],
+            'donor_unit_code' => ['nullable', 'string', 'max:32'],
+            'contribution_type' => ['nullable', 'string', 'in:direct_payment,goods,loan_valuation'],
+            'reference_code' => ['nullable', 'string', 'max:120'],
+            'estimated_amount' => ['required', 'integer', 'min:100'],
+            'paid_at' => ['required', 'date'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $item = BudgetPositionItem::with('position')->findOrFail($validated['budget_position_item_id']);
+        $position = $item->position;
+
+        $contribution = InKindContribution::create([
+            'budget_plan_id' => $position->budget_plan_id,
+            'budget_position_id' => $position->id,
+            'budget_position_item_id' => $item->id,
+            'donor_name' => trim($validated['donor_name']),
+            'donor_unit_code' => isset($validated['donor_unit_code']) ? trim($validated['donor_unit_code']) : null,
+            'contribution_type' => $validated['contribution_type'] ?? 'direct_payment',
+            'reference_code' => isset($validated['reference_code']) ? trim($validated['reference_code']) : null,
+            'estimated_amount' => (int) $validated['estimated_amount'],
+            'paid_at' => $validated['paid_at'],
+            'notes' => $validated['notes'] ?? null,
+            'recorded_by' => $request->user()?->id,
+        ]);
+
+        return response()->json([
+            'message' => 'Kontribusi non-kas (in-kind) berhasil dicatat.',
+            'data' => $contribution->load(['position:id,name,type', 'item:id,name']),
+        ], 201);
+    }
+
+    public function updateInKindContribution(Request $request, InKindContribution $contribution): JsonResponse
+    {
+        if (! $this->canManage($request)) {
+            return response()->json(['message' => 'Akses ditolak untuk mengubah kontribusi non-kas.'], 403);
+        }
+
+        $validated = $request->validate([
+            'budget_position_item_id' => ['sometimes', 'required', 'integer', 'exists:budget_position_items,id'],
+            'donor_name' => ['sometimes', 'required', 'string', 'max:150'],
+            'donor_unit_code' => ['nullable', 'string', 'max:32'],
+            'contribution_type' => ['sometimes', 'required', 'string', 'in:direct_payment,goods,loan_valuation'],
+            'reference_code' => ['nullable', 'string', 'max:120'],
+            'estimated_amount' => ['sometimes', 'required', 'integer', 'min:100'],
+            'paid_at' => ['sometimes', 'required', 'date'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        if (array_key_exists('budget_position_item_id', $validated)) {
+            $item = BudgetPositionItem::with('position')->findOrFail($validated['budget_position_item_id']);
+            $validated['budget_plan_id'] = $item->position->budget_plan_id;
+            $validated['budget_position_id'] = $item->position->id;
+        }
+
+        if (array_key_exists('donor_name', $validated)) {
+            $validated['donor_name'] = trim($validated['donor_name']);
+        }
+        if (array_key_exists('donor_unit_code', $validated) && $validated['donor_unit_code'] !== null) {
+            $validated['donor_unit_code'] = trim($validated['donor_unit_code']);
+        }
+        if (array_key_exists('reference_code', $validated) && $validated['reference_code'] !== null) {
+            $validated['reference_code'] = trim($validated['reference_code']);
+        }
+        if (array_key_exists('estimated_amount', $validated)) {
+            $validated['estimated_amount'] = (int) $validated['estimated_amount'];
+        }
+
+        $contribution->update($validated);
+
+        return response()->json([
+            'message' => 'Kontribusi non-kas berhasil diperbarui.',
+            'data' => $contribution->fresh(['position:id,name,type', 'item:id,name']),
+        ]);
+    }
+
+    public function destroyInKindContribution(Request $request, InKindContribution $contribution): JsonResponse
+    {
+        if (! $this->canManage($request)) {
+            return response()->json(['message' => 'Akses ditolak untuk menghapus kontribusi non-kas.'], 403);
+        }
+
+        $contribution->delete();
+
+        return response()->json([
+            'message' => 'Kontribusi non-kas dihapus (soft-delete).',
         ]);
     }
 

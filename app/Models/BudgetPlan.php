@@ -87,4 +87,9 @@ class BudgetPlan extends Model
     {
         return $this->total_pagu - $this->total_realized;
     }
+
+    public function inKindContributions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(InKindContribution::class, 'budget_plan_id');
+    }
 }

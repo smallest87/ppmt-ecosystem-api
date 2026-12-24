@@ -49,7 +49,7 @@
                               x-text="plan?.status === 'established' ? 'Pagu Ditetapkan' : 'Draf Rancangan'"></span>
                     </h2>
                     <p class="text-[11px] text-emerald-300">
-                        Klik nominal baris untuk Musyawarah Pagu atau buka menu ⋮ di kanan untuk urutkan, edit &amp; hapus &bull; RT.05B RW.02 Pesona Mandiri
+                        Klik nominal baris untuk Musyawarah Pagu atau buka menu ⋮ di kanan untuk urutkan, edit, catat non-kas &amp; hapus &bull; RT.05B RW.02 Pesona Mandiri
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -85,12 +85,11 @@
                 </div>
 
                 <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
-                    <div class="text-[11px] text-emerald-300 font-semibold">Status Penetapan</div>
-                    <div class="text-base sm:text-lg font-extrabold text-amber-200 mt-0.5"
-                         x-text="plan?.status === 'established' ? 'Terkunci Musyawarah' : 'Draf Aktif'"></div>
-                    <div class="text-[10px] text-emerald-200/80">
-                        Realisasi &amp; serapan dipantau di Postur Anggaran
-                    </div>
+                    <div class="text-[11px] text-emerald-300 font-semibold">Dukungan Non-Kas (Memo)</div>
+                    <div class="text-base sm:text-lg font-extrabold text-amber-200 mt-0.5 font-mono tabular-nums"
+                         x-text="formatRupiah(inKindSummary.total_estimated || 0)"></div>
+                    <div class="text-[10px] text-emerald-200/80"
+                         x-text="(inKindSummary.count || 0) + ' bukti donatur &bull; di luar kas RT'"></div>
                 </div>
             </div>
         </section>
@@ -185,6 +184,9 @@
                                             <span class="text-[10px] w-3 text-slate-500" x-text="isCollapsed('pos-' + pos.id) ? '▸' : '▾'"></span>
                                             <span x-text="pos.name"></span>
                                         </button>
+                                        <span x-show="inKindByPosition(pos.id) > 0"
+                                              class="px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200 border border-teal-200/80 dark:border-teal-800 text-[9px] font-semibold font-mono tabular-nums"
+                                              x-text="'Non-Kas: ' + formatRupiah(inKindByPosition(pos.id))"></span>
                                         <span x-show="pos.is_non_target"
                                               class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#26231F] text-slate-500 dark:text-[#9E9587] text-[9px] font-semibold">
                                             Non-Target
@@ -234,8 +236,8 @@
                                             <div class="my-1 border-t border-slate-100 dark:border-[#322E28]"></div>
                                             <button type="button"
                                                     @click="closeAllMenus(); deletePosition(pos)"
-                                                    :disabled="busy || hasPosLedgerLink(pos) || Boolean(pos.is_locked)"
-                                                    :title="pos.is_locked ? 'Terkunci (is_locked)' : (hasPosLedgerLink(pos) ? 'Terkunci karena sudah terkait Buku Besar' : 'Hapus pos anggaran')"
+                                                    :disabled="busy || hasPosLedgerLink(pos) || inKindByPosition(pos.id) > 0 || Boolean(pos.is_locked)"
+                                                    :title="pos.is_locked ? 'Terkunci (is_locked)' : (inKindByPosition(pos.id) > 0 ? 'Terkunci karena punya bukti kontribusi non-kas' : (hasPosLedgerLink(pos) ? 'Terkunci karena sudah terkait Buku Besar' : 'Hapus pos anggaran'))"
                                                     class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                                                 <span>Hapus</span>
                                             </button>
@@ -250,6 +252,11 @@
                                     <td class="py-2 pl-14 pr-3">
                                         <div class="flex flex-wrap items-center gap-2">
                                             <span class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></span>
+                                            <button x-show="inKindByItem(sub.id) > 0"
+                                                    type="button"
+                                                    @click="openInKindModal({ ...sub, budget_position_id: pos.id, position_name: pos.name })"
+                                                    class="px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200 border border-teal-200/80 dark:border-teal-800 text-[9px] font-semibold font-mono tabular-nums cursor-pointer hover:underline"
+                                                    x-text="'Non-Kas: ' + formatRupiah(inKindByItem(sub.id))"></button>
                                             <span x-show="sub.is_non_target"
                                                   class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#26231F] text-slate-500 dark:text-[#9E9587] text-[9px] font-semibold">
                                                 Non-Target
@@ -284,7 +291,13 @@
                                             </button>
                                             <div x-show="isActionMenuOpen('sub-' + sub.id)"
                                                  x-cloak
-                                                 class="absolute right-0 mt-1.5 w-40 rounded-xl bg-white dark:bg-[#23201C] border border-slate-200 dark:border-[#38332C] shadow-xl py-1 z-40 text-left font-normal">
+                                                 class="absolute right-0 mt-1.5 w-44 rounded-xl bg-white dark:bg-[#23201C] border border-slate-200 dark:border-[#38332C] shadow-xl py-1 z-40 text-left font-normal">
+                                                <button type="button"
+                                                        @click="closeAllMenus(); openInKindModal({ ...sub, budget_position_id: pos.id, position_name: pos.name })"
+                                                        class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/30 font-semibold cursor-pointer">
+                                                    <span>Catat Non-Kas</span>
+                                                    <span class="text-[10px]">+</span>
+                                                </button>
                                                 <button type="button"
                                                         @click="closeAllMenus(); movePositionItem(pos, sub, -1)"
                                                         :disabled="busy || subIndex === 0"
@@ -307,8 +320,8 @@
                                                 <div class="my-1 border-t border-slate-100 dark:border-[#322E28]"></div>
                                                 <button type="button"
                                                         @click="closeAllMenus(); deletePositionItem(sub)"
-                                                        :disabled="busy || hasLedgerLink(sub) || Boolean(sub.is_locked)"
-                                                        :title="sub.is_locked ? 'Terkunci (is_locked)' : (hasLedgerLink(sub) ? 'Terkunci karena sudah tercatat di Buku Besar' : 'Hapus item anggaran')"
+                                                        :disabled="busy || hasLedgerLink(sub) || inKindByItem(sub.id) > 0 || Boolean(sub.is_locked)"
+                                                        :title="sub.is_locked ? 'Terkunci (is_locked)' : (inKindByItem(sub.id) > 0 ? 'Terkunci karena punya bukti kontribusi non-kas' : (hasLedgerLink(sub) ? 'Terkunci karena sudah tercatat di Buku Besar' : 'Hapus item anggaran'))"
                                                         class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                                                     <span>Hapus</span>
                                                 </button>
@@ -412,6 +425,7 @@
                                             <span class="text-[10px] w-3 text-slate-500 shrink-0" x-text="isCollapsed('pos-' + pos.id) ? '▸' : '▾'"></span>
                                             <span class="font-extrabold text-xs tracking-wide text-slate-900 dark:text-[#F3EFE6]"
                                                   x-text="pos.name"></span>
+                                            <span x-show="inKindByPosition(pos.id) > 0" class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 text-[9px] font-semibold font-mono" x-text="'NK ' + formatRupiah(inKindByPosition(pos.id))"></span>
                                             <span x-show="pos.is_non_target" class="px-1.5 py-0.5 rounded bg-slate-100 text-[9px] font-semibold">Non-Target</span>
                                             <span x-show="pos.is_locked" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-semibold">Terkunci</span>
                                         </div>
@@ -454,7 +468,7 @@
                                             <div class="my-1 border-t border-slate-100 dark:border-[#322E28]"></div>
                                             <button type="button"
                                                     @click="closeAllMenus(); deletePosition(pos)"
-                                                    :disabled="busy || hasPosLedgerLink(pos) || Boolean(pos.is_locked)"
+                                                    :disabled="busy || hasPosLedgerLink(pos) || inKindByPosition(pos.id) > 0 || Boolean(pos.is_locked)"
                                                     class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-rose-600 dark:text-rose-400 disabled:opacity-40 cursor-pointer">
                                                 <span>Hapus</span>
                                             </button>
@@ -466,7 +480,14 @@
                                     <template x-for="(sub, subIndex) in (pos.items || [])" :key="'mob-sub-' + sub.id">
                                         <div class="bg-white dark:bg-[#1D1B18] px-4 py-2.5 flex items-center justify-between gap-2">
                                             <div class="flex items-center justify-between gap-3 flex-1 min-w-0">
-                                                <span class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></span>
+                                                <div class="min-w-0">
+                                                    <div class="font-medium text-slate-800 dark:text-[#EAE4D7] truncate" x-text="sub.name"></div>
+                                                    <button x-show="inKindByItem(sub.id) > 0"
+                                                            type="button"
+                                                            @click="openInKindModal({ ...sub, budget_position_id: pos.id, position_name: pos.name })"
+                                                            class="text-[10px] font-mono text-teal-700 dark:text-teal-300 hover:underline cursor-pointer"
+                                                            x-text="'Non-Kas: ' + formatRupiah(inKindByItem(sub.id))"></button>
+                                                </div>
                                                 <button type="button"
                                                         @click="openMusyawarahModal(pos, sub)"
                                                         :class="paguCellClass(sub)"
@@ -485,7 +506,13 @@
                                                 </button>
                                                 <div x-show="isActionMenuOpen('mob-sub-' + sub.id)"
                                                      x-cloak
-                                                     class="absolute right-0 mt-1.5 w-40 rounded-xl bg-white dark:bg-[#23201C] border border-slate-200 dark:border-[#38332C] shadow-xl py-1 z-40 text-left">
+                                                     class="absolute right-0 mt-1.5 w-44 rounded-xl bg-white dark:bg-[#23201C] border border-slate-200 dark:border-[#38332C] shadow-xl py-1 z-40 text-left">
+                                                    <button type="button"
+                                                            @click="closeAllMenus(); openInKindModal({ ...sub, budget_position_id: pos.id, position_name: pos.name })"
+                                                            class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-teal-700 dark:text-teal-300 font-semibold cursor-pointer">
+                                                        <span>Catat Non-Kas</span>
+                                                        <span class="text-[10px]">+</span>
+                                                    </button>
                                                     <button type="button"
                                                             @click="closeAllMenus(); movePositionItem(pos, sub, -1)"
                                                             :disabled="busy || subIndex === 0"
@@ -508,7 +535,7 @@
                                                     <div class="my-1 border-t border-slate-100 dark:border-[#322E28]"></div>
                                                     <button type="button"
                                                             @click="closeAllMenus(); deletePositionItem(sub)"
-                                                            :disabled="busy || hasLedgerLink(sub) || Boolean(sub.is_locked)"
+                                                            :disabled="busy || hasLedgerLink(sub) || inKindByItem(sub.id) > 0 || Boolean(sub.is_locked)"
                                                             class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-rose-600 dark:text-rose-400 disabled:opacity-40 cursor-pointer">
                                                         <span>Hapus</span>
                                                     </button>
@@ -569,13 +596,14 @@
                             <th class="py-2.5 px-4">Pos Anggaran</th>
                             <th class="py-2.5 px-3">Nama Item Anggaran</th>
                             <th class="py-2.5 px-3 text-right whitespace-nowrap">Nominal Pagu (Rp)</th>
+                            <th class="py-2.5 px-3 text-right whitespace-nowrap">Non-Kas (Memo)</th>
                             <th class="py-2.5 px-4 text-right whitespace-nowrap w-16">Aksi</th>
                         </tr>
                     </thead>
 
                     <tbody x-show="filteredRegisteredPosItems.length === 0">
                         <tr>
-                            <td colspan="4" class="py-10 px-4 text-center text-xs text-slate-500 dark:text-[#B5ADA0]">
+                            <td colspan="5" class="py-10 px-4 text-center text-xs text-slate-500 dark:text-[#B5ADA0]">
                                 Belum Ada Item Anggaran Terdaftar.
                             </td>
                         </tr>
@@ -607,6 +635,13 @@
                                 </td>
                                 <td class="py-2.5 px-3 text-right whitespace-nowrap font-mono tabular-nums font-extrabold text-slate-900 dark:text-[#F3EFE6]"
                                     x-text="row.amount !== '' && row.amount !== null ? formatRupiah(row.amount) : 'Belum ada'"></td>
+                                <td class="py-2.5 px-3 text-right whitespace-nowrap font-mono tabular-nums">
+                                    <button type="button"
+                                            @click="openInKindModal(row)"
+                                            :class="inKindByItem(row.id) > 0 ? 'text-teal-700 dark:text-teal-300 font-bold' : 'text-slate-400 dark:text-[#9E9587]'"
+                                            class="hover:underline cursor-pointer"
+                                            x-text="inKindByItem(row.id) > 0 ? formatRupiah(inKindByItem(row.id)) : '+ Catat'"></button>
+                                </td>
                                 <td class="py-2.5 px-4 text-right whitespace-nowrap">
                                     <div x-show="permissions.can_manage_budget && plan?.status !== 'established'"
                                          class="relative inline-block text-left"
@@ -620,7 +655,13 @@
                                         </button>
                                         <div x-show="isActionMenuOpen('list-' + row.id)"
                                              x-cloak
-                                             class="absolute right-0 mt-1.5 w-36 rounded-xl bg-white dark:bg-[#23201C] border border-slate-200 dark:border-[#38332C] shadow-xl py-1 z-40 text-left">
+                                             class="absolute right-0 mt-1.5 w-44 rounded-xl bg-white dark:bg-[#23201C] border border-slate-200 dark:border-[#38332C] shadow-xl py-1 z-40 text-left">
+                                            <button type="button"
+                                                    @click="closeAllMenus(); openInKindModal(row)"
+                                                    class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/30 font-semibold cursor-pointer">
+                                                <span>Catat Non-Kas</span>
+                                                <span class="text-[10px]">+</span>
+                                            </button>
                                             <button type="button"
                                                     @click="closeAllMenus(); openEditItemModal(row)"
                                                     class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] hover:bg-slate-100 dark:hover:bg-[#2D2924] font-semibold cursor-pointer">
@@ -629,8 +670,8 @@
                                             <div class="my-1 border-t border-slate-100 dark:border-[#322E28]"></div>
                                             <button type="button"
                                                     @click="closeAllMenus(); deletePositionItem(row)"
-                                                    :disabled="busy || hasLedgerLink(row) || Boolean(row.is_locked)"
-                                                    :title="row.is_locked ? 'Terkunci (is_locked)' : (hasLedgerLink(row) ? 'Terkunci karena sudah tercatat di Buku Besar' : 'Hapus item anggaran')"
+                                                    :disabled="busy || hasLedgerLink(row) || inKindByItem(row.id) > 0 || Boolean(row.is_locked)"
+                                                    :title="row.is_locked ? 'Terkunci (is_locked)' : (inKindByItem(row.id) > 0 ? 'Terkunci karena punya bukti kontribusi non-kas' : (hasLedgerLink(row) ? 'Terkunci karena sudah tercatat di Buku Besar' : 'Hapus item anggaran'))"
                                                     class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                                                 <span>Hapus</span>
                                             </button>
@@ -643,6 +684,181 @@
                 </table>
             </div>
         </section>
+
+        <!-- Section 3: Rekap Kontribusi Non-Kas / Donatur (Di Luar Kas RT) -->
+        <section class="bg-white dark:bg-[#1D1B18] rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-[#38332C] space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-[#322E28] pb-3">
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-[#F3EFE6]">
+                        Jejak Kontribusi Non-Kas / Donatur (Memo di Luar Kas RT)
+                    </h3>
+                    <p class="text-[11px] text-slate-500 dark:text-[#B5ADA0]">
+                        Menjaga kredit donatur &amp; bukti spesifik (no. token/struk) tanpa menggelembungkan saldo Buku Besar Kas RT.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200 border border-teal-200/80 dark:border-teal-800 text-xs font-extrabold font-mono tabular-nums"
+                          x-text="formatRupiah(inKindSummary.total_estimated || 0)"></span>
+                    <button x-show="permissions.can_manage_budget && registeredPosItems.length > 0"
+                            type="button"
+                            @click="openInKindModal(registeredPosItems[0])"
+                            class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer transition">
+                        + Catat Bukti
+                    </button>
+                </div>
+            </div>
+
+            <div x-show="inKindEntries.length === 0"
+                 class="py-8 px-4 text-center text-xs text-slate-500 dark:text-[#B5ADA0] bg-slate-50/70 dark:bg-[#26231F]/40 rounded-xl border border-dashed border-slate-200 dark:border-[#38332C]">
+                Belum ada catatan kontribusi non-kas pada periode ini.
+            </div>
+
+            <div x-show="inKindEntries.length > 0" class="overflow-x-auto border border-slate-200 dark:border-[#38332C] rounded-xl">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 dark:bg-[#26231F] border-b border-slate-200 dark:border-[#38332C] text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">
+                            <th class="py-2.5 px-3">Tanggal</th>
+                            <th class="py-2.5 px-3">Donatur</th>
+                            <th class="py-2.5 px-3">Item Anggaran</th>
+                            <th class="py-2.5 px-3">No. Token / Bukti</th>
+                            <th class="py-2.5 px-3 text-right">Nilai Acuan</th>
+                            <th x-show="permissions.can_manage_budget" class="py-2.5 px-3 text-right w-28">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-[#322E28]">
+                        <template x-for="entry in inKindEntries" :key="entry.id">
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-[#26231F]/40">
+                                <td class="py-2.5 px-3 font-mono whitespace-nowrap" x-text="String(entry.paid_at || '').slice(0, 10)"></td>
+                                <td class="py-2.5 px-3">
+                                    <span class="font-bold text-slate-900 dark:text-[#F3EFE6]" x-text="entry.donor_name"></span>
+                                    <span x-show="entry.donor_unit_code" class="ml-1 text-[10px] text-slate-500" x-text="'(' + entry.donor_unit_code + ')'"></span>
+                                </td>
+                                <td class="py-2.5 px-3">
+                                    <div class="font-semibold text-slate-800 dark:text-[#EAE4D7]" x-text="entry.item?.name || '-'"></div>
+                                    <div class="text-[10px] text-slate-500" x-text="entry.position?.name || ''"></div>
+                                </td>
+                                <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700 dark:text-[#B5ADA0]" x-text="entry.reference_code || '-'"></td>
+                                <td class="py-2.5 px-3 text-right font-mono tabular-nums font-bold text-teal-800 dark:text-teal-300 whitespace-nowrap"
+                                    x-text="formatRupiah(entry.estimated_amount)"></td>
+                                <td x-show="permissions.can_manage_budget" class="py-2.5 px-3 text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <button type="button"
+                                                @click="openEditInKindModal(entry)"
+                                                class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold cursor-pointer">
+                                            Edit
+                                        </button>
+                                        <button type="button"
+                                                @click="deleteInKindContribution(entry)"
+                                                class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold cursor-pointer">
+                                            Hapus
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Modal Kontribusi Non-Kas (In-Kind) -->
+        <div x-show="showInKindModal"
+             x-cloak
+             @click.self="closeInKindModal()"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+            <div class="w-full max-w-lg bg-white dark:bg-[#1D1B18] rounded-2xl border border-slate-200 dark:border-[#38332C] shadow-xl overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 dark:border-[#322E28] flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-[#F3EFE6]"
+                            x-text="inKindForm.id ? 'Edit Kontribusi Non-Kas' : 'Catat Kontribusi Non-Kas (In-Kind)'"></h3>
+                        <p class="text-[11px] text-slate-500 dark:text-[#B5ADA0]">Di luar Buku Besar Kas RT &bull; kredit donatur tetap melekat</p>
+                    </div>
+                    <button type="button" @click="closeInKindModal()" class="w-8 h-8 rounded-lg text-slate-500 font-bold cursor-pointer">✕</button>
+                </div>
+
+                <form @submit.prevent="saveInKindForm()" class="p-5 space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-[#EAE4D7] mb-1">Item Anggaran *</label>
+                        <select x-model="inKindForm.budget_position_item_id"
+                                required
+                                class="w-full rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs">
+                            <option value="">-- Pilih Item Anggaran --</option>
+                            <template x-for="row in registeredPosItems" :key="'ik-item-' + row.id">
+                                <option :value="String(row.id)" x-text="row.position_name + ' — ' + row.name"></option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-[#EAE4D7] mb-1">Nama Donatur *</label>
+                            <input type="text"
+                                   x-model="inKindForm.donor_name"
+                                   required
+                                   placeholder="Contoh: Bilal"
+                                   class="w-full rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-[#EAE4D7] mb-1">Kavling / Unit</label>
+                            <input type="text"
+                                   x-model="inKindForm.donor_unit_code"
+                                   placeholder="C-12"
+                                   class="w-full rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs font-mono">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-[#EAE4D7] mb-1">Tanggal Bayar *</label>
+                            <input type="date"
+                                   x-model="inKindForm.paid_at"
+                                   required
+                                   class="w-full rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-[#EAE4D7] mb-1">Nilai Acuan (Rp) *</label>
+                            <input type="number"
+                                   x-model="inKindForm.estimated_amount"
+                                   min="100"
+                                   required
+                                   placeholder="20000"
+                                   class="w-full rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs font-bold font-mono tabular-nums">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-[#EAE4D7] mb-1">Jenis Dukungan</label>
+                            <select x-model="inKindForm.contribution_type"
+                                    class="w-full rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs">
+                                <option value="direct_payment">Bayar Langsung (Token/PDAM)</option>
+                                <option value="goods">Sumbangan Barang</option>
+                                <option value="loan_valuation">Valuasi Pinjaman</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-[#EAE4D7] mb-1">Nomor Token PLN / No. Bukti</label>
+                        <input type="text"
+                               x-model="inKindForm.reference_code"
+                               placeholder="Contoh: 4821-9901-xxxx"
+                               class="w-full rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs font-mono">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-[#EAE4D7] mb-1">Catatan</label>
+                        <input type="text"
+                               x-model="inKindForm.notes"
+                               placeholder="Tidak menyentuh kas RT, tanpa penggantian..."
+                               class="w-full rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs">
+                    </div>
+
+                    <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-[#322E28]">
+                        <button type="button" @click="closeInKindModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold cursor-pointer">Batal</button>
+                        <button type="submit" :disabled="busy" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer"
+                                x-text="inKindForm.id ? 'Simpan Perubahan' : 'Simpan Bukti Non-Kas'"></button>
+                    </div>
+                </form>
+            </div>
+        </div>
 
         <!-- Modal Musyawarah Pagu Belanja -->
         <div x-show="showMusyawarahModal"
@@ -877,6 +1093,7 @@ function ppmtBudgetPlanningPage() {
         showPosModal: false,
         showItemModal: false,
         showMusyawarahModal: false,
+        showInKindModal: false,
         openActionMenuKey: null,
         itemFilterPosId: '',
         quickAddPosId: null,
@@ -887,7 +1104,21 @@ function ppmtBudgetPlanningPage() {
         posList: [],
         expensePosList: [],
         budgetItemsFlat: [],
+        inKindEntries: [],
+        inKindSummary: { total_estimated: 0, count: 0, by_item: {}, by_position: {} },
         permissions: { can_manage_budget: false, can_establish_budget: false },
+
+        inKindForm: {
+            id: null,
+            budget_position_item_id: '',
+            donor_name: '',
+            donor_unit_code: '',
+            contribution_type: 'direct_payment',
+            reference_code: '',
+            estimated_amount: '',
+            paid_at: '',
+            notes: ''
+        },
 
         musyawarahForm: {
             posId: null,
@@ -943,6 +1174,15 @@ function ppmtBudgetPlanningPage() {
             this.showPosModal = false;
             this.showItemModal = false;
             this.showMusyawarahModal = false;
+            this.showInKindModal = false;
+        },
+
+        inKindByItem(itemId) {
+            return Number(this.inKindSummary?.by_item?.[String(itemId)] ?? this.inKindSummary?.by_item?.[itemId] ?? 0);
+        },
+
+        inKindByPosition(posId) {
+            return Number(this.inKindSummary?.by_position?.[String(posId)] ?? this.inKindSummary?.by_position?.[posId] ?? 0);
         },
 
         get posturePageUrl() {
@@ -1060,6 +1300,92 @@ function ppmtBudgetPlanningPage() {
             return (val === '' || val === null) ? null : Number(val);
         },
 
+        defaultPaidDateForMonth() {
+            const today = new Date().toISOString().slice(0, 10);
+            if (today.startsWith(this.treasuryMonth + '-')) return today;
+            return this.treasuryMonth + '-01';
+        },
+
+        openInKindModal(row = null) {
+            this.inKindForm = {
+                id: null,
+                budget_position_item_id: row?.id ? String(row.id) : (this.registeredPosItems[0]?.id ? String(this.registeredPosItems[0].id) : ''),
+                donor_name: '',
+                donor_unit_code: '',
+                contribution_type: 'direct_payment',
+                reference_code: '',
+                estimated_amount: '',
+                paid_at: this.defaultPaidDateForMonth(),
+                notes: ''
+            };
+            this.showInKindModal = true;
+        },
+
+        openEditInKindModal(entry) {
+            this.inKindForm = {
+                id: entry.id,
+                budget_position_item_id: String(entry.budget_position_item_id || ''),
+                donor_name: entry.donor_name || '',
+                donor_unit_code: entry.donor_unit_code || '',
+                contribution_type: entry.contribution_type || 'direct_payment',
+                reference_code: entry.reference_code || '',
+                estimated_amount: entry.estimated_amount ?? '',
+                paid_at: String(entry.paid_at || '').slice(0, 10) || this.defaultPaidDateForMonth(),
+                notes: entry.notes || ''
+            };
+            this.showInKindModal = true;
+        },
+
+        closeInKindModal() {
+            this.showInKindModal = false;
+        },
+
+        async saveInKindForm() {
+            if (!this.inKindForm.budget_position_item_id || !this.inKindForm.donor_name.trim()) return;
+            await this.runBusyAction(async () => {
+                const isEdit = Boolean(this.inKindForm.id);
+                const url = isEdit
+                    ? `/api/v1/budget/in-kind-contributions/${this.inKindForm.id}`
+                    : '/api/v1/budget/in-kind-contributions';
+                const payload = {
+                    budget_position_item_id: Number(this.inKindForm.budget_position_item_id),
+                    donor_name: this.inKindForm.donor_name.trim(),
+                    donor_unit_code: (this.inKindForm.donor_unit_code || '').trim() || null,
+                    contribution_type: this.inKindForm.contribution_type,
+                    reference_code: (this.inKindForm.reference_code || '').trim() || null,
+                    estimated_amount: Number(this.inKindForm.estimated_amount || 0),
+                    paid_at: this.inKindForm.paid_at,
+                    notes: (this.inKindForm.notes || '').trim() || null
+                };
+                const { ok, json } = await this.apiRequest(url, {
+                    method: isEdit ? 'PATCH' : 'POST',
+                    body: JSON.stringify(payload)
+                });
+                if (ok) {
+                    this.showInKindModal = false;
+                    await this.loadOverview();
+                    this.notify(json.message || (isEdit ? 'Kontribusi non-kas diperbarui.' : 'Kontribusi non-kas dicatat.'));
+                } else {
+                    this.notify(json.message || 'Gagal menyimpan kontribusi non-kas.', 'error');
+                }
+            });
+        },
+
+        async deleteInKindContribution(entry) {
+            if (!confirm(`Hapus bukti kontribusi non-kas dari "${entry.donor_name}"?`)) return;
+            await this.runBusyAction(async () => {
+                const { ok, json } = await this.apiRequest(`/api/v1/budget/in-kind-contributions/${entry.id}`, {
+                    method: 'DELETE'
+                });
+                if (ok) {
+                    await this.loadOverview();
+                    this.notify(json.message || 'Kontribusi non-kas dihapus.');
+                } else {
+                    this.notify(json.message || 'Gagal menghapus kontribusi non-kas.', 'error');
+                }
+            });
+        },
+
         async apiRequest(url, options = {}) {
             const res = await fetch(url, {
                 ...options,
@@ -1129,6 +1455,8 @@ function ppmtBudgetPlanningPage() {
                 }
                 const data = json.data || {};
                 this.plan = data.plan || null;
+                this.inKindEntries = data.in_kind_entries || [];
+                this.inKindSummary = data.in_kind_summary || { total_estimated: 0, count: 0, by_item: {}, by_position: {} };
                 this.posList = (data.positions || []).map(pos => ({
                     ...pos,
                     type: pos.type || 'expense',

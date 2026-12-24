@@ -47,6 +47,11 @@ Route::middleware('auth:sanctum')->prefix('v1/budget')->group(function () {
     Route::put('/plans/{plan}/opening-balance', [BudgetController::class, 'updateOpeningBalance']);
     Route::patch('/plans/{plan}/opening-balance', [BudgetController::class, 'updateOpeningBalance']);
     Route::delete('/ledger/{entry}', [BudgetController::class, 'destroyLedgerEntry']);
+
+    // Kontribusi Non-Kas / In-Kind (terpisah dari ledger kas RT)
+    Route::post('/in-kind-contributions', [BudgetController::class, 'storeInKindContribution']);
+    Route::patch('/in-kind-contributions/{contribution}', [BudgetController::class, 'updateInKindContribution']);
+    Route::delete('/in-kind-contributions/{contribution}', [BudgetController::class, 'destroyInKindContribution']);
 });
 
 Route::prefix('v1')->group(function () {

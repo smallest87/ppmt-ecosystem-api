@@ -39,7 +39,7 @@
                               x-text="plan?.status === 'established' ? 'Pagu Ditetapkan' : 'Draf Rancangan'"></span>
                     </h1>
                     <p class="text-[11px] text-emerald-300">
-                        RT.05B RW.02 Perumahan Pesona Mandiri &bull; Sumber data langsung dari API &amp; Buku Besar
+                        RT.05B RW.02 Perumahan Pesona Mandiri &bull; Sumber data langsung dari API &amp; Buku Besar (Non-Kas terpisah dari Kas RT)
                     </p>
                 </div>
 
@@ -57,7 +57,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
                     <div class="text-[11px] text-emerald-300 font-semibold">Target / Estimasi Pendapatan</div>
                     <div class="text-base sm:text-lg font-extrabold text-emerald-200 mt-0.5 font-mono tabular-nums"
@@ -67,7 +67,7 @@
                 </div>
 
                 <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
-                    <div class="text-[11px] text-emerald-300 font-semibold">Pagu Belanja</div>
+                    <div class="text-[11px] text-emerald-300 font-semibold">Lapis 1 &bull; Pagu Belanja</div>
                     <div class="text-base sm:text-lg font-extrabold text-white mt-0.5 font-mono tabular-nums"
                          x-text="formatRupiah(expenseSummary.pagu)"></div>
                     <div class="text-[10px] text-emerald-200/80"
@@ -75,21 +75,39 @@
                 </div>
 
                 <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
-                    <div class="text-[11px] text-emerald-300 font-semibold">Realisasi Belanja</div>
+                    <div class="text-[11px] text-emerald-300 font-semibold">Lapis 2 &bull; Realisasi Kas RT</div>
                     <div class="text-base sm:text-lg font-extrabold text-rose-300 mt-0.5 font-mono tabular-nums"
                          x-text="formatRupiah(expenseSummary.realized)"></div>
                     <div class="text-[10px] text-emerald-200/80"
-                         x-text="percentText(expenseSummary.realized, expenseSummary.pagu) + ' serapan pagu'"></div>
+                         x-text="percentText(expenseSummary.realized, expenseSummary.pagu) + ' serapan kas RT'"></div>
                 </div>
 
                 <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
-                    <div class="text-[11px] text-emerald-300 font-semibold">Surplus / Defisit Realisasi</div>
+                    <div class="text-[11px] text-emerald-300 font-semibold">Lapis 3 &bull; Subsidi Non-Kas</div>
+                    <div class="text-base sm:text-lg font-extrabold text-teal-200 mt-0.5 font-mono tabular-nums"
+                         x-text="formatRupiah(inKindTotal)"></div>
+                    <div class="text-[10px] text-emerald-200/80"
+                         x-text="(inKindSummary.count || 0) + ' bukti donatur (memo)'"></div>
+                </div>
+
+                <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
+                    <div class="text-[11px] text-emerald-300 font-semibold">Surplus / Defisit Kas RT</div>
                     <div class="text-base sm:text-lg font-extrabold mt-0.5 font-mono tabular-nums"
                          :class="netRealizedBalance < 0 ? 'text-rose-300' : 'text-emerald-300'"
                          x-text="formatRupiah(netRealizedBalance)"></div>
                     <div class="text-[10px] text-emerald-200/80"
                          x-text="'Sisa pagu: ' + formatRupiah(expenseSummary.remaining)"></div>
                 </div>
+            </div>
+
+            <!-- Baris Transparansi Nilai Ekonomi (Terpisah dari Kas RT) -->
+            <div class="rounded-xl bg-teal-950/75 border border-teal-700/50 px-3.5 py-2.5 text-[11px] text-teal-100 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                    <strong>Total Nilai Ekonomi Belanja</strong> (Kas RT + Non-Kas Donatur):
+                    <strong class="font-mono text-white" x-text="formatRupiah(totalEconomicExpense)"></strong>
+                </span>
+                <span class="text-teal-200/90 font-mono"
+                      x-text="'Kas RT ' + formatRupiah(expenseSummary.realized) + ' + Non-Kas ' + formatRupiah(inKindTotal)"></span>
             </div>
 
             <!-- Catatan Rekonsiliasi Kas Masuk vs Pos Pendapatan -->
@@ -121,11 +139,12 @@
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-slate-200 dark:border-[#38332C] text-[11px] font-bold text-slate-600 dark:text-[#B5ADA0] bg-slate-50/70 dark:bg-[#26231F]/60">
-                            <th class="py-2.5 pl-5 pr-3 min-w-[260px]">Akun / Kategori</th>
-                            <th class="py-2.5 px-3.5 text-right whitespace-nowrap w-36">Estimasi / Pagu</th>
-                            <th class="py-2.5 px-3.5 text-right whitespace-nowrap w-32">Realisasi</th>
-                            <th class="py-2.5 px-3 text-right whitespace-nowrap w-20">%</th>
-                            <th class="py-2.5 pl-3.5 pr-5 text-right whitespace-nowrap w-32 border-l border-slate-200/70 dark:border-[#38332C]/70">Sisa Pagu</th>
+                            <th class="py-2.5 pl-5 pr-3 min-w-[240px]">Akun / Kategori</th>
+                            <th class="py-2.5 px-3 text-right whitespace-nowrap w-32">Estimasi / Pagu</th>
+                            <th class="py-2.5 px-3 text-right whitespace-nowrap w-32">Realisasi Kas RT</th>
+                            <th class="py-2.5 px-3 text-right whitespace-nowrap w-32">Non-Kas (Memo)</th>
+                            <th class="py-2.5 px-3 text-right whitespace-nowrap w-16">%</th>
+                            <th class="py-2.5 pl-3 pr-5 text-right whitespace-nowrap w-32 border-l border-slate-200/70 dark:border-[#38332C]/70">Sisa Pagu</th>
                         </tr>
                     </thead>
 
@@ -140,16 +159,17 @@
                                     <span>Pendapatan Lingkungan</span>
                                 </button>
                             </td>
-                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(incomeSummary.pagu)"></td>
-                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-emerald-700 dark:text-[#9CB576]" x-text="formatRupiah(incomeSummary.realized)"></td>
+                            <td class="py-2.5 px-3 text-right font-mono tabular-nums" x-text="formatRupiah(incomeSummary.pagu)"></td>
+                            <td class="py-2.5 px-3 text-right font-mono tabular-nums text-emerald-700 dark:text-[#9CB576]" x-text="formatRupiah(incomeSummary.realized)"></td>
+                            <td class="py-2.5 px-3 text-right font-mono tabular-nums text-slate-400">—</td>
                             <td class="py-2.5 px-3 text-right font-mono tabular-nums" x-text="percentText(incomeSummary.realized, incomeSummary.pagu)"></td>
-                            <td class="py-2.5 pl-3.5 pr-5 text-right font-mono tabular-nums border-l border-slate-200/70 dark:border-[#38332C]/70">—</td>
+                            <td class="py-2.5 pl-3 pr-5 text-right font-mono tabular-nums border-l border-slate-200/70 dark:border-[#38332C]/70">—</td>
                         </tr>
                     </tbody>
 
                     <tbody x-show="!isCollapsed('sec-income') && incomePosList.length === 0">
                         <tr>
-                            <td colspan="5" class="py-5 px-4 text-center text-slate-500 dark:text-[#B5ADA0]">
+                            <td colspan="6" class="py-5 px-4 text-center text-slate-500 dark:text-[#B5ADA0]">
                                 Belum ada kategori pendapatan terdaftar pada API periode ini.
                             </td>
                         </tr>
@@ -159,20 +179,22 @@
                         <tbody x-show="!isCollapsed('sec-income')" class="divide-y divide-slate-100 dark:divide-[#322E28] border-b border-slate-200 dark:border-[#38332C]">
                             <tr class="bg-amber-50/75 dark:bg-[#2E2514]/45 font-bold text-slate-900 dark:text-[#F3EFE6]">
                                 <td class="py-2 pl-9 pr-3" x-text="pos.name"></td>
-                                <td class="py-2 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(posSubtotalPagu(pos))"></td>
-                                <td class="py-2 px-3.5 text-right font-mono tabular-nums text-emerald-700 dark:text-[#9CB576]" x-text="formatRupiah(posSubtotalRealized(pos))"></td>
+                                <td class="py-2 px-3 text-right font-mono tabular-nums" x-text="formatRupiah(posSubtotalPagu(pos))"></td>
+                                <td class="py-2 px-3 text-right font-mono tabular-nums text-emerald-700 dark:text-[#9CB576]" x-text="formatRupiah(posSubtotalRealized(pos))"></td>
+                                <td class="py-2 px-3 text-right font-mono tabular-nums text-slate-400">—</td>
                                 <td class="py-2 px-3 text-right font-mono tabular-nums" x-text="percentText(posSubtotalRealized(pos), posSubtotalPagu(pos))"></td>
-                                <td class="py-2 pl-3.5 pr-5 text-right font-mono tabular-nums border-l border-amber-200/50 dark:border-[#38332C]">—</td>
+                                <td class="py-2 pl-3 pr-5 text-right font-mono tabular-nums border-l border-amber-200/50 dark:border-[#38332C]">—</td>
                             </tr>
                             <template x-for="sub in (pos.items || [])" :key="'inc-sub-' + sub.id">
                                 <tr class="hover:bg-slate-50/70 dark:hover:bg-[#26231F]/40">
                                     <td class="py-2 pl-14 pr-3 text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></td>
-                                    <td class="py-2 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(sub.amount)"></td>
-                                    <td class="py-2 px-3.5 text-right font-mono tabular-nums text-emerald-700 dark:text-[#9CB576]"
+                                    <td class="py-2 px-3 text-right font-mono tabular-nums" x-text="formatRupiah(sub.amount)"></td>
+                                    <td class="py-2 px-3 text-right font-mono tabular-nums text-emerald-700 dark:text-[#9CB576]"
                                         x-text="formatRupiah(sub.income_realized_amount ?? sub.realized_amount ?? 0)"></td>
+                                    <td class="py-2 px-3 text-right font-mono tabular-nums text-slate-400">—</td>
                                     <td class="py-2 px-3 text-right font-mono tabular-nums"
                                         x-text="percentText(sub.income_realized_amount ?? sub.realized_amount ?? 0, sub.amount)"></td>
-                                    <td class="py-2 pl-3.5 pr-5 text-right font-mono tabular-nums border-l border-slate-100 dark:border-[#322E28]">—</td>
+                                    <td class="py-2 pl-3 pr-5 text-right font-mono tabular-nums border-l border-slate-100 dark:border-[#322E28]">—</td>
                                 </tr>
                             </template>
                         </tbody>
@@ -189,10 +211,11 @@
                                     <span>Pagu Anggaran Belanja</span>
                                 </button>
                             </td>
-                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(expenseSummary.pagu)"></td>
-                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-rose-700 dark:text-rose-300" x-text="formatRupiah(expenseSummary.realized)"></td>
+                            <td class="py-2.5 px-3 text-right font-mono tabular-nums" x-text="formatRupiah(expenseSummary.pagu)"></td>
+                            <td class="py-2.5 px-3 text-right font-mono tabular-nums text-rose-700 dark:text-rose-300" x-text="formatRupiah(expenseSummary.realized)"></td>
+                            <td class="py-2.5 px-3 text-right font-mono tabular-nums text-teal-700 dark:text-teal-300" x-text="formatRupiah(inKindTotal)"></td>
                             <td class="py-2.5 px-3 text-right font-mono tabular-nums" x-text="percentText(expenseSummary.realized, expenseSummary.pagu)"></td>
-                            <td class="py-2.5 pl-3.5 pr-5 text-right font-mono tabular-nums text-emerald-800 dark:text-[#C5DC9E] border-l border-slate-200/70 dark:border-[#38332C]/70"
+                            <td class="py-2.5 pl-3 pr-5 text-right font-mono tabular-nums text-emerald-800 dark:text-[#C5DC9E] border-l border-slate-200/70 dark:border-[#38332C]/70"
                                 x-text="formatRupiah(expenseSummary.remaining)"></td>
                         </tr>
                     </tbody>
@@ -201,24 +224,83 @@
                         <tbody x-show="!isCollapsed('sec-expense')" class="divide-y divide-slate-100 dark:divide-[#322E28] border-b border-slate-200 dark:border-[#38332C]">
                             <tr class="bg-amber-50/90 dark:bg-[#2E2514]/55 font-bold text-slate-900 dark:text-[#F3EFE6]">
                                 <td class="py-2 pl-9 pr-3" x-text="pos.name"></td>
-                                <td class="py-2 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(posSubtotalPagu(pos))"></td>
-                                <td class="py-2 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(posSubtotalRealized(pos))"></td>
+                                <td class="py-2 px-3 text-right font-mono tabular-nums" x-text="formatRupiah(posSubtotalPagu(pos))"></td>
+                                <td class="py-2 px-3 text-right font-mono tabular-nums" x-text="formatRupiah(posSubtotalRealized(pos))"></td>
+                                <td class="py-2 px-3 text-right font-mono tabular-nums text-teal-700 dark:text-teal-300"
+                                    x-text="inKindByPosition(pos.id) > 0 ? formatRupiah(inKindByPosition(pos.id)) : '—'"></td>
                                 <td class="py-2 px-3 text-right font-mono tabular-nums" x-text="percentText(posSubtotalRealized(pos), posSubtotalPagu(pos))"></td>
-                                <td class="py-2 pl-3.5 pr-5 text-right font-mono tabular-nums border-l border-amber-200/50 dark:border-[#38332C]"
+                                <td class="py-2 pl-3 pr-5 text-right font-mono tabular-nums border-l border-amber-200/50 dark:border-[#38332C]"
                                     x-text="formatRupiah(posSubtotalPagu(pos) - posSubtotalRealized(pos))"></td>
                             </tr>
                             <template x-for="sub in (pos.items || [])" :key="'exp-sub-' + sub.id">
                                 <tr class="hover:bg-slate-50/70 dark:hover:bg-[#26231F]/40">
                                     <td class="py-2 pl-14 pr-3 text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></td>
-                                    <td class="py-2 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(sub.amount)"></td>
-                                    <td class="py-2 px-3.5 text-right font-mono tabular-nums text-rose-600 dark:text-rose-400" x-text="formatRupiah(sub.realized_amount || 0)"></td>
+                                    <td class="py-2 px-3 text-right font-mono tabular-nums" x-text="formatRupiah(sub.amount)"></td>
+                                    <td class="py-2 px-3 text-right font-mono tabular-nums text-rose-600 dark:text-rose-400" x-text="formatRupiah(sub.realized_amount || 0)"></td>
+                                    <td class="py-2 px-3 text-right font-mono tabular-nums text-teal-700 dark:text-teal-300"
+                                        x-text="inKindByItem(sub.id) > 0 ? formatRupiah(inKindByItem(sub.id)) : '—'"></td>
                                     <td class="py-2 px-3 text-right font-mono tabular-nums" x-text="percentText(sub.realized_amount, sub.amount)"></td>
-                                    <td class="py-2 pl-3.5 pr-5 text-right font-mono tabular-nums border-l border-slate-100 dark:border-[#322E28]"
+                                    <td class="py-2 pl-3 pr-5 text-right font-mono tabular-nums border-l border-slate-100 dark:border-[#322E28]"
                                         x-text="formatRupiah(Number(sub.amount || 0) - Number(sub.realized_amount || 0))"></td>
                                 </tr>
                             </template>
                         </tbody>
                     </template>
+                </table>
+            </div>
+        </section>
+
+        <!-- Rincian Dukungan Non-Kas / Donatur (Memo di Luar Kas RT) -->
+        <section class="bg-white dark:bg-[#1D1B18] rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-[#38332C] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-[#322E28] pb-3">
+                <div>
+                    <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-[#F3EFE6]">
+                        Dukungan Non-Kas / Donatur (Memo Transparansi)
+                    </h2>
+                    <p class="text-[11px] text-slate-500 dark:text-[#B5ADA0]">
+                        Dicatat terpisah dari Buku Besar agar kredit donatur (seperti token listrik) tetap terlihat tanpa mengubah saldo kas RT.
+                    </p>
+                </div>
+                <a :href="planningPageUrl"
+                   class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition">
+                    Kelola di Pagu Anggaran &rarr;
+                </a>
+            </div>
+
+            <div x-show="inKindEntries.length === 0"
+                 class="py-6 px-4 text-center text-xs text-slate-500 dark:text-[#B5ADA0] rounded-xl border border-dashed border-slate-200 dark:border-[#38332C]">
+                Belum ada bukti kontribusi non-kas pada periode ini.
+            </div>
+
+            <div x-show="inKindEntries.length > 0" class="overflow-x-auto border border-slate-200 dark:border-[#38332C] rounded-xl">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 dark:bg-[#26231F] border-b border-slate-200 dark:border-[#38332C] text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">
+                            <th class="py-2 px-3">Tanggal</th>
+                            <th class="py-2 px-3">Donatur</th>
+                            <th class="py-2 px-3">Item Anggaran</th>
+                            <th class="py-2 px-3">No. Token / Bukti</th>
+                            <th class="py-2 px-3 text-right">Nilai Acuan</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-[#322E28]">
+                        <template x-for="entry in inKindEntries" :key="'ik-' + entry.id">
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-[#26231F]/40">
+                                <td class="py-2 px-3 font-mono whitespace-nowrap" x-text="String(entry.paid_at || '').slice(0, 10)"></td>
+                                <td class="py-2 px-3">
+                                    <span class="font-bold text-slate-900 dark:text-[#F3EFE6]" x-text="entry.donor_name"></span>
+                                    <span x-show="entry.donor_unit_code" class="ml-1 text-[10px] text-slate-500" x-text="'(' + entry.donor_unit_code + ')'"></span>
+                                </td>
+                                <td class="py-2 px-3">
+                                    <span class="font-semibold text-slate-800 dark:text-[#EAE4D7]" x-text="entry.item?.name || '-'"></span>
+                                    <span x-show="entry.position?.name" class="text-[10px] text-slate-500" x-text="' • ' + entry.position.name"></span>
+                                </td>
+                                <td class="py-2 px-3 font-mono text-[11px] text-slate-700 dark:text-[#B5ADA0]" x-text="entry.reference_code || '-'"></td>
+                                <td class="py-2 px-3 text-right font-mono tabular-nums font-bold text-teal-700 dark:text-teal-300 whitespace-nowrap"
+                                    x-text="formatRupiah(entry.estimated_amount)"></td>
+                            </tr>
+                        </template>
+                    </tbody>
                 </table>
             </div>
         </section>
@@ -242,6 +324,8 @@ function ppmtBudgetPosturePage() {
         incomePosList: [],
         expensePosList: [],
         ledgerEntries: [],
+        inKindEntries: [],
+        inKindSummary: { total_estimated: 0, count: 0, by_item: {}, by_position: {} },
         collapsedGroups: {},
 
         get planningPageUrl() {
@@ -269,6 +353,22 @@ function ppmtBudgetPosturePage() {
             const updated = {};
             this.accordionKeys.forEach(k => { updated[k] = nextState; });
             this.collapsedGroups = updated;
+        },
+
+        inKindByItem(itemId) {
+            return Number(this.inKindSummary?.by_item?.[String(itemId)] ?? this.inKindSummary?.by_item?.[itemId] ?? 0);
+        },
+
+        inKindByPosition(posId) {
+            return Number(this.inKindSummary?.by_position?.[String(posId)] ?? this.inKindSummary?.by_position?.[posId] ?? 0);
+        },
+
+        get inKindTotal() {
+            return Number(this.inKindSummary?.total_estimated || 0);
+        },
+
+        get totalEconomicExpense() {
+            return Number(this.expenseSummary.realized || 0) + this.inKindTotal;
         },
 
         posSubtotalPagu(pos) {
@@ -375,6 +475,8 @@ function ppmtBudgetPosturePage() {
                 }
                 const data = json.data || {};
                 this.plan = data.plan || null;
+                this.inKindEntries = data.in_kind_entries || [];
+                this.inKindSummary = data.in_kind_summary || { total_estimated: 0, count: 0, by_item: {}, by_position: {} };
                 const positions = (data.positions || []).map(pos => ({
                     ...pos,
                     type: pos.type || 'expense',
