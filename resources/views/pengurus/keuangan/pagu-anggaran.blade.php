@@ -7,7 +7,7 @@
 @section('content')
 <div x-data="ppmtBudgetPlanningPage()"
      x-init="init()"
-     class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+     class="max-w-6xl mx-auto px-4 py-4 sm:py-6 space-y-5">
 
     <!-- Loading State -->
     <div x-show="loading"
@@ -15,70 +15,7 @@
         Memuat rencana pagu anggaran...
     </div>
 
-    <div x-show="!loading" x-cloak class="space-y-6">
-
-        <!-- Header & Navigasi Halaman -->
-        <section class="bg-white dark:bg-[#1D1B18] rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-[#38332C] space-y-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div class="space-y-1.5">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-[#242C1A] text-emerald-900 dark:text-[#C5DC9E]">
-                            /pengurus/keuangan/pagu-anggaran
-                        </span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/40">
-                            Musyawarah Pagu Aktif
-                        </span>
-                        <span :class="plan?.status === 'established'
-                                ? 'bg-emerald-100 dark:bg-[#242C1A] text-emerald-900 dark:text-[#C5DC9E]'
-                                : 'bg-amber-50 dark:bg-[#2E2514]/80 text-amber-900 dark:text-[#F3D28A] border border-amber-200 dark:border-[#E6B85C]/35'"
-                              class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
-                              x-text="plan?.status === 'established' ? 'Pagu Ditetapkan via Musyawarah' : 'Draf Rancangan (Menunggu Penetapan)'"></span>
-                    </div>
-                    <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-[#F3EFE6]">
-                        Perancangan Kategori &amp; Pagu Anggaran
-                    </h1>
-                    <p class="text-xs text-slate-500 dark:text-[#B5ADA0]">
-                        Klik nominal pada baris untuk membuka modal <strong>Musyawarah Pagu Belanja</strong>.
-                    </p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <a :href="ledgerPageUrl"
-                       class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">
-                        Buka Buku Besar &amp; Realisasi &rarr;
-                    </a>
-                    <a href="/warga/keuangan"
-                       class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#38332C] bg-slate-50 dark:bg-[#26231F] hover:bg-slate-100 dark:hover:bg-[#2F2B26] text-slate-800 dark:text-[#F3EFE6] text-xs font-bold transition">
-                        Pantau Warga &rarr;
-                    </a>
-                </div>
-            </div>
-
-            <!-- Navigasi Antar-Halaman Keuangan Pengurus + Periode -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-[#322E28]">
-                <nav aria-label="Navigasi Keuangan Pengurus"
-                     class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-[#26231F] border border-slate-200/80 dark:border-[#38332C] self-start">
-                    <a :href="planningPageUrl"
-                       aria-current="page"
-                       class="px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-2 bg-white dark:bg-[#1D1B18] text-slate-900 dark:text-[#F3EFE6] shadow-2xs">
-                        <span>1. Pagu Anggaran</span>
-                        <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200/80 dark:bg-[#322E28]"
-                              x-text="expensePosList.length + ' Kategori'"></span>
-                    </a>
-
-                    <a :href="ledgerPageUrl"
-                       class="px-4 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-2 text-slate-600 dark:text-[#B5ADA0] hover:text-slate-900 dark:hover:text-[#F3EFE6]">
-                        <span>2. Buku Besar &amp; Realisasi</span>
-                        <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-100 dark:bg-[#242C1A] text-emerald-800 dark:text-[#C5DC9E]"
-                              x-text="ledgerEntries.length + ' Catatan'"></span>
-                    </a>
-                </nav>
-
-                <div class="text-[11px] text-slate-500 dark:text-[#B5ADA0] shrink-0">
-                    Periode: <strong class="text-slate-700 dark:text-[#EAE4D7]" x-text="treasuryMonth"></strong> &bull; Tersimpan di Database
-                </div>
-            </div>
-        </section>
+    <div x-show="!loading" x-cloak class="space-y-5">
 
         <!-- Notifikasi -->
         <div x-show="toastMessage"
@@ -98,12 +35,21 @@
             </div>
         </div>
 
-        <!-- Ringkasan Pagu Anggaran (3 Kartu Fokus Belanja) -->
-        <section class="bg-emerald-950 text-white rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <!-- Ringkasan Pagu Anggaran (3 Kartu Fokus Belanja - Diperpadat & Langsung Menjadi Header Utama) -->
+        <section class="bg-emerald-950 text-white rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-800/80 pb-3">
                 <div>
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Ringkasan Pagu &amp; Buku Besar</div>
-                    <h2 class="text-base sm:text-lg font-extrabold">Pagu Anggaran, Realisasi &amp; Sisa Ruang Belanja</h2>
+                    <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                        <span>Pagu Anggaran &amp; Realisasi</span>
+                        <span :class="plan?.status === 'established'
+                                ? 'bg-emerald-800 text-emerald-200 border border-emerald-700'
+                                : 'bg-amber-600/70 text-amber-100 border border-amber-500/50'"
+                              class="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                              x-text="plan?.status === 'established' ? 'Pagu Ditetapkan' : 'Draf Rancangan'"></span>
+                    </h2>
+                    <p class="text-[11px] text-emerald-300">
+                        Klik nominal baris untuk Musyawarah Pagu Belanja &bull; RT.05B RW.02 Pesona Mandiri
+                    </p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <label for="planning-month-input" class="text-xs text-emerald-200 font-semibold">Periode:</label>
@@ -111,80 +57,71 @@
                            type="month"
                            x-model="treasuryMonth"
                            @change="onMonthChange()"
-                           class="w-40 rounded-xl border-emerald-700 bg-emerald-900 text-white text-xs font-bold py-1.5 px-2.5 focus:border-amber-400 focus:ring-amber-400">
+                           class="w-36 rounded-xl border-emerald-700 bg-emerald-900 text-white text-xs font-bold py-1 px-2 focus:border-amber-400 focus:ring-amber-400">
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-                <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
                     <div class="text-[11px] text-emerald-300 font-semibold"
-                         x-text="plan?.status === 'established' ? 'Pagu Anggaran (Sah)' : 'Total Rancangan Pagu Anggaran'"></div>
-                    <div class="text-lg sm:text-xl font-extrabold text-white mt-1 font-mono tabular-nums"
+                         x-text="plan?.status === 'established' ? 'Pagu Anggaran (Sah)' : 'Total Rancangan Pagu'"></div>
+                    <div class="text-base sm:text-lg font-extrabold text-white mt-0.5 font-mono tabular-nums"
                          x-text="formatRupiah(expenseSummary.pagu)"></div>
-                    <div class="text-[11px] text-emerald-200/80 mt-0.5"
+                    <div class="text-[10px] text-emerald-200/80"
                          x-text="expensePosList.length + ' kategori belanja'"></div>
                 </div>
 
-                <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
+                <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
                     <div class="text-[11px] text-emerald-300 font-semibold">Realisasi Belanja</div>
-                    <div class="text-lg sm:text-xl font-extrabold text-rose-300 mt-1 font-mono tabular-nums"
+                    <div class="text-base sm:text-lg font-extrabold text-rose-300 mt-0.5 font-mono tabular-nums"
                          x-text="formatRupiah(expenseSummary.realized)"></div>
-                    <div class="text-[11px] text-emerald-200/80 mt-0.5"
-                         x-text="realizedItemsCount + ' item sudah terealisasi • ' + overallAbsorptionText()"></div>
+                    <div class="text-[10px] text-emerald-200/80"
+                         x-text="realizedItemsCount + ' item terealisasi • ' + overallAbsorptionText()"></div>
                 </div>
 
-                <div class="bg-emerald-900/70 rounded-xl p-4 border border-emerald-800">
+                <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
                     <div class="text-[11px] text-emerald-300 font-semibold">Sisa Pagu Anggaran</div>
-                    <div class="text-lg sm:text-xl font-extrabold text-emerald-300 mt-1 font-mono tabular-nums"
+                    <div class="text-base sm:text-lg font-extrabold text-emerald-300 mt-0.5 font-mono tabular-nums"
                          x-text="formatRupiah(expenseSummary.remaining)"></div>
-                    <div class="text-[11px] text-emerald-200/80 mt-0.5">Ruang pagu tersisa</div>
+                    <div class="text-[10px] text-emerald-200/80">Ruang pagu tersisa</div>
                 </div>
             </div>
         </section>
 
         <!-- Section 1: Tabel Pagu Anggaran -->
         <section class="bg-white dark:bg-[#1D1B18] rounded-2xl shadow-sm border border-slate-200 dark:border-[#38332C] overflow-hidden">
-            <div class="px-4 py-4 sm:px-6 border-b border-slate-200 dark:border-[#38332C] space-y-3">
-                <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                    <div class="space-y-0.5">
-                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#9E9587]">
-                            Pagu Anggaran Lingkungan
-                        </div>
-                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-[#F3EFE6]">
-                            RT.05B RW.02 Perumahan Pesona Mandiri
+            <div class="px-4 py-3.5 sm:px-5 border-b border-slate-200 dark:border-[#38332C]">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-[#F3EFE6]">
+                            Tabel Alokasi Pagu Anggaran
                         </h3>
-                        <p class="text-xs font-semibold text-slate-700 dark:text-[#CFC8BA]">
-                            Periode <span x-text="treasuryMonth"></span>
-                        </p>
-                        <p class="text-[11px] italic text-slate-500 dark:text-[#9E9587] pt-0.5">
-                            Keterangan: Pagu anggaran adalah batas atas belanja per kategori/item dan terintegrasi dengan Buku Besar.
-                        </p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                         <button x-show="permissions.can_manage_budget && plan?.status !== 'established'"
                                 type="button"
                                 @click="openAddPosModal()"
-                                class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition cursor-pointer">
-                            + Tambah Kategori Baru
+                                class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                            + Tambah Kategori
                         </button>
                         <button x-show="permissions.can_establish_budget && expensePosList.length > 0 && plan?.status !== 'established'"
                                 type="button"
                                 @click="establishPlan()"
                                 :disabled="busy"
-                                class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-slate-950 text-xs font-extrabold shadow-sm transition cursor-pointer">
+                                class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-slate-950 text-xs font-extrabold shadow-sm transition cursor-pointer">
                             Tetapkan via Musyawarah
                         </button>
                         <button x-show="permissions.can_establish_budget && plan?.status === 'established'"
                                 type="button"
                                 @click="reopenPlan()"
                                 :disabled="busy"
-                                class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-[#38332C] hover:bg-slate-100 dark:hover:bg-[#26231F] disabled:opacity-60 text-slate-700 dark:text-[#EAE4D7] text-xs font-bold transition cursor-pointer">
+                                class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-[#38332C] hover:bg-slate-100 dark:hover:bg-[#26231F] disabled:opacity-60 text-slate-700 dark:text-[#EAE4D7] text-xs font-bold transition cursor-pointer">
                             Buka Draf Revisi
                         </button>
                         <button type="button"
                                 @click="toggleAllAccordions()"
-                                class="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#38332C] bg-slate-50 dark:bg-[#26231F] hover:bg-slate-100 dark:hover:bg-[#2F2B26] text-slate-700 dark:text-[#EAE4D7] text-xs font-bold transition cursor-pointer"
+                                class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#38332C] bg-slate-50 dark:bg-[#26231F] hover:bg-slate-100 dark:hover:bg-[#2F2B26] text-slate-700 dark:text-[#EAE4D7] text-xs font-bold transition cursor-pointer"
                                 x-text="allCollapsed ? 'Buka Semua' : 'Lipat Semua'"></button>
                     </div>
                 </div>
@@ -195,17 +132,17 @@
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-slate-200 dark:border-[#38332C] text-[11px] font-bold text-slate-600 dark:text-[#B5ADA0] bg-slate-50/70 dark:bg-[#26231F]/60">
-                            <th class="py-3 pl-5 pr-3 min-w-[260px]">Akun / Kategori</th>
-                            <th class="py-3 px-3.5 text-right whitespace-nowrap w-36">Pagu Anggaran</th>
-                            <th class="py-3 px-3.5 text-right whitespace-nowrap w-32">Realisasi</th>
-                            <th class="py-3 px-3 text-right whitespace-nowrap w-20">%</th>
-                            <th class="py-3 pl-3.5 pr-5 text-right whitespace-nowrap w-32 border-l border-slate-200/70 dark:border-[#38332C]/70">Sisa Pagu</th>
+                            <th class="py-2.5 pl-5 pr-3 min-w-[260px]">Akun / Kategori</th>
+                            <th class="py-2.5 px-3.5 text-right whitespace-nowrap w-36">Pagu Anggaran</th>
+                            <th class="py-2.5 px-3.5 text-right whitespace-nowrap w-32">Realisasi</th>
+                            <th class="py-2.5 px-3 text-right whitespace-nowrap w-20">%</th>
+                            <th class="py-2.5 pl-3.5 pr-5 text-right whitespace-nowrap w-32 border-l border-slate-200/70 dark:border-[#38332C]/70">Sisa Pagu</th>
                         </tr>
                     </thead>
 
                     <tbody class="divide-y divide-slate-100 dark:divide-[#322E28]">
                         <tr class="bg-sky-100/75 dark:bg-sky-950/35 font-bold text-slate-900 dark:text-[#F3EFE6]">
-                            <td class="py-2.5 pl-5 pr-3">
+                            <td class="py-2 pl-5 pr-3">
                                 <button type="button"
                                         @click="toggleAccordion('sec-expense')"
                                         class="inline-flex items-center gap-2 text-left cursor-pointer hover:opacity-80">
@@ -213,10 +150,10 @@
                                     <span>Pagu Anggaran</span>
                                 </button>
                             </td>
-                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(expenseSummary.pagu)"></td>
-                            <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-rose-700 dark:text-rose-300" x-text="formatRupiah(expenseSummary.realized)"></td>
-                            <td class="py-2.5 px-3 text-right font-mono tabular-nums" x-text="percentText(expenseSummary.realized, expenseSummary.pagu)"></td>
-                            <td class="py-2.5 pl-3.5 pr-5 text-right font-mono tabular-nums text-emerald-800 dark:text-[#C5DC9E] border-l border-slate-200/70 dark:border-[#38332C]/70"
+                            <td class="py-2 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(expenseSummary.pagu)"></td>
+                            <td class="py-2 px-3.5 text-right font-mono tabular-nums text-rose-700 dark:text-rose-300" x-text="formatRupiah(expenseSummary.realized)"></td>
+                            <td class="py-2 px-3 text-right font-mono tabular-nums" x-text="percentText(expenseSummary.realized, expenseSummary.pagu)"></td>
+                            <td class="py-2 pl-3.5 pr-5 text-right font-mono tabular-nums text-emerald-800 dark:text-[#C5DC9E] border-l border-slate-200/70 dark:border-[#38332C]/70"
                                 x-text="formatRupiah(expenseSummary.remaining)"></td>
                         </tr>
                     </tbody>
@@ -226,7 +163,7 @@
                             <td colspan="5" class="py-8 px-4 text-center space-y-1">
                                 <div class="text-sm font-bold text-slate-700 dark:text-[#EAE4D7]">Belum Ada Kategori Pagu Anggaran</div>
                                 <p class="text-xs text-slate-500 dark:text-[#B5ADA0] max-w-md mx-auto">
-                                    Tekan <strong>+ Tambah Kategori Baru</strong> untuk membuat kategori belanja sesuai konteks Anda.
+                                    Tekan <strong>+ Tambah Kategori</strong> untuk membuat kategori belanja sesuai konteks Anda.
                                 </p>
                             </td>
                         </tr>
@@ -443,20 +380,20 @@
         </section>
 
         <!-- Section 2: Manajemen Rincian Pos Items Terdaftar -->
-        <section class="bg-white dark:bg-[#1D1B18] rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-[#38332C] space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-[#322E28] pb-3.5">
+        <section class="bg-white dark:bg-[#1D1B18] rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-[#38332C] space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-[#322E28] pb-3">
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <h3 class="text-base font-bold text-slate-900 dark:text-[#F3EFE6]">Daftar Rincian Pos Items Terdaftar</h3>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-[#26231F] text-slate-700 dark:text-[#EAE4D7]"
-                              x-text="registeredPosItems.length + ' Item Terdaftar'"></span>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-[#F3EFE6]">Rincian Pos Items Terdaftar</h3>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-[#26231F] text-slate-700 dark:text-[#EAE4D7]"
+                              x-text="registeredPosItems.length + ' Item'"></span>
                     </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
                     <select x-model="itemFilterPosId"
-                            class="rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs font-semibold">
-                        <option value="">Semua Kategori Pagu</option>
+                            class="rounded-xl border-slate-300 dark:border-[#38332C] dark:bg-[#26231F] dark:text-[#F3EFE6] text-xs font-semibold py-1 px-2.5">
+                        <option value="">Semua Kategori</option>
                         <template x-for="pos in expensePosList" :key="pos.id">
                             <option :value="String(pos.id)" x-text="pos.name"></option>
                         </template>
@@ -465,8 +402,8 @@
                     <button x-show="permissions.can_manage_budget && plan?.status !== 'established' && expensePosList.length > 0"
                             type="button"
                             @click="openItemModal()"
-                            class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition cursor-pointer">
-                        + Tambah Pos Item
+                            class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                        + Tambah Item
                     </button>
                 </div>
             </div>
@@ -493,30 +430,30 @@
                     <tbody x-show="filteredRegisteredPosItems.length > 0" class="divide-y divide-slate-100 dark:divide-[#322E28]">
                         <template x-for="row in filteredRegisteredPosItems" :key="row.id">
                             <tr class="align-middle hover:bg-slate-50/70 dark:hover:bg-[#26231F]/50 transition">
-                                <td class="py-3 px-4 whitespace-nowrap">
-                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#26231F] border border-slate-200 dark:border-[#38332C] text-[11px] font-bold text-slate-700 dark:text-[#EAE4D7]"
+                                <td class="py-2.5 px-4 whitespace-nowrap">
+                                    <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-[#26231F] border border-slate-200 dark:border-[#38332C] text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7]"
                                           x-text="row.position_name"></span>
                                 </td>
-                                <td class="py-3 px-3 min-w-[220px]">
+                                <td class="py-2.5 px-3 min-w-[220px]">
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <span class="font-bold text-slate-900 dark:text-[#F3EFE6]" x-text="row.name"></span>
                                         <span x-show="row.is_non_target"
-                                              class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">
+                                              class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[9px] font-semibold">
                                             Non-Target
                                         </span>
                                         <span x-show="row.is_locked"
-                                              class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">
+                                              class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-semibold">
                                             Terkunci
                                         </span>
                                         <span x-show="hasLedgerLink(row)"
-                                              class="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-[#2E2514] text-amber-800 dark:text-[#F3D28A] border border-amber-200 dark:border-[#E6B85C]/35 text-[10px] font-semibold">
+                                              class="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-[#2E2514] text-amber-800 dark:text-[#F3D28A] border border-amber-200 dark:border-[#E6B85C]/35 text-[9px] font-semibold">
                                             Terkait Buku Besar
                                         </span>
                                     </div>
                                 </td>
-                                <td class="py-3 px-3 text-right whitespace-nowrap font-mono tabular-nums font-extrabold text-slate-900 dark:text-[#F3EFE6]"
+                                <td class="py-2.5 px-3 text-right whitespace-nowrap font-mono tabular-nums font-extrabold text-slate-900 dark:text-[#F3EFE6]"
                                     x-text="row.amount !== '' && row.amount !== null ? formatRupiah(row.amount) : 'Belum ada'"></td>
-                                <td class="py-3 px-4 text-right whitespace-nowrap">
+                                <td class="py-2.5 px-4 text-right whitespace-nowrap">
                                     <div x-show="permissions.can_manage_budget && plan?.status !== 'established'" class="inline-flex items-center gap-1.5">
                                         <button type="button"
                                                 @click="openEditItemModal(row)"
