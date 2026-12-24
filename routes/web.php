@@ -243,6 +243,7 @@ Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/publikasi', 'pengurus.publikasi')->name('publikasi');
     Route::view('/kegiatan', 'pengurus.kegiatan-sumber-daya')->name('kegiatan');
     Route::view('/keuangan', 'pengurus.keuangan')->name('keuangan');
+    Route::view('/keuangan/pagu-anggaran', 'pengurus.keuangan.pagu-anggaran')->name('keuangan.pagu-anggaran');
     Route::view('/keuangan/buku-besar', 'pengurus.keuangan-buku-besar')->name('pengurus.keuangan.buku-besar');
     Route::view('/takmir/aset', 'pengurus.takmir.aset')->name('takmir.aset');
     Route::view('/pasar-tetangga', 'pengurus.pasar-tetangga')->name('pasar-tetangga');

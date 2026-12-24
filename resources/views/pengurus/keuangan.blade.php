@@ -222,7 +222,7 @@
                                         @click="toggleAccordion('sec-income')"
                                         class="inline-flex items-center gap-2 text-left cursor-pointer hover:opacity-80">
                                     <span class="text-[10px] w-3 text-slate-500" x-text="isCollapsed('sec-income') ? '▸' : '▾'"></span>
-                                    <span>Pendapatan Lingkungan</span>
+                                    <span>Target Pendapatan</span>
                                     <span x-show="incomePosList.length === 0"
                                           class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-sky-200/80 dark:bg-sky-900/60 text-sky-900 dark:text-sky-200">
                                         Referensi
@@ -325,7 +325,7 @@
                                         @click="toggleAccordion('sec-expense')"
                                         class="inline-flex items-center gap-2 text-left cursor-pointer hover:opacity-80">
                                     <span class="text-[10px] w-3 text-slate-500" x-text="isCollapsed('sec-expense') ? '▸' : '▾'"></span>
-                                    <span>Belanja Lingkungan Perumahan</span>
+                                    <span>Pagu Anggaran</span>
                                 </button>
                             </td>
                             <td class="py-2.5 px-3.5 text-right font-mono tabular-nums" x-text="formatRupiah(expenseSummary.pagu)"></td>
@@ -501,7 +501,7 @@
                             class="w-full bg-sky-100/75 dark:bg-sky-950/35 px-4 py-2.5 flex items-center justify-between gap-2 font-bold text-slate-900 dark:text-[#F3EFE6] cursor-pointer">
                         <span class="inline-flex items-center gap-2 text-left">
                             <span class="text-[10px] w-3 text-slate-500" x-text="isCollapsed('sec-income') ? '▸' : '▾'"></span>
-                            <span>Pendapatan Lingkungan</span>
+                            <span>Target Pendapatan</span>
                             <span x-show="incomePosList.length === 0"
                                   class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-sky-200/80 text-sky-900">
                                 Referensi
