@@ -127,7 +127,13 @@ class BudgetController extends Controller
     {
         $month = $request->query('month') ?: now()->format('Y-m');
 
-        $plan = BudgetPlan::with(['positions.items', 'ledgerEntries'])
+        $loadRelations = [
+            'positions' => fn ($q) => $q->orderBy('sort_order')->orderBy('id'),
+            'positions.items' => fn ($q) => $q->orderBy('sort_order')->orderBy('id')->withCount('ledgerEntries'),
+            'ledgerEntries',
+        ];
+
+        $plan = BudgetPlan::with($loadRelations)
             ->where('period_month', $month)
             ->first();
 
@@ -137,7 +143,7 @@ class BudgetController extends Controller
                 'title' => 'Rancangan Pagu Anggaran Periode ' . $month,
                 'status' => 'draft',
             ]);
-            $plan->load(['positions.items', 'ledgerEntries']);
+            $plan->load($loadRelations);
         }
 
         $hasPosType = $this->hasPositionColumn('type');
@@ -214,7 +220,7 @@ class BudgetController extends Controller
                     'income_realized_amount' => $sub->total_income_realized,
                     'remaining_pagu' => $sub->remaining_pagu,
                     'last_realized_at' => $sub->last_realized_at,
-                    'ledger_entries_count' => $sub->ledgerEntries()->count(),
+                    'ledger_entries_count' => (int) ($sub->ledger_entries_count ?? 0),
                 ];
             });
 
@@ -442,6 +448,7 @@ class BudgetController extends Controller
             'type' => ['sometimes', 'required', 'string', 'in:income,expense'],
             'name' => ['sometimes', 'required', 'string', 'max:150'],
             'purpose' => ['nullable', 'string', 'max:500'],
+            'origin' => ['nullable', 'string', 'in:reference_previous,resident_input,board_proposal,manual'],
             'pagu_amount' => ['nullable', 'integer', 'min:0'],
             'is_agreed' => ['nullable', 'boolean'],
             'is_locked' => ['nullable', 'boolean'],
@@ -472,7 +479,7 @@ class BudgetController extends Controller
 
         DB::transaction(function () use ($validated, $position, $hasPosType, $hasPosLocked, $hasPosNonTarget) {
             $updateData = [];
-            foreach (['name', 'purpose', 'pagu_amount'] as $field) {
+            foreach (['name', 'purpose', 'origin', 'pagu_amount'] as $field) {
                 if (array_key_exists($field, $validated)) {
                     $updateData[$field] = $validated[$field];
                 }
@@ -865,5 +872,86 @@ class BudgetController extends Controller
         return response()->json([
             'message' => 'Transaksi Buku Besar dihapus (soft-delete).',
         ]);
+    }
+
+    public function reorderPositions(Request $request, BudgetPlan $plan): JsonResponse
+    {
+        if (! $this->canManage($request)) {
+            return response()->json(['message' => 'Akses ditolak untuk mengubah urutan Pos Anggaran.'], 403);
+        }
+
+        try {
+            $this->budgetPlanService->ensureDraftEditable($plan);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'message' => collect($e->errors())->flatten()->first() ?? 'Rencana sudah ditetapkan.',
+                'errors' => $e->errors(),
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'order' => ['required', 'array', 'min:1'],
+            'order.*' => ['required', 'integer'],
+        ]);
+
+        $expenseIds = BudgetPosition::query()
+            ->where('budget_plan_id', $plan->id)
+            ->where(function ($q) {
+                $q->whereNull('type')->orWhere('type', '!=', 'income');
+            })
+            ->pluck('id')
+            ->all();
+
+        $validOrder = array_values(array_intersect($validated['order'], $expenseIds));
+        $remaining = array_values(array_diff($expenseIds, $validOrder));
+        $finalOrder = [...$validOrder, ...$remaining];
+
+        DB::transaction(function () use ($plan, $finalOrder) {
+            foreach ($finalOrder as $index => $posId) {
+                BudgetPosition::query()
+                    ->where('budget_plan_id', $plan->id)
+                    ->where('id', $posId)
+                    ->update(['sort_order' => $index]);
+            }
+        });
+
+        return response()->json(['message' => 'Urutan Pos Anggaran diperbarui.']);
+    }
+
+    public function reorderPositionItems(Request $request, BudgetPosition $position): JsonResponse
+    {
+        if (! $this->canManage($request)) {
+            return response()->json(['message' => 'Akses ditolak untuk mengubah urutan Item Anggaran.'], 403);
+        }
+
+        $position->loadMissing('plan');
+        try {
+            $this->budgetPlanService->ensureDraftEditable($position->plan);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'message' => collect($e->errors())->flatten()->first() ?? 'Rencana sudah ditetapkan.',
+                'errors' => $e->errors(),
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'order' => ['required', 'array', 'min:1'],
+            'order.*' => ['required', 'integer'],
+        ]);
+
+        $itemIds = $position->items()->pluck('id')->all();
+        $validOrder = array_values(array_intersect($validated['order'], $itemIds));
+        $remaining = array_values(array_diff($itemIds, $validOrder));
+        $finalOrder = [...$validOrder, ...$remaining];
+
+        DB::transaction(function () use ($position, $finalOrder) {
+            foreach ($finalOrder as $index => $itemId) {
+                $position->items()
+                    ->where('id', $itemId)
+                    ->update(['sort_order' => $index]);
+            }
+        });
+
+        return response()->json(['message' => 'Urutan Item Anggaran diperbarui.']);
     }
 }

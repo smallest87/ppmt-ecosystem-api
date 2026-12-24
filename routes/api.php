@@ -34,6 +34,8 @@ Route::middleware('auth:sanctum')->prefix('v1/budget')->group(function () {
     Route::post('/positions', [BudgetController::class, 'storePosition']);
     Route::patch('/positions/{position}', [BudgetController::class, 'updatePosition']);
     Route::delete('/positions/{position}', [BudgetController::class, 'destroyPosition']);
+    Route::post('/plans/{plan}/positions/reorder', [BudgetController::class, 'reorderPositions']);
+    Route::post('/positions/{position}/items/reorder', [BudgetController::class, 'reorderPositionItems']);
     Route::delete('/position-items/{item}', [BudgetController::class, 'destroyPositionItem']);
     Route::post('/plans/{plan}/establish', [BudgetController::class, 'establish']);
     Route::post('/plans/{plan}/reopen', [BudgetController::class, 'reopen']);
