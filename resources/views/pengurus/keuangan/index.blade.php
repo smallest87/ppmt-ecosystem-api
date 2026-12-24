@@ -73,7 +73,7 @@
                     <div class="text-lg font-extrabold text-emerald-300 font-mono tabular-nums mt-0.5"
                          x-text="formatRupiah(totalIncome)"></div>
                     <div class="text-[10px] text-emerald-200/80"
-                         x-text="ledgerEntries.length + ' mutasi tercatat'"></div>
+                         x-text="incomeEntriesCount + ' kas masuk (' + ledgerEntries.length + ' total mutasi)'"></div>
                 </div>
 
                 <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
@@ -223,6 +223,10 @@ function ppmtFinanceHubPage() {
             return '/pengurus/keuangan/buku-besar?month=' + encodeURIComponent(this.treasuryMonth);
         },
 
+        get incomeEntriesCount() {
+            return this.ledgerEntries.filter(e => e.type === 'income').length;
+        },
+
         get totalIncome() {
             return this.ledgerEntries
                 .filter(e => e.type === 'income')
@@ -231,7 +235,7 @@ function ppmtFinanceHubPage() {
 
         get totalExpense() {
             return this.ledgerEntries
-                .filter(e => e.type !== 'income')
+                .filter(e => e.type === 'expense')
                 .reduce((s, e) => s + Number(e.amount || 0), 0);
         },
 

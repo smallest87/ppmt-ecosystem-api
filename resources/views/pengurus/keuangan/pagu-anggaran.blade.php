@@ -7,6 +7,7 @@
 @section('content')
 <div x-data="ppmtBudgetPlanningPage()"
      x-init="init()"
+     @keydown.escape.window="closeAllModalsAndMenus()"
      class="max-w-6xl mx-auto px-4 py-4 sm:py-6 space-y-5">
 
     <!-- Loading State -->
@@ -48,7 +49,7 @@
                               x-text="plan?.status === 'established' ? 'Pagu Ditetapkan' : 'Draf Rancangan'"></span>
                     </h2>
                     <p class="text-[11px] text-emerald-300">
-                        Klik nominal baris untuk Musyawarah Pagu, pakai panah ↑/↓ untuk atur urutan, atau Edit untuk ubah teks &amp; nominal &bull; RT.05B RW.02 Pesona Mandiri
+                        Klik nominal baris untuk Musyawarah Pagu atau buka menu ⋮ di kanan untuk urutkan, edit &amp; hapus &bull; RT.05B RW.02 Pesona Mandiri
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -95,8 +96,8 @@
         </section>
 
         <!-- Section 1: Tabel Alokasi Pagu Anggaran -->
-        <section class="bg-white dark:bg-[#1D1B18] rounded-2xl shadow-sm border border-slate-200 dark:border-[#38332C] overflow-hidden">
-            <div class="px-4 py-3.5 sm:px-5 border-b border-slate-200 dark:border-[#38332C]">
+        <section class="bg-white dark:bg-[#1D1B18] rounded-2xl shadow-sm border border-slate-200 dark:border-[#38332C] overflow-visible">
+            <div class="px-4 py-3.5 sm:px-5 border-b border-slate-200 dark:border-[#38332C] rounded-t-2xl">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-[#F3EFE6]">
@@ -134,14 +135,14 @@
             </div>
 
             <!-- Tampilan Desktop -->
-            <div class="hidden md:block overflow-x-auto">
+            <div class="hidden md:block overflow-x-auto overflow-y-visible">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="border-b border-slate-200 dark:border-[#38332C] text-[11px] font-bold text-slate-600 dark:text-[#B5ADA0] bg-slate-50/70 dark:bg-[#26231F]/60">
                             <th class="py-2.5 pl-5 pr-3">Uraian / Pos Anggaran / Item Anggaran</th>
                             <th class="py-2.5 px-3 text-right whitespace-nowrap w-44">Pagu Anggaran</th>
                             <th x-show="permissions.can_manage_budget && plan?.status !== 'established'"
-                                class="py-2.5 px-5 text-right whitespace-nowrap w-44">Aksi</th>
+                                class="py-2.5 px-5 text-right whitespace-nowrap w-16">Aksi</th>
                         </tr>
                     </thead>
 
@@ -199,33 +200,46 @@
                                 <td class="py-2 px-3 text-right font-mono tabular-nums" x-text="formatRupiah(posSubtotalPagu(pos))"></td>
                                 <td x-show="permissions.can_manage_budget && plan?.status !== 'established'"
                                     class="py-2 px-5 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1">
+                                    <div class="relative inline-block text-left"
+                                         @click.outside="closeActionMenu('pos-' + pos.id)">
                                         <button type="button"
-                                                @click="movePosition(pos, -1)"
-                                                :disabled="busy || posIndex === 0"
-                                                title="Naikkan Pos Anggaran"
-                                                class="px-1.5 py-0.5 rounded-lg border border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] hover:bg-slate-100 dark:hover:bg-[#26231F] disabled:opacity-35 disabled:cursor-not-allowed text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7] transition cursor-pointer">
-                                            ↑
+                                                @click.stop="toggleActionMenu('pos-' + pos.id)"
+                                                :aria-expanded="isActionMenuOpen('pos-' + pos.id)"
+                                                title="Menu aksi pos anggaran"
+                                                class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] hover:bg-slate-100 dark:hover:bg-[#26231F] text-slate-700 dark:text-[#EAE4D7] font-bold transition cursor-pointer">
+                                            ⋮
                                         </button>
-                                        <button type="button"
-                                                @click="movePosition(pos, 1)"
-                                                :disabled="busy || posIndex === expensePosList.length - 1"
-                                                title="Turunkan Pos Anggaran"
-                                                class="px-1.5 py-0.5 rounded-lg border border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] hover:bg-slate-100 dark:hover:bg-[#26231F] disabled:opacity-35 disabled:cursor-not-allowed text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7] transition cursor-pointer">
-                                            ↓
-                                        </button>
-                                        <button type="button"
-                                                @click="openEditPosModal(pos)"
-                                                class="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] hover:bg-slate-100 dark:hover:bg-[#26231F] text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7] transition cursor-pointer">
-                                            Edit
-                                        </button>
-                                        <button type="button"
-                                                @click="deletePosition(pos)"
-                                                :disabled="busy || hasPosLedgerLink(pos) || Boolean(pos.is_locked)"
-                                                :title="pos.is_locked ? 'Terkunci (is_locked)' : (hasPosLedgerLink(pos) ? 'Terkunci karena sudah terkait Buku Besar' : 'Hapus pos anggaran')"
-                                                class="px-2 py-0.5 rounded-lg border border-slate-200 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-45 disabled:cursor-not-allowed text-[10px] font-semibold text-rose-600 dark:text-rose-400 transition cursor-pointer">
-                                            Hapus
-                                        </button>
+                                        <div x-show="isActionMenuOpen('pos-' + pos.id)"
+                                             x-cloak
+                                             class="absolute right-0 mt-1.5 w-40 rounded-xl bg-white dark:bg-[#23201C] border border-slate-200 dark:border-[#38332C] shadow-xl py-1 z-40 text-left font-normal">
+                                            <button type="button"
+                                                    @click="closeAllMenus(); movePosition(pos, -1)"
+                                                    :disabled="busy || posIndex === 0"
+                                                    class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] hover:bg-slate-100 dark:hover:bg-[#2D2924] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+                                                <span>Naikkan</span>
+                                                <span class="font-mono">↑</span>
+                                            </button>
+                                            <button type="button"
+                                                    @click="closeAllMenus(); movePosition(pos, 1)"
+                                                    :disabled="busy || posIndex === expensePosList.length - 1"
+                                                    class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] hover:bg-slate-100 dark:hover:bg-[#2D2924] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+                                                <span>Turunkan</span>
+                                                <span class="font-mono">↓</span>
+                                            </button>
+                                            <button type="button"
+                                                    @click="closeAllMenus(); openEditPosModal(pos)"
+                                                    class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] hover:bg-slate-100 dark:hover:bg-[#2D2924] font-semibold cursor-pointer">
+                                                <span>Edit Pos</span>
+                                            </button>
+                                            <div class="my-1 border-t border-slate-100 dark:border-[#322E28]"></div>
+                                            <button type="button"
+                                                    @click="closeAllMenus(); deletePosition(pos)"
+                                                    :disabled="busy || hasPosLedgerLink(pos) || Boolean(pos.is_locked)"
+                                                    :title="pos.is_locked ? 'Terkunci (is_locked)' : (hasPosLedgerLink(pos) ? 'Terkunci karena sudah terkait Buku Besar' : 'Hapus pos anggaran')"
+                                                    class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                                                <span>Hapus</span>
+                                            </button>
+                                        </div>
                                     </div>
                                 </td>
                             </tr>
@@ -259,33 +273,46 @@
                                     </td>
                                     <td x-show="permissions.can_manage_budget && plan?.status !== 'established'"
                                         class="py-2 px-5 text-right whitespace-nowrap">
-                                        <div class="inline-flex items-center gap-1">
+                                        <div class="relative inline-block text-left"
+                                             @click.outside="closeActionMenu('sub-' + sub.id)">
                                             <button type="button"
-                                                    @click="movePositionItem(pos, sub, -1)"
-                                                    :disabled="busy || subIndex === 0"
-                                                    title="Naikkan Item Anggaran"
-                                                    class="px-1.5 py-0.5 rounded-lg border border-slate-300 dark:border-[#38332C] hover:bg-slate-100 dark:hover:bg-[#26231F] disabled:opacity-35 disabled:cursor-not-allowed text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7] transition cursor-pointer">
-                                                ↑
+                                                    @click.stop="toggleActionMenu('sub-' + sub.id)"
+                                                    :aria-expanded="isActionMenuOpen('sub-' + sub.id)"
+                                                    title="Menu aksi item anggaran"
+                                                    class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] hover:bg-slate-100 dark:hover:bg-[#26231F] text-slate-700 dark:text-[#EAE4D7] font-bold transition cursor-pointer">
+                                                ⋮
                                             </button>
-                                            <button type="button"
-                                                    @click="movePositionItem(pos, sub, 1)"
-                                                    :disabled="busy || subIndex === (pos.items?.length || 0) - 1"
-                                                    title="Turunkan Item Anggaran"
-                                                    class="px-1.5 py-0.5 rounded-lg border border-slate-300 dark:border-[#38332C] hover:bg-slate-100 dark:hover:bg-[#26231F] disabled:opacity-35 disabled:cursor-not-allowed text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7] transition cursor-pointer">
-                                                ↓
-                                            </button>
-                                            <button type="button"
-                                                    @click="openEditItemModal({ ...sub, budget_position_id: pos.id, position_name: pos.name })"
-                                                    class="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-[#38332C] hover:bg-slate-100 dark:hover:bg-[#26231F] text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7] transition cursor-pointer">
-                                                Edit
-                                            </button>
-                                            <button type="button"
-                                                    @click="deletePositionItem(sub)"
-                                                    :disabled="busy || hasLedgerLink(sub) || Boolean(sub.is_locked)"
-                                                    :title="sub.is_locked ? 'Terkunci (is_locked)' : (hasLedgerLink(sub) ? 'Terkunci karena sudah tercatat di Buku Besar' : 'Hapus item anggaran')"
-                                                    class="px-2 py-0.5 rounded-lg border border-slate-200 dark:border-[#38332C] hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-45 disabled:cursor-not-allowed text-[10px] font-semibold text-rose-600 dark:text-rose-400 transition cursor-pointer">
-                                                Hapus
-                                            </button>
+                                            <div x-show="isActionMenuOpen('sub-' + sub.id)"
+                                                 x-cloak
+                                                 class="absolute right-0 mt-1.5 w-40 rounded-xl bg-white dark:bg-[#23201C] border border-slate-200 dark:border-[#38332C] shadow-xl py-1 z-40 text-left font-normal">
+                                                <button type="button"
+                                                        @click="closeAllMenus(); movePositionItem(pos, sub, -1)"
+                                                        :disabled="busy || subIndex === 0"
+                                                        class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] hover:bg-slate-100 dark:hover:bg-[#2D2924] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+                                                    <span>Naikkan</span>
+                                                    <span class="font-mono">↑</span>
+                                                </button>
+                                                <button type="button"
+                                                        @click="closeAllMenus(); movePositionItem(pos, sub, 1)"
+                                                        :disabled="busy || subIndex === (pos.items?.length || 0) - 1"
+                                                        class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] hover:bg-slate-100 dark:hover:bg-[#2D2924] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+                                                    <span>Turunkan</span>
+                                                    <span class="font-mono">↓</span>
+                                                </button>
+                                                <button type="button"
+                                                        @click="closeAllMenus(); openEditItemModal({ ...sub, budget_position_id: pos.id, position_name: pos.name })"
+                                                        class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] hover:bg-slate-100 dark:hover:bg-[#2D2924] font-semibold cursor-pointer">
+                                                    <span>Edit Item</span>
+                                                </button>
+                                                <div class="my-1 border-t border-slate-100 dark:border-[#322E28]"></div>
+                                                <button type="button"
+                                                        @click="closeAllMenus(); deletePositionItem(sub)"
+                                                        :disabled="busy || hasLedgerLink(sub) || Boolean(sub.is_locked)"
+                                                        :title="sub.is_locked ? 'Terkunci (is_locked)' : (hasLedgerLink(sub) ? 'Terkunci karena sudah tercatat di Buku Besar' : 'Hapus item anggaran')"
+                                                        class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                                                    <span>Hapus</span>
+                                                </button>
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>
@@ -377,54 +404,68 @@
                     <div x-show="!isCollapsed('sec-expense')" class="divide-y divide-slate-200 dark:divide-[#38332C]">
                         <template x-for="(pos, posIndex) in expensePosList" :key="'mob-pos-' + pos.id">
                             <div class="divide-y divide-slate-100 dark:divide-[#322E28]">
-                                <div class="w-full bg-amber-50/90 dark:bg-[#2E2514]/55 px-4 py-2.5 space-y-2">
+                                <div class="w-full bg-amber-50/90 dark:bg-[#2E2514]/55 px-4 py-2.5 flex items-center justify-between gap-2">
                                     <button type="button"
                                             @click="toggleAccordion('pos-' + pos.id)"
-                                            class="w-full flex items-center justify-between gap-2 cursor-pointer text-left">
-                                        <div class="flex flex-wrap items-center gap-1.5">
-                                            <span class="text-[10px] w-3 text-slate-500" x-text="isCollapsed('pos-' + pos.id) ? '▸' : '▾'"></span>
+                                            class="flex-1 flex items-center justify-between gap-2 cursor-pointer text-left min-w-0">
+                                        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                                            <span class="text-[10px] w-3 text-slate-500 shrink-0" x-text="isCollapsed('pos-' + pos.id) ? '▸' : '▾'"></span>
                                             <span class="font-extrabold text-xs tracking-wide text-slate-900 dark:text-[#F3EFE6]"
                                                   x-text="pos.name"></span>
                                             <span x-show="pos.is_non_target" class="px-1.5 py-0.5 rounded bg-slate-100 text-[9px] font-semibold">Non-Target</span>
                                             <span x-show="pos.is_locked" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-semibold">Terkunci</span>
                                         </div>
-                                        <span class="font-mono tabular-nums text-[11px] font-bold text-slate-700 dark:text-[#EAE4D7] whitespace-nowrap"
+                                        <span class="font-mono tabular-nums text-[11px] font-bold text-slate-700 dark:text-[#EAE4D7] whitespace-nowrap shrink-0"
                                               x-text="formatRupiah(posSubtotalPagu(pos))"></span>
                                     </button>
+
                                     <div x-show="permissions.can_manage_budget && plan?.status !== 'established'"
-                                         class="flex items-center justify-end gap-1.5 pl-4">
+                                         class="relative shrink-0"
+                                         @click.outside="closeActionMenu('mob-pos-' + pos.id)">
                                         <button type="button"
-                                                @click="movePosition(pos, -1)"
-                                                :disabled="busy || posIndex === 0"
-                                                title="Naikkan Pos Anggaran"
-                                                class="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] disabled:opacity-35 disabled:cursor-not-allowed text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7] cursor-pointer">
-                                            ↑
+                                                @click.stop="toggleActionMenu('mob-pos-' + pos.id)"
+                                                :aria-expanded="isActionMenuOpen('mob-pos-' + pos.id)"
+                                                title="Menu aksi pos anggaran"
+                                                class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] text-slate-700 dark:text-[#EAE4D7] font-bold cursor-pointer">
+                                            ⋮
                                         </button>
-                                        <button type="button"
-                                                @click="movePosition(pos, 1)"
-                                                :disabled="busy || posIndex === expensePosList.length - 1"
-                                                title="Turunkan Pos Anggaran"
-                                                class="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] disabled:opacity-35 disabled:cursor-not-allowed text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7] cursor-pointer">
-                                            ↓
-                                        </button>
-                                        <button type="button"
-                                                @click="openEditPosModal(pos)"
-                                                class="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7] cursor-pointer">
-                                            Edit Pos
-                                        </button>
-                                        <button type="button"
-                                                @click="deletePosition(pos)"
-                                                :disabled="busy || hasPosLedgerLink(pos) || Boolean(pos.is_locked)"
-                                                class="px-2 py-0.5 rounded-lg border border-slate-200 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] disabled:opacity-45 disabled:cursor-not-allowed text-[10px] font-semibold text-rose-600 dark:text-rose-400 cursor-pointer">
-                                            Hapus
-                                        </button>
+                                        <div x-show="isActionMenuOpen('mob-pos-' + pos.id)"
+                                             x-cloak
+                                             class="absolute right-0 mt-1.5 w-40 rounded-xl bg-white dark:bg-[#23201C] border border-slate-200 dark:border-[#38332C] shadow-xl py-1 z-40 text-left">
+                                            <button type="button"
+                                                    @click="closeAllMenus(); movePosition(pos, -1)"
+                                                    :disabled="busy || posIndex === 0"
+                                                    class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] disabled:opacity-35 cursor-pointer">
+                                                <span>Naikkan</span>
+                                                <span class="font-mono">↑</span>
+                                            </button>
+                                            <button type="button"
+                                                    @click="closeAllMenus(); movePosition(pos, 1)"
+                                                    :disabled="busy || posIndex === expensePosList.length - 1"
+                                                    class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] disabled:opacity-35 cursor-pointer">
+                                                <span>Turunkan</span>
+                                                <span class="font-mono">↓</span>
+                                            </button>
+                                            <button type="button"
+                                                    @click="closeAllMenus(); openEditPosModal(pos)"
+                                                    class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] font-semibold cursor-pointer">
+                                                <span>Edit Pos</span>
+                                            </button>
+                                            <div class="my-1 border-t border-slate-100 dark:border-[#322E28]"></div>
+                                            <button type="button"
+                                                    @click="closeAllMenus(); deletePosition(pos)"
+                                                    :disabled="busy || hasPosLedgerLink(pos) || Boolean(pos.is_locked)"
+                                                    class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-rose-600 dark:text-rose-400 disabled:opacity-40 cursor-pointer">
+                                                <span>Hapus</span>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
 
                                 <div x-show="!isCollapsed('pos-' + pos.id)" class="divide-y divide-slate-100 dark:divide-[#322E28]">
                                     <template x-for="(sub, subIndex) in (pos.items || [])" :key="'mob-sub-' + sub.id">
-                                        <div class="bg-white dark:bg-[#1D1B18] px-4 py-2.5 space-y-1.5">
-                                            <div class="flex items-center justify-between gap-3">
+                                        <div class="bg-white dark:bg-[#1D1B18] px-4 py-2.5 flex items-center justify-between gap-2">
+                                            <div class="flex items-center justify-between gap-3 flex-1 min-w-0">
                                                 <span class="font-medium text-slate-800 dark:text-[#EAE4D7]" x-text="sub.name"></span>
                                                 <button type="button"
                                                         @click="openMusyawarahModal(pos, sub)"
@@ -433,32 +474,45 @@
                                                         x-text="paguCellText(sub)"></button>
                                             </div>
                                             <div x-show="permissions.can_manage_budget && plan?.status !== 'established'"
-                                                 class="flex items-center justify-end gap-1.5">
+                                                 class="relative shrink-0"
+                                                 @click.outside="closeActionMenu('mob-sub-' + sub.id)">
                                                 <button type="button"
-                                                        @click="movePositionItem(pos, sub, -1)"
-                                                        :disabled="busy || subIndex === 0"
-                                                        title="Naikkan Item Anggaran"
-                                                        class="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-[#38332C] disabled:opacity-35 disabled:cursor-not-allowed text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7] cursor-pointer">
-                                                    ↑
+                                                        @click.stop="toggleActionMenu('mob-sub-' + sub.id)"
+                                                        :aria-expanded="isActionMenuOpen('mob-sub-' + sub.id)"
+                                                        title="Menu aksi item anggaran"
+                                                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#38332C] text-slate-700 dark:text-[#EAE4D7] font-bold cursor-pointer">
+                                                    ⋮
                                                 </button>
-                                                <button type="button"
-                                                        @click="movePositionItem(pos, sub, 1)"
-                                                        :disabled="busy || subIndex === (pos.items?.length || 0) - 1"
-                                                        title="Turunkan Item Anggaran"
-                                                        class="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-[#38332C] disabled:opacity-35 disabled:cursor-not-allowed text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7] cursor-pointer">
-                                                    ↓
-                                                </button>
-                                                <button type="button"
-                                                        @click="openEditItemModal({ ...sub, budget_position_id: pos.id, position_name: pos.name })"
-                                                        class="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-[#38332C] text-[10px] font-bold text-slate-700 dark:text-[#EAE4D7] cursor-pointer">
-                                                    Edit
-                                                </button>
-                                                <button type="button"
-                                                        @click="deletePositionItem(sub)"
-                                                        :disabled="busy || hasLedgerLink(sub) || Boolean(sub.is_locked)"
-                                                        class="px-2 py-0.5 rounded-lg border border-slate-200 dark:border-[#38332C] disabled:opacity-45 disabled:cursor-not-allowed text-[10px] font-semibold text-rose-600 dark:text-rose-400 cursor-pointer">
-                                                    Hapus
-                                                </button>
+                                                <div x-show="isActionMenuOpen('mob-sub-' + sub.id)"
+                                                     x-cloak
+                                                     class="absolute right-0 mt-1.5 w-40 rounded-xl bg-white dark:bg-[#23201C] border border-slate-200 dark:border-[#38332C] shadow-xl py-1 z-40 text-left">
+                                                    <button type="button"
+                                                            @click="closeAllMenus(); movePositionItem(pos, sub, -1)"
+                                                            :disabled="busy || subIndex === 0"
+                                                            class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] disabled:opacity-35 cursor-pointer">
+                                                        <span>Naikkan</span>
+                                                        <span class="font-mono">↑</span>
+                                                    </button>
+                                                    <button type="button"
+                                                            @click="closeAllMenus(); movePositionItem(pos, sub, 1)"
+                                                            :disabled="busy || subIndex === (pos.items?.length || 0) - 1"
+                                                            class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] disabled:opacity-35 cursor-pointer">
+                                                        <span>Turunkan</span>
+                                                        <span class="font-mono">↓</span>
+                                                    </button>
+                                                    <button type="button"
+                                                            @click="closeAllMenus(); openEditItemModal({ ...sub, budget_position_id: pos.id, position_name: pos.name })"
+                                                            class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] font-semibold cursor-pointer">
+                                                        <span>Edit Item</span>
+                                                    </button>
+                                                    <div class="my-1 border-t border-slate-100 dark:border-[#322E28]"></div>
+                                                    <button type="button"
+                                                            @click="closeAllMenus(); deletePositionItem(sub)"
+                                                            :disabled="busy || hasLedgerLink(sub) || Boolean(sub.is_locked)"
+                                                            class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-rose-600 dark:text-rose-400 disabled:opacity-40 cursor-pointer">
+                                                        <span>Hapus</span>
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                     </template>
@@ -515,7 +569,7 @@
                             <th class="py-2.5 px-4">Pos Anggaran</th>
                             <th class="py-2.5 px-3">Nama Item Anggaran</th>
                             <th class="py-2.5 px-3 text-right whitespace-nowrap">Nominal Pagu (Rp)</th>
-                            <th class="py-2.5 px-4 text-right whitespace-nowrap">Aksi</th>
+                            <th class="py-2.5 px-4 text-right whitespace-nowrap w-16">Aksi</th>
                         </tr>
                     </thead>
 
@@ -554,19 +608,33 @@
                                 <td class="py-2.5 px-3 text-right whitespace-nowrap font-mono tabular-nums font-extrabold text-slate-900 dark:text-[#F3EFE6]"
                                     x-text="row.amount !== '' && row.amount !== null ? formatRupiah(row.amount) : 'Belum ada'"></td>
                                 <td class="py-2.5 px-4 text-right whitespace-nowrap">
-                                    <div x-show="permissions.can_manage_budget && plan?.status !== 'established'" class="inline-flex items-center gap-1.5">
+                                    <div x-show="permissions.can_manage_budget && plan?.status !== 'established'"
+                                         class="relative inline-block text-left"
+                                         @click.outside="closeActionMenu('list-' + row.id)">
                                         <button type="button"
-                                                @click="openEditItemModal(row)"
-                                                class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-[#38332C] hover:bg-slate-100 dark:hover:bg-[#26231F] text-[11px] font-bold text-slate-700 dark:text-[#EAE4D7] transition cursor-pointer">
-                                            Edit
+                                                @click.stop="toggleActionMenu('list-' + row.id)"
+                                                :aria-expanded="isActionMenuOpen('list-' + row.id)"
+                                                title="Menu aksi item anggaran"
+                                                class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-[#38332C] hover:bg-slate-100 dark:hover:bg-[#26231F] text-slate-700 dark:text-[#EAE4D7] font-bold transition cursor-pointer">
+                                            ⋮
                                         </button>
-                                        <button type="button"
-                                                @click="deletePositionItem(row)"
-                                                :disabled="busy || hasLedgerLink(row) || Boolean(row.is_locked)"
-                                                :title="row.is_locked ? 'Terkunci (is_locked)' : (hasLedgerLink(row) ? 'Terkunci karena sudah tercatat di Buku Besar' : 'Hapus item anggaran')"
-                                                class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#38332C] hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-45 disabled:cursor-not-allowed text-[11px] font-semibold text-rose-600 dark:text-rose-400 transition cursor-pointer">
-                                            Hapus
-                                        </button>
+                                        <div x-show="isActionMenuOpen('list-' + row.id)"
+                                             x-cloak
+                                             class="absolute right-0 mt-1.5 w-36 rounded-xl bg-white dark:bg-[#23201C] border border-slate-200 dark:border-[#38332C] shadow-xl py-1 z-40 text-left">
+                                            <button type="button"
+                                                    @click="closeAllMenus(); openEditItemModal(row)"
+                                                    class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-slate-700 dark:text-[#EAE4D7] hover:bg-slate-100 dark:hover:bg-[#2D2924] font-semibold cursor-pointer">
+                                                <span>Edit Item</span>
+                                            </button>
+                                            <div class="my-1 border-t border-slate-100 dark:border-[#322E28]"></div>
+                                            <button type="button"
+                                                    @click="closeAllMenus(); deletePositionItem(row)"
+                                                    :disabled="busy || hasLedgerLink(row) || Boolean(row.is_locked)"
+                                                    :title="row.is_locked ? 'Terkunci (is_locked)' : (hasLedgerLink(row) ? 'Terkunci karena sudah tercatat di Buku Besar' : 'Hapus item anggaran')"
+                                                    class="w-full px-3 py-1.5 text-[11px] flex items-center justify-between text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                                                <span>Hapus</span>
+                                            </button>
+                                        </div>
                                     </div>
                                 </td>
                             </tr>
@@ -582,7 +650,6 @@
              role="dialog"
              aria-modal="true"
              @click.self="closeMusyawarahModal()"
-             @keydown.escape.window="closeMusyawarahModal()"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-slate-950/60 backdrop-blur-xs">
             <div class="w-full max-w-lg my-auto bg-white dark:bg-[#1D1B18] rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-[#38332C] shadow-2xl space-y-5">
                 <div class="space-y-1">
@@ -648,7 +715,6 @@
         <div x-show="showPosModal"
              x-cloak
              @click.self="closePosModal()"
-             @keydown.escape.window="closePosModal()"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
             <div class="w-full max-w-lg bg-white dark:bg-[#1D1B18] rounded-2xl border border-slate-200 dark:border-[#38332C] shadow-xl overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 dark:border-[#322E28] flex items-center justify-between gap-2">
@@ -720,7 +786,6 @@
         <div x-show="showItemModal"
              x-cloak
              @click.self="closeItemModal()"
-             @keydown.escape.window="closeItemModal()"
              class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
             <div class="w-full max-w-md bg-white dark:bg-[#1D1B18] rounded-2xl border border-slate-200 dark:border-[#38332C] shadow-xl overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 dark:border-[#322E28] flex items-center justify-between gap-2">
@@ -812,6 +877,7 @@ function ppmtBudgetPlanningPage() {
         showPosModal: false,
         showItemModal: false,
         showMusyawarahModal: false,
+        openActionMenuKey: null,
         itemFilterPosId: '',
         quickAddPosId: null,
         quickAddName: '',
@@ -852,6 +918,31 @@ function ppmtBudgetPlanningPage() {
             amount: '',
             suggested_amount: '',
             is_locked: false
+        },
+
+        isActionMenuOpen(key) {
+            return this.openActionMenuKey === key;
+        },
+
+        toggleActionMenu(key) {
+            this.openActionMenuKey = this.openActionMenuKey === key ? null : key;
+        },
+
+        closeActionMenu(key) {
+            if (this.openActionMenuKey === key) {
+                this.openActionMenuKey = null;
+            }
+        },
+
+        closeAllMenus() {
+            this.openActionMenuKey = null;
+        },
+
+        closeAllModalsAndMenus() {
+            this.closeAllMenus();
+            this.showPosModal = false;
+            this.showItemModal = false;
+            this.showMusyawarahModal = false;
         },
 
         get posturePageUrl() {
@@ -1027,6 +1118,7 @@ function ppmtBudgetPlanningPage() {
 
         async loadOverview() {
             this.loading = true;
+            this.openActionMenuKey = null;
             try {
                 const params = new URLSearchParams({ month: this.treasuryMonth });
                 const { ok, unauthorized, json } = await this.apiRequest('/api/v1/budget/overview?' + params.toString());

@@ -130,7 +130,7 @@ class BudgetController extends Controller
         $loadRelations = [
             'positions' => fn ($q) => $q->orderBy('sort_order')->orderBy('id'),
             'positions.items' => fn ($q) => $q->orderBy('sort_order')->orderBy('id')->withCount('ledgerEntries'),
-            'ledgerEntries',
+            'ledgerEntries' => fn ($q) => $q->orderByDesc('realized_at')->orderByDesc('id'),
         ];
 
         $plan = BudgetPlan::with($loadRelations)
@@ -171,9 +171,9 @@ class BudgetController extends Controller
                         'label' => $sub->name,
                         'parent_name' => $pos->name,
                         'pagu_amount' => (int) ($sub->amount ?? 0),
-                        'realized_amount' => $sub->total_realized,
-                        'income_realized_amount' => $sub->total_income_realized,
-                        'remaining_pagu' => $sub->remaining_pagu,
+                        'realized_amount' => (int) ($sub->total_realized ?? 0),
+                        'income_realized_amount' => (int) ($sub->total_income_realized ?? 0),
+                        'remaining_pagu' => (int) ($sub->remaining_pagu ?? 0),
                         'last_realized_at' => $sub->last_realized_at,
                     ];
                 }
@@ -189,9 +189,9 @@ class BudgetController extends Controller
                     'label' => $pos->name,
                     'parent_name' => null,
                     'pagu_amount' => (int) ($pos->pagu_amount ?? 0),
-                    'realized_amount' => $pos->total_realized,
-                    'income_realized_amount' => $pos->total_income_realized,
-                    'remaining_pagu' => $pos->remaining_pagu,
+                    'realized_amount' => (int) ($pos->total_realized ?? 0),
+                    'income_realized_amount' => (int) ($pos->total_income_realized ?? 0),
+                    'remaining_pagu' => (int) ($pos->remaining_pagu ?? 0),
                     'last_realized_at' => null,
                 ];
             }
@@ -211,14 +211,14 @@ class BudgetController extends Controller
                     'item_code' => $sub->item_code,
                     'name' => $sub->name,
                     'note' => $sub->note,
-                    'amount' => $sub->amount,
-                    'suggested_amount' => $sub->suggested_amount,
+                    'amount' => (int) ($sub->amount ?? 0),
+                    'suggested_amount' => (int) ($sub->suggested_amount ?? 0),
                     'is_agreed' => (bool) $sub->is_agreed,
                     'is_locked' => $hasItemLocked ? (bool) $sub->is_locked : false,
                     'is_non_target' => $hasItemNonTarget ? (bool) $sub->is_non_target : false,
-                    'realized_amount' => $sub->total_realized,
-                    'income_realized_amount' => $sub->total_income_realized,
-                    'remaining_pagu' => $sub->remaining_pagu,
+                    'realized_amount' => (int) ($sub->total_realized ?? 0),
+                    'income_realized_amount' => (int) ($sub->total_income_realized ?? 0),
+                    'remaining_pagu' => (int) ($sub->remaining_pagu ?? 0),
                     'last_realized_at' => $sub->last_realized_at,
                     'ledger_entries_count' => (int) ($sub->ledger_entries_count ?? 0),
                 ];
@@ -233,15 +233,15 @@ class BudgetController extends Controller
                 'purpose' => $pos->purpose,
                 'origin' => $pos->origin,
                 'initial_source' => $pos->initial_source,
-                'pagu_amount' => $pos->pagu_amount,
-                'suggested_amount' => $pos->suggested_amount,
+                'pagu_amount' => (int) ($pos->pagu_amount ?? 0),
+                'suggested_amount' => (int) ($pos->suggested_amount ?? 0),
                 'is_agreed' => (bool) $pos->is_agreed,
                 'is_locked' => $hasPosLocked ? (bool) $pos->is_locked : false,
                 'is_non_target' => $hasPosNonTarget ? (bool) $pos->is_non_target : false,
-                'effective_pagu' => $pos->effective_pagu,
-                'realized_amount' => $pos->total_realized,
-                'income_realized_amount' => $pos->total_income_realized,
-                'remaining_pagu' => $pos->remaining_pagu,
+                'effective_pagu' => (int) ($pos->effective_pagu ?? 0),
+                'realized_amount' => (int) ($pos->total_realized ?? 0),
+                'income_realized_amount' => (int) ($pos->total_income_realized ?? 0),
+                'remaining_pagu' => (int) ($pos->remaining_pagu ?? 0),
                 'items' => $itemsData,
             ];
         });
@@ -548,6 +548,16 @@ class BudgetController extends Controller
             return response()->json(['message' => 'Akses ditolak untuk peran jabatan Anda.'], 403);
         }
 
+        $position->loadMissing('plan');
+        try {
+            $this->budgetPlanService->ensureDraftEditable($position->plan);
+        } catch (ValidationException $e) {
+            return response()->json([
+                'message' => collect($e->errors())->flatten()->first() ?? 'Rencana sudah ditetapkan.',
+                'errors' => $e->errors(),
+            ], 422);
+        }
+
         $validated = $request->validate([
             'item_code' => ['nullable', 'string', 'max:60'],
             'name' => ['required', 'string', 'max:150'],
@@ -752,7 +762,6 @@ class BudgetController extends Controller
             $planId = $planId ?: $position?->budget_plan_id;
         }
 
-        // Guard pos kondisional/non-target (mis. hibah takmir) agar tetap punya jejak berita acara/referensi
         $isNonTarget = ($this->hasPositionColumn('is_non_target') && (bool) ($position?->is_non_target ?? false))
             || ($this->hasItemColumn('is_non_target') && (bool) ($item?->is_non_target ?? false));
 

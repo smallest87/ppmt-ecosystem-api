@@ -391,7 +391,7 @@
                     <tfoot x-show="displayedLedgerRows.length > 0">
                         <tr class="bg-slate-100/95 dark:bg-[#26231F] border-t-2 border-slate-300 dark:border-[#38332C] font-extrabold text-slate-900 dark:text-[#F3EFE6]">
                             <td colspan="4" class="py-2.5 pl-4 pr-3 text-[11px] uppercase tracking-wider">
-                                RINGKASAN MUTASI TAMPIL (<span x-text="displayedLedgerRows.length"></span> BARIS)
+                                RINGKASAN MUTASI TAMPIL (<span x-text="displayedLedgerRows.length"></span> BARIS) &bull; SALDO AKHIR PERIODE
                             </td>
                             <td class="py-2.5 px-3.5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap text-emerald-700 dark:text-[#9CB576]"
                                 x-text="formatRupiah(displayedTotals.income)"></td>
@@ -410,7 +410,7 @@
                 </table>
             </div>
 
-            <!-- Tampilan Mobile Ala Financisto (Rapi, Proporsional & Akordion Reaktif) -->
+            <!-- Tampilan Mobile Ala Financisto -->
             <div class="md:hidden divide-y divide-slate-100 dark:divide-[#322E28] text-xs">
                 <div x-show="displayedLedgerRows.length === 0 && !isAddingRow" class="py-8 px-4 text-center space-y-1">
                     <div class="text-sm font-bold text-slate-700 dark:text-[#EAE4D7]">Belum Ada Mutasi Buku Besar</div>
@@ -610,15 +610,15 @@
                 <div x-show="displayedLedgerRows.length > 0"
                      class="bg-slate-100/95 dark:bg-[#26231F] px-4 py-3 space-y-1.5 text-xs font-extrabold text-slate-900 dark:text-[#F3EFE6]">
                     <div class="flex items-center justify-between text-emerald-700 dark:text-[#9CB576]">
-                        <span class="text-[11px] uppercase">TOTAL KAS MASUK</span>
+                        <span class="text-[11px] uppercase">TOTAL KAS MASUK (TAMPIL)</span>
                         <span class="font-mono tabular-nums" x-text="formatRupiah(displayedTotals.income)"></span>
                     </div>
                     <div class="flex items-center justify-between text-rose-600 dark:text-rose-400">
-                        <span class="text-[11px] uppercase">TOTAL KAS KELUAR</span>
+                        <span class="text-[11px] uppercase">TOTAL KAS KELUAR (TAMPIL)</span>
                         <span class="font-mono tabular-nums" x-text="formatRupiah(displayedTotals.expense)"></span>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] uppercase">SALDO KAS AKHIR</span>
+                        <span class="text-[11px] uppercase">SALDO KAS AKHIR PERIODE</span>
                         <span class="font-mono tabular-nums" x-text="formatRupiah(cashFlowSummary.closingBalance)"></span>
                     </div>
                 </div>
@@ -1040,6 +1040,31 @@ function ppmtBudgetLedgerPage() {
             return '/pengurus/keuangan/buku-besar?month=' + encodeURIComponent(this.treasuryMonth);
         },
 
+        headers() {
+            const h = {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            };
+            if (this.token) {
+                h['Authorization'] = 'Bearer ' + this.token;
+            }
+            return h;
+        },
+
+        async apiRequest(url, options = {}) {
+            const res = await fetch(url, {
+                ...options,
+                headers: { ...this.headers(), ...(options.headers || {}) }
+            });
+            if (res.status === 401) {
+                localStorage.removeItem('ppmt_token');
+                window.location.href = '/';
+                return { ok: false, unauthorized: true, json: {} };
+            }
+            const json = await res.json().catch(() => ({}));
+            return { ok: res.ok, unauthorized: false, json };
+        },
+
         openOpeningBalanceModal() {
             if (!this.permissions.can_manage_budget) return;
             this.openingForm = {
@@ -1066,17 +1091,19 @@ function ppmtBudgetLedgerPage() {
 
             this.busy = true;
             try {
-                const res = await fetch('/api/v1/budget/plans/' + encodeURIComponent(this.plan.id) + '/opening-balance', {
-                    method: 'PUT',
-                    headers: this.headers(),
-                    body: JSON.stringify({
-                        mode,
-                        manual_amount: mode === 'manual' ? Number(this.openingForm.manualAmount || 0) : null,
-                        note: mode === 'manual' ? note : null
-                    })
-                });
-                const json = await res.json().catch(() => ({}));
-                if (!res.ok) {
+                const { ok, unauthorized, json } = await this.apiRequest(
+                    '/api/v1/budget/plans/' + encodeURIComponent(this.plan.id) + '/opening-balance',
+                    {
+                        method: 'PUT',
+                        body: JSON.stringify({
+                            mode,
+                            manual_amount: mode === 'manual' ? Number(this.openingForm.manualAmount || 0) : null,
+                            note: mode === 'manual' ? note : null
+                        })
+                    }
+                );
+                if (unauthorized) return;
+                if (!ok) {
                     this.notify(json.message || 'Gagal menyimpan saldo awal periode.', 'error');
                     return;
                 }
@@ -1248,12 +1275,12 @@ function ppmtBudgetLedgerPage() {
 
             this.busy = true;
             try {
-                const res = await fetch('/api/v1/budget/ledger/' + encodeURIComponent(targetId), {
-                    method: 'DELETE',
-                    headers: this.headers()
-                });
-                const json = await res.json().catch(() => ({}));
-                if (!res.ok) {
+                const { ok, unauthorized, json } = await this.apiRequest(
+                    '/api/v1/budget/ledger/' + encodeURIComponent(targetId),
+                    { method: 'DELETE' }
+                );
+                if (unauthorized) return;
+                if (!ok) {
                     this.notify(json.message || 'Gagal menghapus transaksi Buku Besar.', 'error');
                     return;
                 }
@@ -1341,17 +1368,6 @@ function ppmtBudgetLedgerPage() {
             };
         },
 
-        headers() {
-            const h = {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            };
-            if (this.token) {
-                h['Authorization'] = 'Bearer ' + this.token;
-            }
-            return h;
-        },
-
         notify(msg, type = 'success') {
             this.toastType = type;
             this.toastMessage = msg;
@@ -1388,16 +1404,9 @@ function ppmtBudgetLedgerPage() {
             this.loading = true;
             try {
                 const params = new URLSearchParams({ month: this.treasuryMonth });
-                const res = await fetch('/api/v1/budget/overview?' + params.toString(), {
-                    headers: this.headers()
-                });
-                if (res.status === 401) {
-                    localStorage.removeItem('ppmt_token');
-                    window.location.href = '/';
-                    return;
-                }
-                const json = await res.json().catch(() => ({}));
-                if (!res.ok) {
+                const { ok, unauthorized, json } = await this.apiRequest('/api/v1/budget/overview?' + params.toString());
+                if (unauthorized) return;
+                if (!ok) {
                     this.notify(json.message || 'Gagal memuat data buku besar.', 'error');
                     return;
                 }
@@ -1448,9 +1457,8 @@ function ppmtBudgetLedgerPage() {
 
             this.busy = true;
             try {
-                const res = await fetch('/api/v1/budget/ledger', {
+                const { ok, unauthorized, json } = await this.apiRequest('/api/v1/budget/ledger', {
                     method: 'POST',
-                    headers: this.headers(),
                     body: JSON.stringify({
                         budget_plan_id: this.plan?.id ?? null,
                         budget_position_id: posId,
@@ -1465,8 +1473,8 @@ function ppmtBudgetLedgerPage() {
                         realized_at: this.newRowForm.realized_at
                     })
                 });
-                const json = await res.json().catch(() => ({}));
-                if (res.ok) {
+                if (unauthorized) return;
+                if (ok) {
                     this.isAddingRow = false;
                     await this.loadOverview();
                     this.notify(json.message || 'Transaksi berhasil ditambahkan ke Buku Besar.');
@@ -1495,25 +1503,27 @@ function ppmtBudgetLedgerPage() {
 
             this.busy = true;
             try {
-                const res = await fetch('/api/v1/budget/ledger/' + encodeURIComponent(this.editRowForm.id), {
-                    method: 'PUT',
-                    headers: this.headers(),
-                    body: JSON.stringify({
-                        budget_plan_id: this.plan?.id ?? null,
-                        budget_position_id: posId,
-                        budget_position_item_id: itemId,
-                        type: type,
-                        amount: amount,
-                        reference_code: (this.editRowForm.reference_code || '').trim() || null,
-                        cash_category: (this.editRowForm.cash_category || '').trim(),
-                        mandate_holder: (this.editRowForm.mandate_holder || '').trim() || null,
-                        proof_status: this.editRowForm.proof_status,
-                        description: (this.editRowForm.description || '').trim(),
-                        realized_at: this.editRowForm.realized_at
-                    })
-                });
-                const json = await res.json().catch(() => ({}));
-                if (res.ok) {
+                const { ok, unauthorized, json } = await this.apiRequest(
+                    '/api/v1/budget/ledger/' + encodeURIComponent(this.editRowForm.id),
+                    {
+                        method: 'PUT',
+                        body: JSON.stringify({
+                            budget_plan_id: this.plan?.id ?? null,
+                            budget_position_id: posId,
+                            budget_position_item_id: itemId,
+                            type: type,
+                            amount: amount,
+                            reference_code: (this.editRowForm.reference_code || '').trim() || null,
+                            cash_category: (this.editRowForm.cash_category || '').trim(),
+                            mandate_holder: (this.editRowForm.mandate_holder || '').trim() || null,
+                            proof_status: this.editRowForm.proof_status,
+                            description: (this.editRowForm.description || '').trim(),
+                            realized_at: this.editRowForm.realized_at
+                        })
+                    }
+                );
+                if (unauthorized) return;
+                if (ok) {
                     this.closeEntryModal();
                     await this.loadOverview();
                     this.notify(json.message || 'Perubahan transaksi Buku Besar berhasil disimpan.');

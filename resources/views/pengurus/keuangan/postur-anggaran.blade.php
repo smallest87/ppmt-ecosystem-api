@@ -63,7 +63,7 @@
                     <div class="text-base sm:text-lg font-extrabold text-emerald-200 mt-0.5 font-mono tabular-nums"
                          x-text="formatRupiah(incomeSummary.pagu)"></div>
                     <div class="text-[10px] text-emerald-200/80"
-                         x-text="'Masuk: ' + formatRupiah(incomeSummary.realized)"></div>
+                         x-text="'Masuk (Pos): ' + formatRupiah(incomeSummary.realized)"></div>
                 </div>
 
                 <div class="bg-emerald-900/70 rounded-xl p-3.5 border border-emerald-800">
@@ -90,6 +90,18 @@
                     <div class="text-[10px] text-emerald-200/80"
                          x-text="'Sisa pagu: ' + formatRupiah(expenseSummary.remaining)"></div>
                 </div>
+            </div>
+
+            <!-- Catatan Rekonsiliasi Kas Masuk vs Pos Pendapatan -->
+            <div x-show="Math.abs(incomeDiscrepancy) > 0"
+                 x-cloak
+                 class="rounded-xl bg-amber-950/70 border border-amber-500/40 px-3.5 py-2.5 text-[11px] text-amber-100 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                    Catatan rekonsiliasi: Kas masuk di Buku Besar (<strong class="font-mono" x-text="formatRupiah(ledgerIncomeTotal)"></strong>)
+                    berbeda dengan realisasi Pos Pendapatan (<strong class="font-mono" x-text="formatRupiah(incomeSummary.realized)"></strong>).
+                </span>
+                <span class="font-mono font-bold"
+                      x-text="'Selisih: ' + formatRupiah(incomeDiscrepancy)"></span>
             </div>
         </section>
 
@@ -229,6 +241,7 @@ function ppmtBudgetPosturePage() {
         plan: null,
         incomePosList: [],
         expensePosList: [],
+        ledgerEntries: [],
         collapsedGroups: {},
 
         get planningPageUrl() {
@@ -284,6 +297,16 @@ function ppmtBudgetPosturePage() {
             const realized = this.incomePosList
                 .reduce((s, p) => s + this.posSubtotalRealized(p), 0);
             return { pagu, realized };
+        },
+
+        get ledgerIncomeTotal() {
+            return this.ledgerEntries
+                .filter(e => e.type === 'income')
+                .reduce((s, e) => s + Number(e.amount || 0), 0);
+        },
+
+        get incomeDiscrepancy() {
+            return this.ledgerIncomeTotal - this.incomeSummary.realized;
         },
 
         get expenseSummary() {
@@ -356,10 +379,17 @@ function ppmtBudgetPosturePage() {
                     ...pos,
                     type: pos.type || 'expense',
                     is_non_target: Boolean(pos.is_non_target),
-                    pagu_amount: pos.pagu_amount ?? 0
+                    pagu_amount: pos.pagu_amount ?? 0,
+                    realized_amount: pos.realized_amount ?? 0,
+                    items: (pos.items || []).map(sub => ({
+                        ...sub,
+                        amount: sub.amount ?? 0,
+                        realized_amount: sub.realized_amount ?? 0
+                    }))
                 }));
                 this.incomePosList = positions.filter(p => p.type === 'income');
                 this.expensePosList = positions.filter(p => p.type !== 'income');
+                this.ledgerEntries = data.ledger_entries || [];
             } catch (e) {
                 this.notify('Terjadi kesalahan jaringan saat memuat postur anggaran.', 'error');
             } finally {
