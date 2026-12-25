@@ -224,6 +224,7 @@ Route::prefix('warga')->name('warga.')->group(function () {
     Route::view('/pemilihan', 'warga.pemilihan')->name('pemilihan');
     Route::view('/', 'warga.index')->name('index');
     Route::view('/keuangan', 'warga.keuangan')->name('keuangan');
+    Route::view('/wallet-iuran', 'warga.wallet-iuran')->name('wallet-iuran');
 });
 
 // Panel Pengurus Modular (Hub + Sub-halaman Terfokus)
@@ -246,6 +247,7 @@ Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/keuangan/pagu-anggaran', 'pengurus.keuangan.pagu-anggaran')->name('keuangan.pagu-anggaran');
     Route::view('/keuangan/buku-besar', 'pengurus.keuangan.buku-besar')->name('keuangan.buku-besar');
     Route::view('/keuangan/postur-anggaran', 'pengurus.keuangan.postur-anggaran')->name('keuangan.postur-anggaran');
+    Route::view('/keuangan/iuran-blok', 'pengurus.keuangan.iuran-blok')->name('keuangan.iuran-blok');
     Route::view('/takmir/aset', 'pengurus.takmir.aset')->name('takmir.aset');
     Route::view('/pasar-tetangga', 'pengurus.pasar-tetangga')->name('pasar-tetangga');
     Route::view('/buku-induk', 'pengurus.buku-induk')->name('buku-induk');

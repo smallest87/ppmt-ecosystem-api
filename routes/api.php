@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\V1\SiteplanController;
 use App\Http\Controllers\Api\V1\TreasuryController;
 use App\Http\Controllers\Api\V1\UmkmStoreController;
 use App\Http\Controllers\Api\V1\UnitInviteController;
+use App\Http\Controllers\Api\V1\UnitWalletController;
 use App\Http\Controllers\Api\V1\VerificationController;
 use App\Http\Controllers\Api\V1\WhatsappContactReconciliationController;
 use App\Models\Election;
@@ -296,6 +297,25 @@ Route::prefix('v1')->group(function () {
             Route::post('/activities/{activity}/tasks', [ActivityController::class, 'storeTask']);
             Route::patch('/activity-tasks/{task}', [ActivityController::class, 'updateTask']);
             Route::delete('/activity-tasks/{task}', [ActivityController::class, 'destroyTask']);
+
+            // Wallet Kavling & Pemungutan Iuran (Blok A, B, C, D)
+            Route::prefix('wallets')->group(function () {
+                // Pemungut & Bendahara (letakkan sebelum /{unitCode})
+                Route::post('/topups', [UnitWalletController::class, 'storeTopup']);
+                Route::get('/settlements/pending', [UnitWalletController::class, 'pendingCollections']);
+                Route::post('/settlements/batches', [UnitWalletController::class, 'submitSettlementBatch']);
+                Route::get('/settlements/batches', [UnitWalletController::class, 'settlementBatches']);
+                Route::post('/settlements/batches/{batchId}/verify', [UnitWalletController::class, 'verifySettlementBatch']);
+                Route::post('/transactions/{transactionId}/assisted-confirm', [UnitWalletController::class, 'assistedConfirm']);
+                Route::post('/withdrawals/{transactionId}/settle', [UnitWalletController::class, 'settleWithdrawal']);
+
+                // Warga & Pengurus (per kavling)
+                Route::post('/allocations', [UnitWalletController::class, 'allocateDues']);
+                Route::post('/withdrawals', [UnitWalletController::class, 'requestWithdrawal']);
+                Route::post('/transactions/{transactionId}/confirm', [UnitWalletController::class, 'confirmTransaction']);
+                Route::post('/transactions/{transactionId}/dispute', [UnitWalletController::class, 'disputeTransaction']);
+                Route::get('/{unitCode}', [UnitWalletController::class, 'showWallet']);
+            });
         });
     });
 
