@@ -1,8 +1,9 @@
 <?php
 
-use App\Models\Election;
-use App\Models\UmkmStore;
 use App\Http\Controllers\Api\V1\TimFormaturController;
+use App\Models\Election;
+use App\Models\Regulation;
+use App\Models\UmkmStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -149,6 +150,51 @@ Route::get('/pemilihan/daftar-pemilih-tetap', function (Request $request) {
 })->name('pemilihan.daftar-pemilih-tetap');
 
 Route::view('/pemilihan/tata-tertib', 'pemilihan.tata-tertib')->name('pemilihan.tata-tertib');
+
+Route::prefix('tata-tertib')->name('tata-tertib.')->group(function () {
+    Route::get('/', function () {
+        $regulations = Regulation::query()
+            ->where('status', '!=', 'draft')
+            ->with(['currentVersion:id,regulation_id,version_label,version_number'])
+            ->withCount(['amendments', 'discussions'])
+            ->orderByDesc('id')
+            ->get();
+
+        return view('tata-tertib.index', [
+            'initialRegulations' => $regulations,
+        ]);
+    })->name('index');
+
+    Route::view('/panduan', 'tata-tertib.panduan')->name('panduan');
+
+    Route::get('/{slug}', function (string $slug) {
+        $regulation = Regulation::query()
+            ->where('slug', $slug)
+            ->with(['currentVersion', 'versions'])
+            ->withCount(['amendments', 'discussions'])
+            ->first();
+
+        return view('tata-tertib.show', [
+            'slug' => $slug,
+            'regulation' => $regulation,
+        ]);
+    })->name('show');
+
+    Route::get('/{slug}/diskusi', function (string $slug) {
+        $regulation = Regulation::query()
+            ->where('slug', $slug)
+            ->with(['currentVersion'])
+            ->first();
+
+        return view('tata-tertib.diskusi', [
+            'slug' => $slug,
+            'regulation' => $regulation,
+        ]);
+    })->name('diskusi');
+});
+
+Route::view('/pengurus/tata-tertib', 'pengurus.tata-tertib.index')
+    ->name('pengurus.tata-tertib');
 
 // Dashboard Live Data OBS (Tanpa Login) — mendukung fallback aktif/terbaru & eksplisit {election}
 $renderLiveData = function (Request $request, ?Election $election = null) {
@@ -357,6 +403,7 @@ Route::prefix('komunitas')->group(function () {
 // Redirect permanen rute lama /agenda ke /komunitas/agenda (meneruskan query string)
 Route::get('/agenda', function (Request $request) {
     $query = $request->getQueryString();
+
     return redirect('/komunitas/agenda' . ($query ? '?' . $query : ''), 301);
 });
 
@@ -385,5 +432,6 @@ Route::get('/pemilihan/{election}/penghitungan-suara', function (int $election) 
 
 Route::get('/pemilihan/{election}/obs-penghitungan', function (Request $request, Election $election) use ($renderLiveData) {
     $request->query->set('s', 'penghitungan');
+
     return $renderLiveData($request, $election);
 })->where('election', '[0-9]+')->name('pemilihan.obs-penghitungan');

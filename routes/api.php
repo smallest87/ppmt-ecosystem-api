@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\NewsController;
 use App\Http\Controllers\Api\V1\OnlineElectionController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\PublicUnitController;
+use App\Http\Controllers\Api\V1\RegulationController;
 use App\Http\Controllers\Api\V1\SiteplanController;
 use App\Http\Controllers\Api\V1\TreasuryController;
 use App\Http\Controllers\Api\V1\UmkmStoreController;
@@ -220,6 +221,27 @@ Route::prefix('v1')->group(function () {
             Route::post('/meeting-minutes', [MeetingMinuteController::class, 'store']);
             Route::patch('/meeting-minutes/{meetingMinute}', [MeetingMinuteController::class, 'update']);
             Route::delete('/meeting-minutes/{meetingMinute}', [MeetingMinuteController::class, 'destroy']);
+
+            // Dokumen Tata Tertib, Pra-Aturan, Diskusi & Usulan Perubahan Pasal
+            Route::prefix('regulations')->group(function () {
+                Route::get('/', [RegulationController::class, 'index']);
+                Route::post('/', [RegulationController::class, 'store']);
+                Route::get('/{regulation}', [RegulationController::class, 'show']);
+                Route::delete('/{regulation}', [RegulationController::class, 'destroy']);
+                Route::post('/{regulation}/versions', [RegulationController::class, 'storeVersion']);
+                Route::post('/{regulation}/transition', [RegulationController::class, 'transition']);
+
+                Route::get('/{regulation}/discussions', [RegulationController::class, 'discussions']);
+                Route::post('/{regulation}/discussions', [RegulationController::class, 'storeDiscussion']);
+                Route::post('/discussions/{discussion}/comments', [RegulationController::class, 'storeComment']);
+
+                Route::get('/{regulation}/amendments', [RegulationController::class, 'amendments']);
+                Route::post('/{regulation}/amendments', [RegulationController::class, 'storeAmendment']);
+                Route::post('/amendments/{amendment}/vote', [RegulationController::class, 'voteAmendment']);
+                Route::patch('/amendments/{amendment}/review', [RegulationController::class, 'reviewAmendment']);
+                Route::post('/{regulation}/amendments/merge-draft', [RegulationController::class, 'mergeAmendmentsDraft']);
+            });
+            Route::post('/regulation-versions/{version}/acknowledge', [RegulationController::class, 'acknowledgeVersion']);
 
             // Keuangan & Kas Paguyuban (Laporan Warga + Pembukuan Bendahara)
             Route::get('/treasury/public-report', [TreasuryController::class, 'publicReport']);

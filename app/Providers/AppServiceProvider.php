@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Regulation;
 use App\Models\Unit;
 use App\Models\VerificationVoucher;
+use App\Policies\RegulationPolicy;
 use App\Policies\UnitPolicy;
 use App\Policies\VerificationPolicy;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Unit::class, UnitPolicy::class);
         Gate::policy(VerificationVoucher::class, VerificationPolicy::class);
+        Gate::policy(Regulation::class, RegulationPolicy::class);
 
         if ($this->app->environment(['local', 'testing']) && env('PPMT_BENCHMARK', false)) {
             $startTime = microtime(true);
