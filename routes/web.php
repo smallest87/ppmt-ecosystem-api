@@ -29,6 +29,7 @@ Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
     Route::view('/akun', 'pengaturan.akun.index')->name('akun');
     Route::view('/hunian', 'pengaturan.hunian.index')->name('hunian');
     Route::view('/lapak', 'pengaturan.lapak.index')->name('lapak');
+    Route::view('/wallet', 'pengaturan.wallet')->name('wallet');
 });
 
 // Halaman Publik Profil Kandidat Pemilihan (Tanpa Wajib Login)
