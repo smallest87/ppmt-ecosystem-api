@@ -177,7 +177,7 @@
                 <div style="font-size:12px;color:var(--muted);">RT.05B RW.02 Perumahan Pesona Mandiri, Desa Jeru, Turen</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <a class="btn" href="{{ route('tata-tertib.index') }}">Arsip Tata Tertib</a>
+                <a class="btn" href="{{ route('warga.tata-tertib.index') }}">Arsip Tata Tertib</a>
                 <a class="btn btn-primary" href="{{ route('pengurus.tata-tertib') }}">Panel Pengurus</a>
             </div>
         </div>
@@ -207,11 +207,11 @@
 
             <ol class="steps">
                 <li class="step">
-                    <h3>1. Cari &amp; Filter Dokumen di <code>/tata-tertib</code></h3>
+                    <h3>1. Cari &amp; Filter Dokumen di <code>/warga/tata-tertib</code></h3>
                     <p>Gunakan chip filter status (<em>Semua</em>, <em>Berlaku</em>, <em>Pembahasan Warga</em>, <em>Review Pengurus</em>, <em>Arsip</em>) atau kolom pencarian untuk menemukan nomor dokumen, judul, atau kata kunci.</p>
                 </li>
                 <li class="step">
-                    <h3>2. Baca Naskah &amp; Simpan PDF di <code>/tata-tertib/{slug}</code></h3>
+                    <h3>2. Baca Naskah &amp; Simpan PDF di <code>/warga/tata-tertib/{slug}</code></h3>
                     <ul>
                         <li>Di <strong>desktop</strong>, gunakan panel kiri <em>Struktur Naskah</em> untuk melompat ke BAB atau Pasal tertentu.</li>
                         <li>Di <strong>HP</strong>, buka menu <em>Navigasi BAB &amp; Pasal</em> di bagian atas.</li>
@@ -219,7 +219,7 @@
                     </ul>
                 </li>
                 <li class="step">
-                    <h3>3. Ikut Diskusi &amp; Usulan Redaksi di <code>/tata-tertib/{slug}/diskusi</code></h3>
+                    <h3>3. Ikut Diskusi &amp; Usulan Redaksi di <code>/warga/tata-tertib/{slug}/diskusi</code></h3>
                     <ul>
                         <li>Klik tombol <strong>Diskusi / Usulan</strong> di pojok kanan atas pasal agar form otomatis mengarah ke <code>target_path</code> pasal tersebut.</li>
                         <li>Gunakan tab <strong>Utas Diskusi</strong> untuk bertanya, memberi saran, dukungan, atau keberatan.</li>

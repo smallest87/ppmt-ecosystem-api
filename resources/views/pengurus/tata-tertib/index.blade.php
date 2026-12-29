@@ -259,8 +259,8 @@
                 <div style="font-size:12px;color:var(--muted);">RT.05B RW.02 Perumahan Pesona Mandiri</div>
             </div>
             <div class="row-inline">
-                <a class="btn" href="{{ route('tata-tertib.panduan') }}">Panduan &amp; FAQ</a>
-                <a class="btn" href="{{ route('tata-tertib.index') }}">Arsip Warga</a>
+                <a class="btn" href="{{ route('warga.tata-tertib.panduan') }}">Panduan &amp; FAQ</a>
+                <a class="btn" href="{{ route('warga.tata-tertib.index') }}">Arsip Warga</a>
                 <a class="btn" href="{{ route('pengurus.index') }}">Hub Pengurus</a>
             </div>
         </div>
@@ -276,7 +276,7 @@
                     Alur transisi status, moderasi amandemen, merge versi, aturan hapus draf, dan troubleshooting tersedia di halaman panduan terpisah.
                 </div>
             </div>
-            <a class="btn btn-primary" href="{{ route('tata-tertib.panduan') }}">Buka Panduan &amp; FAQ</a>
+            <a class="btn btn-primary" href="{{ route('warga.tata-tertib.panduan') }}">Buka Panduan &amp; FAQ</a>
         </section>
 
         <div class="grid">
@@ -721,8 +721,8 @@
             transitionStatus.value = doc.status;
             btnDeleteDraft.disabled = doc.status !== 'draft';
             selectedLinks.innerHTML = `
-                <a class="btn" href="/tata-tertib/${encodeURIComponent(doc.slug)}">Baca Naskah</a>
-                <a class="btn" href="/tata-tertib/${encodeURIComponent(doc.slug)}/diskusi">Diskusi</a>
+                <a class="btn" href="/warga/tata-tertib/${encodeURIComponent(doc.slug)}">Baca Naskah</a>
+                <a class="btn" href="/warga/tata-tertib/${encodeURIComponent(doc.slug)}/diskusi">Diskusi</a>
             `;
 
             // Ambil detail penuh (termasuk current_version.content_json) + amendments

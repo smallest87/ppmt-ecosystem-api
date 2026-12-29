@@ -404,13 +404,13 @@
 <body>
     <header class="topbar">
         <div class="topbar-left">
-            <a class="btn" href="{{ route('tata-tertib.index') }}">Daftar Dokumen</a>
+            <a class="btn" href="{{ route('warga.tata-tertib.index') }}">Daftar Dokumen</a>
             <strong>{{ $docTitle }}</strong>
             <span class="status-pill">{{ $statusText }} ({{ $versionLabel }})</span>
         </div>
         <div class="topbar-actions">
             <a class="btn" href="#{{ $firstBabId }}">Daftar Pasal</a>
-            <a class="btn" href="{{ route('tata-tertib.diskusi', ['slug' => $regulation?->slug ?? $slug]) }}">
+            <a class="btn" href="{{ route('warga.tata-tertib.diskusi', ['slug' => $regulation?->slug ?? $slug]) }}">
                 Diskusi &amp; Usulan ({{ $amendmentsCount }})
             </a>
             <button type="button" class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
@@ -513,7 +513,7 @@
                                     <p class="pasal-subtitle">{{ $article['title'] }}</p>
                                 @endif
                                 <div class="pasal-toolbar">
-                                    <a class="pasal-chip" href="{{ route('tata-tertib.diskusi', ['slug' => $regulation->slug]) }}?target={{ urlencode($targetPath) }}">
+                                    <a class="pasal-chip" href="{{ route('warga.tata-tertib.diskusi', ['slug' => $regulation->slug]) }}?target={{ urlencode($targetPath) }}">
                                         Diskusi / Usulan {{ $pasalLabel }}
                                     </a>
                                 </div>

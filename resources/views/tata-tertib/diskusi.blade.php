@@ -179,8 +179,8 @@
                 <div style="font-size:12px;color:var(--muted);">{{ $docTitle }}</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <a class="btn" href="{{ route('tata-tertib.show', ['slug' => $slug]) }}">Kembali ke Naskah</a>
-                <a class="btn" href="{{ route('tata-tertib.index') }}">Arsip</a>
+                <a class="btn" href="{{ route('warga.tata-tertib.show', ['slug' => $slug]) }}">Kembali ke Naskah</a>
+                <a class="btn" href="{{ route('warga.tata-tertib.index') }}">Arsip</a>
             </div>
         </div>
     </header>

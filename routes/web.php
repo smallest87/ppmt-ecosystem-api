@@ -17,6 +17,9 @@ Route::view('/publikasi/pengumuman', 'publikasi.pengumuman')->name('publikasi.pe
 // Redirect URL lama peta-kavling ke panel pengurus
 Route::redirect('/peta-kavling', '/pengurus/peta-kavling', 301);
 
+// Redirect permanen rute lama /tata-tertib ke /warga/tata-tertib
+Route::redirect('/tata-tertib', '/warga/tata-tertib', 301);
+
 // Surat Suara Digital Langsung via Link Ajaib (Tanpa Wajib Login)
 Route::get('/pemilihan/undangan/{token}', function (string $token) {
     return view('pemilihan.undangan', ['magicToken' => $token]);
@@ -151,48 +154,6 @@ Route::get('/pemilihan/daftar-pemilih-tetap', function (Request $request) {
 
 Route::view('/pemilihan/tata-tertib', 'pemilihan.tata-tertib')->name('pemilihan.tata-tertib');
 
-Route::prefix('tata-tertib')->name('tata-tertib.')->group(function () {
-    Route::get('/', function () {
-        $regulations = Regulation::query()
-            ->where('status', '!=', 'draft')
-            ->with(['currentVersion:id,regulation_id,version_label,version_number'])
-            ->withCount(['amendments', 'discussions'])
-            ->orderByDesc('id')
-            ->get();
-
-        return view('tata-tertib.index', [
-            'initialRegulations' => $regulations,
-        ]);
-    })->name('index');
-
-    Route::view('/panduan', 'tata-tertib.panduan')->name('panduan');
-
-    Route::get('/{slug}', function (string $slug) {
-        $regulation = Regulation::query()
-            ->where('slug', $slug)
-            ->with(['currentVersion', 'versions'])
-            ->withCount(['amendments', 'discussions'])
-            ->first();
-
-        return view('tata-tertib.show', [
-            'slug' => $slug,
-            'regulation' => $regulation,
-        ]);
-    })->name('show');
-
-    Route::get('/{slug}/diskusi', function (string $slug) {
-        $regulation = Regulation::query()
-            ->where('slug', $slug)
-            ->with(['currentVersion'])
-            ->first();
-
-        return view('tata-tertib.diskusi', [
-            'slug' => $slug,
-            'regulation' => $regulation,
-        ]);
-    })->name('diskusi');
-});
-
 Route::view('/pengurus/tata-tertib', 'pengurus.tata-tertib.index')
     ->name('pengurus.tata-tertib');
 
@@ -272,6 +233,48 @@ Route::prefix('warga')->name('warga.')->group(function () {
     Route::view('/', 'warga.index')->name('index');
     Route::view('/keuangan', 'warga.keuangan')->name('keuangan');
     Route::view('/wallet-iuran', 'warga.wallet-iuran')->name('wallet-iuran');
+
+    Route::prefix('tata-tertib')->name('tata-tertib.')->group(function () {
+        Route::get('/', function () {
+            $regulations = Regulation::query()
+                ->where('status', '!=', 'draft')
+                ->with(['currentVersion:id,regulation_id,version_label,version_number'])
+                ->withCount(['amendments', 'discussions'])
+                ->orderByDesc('id')
+                ->get();
+
+            return view('tata-tertib.index', [
+                'initialRegulations' => $regulations,
+            ]);
+        })->name('index');
+
+        Route::view('/panduan', 'tata-tertib.panduan')->name('panduan');
+
+        Route::get('/{slug}', function (string $slug) {
+            $regulation = Regulation::query()
+                ->where('slug', $slug)
+                ->with(['currentVersion', 'versions'])
+                ->withCount(['amendments', 'discussions'])
+                ->first();
+
+            return view('tata-tertib.show', [
+                'slug' => $slug,
+                'regulation' => $regulation,
+            ]);
+        })->name('show');
+
+        Route::get('/{slug}/diskusi', function (string $slug) {
+            $regulation = Regulation::query()
+                ->where('slug', $slug)
+                ->with(['currentVersion'])
+                ->first();
+
+            return view('tata-tertib.diskusi', [
+                'slug' => $slug,
+                'regulation' => $regulation,
+            ]);
+        })->name('diskusi');
+    });
 });
 
 // Panel Pengurus Modular (Hub + Sub-halaman Terfokus)

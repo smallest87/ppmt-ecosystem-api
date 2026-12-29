@@ -51,6 +51,14 @@ function ppmtWargaHubMockup() {
     return {
         modules: [
             {
+                slug: 'tata-tertib',
+                tag: 'Aturan Lingkungan',
+                badge: 'Aktif',
+                title: 'Tata Tertib & Pra-Aturan',
+                summary: 'Baca naskah peraturan RT.05B RW.02, panduan, serta utas diskusi dan usulan pasal.',
+                href: '/warga/tata-tertib'
+            },
+            {
                 slug: 'keuangan',
                 tag: 'Keuangan & Anggaran',
                 badge: 'Mockup Aktif',

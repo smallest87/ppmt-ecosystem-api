@@ -234,7 +234,7 @@
 
     <main class="wrap">
         <section class="hero">
-            <a class="btn" href="{{ route('tata-tertib.panduan') }}">Panduan &amp; FAQ</a>
+            <a class="btn" href="{{ route('warga.tata-tertib.panduan') }}">Panduan &amp; FAQ</a>
             <h1>Dokumen Tata Tertib &amp; Pra-Aturan Lingkungan</h1>
             <p>
                 Pusat naskah peraturan resmi yang berlaku serta rancangan pra-aturan yang sedang dibahas bersama pengurus dan warga.
@@ -508,7 +508,7 @@
                 const currentVer = item.current_version || item.currentVersion || {};
                 const versionLabel = currentVer.version_label || 'v1.0-draft';
                 const slug = encodeURIComponent(item.slug);
-                const discussHref = `/tata-tertib/${slug}/diskusi`;
+                const discussHref = `/warga/tata-tertib/${slug}/diskusi`;
                 const canDiscuss = ['public_consultation', 'deliberation', 'in_review', 'draft'].includes(item.status);
 
                 return `
@@ -528,7 +528,7 @@
                                 <span>Diskusi: <strong>${Number(item.discussions_count || 0)}</strong></span>
                             </div>
                             <div class="card-actions" style="margin-top:12px;">
-                                <a class="btn btn-primary" href="/tata-tertib/${slug}">Baca Naskah</a>
+                                <a class="btn btn-primary" href="/warga/tata-tertib/${slug}">Baca Naskah</a>
                                 ${canDiscuss ? `<a class="btn js-discuss-link" href="${discussHref}">Diskusi &amp; Usulan</a>` : ''}
                             </div>
                         </div>
