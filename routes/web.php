@@ -300,7 +300,12 @@ Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/keuangan/iuran-blok', 'pengurus.keuangan.iuran-blok')->name('keuangan.iuran-blok');
     Route::view('/takmir/aset', 'pengurus.takmir.aset')->name('takmir.aset');
     Route::view('/pasar-tetangga', 'pengurus.pasar-tetangga')->name('pasar-tetangga');
-    Route::view('/buku-induk', 'pengurus.buku-induk')->name('buku-induk');
+    Route::redirect('/buku-induk', '/pengurus/kependudukan', 301);
+    Route::prefix('kependudukan')->name('kependudukan.')->group(function () {
+        Route::view('/', 'pengurus.kependudukan.index')->name('index');
+        Route::view('/pendaftaran-jabatan', 'pengurus.kependudukan.pendaftaran-jabatan')
+            ->name('pendaftaran-jabatan');
+    });
     Route::view('/peta-kavling', 'siteplan')->name('siteplan');
     Route::view('/hak-akses', 'pengurus.hak-akses')->name('hak-akses');
     Route::view('/pemadupadanan-kontak', 'admin-wa-contacts')->name('wa-contacts');
