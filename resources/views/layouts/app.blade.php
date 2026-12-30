@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Paguyuban Warga PPMT — Perumahan Pesona Mandiri Turen')</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('favicon.png') }}?v=1">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('favicon.png') }}?v=1">
     <script>
         (function () {
             const storageKey = 'ppmt_theme_mode';
