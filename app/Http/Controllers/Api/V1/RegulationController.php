@@ -12,6 +12,8 @@ use App\Models\RegulationComment;
 use App\Models\RegulationDiscussion;
 use App\Models\RegulationVersion;
 use App\Models\User;
+use App\Models\UserGovernanceRole;
+use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +22,48 @@ use Illuminate\Validation\Rule;
 
 class RegulationController extends Controller
 {
+    private function roleSnapshot(User $user): ?string
+    {
+        if (method_exists($user, 'governanceRoles')) {
+            $codes = $user->governanceRoles()
+                ->where(function ($q) {
+                    $q->whereNull('is_active')->orWhere('is_active', true);
+                })
+                ->pluck('role_code')
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+
+            if (! empty($codes)) {
+                $labels = array_map(function (string $code): string {
+                    if (class_exists(UserGovernanceRole::class) && method_exists(UserGovernanceRole::class, 'labelFor')) {
+                        return (string) (UserGovernanceRole::labelFor($code) ?: $code);
+                    }
+
+                    return $code;
+                }, $codes);
+
+                return mb_substr(implode(', ', array_unique($labels)), 0, 100);
+            }
+        }
+
+        if (method_exists($user, 'isSystemAdmin') && $user->isSystemAdmin()) {
+            return 'Admin Sistem';
+        }
+        if (method_exists($user, 'isKetuaPaguyuban') && $user->isKetuaPaguyuban()) {
+            return 'Ketua RT';
+        }
+        if (method_exists($user, 'isSekretarisPaguyuban') && $user->isSekretarisPaguyuban()) {
+            return 'Sekretaris';
+        }
+        if (method_exists($user, 'isKoordinatorFormatur') && $user->isKoordinatorFormatur()) {
+            return 'Koordinator Formatur';
+        }
+
+        return 'Warga';
+    }
+
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -122,7 +166,19 @@ class RegulationController extends Controller
             $regulation->update(['current_version_id' => $version->id]);
             $this->logAudit($regulation->id, $version->id, $user->id, 'regulation_created', ['slug' => $slug]);
 
-            return $regulation->fresh(['currentVersion']);
+            $fresh = $regulation->fresh(['currentVersion']);
+
+            ActivityLogger::record(
+                domain: 'tata_tertib',
+                action: 'regulation.create',
+                summary: "Membuat dokumen peraturan {$fresh->title} ({$fresh->slug})",
+                subject: $fresh,
+                actor: $user,
+                roleSnapshot: $this->roleSnapshot($user),
+                after: $fresh->only(['id', 'slug', 'code', 'title', 'category', 'scope', 'status', 'current_version_id']),
+            );
+
+            return $fresh;
         });
 
         return response()->json(['data' => $regulation], 201);
@@ -158,6 +214,8 @@ class RegulationController extends Controller
         }
 
         $version = DB::transaction(function () use ($regulation, $data, $user) {
+            $beforeCurrentVersionId = $regulation->current_version_id;
+
             $version = $this->createVersionSnapshot(
                 regulation: $regulation,
                 contentJson: $data['content_json'],
@@ -168,7 +226,8 @@ class RegulationController extends Controller
                 actorId: $user->id,
             );
 
-            if ($data['set_as_current'] ?? true) {
+            $setAsCurrent = (bool) ($data['set_as_current'] ?? true);
+            if ($setAsCurrent) {
                 $regulation->update([
                     'current_version_id' => $version->id,
                     'updated_by' => $user->id,
@@ -179,6 +238,24 @@ class RegulationController extends Controller
                 'version_number' => $version->version_number,
                 'version_label' => $version->version_label,
             ]);
+
+            ActivityLogger::record(
+                domain: 'tata_tertib',
+                action: 'version.create',
+                summary: "Menambah versi {$version->version_label} (#{$version->version_number}) pada {$regulation->title}",
+                subject: $version,
+                actor: $user,
+                roleSnapshot: $this->roleSnapshot($user),
+                before: ['current_version_id' => $beforeCurrentVersionId],
+                after: [
+                    'id' => $version->id,
+                    'regulation_id' => $regulation->id,
+                    'version_number' => $version->version_number,
+                    'version_label' => $version->version_label,
+                    'content_hash' => $version->content_hash,
+                    'set_as_current' => $setAsCurrent,
+                ],
+            );
 
             return $version;
         });
@@ -214,6 +291,13 @@ class RegulationController extends Controller
 
         DB::transaction(function () use ($regulation, $data, $user) {
             $oldStatus = $regulation->status;
+            $before = $regulation->only([
+                'status',
+                'is_locked_for_discussion',
+                'consultation_opens_at',
+                'consultation_closes_at',
+            ]);
+
             $isLocked = $data['is_locked_for_discussion']
                 ?? ($data['status'] === Regulation::STATUS_DELIBERATION);
 
@@ -242,6 +326,21 @@ class RegulationController extends Controller
                 'from' => $oldStatus,
                 'to' => $data['status'],
             ]);
+
+            $fresh = $regulation->fresh();
+            ActivityLogger::record(
+                domain: 'tata_tertib',
+                action: 'regulation.transition',
+                summary: "Mengubah status {$fresh->title} dari {$oldStatus} ke {$data['status']}",
+                subject: $fresh,
+                actor: $user,
+                roleSnapshot: $this->roleSnapshot($user),
+                before: $before,
+                after: [
+                    ...$fresh->only(['status', 'is_locked_for_discussion', 'consultation_opens_at', 'consultation_closes_at']),
+                    'meeting_minute_id' => $data['meeting_minute_id'] ?? null,
+                ],
+            );
         });
 
         return response()->json(['data' => $regulation->fresh(['currentVersion'])]);
@@ -259,6 +358,7 @@ class RegulationController extends Controller
         DB::transaction(function () use ($regulation, $user) {
             $versionId = $regulation->current_version_id;
             $slug = $regulation->slug;
+            $before = $regulation->only(['id', 'slug', 'code', 'title', 'category', 'status', 'current_version_id']);
 
             RegulationDiscussion::where('regulation_id', $regulation->id)
                 ->update(['status' => 'closed']);
@@ -280,6 +380,16 @@ class RegulationController extends Controller
 
             $regulation->update(['updated_by' => $user->id]);
             $regulation->delete();
+
+            ActivityLogger::record(
+                domain: 'tata_tertib',
+                action: 'regulation.delete',
+                summary: "Menghapus (soft-delete) draf peraturan {$regulation->title} ({$slug})",
+                subject: $regulation,
+                actor: $user,
+                roleSnapshot: $this->roleSnapshot($user),
+                before: $before,
+            );
         });
 
         return response()->json(['message' => 'Draf peraturan berhasil dihapus (soft delete).']);
@@ -348,7 +458,19 @@ class RegulationController extends Controller
                 'stance' => $data['stance'] ?? 'suggestion',
             ]);
 
-            return $discussion->load('comments.author:id,name');
+            $loaded = $discussion->load('comments.author:id,name');
+
+            ActivityLogger::record(
+                domain: 'tata_tertib',
+                action: 'discussion.create',
+                summary: "Membuka diskusi {$regulation->title} ({$loaded->target_path})",
+                subject: $loaded,
+                actor: $user,
+                roleSnapshot: $this->roleSnapshot($user),
+                after: $loaded->only(['id', 'regulation_id', 'target_path', 'visibility', 'title', 'status']),
+            );
+
+            return $loaded;
         });
 
         return response()->json(['data' => $discussion], 201);
@@ -384,6 +506,16 @@ class RegulationController extends Controller
             'body' => $data['body'],
             'stance' => $data['stance'] ?? 'suggestion',
         ]);
+
+        ActivityLogger::record(
+            domain: 'tata_tertib',
+            action: 'comment.create',
+            summary: "Mengirim komentar pada diskusi #{$discussion->id} ({$discussion->regulation->title})",
+            subject: $comment,
+            actor: $user,
+            roleSnapshot: $this->roleSnapshot($user),
+            after: $comment->only(['id', 'discussion_id', 'parent_id', 'stance']),
+        );
 
         return response()->json(['data' => $comment->load('author:id,name')], 201);
     }
@@ -437,6 +569,16 @@ class RegulationController extends Controller
             'status' => 'pending',
         ]);
 
+        ActivityLogger::record(
+            domain: 'tata_tertib',
+            action: 'amendment.create',
+            summary: "Mengajukan usulan {$amendment->change_type} pada {$amendment->target_path} ({$regulation->title})",
+            subject: $amendment,
+            actor: $user,
+            roleSnapshot: $this->roleSnapshot($user),
+            after: $amendment->only(['id', 'regulation_id', 'target_path', 'change_type', 'status']),
+        );
+
         return response()->json(['data' => $amendment], 201);
     }
 
@@ -448,9 +590,25 @@ class RegulationController extends Controller
             'unit_id' => ['nullable', 'integer'],
         ]);
 
+        $existing = RegulationAmendmentVote::where('amendment_id', $amendment->id)
+            ->where('user_id', $user->id)
+            ->first();
+        $before = $existing?->only(['vote', 'unit_id']);
+
         $vote = RegulationAmendmentVote::updateOrCreate(
             ['amendment_id' => $amendment->id, 'user_id' => $user->id],
             ['unit_id' => $data['unit_id'] ?? null, 'vote' => $data['vote']]
+        );
+
+        ActivityLogger::record(
+            domain: 'tata_tertib',
+            action: 'amendment.vote',
+            summary: "Memberikan suara {$vote->vote} pada usulan #{$amendment->id}",
+            subject: $vote,
+            actor: $user,
+            roleSnapshot: $this->roleSnapshot($user),
+            before: $before,
+            after: $vote->only(['amendment_id', 'vote', 'unit_id']),
         );
 
         return response()->json(['data' => $vote]);
@@ -468,6 +626,8 @@ class RegulationController extends Controller
             'reviewer_note' => ['nullable', 'string'],
         ]);
 
+        $before = $amendment->only(['status', 'reviewer_note', 'reviewed_by']);
+
         $amendment->update([
             'status' => $data['status'],
             'reviewer_note' => $data['reviewer_note'] ?? null,
@@ -475,7 +635,19 @@ class RegulationController extends Controller
             'reviewed_at' => now(),
         ]);
 
-        return response()->json(['data' => $amendment]);
+        $fresh = $amendment->fresh();
+        ActivityLogger::record(
+            domain: 'tata_tertib',
+            action: 'amendment.review',
+            summary: "Meninjau usulan #{$fresh->id} menjadi {$fresh->status}",
+            subject: $fresh,
+            actor: $user,
+            roleSnapshot: $this->roleSnapshot($user),
+            before: $before,
+            after: $fresh->only(['status', 'reviewer_note', 'reviewed_by']),
+        );
+
+        return response()->json(['data' => $fresh]);
     }
 
     public function mergeAmendmentsDraft(Request $request, Regulation $regulation): JsonResponse
@@ -526,8 +698,9 @@ class RegulationController extends Controller
                 actorId: $user->id,
             );
 
+            $amendmentIds = $accepted->pluck('id')->all();
             if ($accepted->isNotEmpty()) {
-                RegulationAmendment::whereIn('id', $accepted->pluck('id'))
+                RegulationAmendment::whereIn('id', $amendmentIds)
                     ->update(['merged_version_id' => $newVersion->id]);
             }
 
@@ -538,8 +711,23 @@ class RegulationController extends Controller
 
             $this->logAudit($regulation->id, $newVersion->id, $user->id, 'amendment_merged', [
                 'from_version_id' => $baseVersion->id,
-                'amendment_ids' => $accepted->pluck('id')->all(),
+                'amendment_ids' => $amendmentIds,
             ]);
+
+            ActivityLogger::record(
+                domain: 'tata_tertib',
+                action: 'amendment.merge_draft',
+                summary: "Menggabungkan {$accepted->count()} usulan ke versi {$newVersion->version_label} ({$regulation->title})",
+                subject: $newVersion,
+                actor: $user,
+                roleSnapshot: $this->roleSnapshot($user),
+                before: ['current_version_id' => $baseVersion->id],
+                after: [
+                    'new_version_id' => $newVersion->id,
+                    'version_label' => $newVersion->version_label,
+                    'amendment_ids' => $amendmentIds,
+                ],
+            );
 
             return $newVersion;
         });
@@ -565,6 +753,16 @@ class RegulationController extends Controller
                 'unit_id' => $data['unit_id'] ?? null,
                 'acknowledged_at' => now(),
             ]
+        );
+
+        ActivityLogger::record(
+            domain: 'tata_tertib',
+            action: 'version.acknowledge',
+            summary: "Mencatat konfirmasi {$ack->ack_type} pada versi #{$version->id}",
+            subject: $ack,
+            actor: $user,
+            roleSnapshot: $this->roleSnapshot($user),
+            after: $ack->only(['regulation_version_id', 'ack_type', 'unit_id']),
         );
 
         return response()->json(['data' => $ack]);

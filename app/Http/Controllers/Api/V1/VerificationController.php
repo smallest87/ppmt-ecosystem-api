@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\OwnershipVerification;
 use App\Models\Unit;
-use App\Models\User;
-use App\Models\VerificationVoucher;
 use App\Models\UnitMembership;
+use App\Models\User;
+use App\Models\UserGovernanceRole;
+use App\Models\VerificationVoucher;
+use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +18,40 @@ use Illuminate\Validation\Rule;
 
 class VerificationController extends Controller
 {
+    private function roleSnapshot(User $user): ?string
+    {
+        if (method_exists($user, 'governanceRoles')) {
+            $codes = $user->governanceRoles()
+                ->where(function ($q) {
+                    $q->whereNull('is_active')->orWhere('is_active', true);
+                })
+                ->pluck('role_code')
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+
+            if (! empty($codes)) {
+                $labels = array_map(function (string $code): string {
+                    if (class_exists(UserGovernanceRole::class) && method_exists(UserGovernanceRole::class, 'labelFor')) {
+                        return (string) (UserGovernanceRole::labelFor($code) ?: $code);
+                    }
+
+                    return $code;
+                }, $codes);
+
+                return mb_substr(implode(', ', array_unique($labels)), 0, 100);
+            }
+        }
+
+        $globalRole = $user->profile?->global_role;
+        if (is_string($globalRole) && $globalRole !== '') {
+            return mb_substr($globalRole, 0, 100);
+        }
+
+        return 'Warga';
+    }
+
     public function approve(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -25,13 +61,15 @@ class VerificationController extends Controller
 
         $unit = Unit::where('code', $validated['unit_code'])->firstOrFail();
 
-        // Pengecekan mutlak di Backend via VerificationPolicy
         Gate::authorize('vouchUser', [VerificationVoucher::class, $unit]);
 
         $targetUser = User::with('profile')->findOrFail($validated['target_user_id']);
         $voucher = $request->user();
 
-        DB::transaction(function () use ($targetUser, $unit, $voucher) {
+        $beforeStatus = $unit->occupancy_status;
+        $beforeVerified = (bool) $targetUser->profile?->is_verified;
+
+        $membership = DB::transaction(function () use ($targetUser, $unit, $voucher) {
             $targetUser->profile()->update(['is_verified' => true]);
 
             $targetUser->unitMemberships()
@@ -42,7 +80,7 @@ class VerificationController extends Controller
                 ->where('unit_id', $unit->id)
                 ->first();
 
-            $method = match ($voucher->profile->global_role) {
+            $method = match ($voucher->profile?->global_role) {
                 'admin' => 'genesis_seed',
                 'koordinator_blok' => 'coordinator_approval',
                 default => 'owner_approval',
@@ -58,7 +96,28 @@ class VerificationController extends Controller
             $unit->update([
                 'occupancy_status' => $membership?->sub_role === 'tenant' ? 'rented' : 'occupied',
             ]);
+
+            return $membership;
         });
+
+        ActivityLogger::record(
+            domain: 'verifikasi',
+            action: 'verification.approve',
+            summary: "Menyetujui verifikasi warga {$targetUser->name} pada Kavling {$unit->code}",
+            subject: $membership ?? $unit,
+            actor: $voucher,
+            roleSnapshot: $this->roleSnapshot($voucher),
+            before: [
+                'user_is_verified' => $beforeVerified,
+                'occupancy_status' => $beforeStatus,
+            ],
+            after: [
+                'user_is_verified' => true,
+                'is_approved' => true,
+                'unit_code' => $unit->code,
+                'occupancy_status' => $unit->fresh()->occupancy_status,
+            ],
+        );
 
         return response()->json([
             'message' => "Warga {$targetUser->name} untuk unit {$unit->code} berhasil diverifikasi secara sah.",
@@ -159,10 +218,11 @@ class VerificationController extends Controller
         }
 
         $actor = $request->user();
+        $beforeStatus = $membership->ownership_verification_status;
+        $hadNibBefore = ! empty($membership->nib_shm_encrypted);
 
         $summaryText = DB::transaction(function () use ($membership, $validated, $actor, $unit) {
             if ($validated['action'] === 'approve_shm') {
-                // Hanya peran legal (developer/bpn) yang dapat mengganti angka NIB SHM bila sudah diisi warga
                 if ($actor->canViewPlainNibShm() && ! empty($validated['nib_shm'])) {
                     $membership->nib_shm_encrypted = strtoupper(trim($validated['nib_shm']));
                 }
@@ -181,7 +241,6 @@ class VerificationController extends Controller
                     ]
                 );
             } else {
-                // Hanya mencabut pengesahan milik aktor ini sendiri; pengesah lain tetap utuh
                 OwnershipVerification::where('unit_membership_id', $membership->id)
                     ->where('user_id', $actor->id)
                     ->delete();
@@ -218,13 +277,34 @@ class VerificationController extends Controller
             return $membership->fresh('ownershipVerifications.verifier')->endorsed_by_sentence;
         });
 
+        $freshMembership = $membership->fresh('ownershipVerifications.verifier');
+
+        ActivityLogger::record(
+            domain: 'verifikasi',
+            action: $validated['action'] === 'approve_shm' ? 'ownership.approve_shm' : 'ownership.revoke_shm',
+            summary: ($validated['action'] === 'approve_shm' ? 'Mengesahkan' : 'Menarik pengesahan')
+                . " NIB SHM {$freshMembership->user->name} (Kavling {$unit->code})",
+            subject: $freshMembership,
+            actor: $actor,
+            roleSnapshot: $this->roleSnapshot($actor),
+            before: [
+                'ownership_verification_status' => $beforeStatus,
+                'has_nib_shm' => $hadNibBefore,
+            ],
+            after: [
+                'ownership_verification_status' => $freshMembership->ownership_verification_status,
+                'has_nib_shm' => ! empty($freshMembership->nib_shm_encrypted),
+                'endorsement_count' => $freshMembership->ownershipVerifications->count(),
+            ],
+        );
+
         $msg = $validated['action'] === 'approve_shm'
             ? "Pengesahan Anda untuk bukti NIB SHM {$membership->user->name} (Kavling {$unit->code}) telah dicatat. Status saat ini: {$summaryText}."
             : "Pengesahan Anda atas klaim {$membership->user->name} (Kavling {$unit->code}) telah ditarik kembali.";
 
         return response()->json([
             'message' => $msg,
-            'data' => $membership->fresh('ownershipVerifications.verifier'),
+            'data' => $freshMembership,
         ]);
     }
 }

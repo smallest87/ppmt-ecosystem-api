@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AccountRecoveryController;
 use App\Http\Controllers\Api\V1\ActivityController;
+use App\Http\Controllers\Api\V1\ActivityLogController;
 use App\Http\Controllers\Api\V1\AgendaController;
 use App\Http\Controllers\Api\V1\AnnouncementController;
 use App\Http\Controllers\Api\V1\AspirationController;
@@ -140,6 +141,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/stop-impersonation', [AccountRecoveryController::class, 'stopImpersonation']);
         Route::post('/auth/claim-preseeded', [AuthClaimController::class, 'completePreseededClaim']);
         Route::post('/auth/claim-account', [AuthClaimController::class, 'completePreseededClaim']);
+
+        // Log Aktivitas Domain (Read-Only, otorisasi dicek di ActivityLogController)
+        Route::get('/activity-logs', [ActivityLogController::class, 'index']);
+        Route::get('/activity-logs/{activityLog}', [ActivityLogController::class, 'show']);
 
         // 3. Endpoint Eksklusif Warga PPMT Terverifikasi & Aktif
         Route::middleware('warga.ppmt')->group(function () {

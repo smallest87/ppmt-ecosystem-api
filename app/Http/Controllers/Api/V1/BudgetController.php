@@ -9,6 +9,7 @@ use App\Models\BudgetPositionItem;
 use App\Models\BudgetReferencePosition;
 use App\Models\InKindContribution;
 use App\Models\LedgerEntry;
+use App\Services\ActivityLogger;
 use App\Services\BudgetPlanService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,55 @@ class BudgetController extends Controller
     public function __construct(
         private readonly BudgetPlanService $budgetPlanService
     ) {}
+
+    private function roleSnapshot(Request $request): ?string
+    {
+        $user = $request->user();
+        if (! $user) {
+            return null;
+        }
+
+        if (method_exists($user, 'governanceRoles')) {
+            $codes = $user->governanceRoles()
+                ->where(function ($q) {
+                    $q->whereNull('is_active')->orWhere('is_active', true);
+                })
+                ->pluck('role_code')
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+
+            if (! empty($codes)) {
+                $labels = array_map(function (string $code): string {
+                    if (class_exists(\App\Models\UserGovernanceRole::class) && method_exists(\App\Models\UserGovernanceRole::class, 'labelFor')) {
+                        return (string) (\App\Models\UserGovernanceRole::labelFor($code) ?: $code);
+                    }
+
+                    return $code;
+                }, $codes);
+
+                return mb_substr(implode(', ', array_unique($labels)), 0, 100);
+            }
+        }
+
+        if (method_exists($user, 'isBendaharaPaguyuban') && $user->isBendaharaPaguyuban()) {
+            return 'Bendahara';
+        }
+
+        if (method_exists($user, 'isKetuaPaguyuban') && $user->isKetuaPaguyuban()) {
+            return 'Ketua RT';
+        }
+
+        foreach (['role_label', 'jabatan', 'role'] as $attr) {
+            $value = $user->{$attr} ?? null;
+            if (is_string($value) && $value !== '') {
+                return mb_substr($value, 0, 100);
+            }
+        }
+
+        return 'Warga';
+    }
 
     private function hasPositionColumn(string $column): bool
     {
@@ -339,6 +389,9 @@ class BudgetController extends Controller
             }
         }
 
+        $openingFields = ['opening_balance_mode', 'opening_balance_manual', 'opening_balance_note'];
+        $before = $plan->only($openingFields);
+
         $plan->update([
             'opening_balance_mode' => $validated['mode'],
             'opening_balance_manual' => $validated['mode'] === 'manual' ? (int) $validated['manual_amount'] : null,
@@ -347,9 +400,22 @@ class BudgetController extends Controller
             'opening_balance_updated_at' => now(),
         ]);
 
+        $freshPlan = $plan->fresh();
+
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'opening_balance.update',
+            summary: "Mengubah saldo awal periode {$plan->period_month} ke mode {$validated['mode']}",
+            subject: $freshPlan,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            before: $before,
+            after: $freshPlan->only($openingFields),
+        );
+
         return response()->json([
             'message' => 'Saldo awal periode berhasil diperbarui.',
-            'data' => $plan->fresh(),
+            'data' => $freshPlan,
         ]);
     }
 
@@ -445,6 +511,16 @@ class BudgetController extends Controller
             return $pos->load('items');
         });
 
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'budget_position.create',
+            summary: "Menambah kategori anggaran {$position->name}",
+            subject: $position,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            after: $position->only(['id', 'budget_plan_id', 'type', 'name', 'pagu_amount', 'is_agreed', 'is_locked', 'is_non_target']),
+        );
+
         return response()->json([
             'message' => 'Kategori anggaran berhasil ditambahkan.',
             'data' => $position,
@@ -500,6 +576,17 @@ class BudgetController extends Controller
         $hasPosLocked = $this->hasPositionColumn('is_locked');
         $hasPosNonTarget = $this->hasPositionColumn('is_non_target');
 
+        $position->loadMissing('items');
+        $trackedFields = ['type', 'name', 'purpose', 'origin', 'pagu_amount', 'is_agreed', 'is_locked', 'is_non_target'];
+        $before = [
+            ...$position->only($trackedFields),
+            'items' => $position->items->map(fn ($i) => [
+                'id' => $i->id,
+                'amount' => $i->amount,
+                'is_agreed' => (bool) $i->is_agreed,
+            ])->values()->all(),
+        ];
+
         DB::transaction(function () use ($validated, $position, $hasPosType, $hasPosLocked, $hasPosNonTarget) {
             $updateData = [];
             foreach (['name', 'purpose', 'origin', 'pagu_amount'] as $field) {
@@ -535,9 +622,30 @@ class BudgetController extends Controller
             }
         });
 
+        $freshPosition = $position->fresh('items');
+        $after = [
+            ...$freshPosition->only($trackedFields),
+            'items' => $freshPosition->items->map(fn ($i) => [
+                'id' => $i->id,
+                'amount' => $i->amount,
+                'is_agreed' => (bool) $i->is_agreed,
+            ])->values()->all(),
+        ];
+
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'budget_position.update',
+            summary: "Memperbarui kategori anggaran {$freshPosition->name}",
+            subject: $freshPosition,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            before: $before,
+            after: $after,
+        );
+
         return response()->json([
             'message' => 'Nominal kategori anggaran diperbarui.',
-            'data' => $position->fresh('items'),
+            'data' => $freshPosition,
         ]);
     }
 
@@ -553,8 +661,22 @@ class BudgetController extends Controller
             ], 422);
         }
 
+        $positionId = $position->getKey();
+        $positionName = $position->name;
+        $before = $position->only(['id', 'budget_plan_id', 'type', 'name', 'pagu_amount']);
+
         try {
             $this->budgetPlanService->deletePositionSafely($position);
+
+            ActivityLogger::record(
+                domain: 'keuangan',
+                action: 'budget_position.delete',
+                summary: "Menghapus kategori anggaran {$positionName} (#{$positionId})",
+                subject: null,
+                actor: $request->user(),
+                roleSnapshot: $this->roleSnapshot($request),
+                before: $before,
+            );
 
             return response()->json(['message' => 'Kategori anggaran dihapus.']);
         } catch (ValidationException $e) {
@@ -611,11 +733,21 @@ class BudgetController extends Controller
             $payload['is_non_target'] = (bool) ($validated['is_non_target'] ?? false);
         }
 
-        $item = $position->items()->create($payload);
+        $item = $position->items()->create($payload)->fresh();
+
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'budget_item.create',
+            summary: "Menambah rincian pos {$item->name} pada {$position->name}",
+            subject: $item,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            after: $item->only(['id', 'budget_position_id', 'name', 'amount', 'is_agreed', 'is_locked', 'is_non_target']),
+        );
 
         return response()->json([
             'message' => 'Rincian pos item berhasil ditambahkan.',
-            'data' => $item->fresh(),
+            'data' => $item,
         ], 201);
     }
 
@@ -654,6 +786,9 @@ class BudgetController extends Controller
             }
         }
 
+        $trackedFields = ['name', 'note', 'amount', 'suggested_amount', 'is_agreed', 'is_locked', 'is_non_target'];
+        $before = $item->only($trackedFields);
+
         $updateData = [];
         foreach (['name', 'note', 'amount', 'suggested_amount'] as $field) {
             if (array_key_exists($field, $validated)) {
@@ -671,10 +806,22 @@ class BudgetController extends Controller
         }
 
         $item->update($updateData);
+        $freshItem = $item->fresh();
+
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'budget_item.update',
+            summary: "Memperbarui rincian pos {$freshItem->name}",
+            subject: $freshItem,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            before: $before,
+            after: $freshItem->only($trackedFields),
+        );
 
         return response()->json([
             'message' => 'Rincian pos item diperbarui.',
-            'data' => $item->fresh(),
+            'data' => $freshItem,
         ]);
     }
 
@@ -690,8 +837,22 @@ class BudgetController extends Controller
             ], 422);
         }
 
+        $itemId = $item->getKey();
+        $itemName = $item->name;
+        $before = $item->only(['id', 'budget_position_id', 'name', 'amount']);
+
         try {
             $this->budgetPlanService->deletePositionItemSafely($item);
+
+            ActivityLogger::record(
+                domain: 'keuangan',
+                action: 'budget_item.delete',
+                summary: "Menghapus rincian pos {$itemName} (#{$itemId})",
+                subject: null,
+                actor: $request->user(),
+                roleSnapshot: $this->roleSnapshot($request),
+                before: $before,
+            );
 
             return response()->json(['message' => 'Rincian pos dihapus.']);
         } catch (ValidationException $e) {
@@ -715,11 +876,24 @@ class BudgetController extends Controller
             'announcement_id' => ['nullable', 'integer'],
         ]);
 
+        $beforeStatus = $plan->status;
+
         try {
             $updated = $this->budgetPlanService->establishFromMeeting($plan, [
                 ...$refs,
                 'established_by' => $request->user()?->id,
             ]);
+
+            ActivityLogger::record(
+                domain: 'keuangan',
+                action: 'budget_plan.establish',
+                summary: "Menetapkan pagu anggaran periode {$updated->period_month}",
+                subject: $updated,
+                actor: $request->user(),
+                roleSnapshot: $this->roleSnapshot($request),
+                before: ['status' => $beforeStatus],
+                after: ['status' => $updated->status, 'refs' => $refs],
+            );
 
             return response()->json([
                 'message' => 'Pagu anggaran ditetapkan via musyawarah.',
@@ -739,7 +913,19 @@ class BudgetController extends Controller
             return response()->json(['message' => 'Hanya jabatan berwenang yang dapat membuka revisi.'], 403);
         }
 
+        $beforeStatus = $plan->status;
         $updated = $this->budgetPlanService->reopenDraft($plan);
+
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'budget_plan.reopen',
+            summary: "Membuka kembali draf pagu anggaran periode {$updated->period_month}",
+            subject: $updated,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            before: ['status' => $beforeStatus],
+            after: ['status' => $updated->status],
+        );
 
         return response()->json([
             'message' => 'Rencana anggaran dikembalikan ke status draf.',
@@ -815,6 +1001,16 @@ class BudgetController extends Controller
 
         $entry = LedgerEntry::create($payload);
 
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'ledger.create',
+            summary: "Mencatat mutasi {$entry->type} Rp " . number_format((int) $entry->amount, 0, ',', '.') . " ({$entry->description})",
+            subject: $entry,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            after: $entry->only(['id', 'budget_plan_id', 'budget_position_id', 'budget_position_item_id', 'type', 'amount', 'reference_code', 'description', 'realized_at']),
+        );
+
         return response()->json([
             'message' => 'Catatan realisasi/mutasi disimpan ke Buku Besar.',
             'data' => $entry,
@@ -869,6 +1065,9 @@ class BudgetController extends Controller
             ], 422);
         }
 
+        $trackedFields = ['budget_position_id', 'budget_position_item_id', 'type', 'amount', 'payment_method', 'reference_code', 'description', 'realized_at'];
+        $before = $entry->only($trackedFields);
+
         $updatePayload = [
             'budget_plan_id' => $planId,
             'budget_position_id' => $positionId,
@@ -886,10 +1085,22 @@ class BudgetController extends Controller
         }
 
         $entry->update($updatePayload);
+        $freshEntry = $entry->fresh();
+
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'ledger.update',
+            summary: "Mengubah mutasi #{$freshEntry->id} ({$freshEntry->type} Rp " . number_format((int) $freshEntry->amount, 0, ',', '.') . ")",
+            subject: $freshEntry,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            before: $before,
+            after: $freshEntry->only($trackedFields),
+        );
 
         return response()->json([
             'message' => 'Perubahan transaksi Buku Besar berhasil disimpan.',
-            'data' => $entry->fresh(),
+            'data' => $freshEntry,
         ]);
     }
 
@@ -899,7 +1110,21 @@ class BudgetController extends Controller
             return response()->json(['message' => 'Akses ditolak untuk menghapus mutasi Buku Besar.'], 403);
         }
 
+        $entryId = $entry->getKey();
+        $entrySummary = "Menghapus mutasi #{$entryId} ({$entry->type} Rp " . number_format((int) $entry->amount, 0, ',', '.') . ")";
+        $before = $entry->only(['id', 'type', 'amount', 'reference_code', 'description', 'realized_at']);
+
         $entry->delete();
+
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'ledger.delete',
+            summary: $entrySummary,
+            subject: $entry,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            before: $before,
+        );
 
         return response()->json([
             'message' => 'Transaksi Buku Besar dihapus (soft-delete).',
@@ -939,6 +1164,17 @@ class BudgetController extends Controller
             'notes' => $validated['notes'] ?? null,
             'recorded_by' => $request->user()?->id,
         ]);
+
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'in_kind.create',
+            summary: "Mencatat kontribusi non-kas dari {$contribution->donor_name} (Rp " . number_format((int) $contribution->estimated_amount, 0, ',', '.') . ")",
+            subject: $contribution,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            kavlingCode: $contribution->donor_unit_code,
+            after: $contribution->only(['id', 'donor_name', 'donor_unit_code', 'contribution_type', 'estimated_amount', 'paid_at']),
+        );
 
         return response()->json([
             'message' => 'Kontribusi non-kas (in-kind) berhasil dicatat.',
@@ -982,11 +1218,27 @@ class BudgetController extends Controller
             $validated['estimated_amount'] = (int) $validated['estimated_amount'];
         }
 
+        $trackedFields = ['donor_name', 'donor_unit_code', 'contribution_type', 'reference_code', 'estimated_amount', 'paid_at'];
+        $before = $contribution->only($trackedFields);
+
         $contribution->update($validated);
+        $freshContribution = $contribution->fresh(['position:id,name,type', 'item:id,name']);
+
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'in_kind.update',
+            summary: "Memperbarui kontribusi non-kas #{$freshContribution->id} ({$freshContribution->donor_name})",
+            subject: $freshContribution,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            kavlingCode: $freshContribution->donor_unit_code,
+            before: $before,
+            after: $freshContribution->only($trackedFields),
+        );
 
         return response()->json([
             'message' => 'Kontribusi non-kas berhasil diperbarui.',
-            'data' => $contribution->fresh(['position:id,name,type', 'item:id,name']),
+            'data' => $freshContribution,
         ]);
     }
 
@@ -996,7 +1248,23 @@ class BudgetController extends Controller
             return response()->json(['message' => 'Akses ditolak untuk menghapus kontribusi non-kas.'], 403);
         }
 
+        $contributionId = $contribution->getKey();
+        $donorName = $contribution->donor_name;
+        $unitCode = $contribution->donor_unit_code;
+        $before = $contribution->only(['id', 'donor_name', 'donor_unit_code', 'contribution_type', 'estimated_amount', 'paid_at']);
+
         $contribution->delete();
+
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'in_kind.delete',
+            summary: "Menghapus kontribusi non-kas #{$contributionId} ({$donorName})",
+            subject: $contribution,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            kavlingCode: $unitCode,
+            before: $before,
+        );
 
         return response()->json([
             'message' => 'Kontribusi non-kas dihapus (soft-delete).',
@@ -1044,6 +1312,16 @@ class BudgetController extends Controller
             }
         });
 
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'budget_position.reorder',
+            summary: "Mengubah urutan pos anggaran periode {$plan->period_month}",
+            subject: $plan,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            after: ['order' => $finalOrder],
+        );
+
         return response()->json(['message' => 'Urutan Pos Anggaran diperbarui.']);
     }
 
@@ -1080,6 +1358,16 @@ class BudgetController extends Controller
                     ->update(['sort_order' => $index]);
             }
         });
+
+        ActivityLogger::record(
+            domain: 'keuangan',
+            action: 'budget_item.reorder',
+            summary: "Mengubah urutan rincian pos pada {$position->name}",
+            subject: $position,
+            actor: $request->user(),
+            roleSnapshot: $this->roleSnapshot($request),
+            after: ['order' => $finalOrder],
+        );
 
         return response()->json(['message' => 'Urutan Item Anggaran diperbarui.']);
     }

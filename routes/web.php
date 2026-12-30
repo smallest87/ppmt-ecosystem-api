@@ -309,6 +309,7 @@ Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/peta-kavling', 'siteplan')->name('siteplan');
     Route::view('/hak-akses', 'pengurus.hak-akses')->name('hak-akses');
     Route::view('/pemadupadanan-kontak', 'admin-wa-contacts')->name('wa-contacts');
+    Route::view('/log-aktivitas', 'pengurus.log-aktivitas.index')->name('log-aktivitas.index');
 });
 Route::redirect('/admin', '/pengurus');
 

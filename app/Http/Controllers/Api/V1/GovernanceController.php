@@ -13,6 +13,7 @@ use App\Models\UnitMembership;
 use App\Models\User;
 use App\Models\UserGovernanceRole;
 use App\Models\VerificationVoucher;
+use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,45 @@ use Illuminate\Validation\Rule;
 
 class GovernanceController extends Controller
 {
+    private function roleSnapshot(User $user): ?string
+    {
+        if (method_exists($user, 'governanceRoles')) {
+            $codes = $user->governanceRoles()
+                ->where(function ($q) {
+                    $q->whereNull('is_active')->orWhere('is_active', true);
+                })
+                ->pluck('role_code')
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+
+            if (! empty($codes)) {
+                $labels = array_map(function (string $code): string {
+                    if (class_exists(UserGovernanceRole::class) && method_exists(UserGovernanceRole::class, 'labelFor')) {
+                        return (string) (UserGovernanceRole::labelFor($code) ?: $code);
+                    }
+
+                    return $code;
+                }, $codes);
+
+                return mb_substr(implode(', ', array_unique($labels)), 0, 100);
+            }
+        }
+
+        if (method_exists($user, 'isSystemAdmin') && $user->isSystemAdmin()) {
+            return 'Admin Sistem';
+        }
+        if (method_exists($user, 'isKetuaPaguyuban') && $user->isKetuaPaguyuban()) {
+            return 'Ketua RT';
+        }
+        if (method_exists($user, 'isSekretarisPaguyuban') && $user->isSekretarisPaguyuban()) {
+            return 'Sekretaris';
+        }
+
+        return 'Warga';
+    }
+
     private function isImpersonationToken($token): bool
     {
         if (! $token) {
@@ -64,7 +104,6 @@ class GovernanceController extends Controller
                     return false;
                 }
 
-                // Jangan tampilkan lagi di antrean pribadi jika pengurus ini sudah ikut mengesahkan
                 $alreadyEndorsedByMe = $m->ownershipVerifications->contains(
                     fn (OwnershipVerification $v) => (int) $v->user_id === (int) $actor->id
                 );
@@ -311,6 +350,14 @@ class GovernanceController extends Controller
             ], 422);
         }
 
+        $existing = UserGovernanceRole::where([
+            'user_id' => $targetUser->id,
+            'role_code' => $validated['role_code'],
+            'scope_type' => $enforcedScopeType,
+            'scope_value' => $scopeValue,
+        ])->first();
+        $before = $existing?->only(['is_active', 'entity_type', 'assigned_by_user_id']);
+
         $assignment = UserGovernanceRole::updateOrCreate(
             [
                 'user_id' => $targetUser->id,
@@ -323,6 +370,23 @@ class GovernanceController extends Controller
                 'is_active' => true,
                 'entity_type' => UserGovernanceRole::entityTypeFor($validated['role_code']),
             ]
+        );
+
+        ActivityLogger::record(
+            domain: 'tata_kelola',
+            action: 'governance_role.assign',
+            summary: "Menyematkan jabatan {$assignment->display_label} kepada {$targetUser->name}",
+            subject: $assignment,
+            actor: $actor,
+            roleSnapshot: $this->roleSnapshot($actor),
+            before: $before,
+            after: [
+                'user_id' => $targetUser->id,
+                'role_code' => $assignment->role_code,
+                'scope_type' => $assignment->scope_type,
+                'scope_value' => $assignment->scope_value,
+                'is_active' => true,
+            ],
         );
 
         return response()->json([
@@ -367,7 +431,19 @@ class GovernanceController extends Controller
             }
         }
 
+        $before = $role->only(['user_id', 'role_code', 'scope_type', 'scope_value', 'is_active']);
         $role->update(['is_active' => false]);
+
+        ActivityLogger::record(
+            domain: 'tata_kelola',
+            action: 'governance_role.revoke',
+            summary: "Mencabut jabatan {$role->display_label} (user #{$role->user_id})",
+            subject: $role,
+            actor: $actor,
+            roleSnapshot: $this->roleSnapshot($actor),
+            before: $before,
+            after: ['is_active' => false],
+        );
 
         return response()->json([
             'message' => "Jabatan '{$role->display_label}' telah dicabut.",
@@ -506,6 +582,23 @@ class GovernanceController extends Controller
                 ]);
             }
 
+            ActivityLogger::record(
+                domain: 'kependudukan',
+                action: 'resident.assisted_register',
+                summary: "Mendaftarkan warga {$user->name} pada Kavling {$unit->code}",
+                subject: $membership,
+                actor: $actor,
+                roleSnapshot: $this->roleSnapshot($actor),
+                after: [
+                    'user_id' => $user->id,
+                    'unit_code' => $unit->code,
+                    'is_owner' => $isOwner,
+                    'is_occupant' => $isOccupant,
+                    'ownership_verification_status' => $ownershipStatus,
+                    'has_nib_shm' => (bool) $nibShm,
+                ],
+            );
+
             return $user;
         });
 
@@ -535,7 +628,6 @@ class GovernanceController extends Controller
             ->latest()
             ->get();
 
-        // Kelompokkan per warga yang menjabat (Subjek -> Gabungan Role Aktif)
         $holders = $activeAssignments
             ->groupBy('user_id')
             ->map(function ($roles) use ($actor) {
@@ -618,7 +710,6 @@ class GovernanceController extends Controller
         $entityType = $validated['entity_type']
             ?? ($domain === 'system' ? 'system' : 'paguyuban');
 
-        // Operator Aplikasi dilarang membuat role teknis/system
         if (! $actor->isPureSystemAdmin() && ($domain === 'system' || $entityType === 'system')) {
             return response()->json([
                 'message' => 'Akses ditolak. Operator Aplikasi tidak berhak membuat definisi role pada domain teknis sistem.',
@@ -652,6 +743,16 @@ class GovernanceController extends Controller
         ]);
 
         GovernanceRoleDefinition::flushCache();
+
+        ActivityLogger::record(
+            domain: 'tata_kelola',
+            action: 'role_definition.create',
+            summary: "Membuat definisi role {$def->label} ({$def->role_code})",
+            subject: $def,
+            actor: $actor,
+            roleSnapshot: $this->roleSnapshot($actor),
+            after: $def->only(['role_code', 'label', 'domain', 'entity_type', 'scope', 'is_core']),
+        );
 
         return response()->json([
             'message' => "Role baru '{$def->label}' ({$def->role_code}) berhasil dibuat dan masuk ke matriks sistem.",
@@ -688,10 +789,11 @@ class GovernanceController extends Controller
             'restrictions.*' => ['required', 'string', 'max:300'],
         ]);
 
+        $before = $definition->only(['label', 'domain_label', 'scope', 'appointed_by']);
+
         $definition->update([
             'label' => trim($validated['label']),
             'domain_label' => trim($validated['domain_label']),
-            // Role inti sistem tidak boleh diubah scope-nya agar logika zona/blok tidak rusak
             'scope' => $definition->is_core ? $definition->scope : ($validated['scope'] ?? $definition->scope),
             'appointed_by' => trim($validated['appointed_by']),
             'permissions' => array_values(array_filter(array_map('trim', $validated['permissions']))),
@@ -699,6 +801,17 @@ class GovernanceController extends Controller
         ]);
 
         GovernanceRoleDefinition::flushCache();
+
+        ActivityLogger::record(
+            domain: 'tata_kelola',
+            action: 'role_definition.update',
+            summary: "Memperbarui definisi role {$definition->label} ({$definition->role_code})",
+            subject: $definition,
+            actor: $actor,
+            roleSnapshot: $this->roleSnapshot($actor),
+            before: $before,
+            after: $definition->only(['label', 'domain_label', 'scope', 'appointed_by']),
+        );
 
         return response()->json([
             'message' => "Matriks role '{$definition->label}' berhasil diperbarui.",
@@ -740,8 +853,20 @@ class GovernanceController extends Controller
             }
         }
 
+        $before = ['is_core' => (bool) $definition->is_core];
         $definition->update(['is_core' => $nextCore]);
         GovernanceRoleDefinition::flushCache();
+
+        ActivityLogger::record(
+            domain: 'tata_kelola',
+            action: 'role_definition.toggle_core',
+            summary: "Mengubah is_core role {$definition->role_code} menjadi " . ($nextCore ? 'true' : 'false'),
+            subject: $definition,
+            actor: $actor,
+            roleSnapshot: $this->roleSnapshot($actor),
+            before: $before,
+            after: ['is_core' => $nextCore],
+        );
 
         $statusLabel = $nextCore ? 'Inti Sistem' : 'Role Kustom (non-inti)';
 
@@ -785,9 +910,20 @@ class GovernanceController extends Controller
             ], 422);
         }
 
+        $before = $definition->only(['id', 'role_code', 'label', 'domain', 'entity_type', 'scope']);
         $label = $definition->label;
         $definition->delete();
         GovernanceRoleDefinition::flushCache();
+
+        ActivityLogger::record(
+            domain: 'tata_kelola',
+            action: 'role_definition.delete',
+            summary: "Menghapus definisi role kustom {$label} ({$before['role_code']})",
+            subject: $definition,
+            actor: $actor,
+            roleSnapshot: $this->roleSnapshot($actor),
+            before: $before,
+        );
 
         return response()->json([
             'message' => "Definisi role kustom '{$label}' telah dihapus dari sistem.",
@@ -886,7 +1022,10 @@ class GovernanceController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($unit, $validated, $actor) {
+            $addedCount = 0;
+            $beforeUnitStatus = $unit->occupancy_status;
+
+            DB::transaction(function () use ($unit, $validated, $actor, &$addedCount) {
                 $unit->update([
                     'occupancy_status' => $validated['occupancy_status'],
                 ]);
@@ -1010,8 +1149,25 @@ class GovernanceController extends Controller
                         'voucher_user_id' => $actor->id,
                         'method' => 'in_person_vouch',
                     ]);
+
+                    $addedCount++;
                 }
             });
+
+            ActivityLogger::record(
+                domain: 'kependudukan',
+                action: 'voter_registry.update_unit',
+                summary: "Memperbarui pendataan Kavling {$unit->code} (" . count($validated['members']) . " anggota, +{$addedCount} baru)",
+                subject: $unit,
+                actor: $actor,
+                roleSnapshot: $this->roleSnapshot($actor),
+                before: ['occupancy_status' => $beforeUnitStatus],
+                after: [
+                    'occupancy_status' => $validated['occupancy_status'],
+                    'updated_members_count' => count($validated['members']),
+                    'added_members_count' => $addedCount,
+                ],
+            );
         } catch (\RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
@@ -1049,6 +1205,10 @@ class GovernanceController extends Controller
             ], 422);
         }
 
+        $beforePrimaryId = UnitMembership::where('unit_id', $membership->unit_id)
+            ->where('is_primary_contact', true)
+            ->value('id');
+
         DB::transaction(function () use ($membership) {
             UnitMembership::where('unit_id', $membership->unit_id)
                 ->where('id', '!=', $membership->id)
@@ -1060,6 +1220,21 @@ class GovernanceController extends Controller
         });
 
         $membership->load('user:id,name');
+
+        ActivityLogger::record(
+            domain: 'kependudukan',
+            action: 'unit_membership.set_primary_contact',
+            summary: "Menetapkan " . ($membership->user?->name ?? 'Warga') . " sebagai wakil Kavling {$membership->unit->code}",
+            subject: $membership,
+            actor: $actor,
+            roleSnapshot: $this->roleSnapshot($actor),
+            before: ['primary_membership_id' => $beforePrimaryId],
+            after: [
+                'primary_membership_id' => $membership->id,
+                'user_id' => $membership->user_id,
+                'unit_code' => $membership->unit->code,
+            ],
+        );
 
         return response()->json([
             'message' => ($membership->user?->name ?? 'Warga') . " ditetapkan sebagai wakil kavling {$membership->unit->code}.",
