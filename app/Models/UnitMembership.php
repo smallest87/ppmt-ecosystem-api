@@ -41,7 +41,7 @@ class UnitMembership extends Model
     {
         return [
             'is_owner' => 'boolean',
-            'is_occupant' => 'boolean',
+            'is_occupant' => 'integer',
             'nib_shm_encrypted' => 'encrypted',
             'ownership_verified_at' => 'datetime',
             'is_primary_contact' => 'boolean',

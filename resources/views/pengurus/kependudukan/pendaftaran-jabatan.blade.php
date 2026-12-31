@@ -32,6 +32,10 @@
                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition">
                 Pendaftaran Tetangga &amp; Jabatan
             </a>
+            <a href="/pengurus/kependudukan/demografi"
+               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                Demografi
+            </a>
         </div>
 
         <!-- Antrean Pemulihan Sandi Aktif -->

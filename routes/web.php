@@ -301,10 +301,13 @@ Route::prefix('pengurus')->name('pengurus.')->group(function () {
     Route::view('/takmir/aset', 'pengurus.takmir.aset')->name('takmir.aset');
     Route::view('/pasar-tetangga', 'pengurus.pasar-tetangga')->name('pasar-tetangga');
     Route::redirect('/buku-induk', '/pengurus/kependudukan', 301);
+    Route::redirect('/demografi', '/pengurus/kependudukan/demografi', 301);
     Route::prefix('kependudukan')->name('kependudukan.')->group(function () {
         Route::view('/', 'pengurus.kependudukan.index')->name('index');
         Route::view('/pendaftaran-jabatan', 'pengurus.kependudukan.pendaftaran-jabatan')
             ->name('pendaftaran-jabatan');
+        Route::view('/demografi', 'pengurus.kependudukan.demografi')
+            ->name('demografi');
     });
     Route::view('/peta-kavling', 'siteplan')->name('siteplan');
     Route::view('/hak-akses', 'pengurus.hak-akses')->name('hak-akses');

@@ -255,8 +255,9 @@ Route::prefix('v1')->group(function () {
             Route::post('/treasury/ledger', [TreasuryController::class, 'storeLedger']);
             Route::delete('/treasury/ledger/{entry}', [TreasuryController::class, 'destroyLedger']);
 
-            // Tata Kelola Jabatan, Buku Induk, Pemulihan Sandi & Bantuan Akses Terbatas
+            // Tata Kelola Jabatan, Buku Induk, Demografi, Pemulihan Sandi & Bantuan Akses Terbatas
             Route::get('/governance/occupancy-registry', [GovernanceController::class, 'occupancyRegistry']);
+            Route::get('/governance/demographics', [GovernanceController::class, 'demographics']);
             Route::patch('/governance/voter-registry/{unit_code}', [GovernanceController::class, 'updateVoterRegistryUnit']);
             Route::get('/governance/roles', [GovernanceController::class, 'index']);
             Route::post('/governance/assign', [GovernanceController::class, 'assign']);

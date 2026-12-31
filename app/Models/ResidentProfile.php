@@ -10,6 +10,7 @@ class ResidentProfile extends Model
     protected $fillable = [
         'user_id',
         'gender',
+        'birth_date',
         'display_name',
         'phone',
         'global_role',
@@ -32,6 +33,7 @@ class ResidentProfile extends Model
             'kk_encrypted' => 'encrypted',
             'vehicles' => 'array',
             'privacy_settings' => 'array',
+            'birth_date' => 'date:Y-m-d',
         ];
     }
 

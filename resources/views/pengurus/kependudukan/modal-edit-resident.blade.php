@@ -48,25 +48,70 @@
                 </div>
             </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                            <input type="radio"
+                                   name="resident_gender"
+                                   value="male"
+                                   x-model="residentForm.gender"
+                                   class="text-emerald-700 focus:ring-emerald-600">
+                            <span>Laki-laki</span>
+                        </label>
+
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                            <input type="radio"
+                                   name="resident_gender"
+                                   value="female"
+                                   x-model="residentForm.gender"
+                                   class="text-emerald-700 focus:ring-emerald-600">
+                            <span>Perempuan</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="resident-birth-date" class="block text-xs font-bold text-slate-700">Tanggal Lahir</label>
+                        <button x-show="residentForm.birth_date"
+                                type="button"
+                                @click="residentForm.birth_date = null"
+                                class="text-[11px] font-semibold text-slate-500 hover:text-rose-700 cursor-pointer">
+                            Kosongkan
+                        </button>
+                    </div>
+                    <input id="resident-birth-date"
+                           type="date"
+                           x-model="residentForm.birth_date"
+                           :max="new Date().toISOString().slice(0, 10)"
+                           class="w-full rounded-xl border-slate-300 text-sm focus:border-emerald-600 focus:ring-emerald-600">
+                    <p class="mt-1 text-[11px] text-slate-500">Digunakan untuk agregasi kelompok usia demografi.</p>
+                </div>
+            </div>
+
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Status Menghuni Kavling</label>
                 <div class="grid grid-cols-2 gap-2.5">
                     <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
                         <input type="radio"
-                               name="resident_gender"
-                               value="male"
-                               x-model="residentForm.gender"
+                               name="resident_is_occupant"
+                               value="1"
+                               :checked="residentForm.is_occupant === 1 || residentForm.is_occupant === '1'"
+                               @change="residentForm.is_occupant = 1"
                                class="text-emerald-700 focus:ring-emerald-600">
-                        <span>Laki-laki</span>
+                        <span>Menghuni</span>
                     </label>
 
-                    <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800 cursor-pointer has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50">
                         <input type="radio"
-                               name="resident_gender"
-                               value="female"
-                               x-model="residentForm.gender"
-                               class="text-emerald-700 focus:ring-emerald-600">
-                        <span>Perempuan</span>
+                               name="resident_is_occupant"
+                               value="0"
+                               :checked="residentForm.is_occupant === 0 || residentForm.is_occupant === '0'"
+                               @change="residentForm.is_occupant = 0; residentForm.resident_role = null"
+                               class="text-amber-700 focus:ring-amber-600">
+                        <span>Tidak Menghuni</span>
                     </label>
                 </div>
             </div>
@@ -86,11 +131,8 @@
                 </div>
 
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                    <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
-                        <input type="checkbox" x-model="residentForm.is_occupant" class="rounded text-emerald-600">
-                        <span>Penghuni Kavling</span>
-                    </label>
-                    <select x-show="residentForm.is_occupant"
+                    <div class="text-xs font-bold text-slate-800">Peran Penghuni</div>
+                    <select x-show="residentForm.is_occupant === 1 || residentForm.is_occupant === '1'"
                             x-model="residentForm.resident_role"
                             class="w-full rounded-lg border-slate-300 text-xs">
                         <option value="primary_resident">Penghuni Utama</option>
@@ -99,6 +141,15 @@
                         <option value="tenant" x-show="!residentForm.is_owner">Penyewa / Kontrak</option>
                         <option value="caretaker" x-show="!residentForm.is_owner">Penjaga Rumah</option>
                     </select>
+                    <div x-show="residentForm.is_occupant !== 1 && residentForm.is_occupant !== '1'"
+                         class="text-[11px] text-slate-500 italic">
+                        <span x-show="residentForm.is_occupant === 0 || residentForm.is_occupant === '0'">
+                            Tidak menghuni kavling (peran penghuni dinonaktifkan).
+                        </span>
+                        <span x-show="residentForm.is_occupant === null || residentForm.is_occupant === undefined">
+                            Status menghuni belum ditentukan.
+                        </span>
+                    </div>
                 </div>
             </div>
 

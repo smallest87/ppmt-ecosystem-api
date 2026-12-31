@@ -59,6 +59,10 @@
                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
                 Pendaftaran Tetangga &amp; Jabatan
             </a>
+            <a href="/pengurus/kependudukan/demografi"
+               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                Demografi
+            </a>
         </div>
 
         <!-- RINGKASAN KPI TIPIS -->
@@ -430,6 +434,11 @@
                                                   x-text="m.sub_role_label"></span>
                                         </div>
                                         <div class="text-xs font-mono text-slate-600" x-text="m.contact || 'Kontak tidak tersedia'"></div>
+                                        <div x-show="m.birth_date" class="text-[11px] text-slate-500">
+                                            Lahir: <span class="font-mono" x-text="m.birth_date"></span>
+                                            <span x-show="m.age_years !== null && m.age_years !== undefined"
+                                                  x-text="' (' + m.age_years + ' th)'"></span>
+                                        </div>
                                     </div>
 
                                     <div class="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -656,6 +665,15 @@ function ppmtRegistryGovernancePanel() {
             return null;
         },
 
+        normalizeOccupantFlag(value) {
+            if (value === null || value === undefined || value === '') return null;
+            if (typeof value === 'boolean') return value ? 1 : 0;
+            const n = Number(value);
+            if (n === 1) return 1;
+            if (n === 0) return 0;
+            return null;
+        },
+
         isUnitUnoccupied(unit) {
             if (!unit) return true;
             const count = Array.isArray(unit.members) ? unit.members.length : 0;
@@ -813,7 +831,7 @@ function ppmtRegistryGovernancePanel() {
                 occupancy_status: unit.occupancy_status || 'unclaimed',
                 owner_membership_id: currentOwner ? String(currentOwner.membership_id) : '',
                 occupant_membership_ids: members
-                    .filter(m => Boolean(m.is_occupant))
+                    .filter(m => this.normalizeOccupantFlag(m.is_occupant) === 1)
                     .map(m => Number(m.membership_id))
             };
 
@@ -915,16 +933,19 @@ function ppmtRegistryGovernancePanel() {
         openResidentModal(unit, member) {
             if (!unit || !member) return;
             const rawGender = member.gender ?? member.raw_gender ?? null;
+            const normalizedOccupant = this.normalizeOccupantFlag(member.is_occupant);
+
             this.residentForm = {
                 unit_code: unit.code,
                 membership_id: member.membership_id,
                 name: member.raw_name || member.name || '',
                 phone: member.raw_phone || '',
                 gender: (rawGender === 'male' || rawGender === 'female') ? rawGender : null,
+                birth_date: member.birth_date || null,
                 is_owner: Boolean(member.is_owner),
                 owner_role: member.owner_role || 'primary_owner',
-                is_occupant: Boolean(member.is_occupant),
-                resident_role: member.resident_role || 'primary_resident'
+                is_occupant: normalizedOccupant,
+                resident_role: normalizedOccupant === 1 ? (member.resident_role || 'primary_resident') : null
             };
             this.residentError = '';
             this.residentModalOpen = true;
@@ -942,15 +963,23 @@ function ppmtRegistryGovernancePanel() {
             this.savingResident = true;
             this.residentError = '';
 
+            const normalizedOccupant = this.normalizeOccupantFlag(this.residentForm.is_occupant);
+            if (normalizedOccupant === null) {
+                this.residentError = 'Pilih status menghuni kavling (Menghuni atau Tidak Menghuni).';
+                this.savingResident = false;
+                return;
+            }
+
             try {
                 const payload = {
                     name: (this.residentForm.name || '').trim(),
                     phone: (this.residentForm.phone || '').trim() || null,
                     gender: this.residentForm.gender || null,
+                    birth_date: (this.residentForm.birth_date || '').trim() || null,
                     is_owner: Boolean(this.residentForm.is_owner),
                     owner_role: this.residentForm.is_owner ? this.residentForm.owner_role : null,
-                    is_occupant: Boolean(this.residentForm.is_occupant),
-                    resident_role: this.residentForm.is_occupant ? this.residentForm.resident_role : null
+                    is_occupant: normalizedOccupant,
+                    resident_role: normalizedOccupant === 1 ? this.residentForm.resident_role : null
                 };
 
                 const res = await fetch(`/api/v1/governance/memberships/${encodeURIComponent(this.residentForm.membership_id)}`, {
@@ -1033,7 +1062,7 @@ function ppmtRegistryGovernancePanel() {
                 unit_code: firstUnit,
                 is_owner: false,
                 owner_role: 'primary_owner',
-                is_occupant: true,
+                is_occupant: 1,
                 resident_role: 'primary_resident',
                 is_primary_contact: false,
             };
@@ -1053,13 +1082,15 @@ function ppmtRegistryGovernancePanel() {
             this.savingAssignUnit = true;
             this.assignUnitError = '';
 
+            const normalizedOccupant = this.normalizeOccupantFlag(this.assignUnitForm.is_occupant) ?? 0;
+
             try {
                 const payload = {
                     unit_code: this.assignUnitForm.unit_code,
                     is_owner: Boolean(this.assignUnitForm.is_owner),
                     owner_role: this.assignUnitForm.is_owner ? this.assignUnitForm.owner_role : null,
-                    is_occupant: Boolean(this.assignUnitForm.is_occupant),
-                    resident_role: this.assignUnitForm.is_occupant ? this.assignUnitForm.resident_role : null,
+                    is_occupant: normalizedOccupant,
+                    resident_role: normalizedOccupant === 1 ? this.assignUnitForm.resident_role : null,
                     is_primary_contact: Boolean(this.assignUnitForm.is_primary_contact),
                     is_approved: true,
                 };
