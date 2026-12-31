@@ -9,15 +9,20 @@ use App\Http\Controllers\Api\V1\AspirationController;
 use App\Http\Controllers\Api\V1\AssetController;
 use App\Http\Controllers\Api\V1\AuthClaimController;
 use App\Http\Controllers\Api\V1\BudgetController;
+use App\Http\Controllers\Api\V1\DemographicController;
 use App\Http\Controllers\Api\V1\ElectionAdminController;
 use App\Http\Controllers\Api\V1\GovernanceController;
+use App\Http\Controllers\Api\V1\GovernanceRoleController;
+use App\Http\Controllers\Api\V1\GovernanceRoleDefinitionController;
 use App\Http\Controllers\Api\V1\MagicElectionController;
 use App\Http\Controllers\Api\V1\MeetingMinuteController;
 use App\Http\Controllers\Api\V1\NewsController;
+use App\Http\Controllers\Api\V1\OccupancyRegistryController;
 use App\Http\Controllers\Api\V1\OnlineElectionController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\PublicUnitController;
 use App\Http\Controllers\Api\V1\RegulationController;
+use App\Http\Controllers\Api\V1\ResidentOnboardingController;
 use App\Http\Controllers\Api\V1\SiteplanController;
 use App\Http\Controllers\Api\V1\TreasuryController;
 use App\Http\Controllers\Api\V1\UmkmStoreController;
@@ -189,7 +194,7 @@ Route::prefix('v1')->group(function () {
 
             Route::get('/verifications/pending', [VerificationController::class, 'pending']);
             Route::post('/verifications/approve', [VerificationController::class, 'approve']);
-            Route::get('/verifications/ownership-pending', [GovernanceController::class, 'pendingOwnershipVerifications']);
+            Route::get('/verifications/ownership-pending', [OccupancyRegistryController::class, 'pendingOwnershipVerifications']);
             Route::post('/verifications/ownership/{membership}', [VerificationController::class, 'verifyOwnership']);
 
             Route::post('/units/{unit_code}/invites', [UnitInviteController::class, 'store']);
@@ -256,25 +261,26 @@ Route::prefix('v1')->group(function () {
             Route::delete('/treasury/ledger/{entry}', [TreasuryController::class, 'destroyLedger']);
 
             // Tata Kelola Jabatan, Buku Induk, Demografi, Pemulihan Sandi & Bantuan Akses Terbatas
-            Route::get('/governance/occupancy-registry', [GovernanceController::class, 'occupancyRegistry']);
-            Route::get('/governance/demographics', [GovernanceController::class, 'demographics']);
+            Route::get('/governance/occupancy-registry', [OccupancyRegistryController::class, 'occupancyRegistry']);
+            Route::get('/governance/demographics', [DemographicController::class, 'demographics']);
             Route::patch('/governance/voter-registry/{unit_code}', [GovernanceController::class, 'updateVoterRegistryUnit']);
-            Route::get('/governance/roles', [GovernanceController::class, 'index']);
-            Route::post('/governance/assign', [GovernanceController::class, 'assign']);
-            Route::delete('/governance/roles/{role}', [GovernanceController::class, 'revoke']);
-            Route::post('/governance/assisted-register', [GovernanceController::class, 'assistedRegister']);
-            Route::get('/governance/access-matrix', [GovernanceController::class, 'accessMatrix']);
-            Route::post('/governance/role-definitions', [GovernanceController::class, 'storeRoleDefinition']);
-            Route::patch('/governance/role-definitions/{definition}', [GovernanceController::class, 'updateRoleDefinition']);
-            Route::delete('/governance/role-definitions/{definition}', [GovernanceController::class, 'destroyRoleDefinition']);
-            Route::patch('/governance/role-definitions/{definition}/core', [GovernanceController::class, 'toggleRoleDefinitionCore']);
-            Route::patch('/governance/unit-memberships/{membership}/primary-contact', [GovernanceController::class, 'setPrimaryContact']);
+            Route::patch('/governance/units/{unit_code}', [OccupancyRegistryController::class, 'updateUnitOccupancy']);
+            Route::get('/governance/roles', [GovernanceRoleController::class, 'index']);
+            Route::post('/governance/assign', [GovernanceRoleController::class, 'assign']);
+            Route::delete('/governance/roles/{role}', [GovernanceRoleController::class, 'revoke']);
+            Route::post('/governance/assisted-register', [ResidentOnboardingController::class, 'assistedRegister']);
+            Route::get('/governance/access-matrix', [GovernanceRoleDefinitionController::class, 'accessMatrix']);
+            Route::post('/governance/role-definitions', [GovernanceRoleDefinitionController::class, 'storeRoleDefinition']);
+            Route::patch('/governance/role-definitions/{definition}', [GovernanceRoleDefinitionController::class, 'updateRoleDefinition']);
+            Route::delete('/governance/role-definitions/{definition}', [GovernanceRoleDefinitionController::class, 'destroyRoleDefinition']);
+            Route::patch('/governance/role-definitions/{definition}/core', [GovernanceRoleDefinitionController::class, 'toggleRoleDefinitionCore']);
+            Route::patch('/governance/unit-memberships/{membership}/primary-contact', [OccupancyRegistryController::class, 'setPrimaryContact']);
 
-            Route::patch('/governance/memberships/{membership}', [GovernanceController::class, 'updateResidentMembership']);
-            Route::delete('/governance/memberships/{membership}', [GovernanceController::class, 'destroyMembership']);
-            Route::get('/governance/unassigned-residents', [GovernanceController::class, 'unassignedResidents']);
-            Route::post('/governance/unassigned-residents/{user}/assign-unit', [GovernanceController::class, 'assignUnassignedResidentUnit']);
-            Route::delete('/governance/unassigned-residents/{user}', [GovernanceController::class, 'destroyUnassignedResident']);
+            Route::patch('/governance/memberships/{membership}', [ResidentOnboardingController::class, 'updateResidentMembership']);
+            Route::delete('/governance/memberships/{membership}', [OccupancyRegistryController::class, 'destroyMembership']);
+            Route::get('/governance/unassigned-residents', [ResidentOnboardingController::class, 'unassignedResidents']);
+            Route::post('/governance/unassigned-residents/{user}/assign-unit', [ResidentOnboardingController::class, 'assignUnassignedResidentUnit']);
+            Route::delete('/governance/unassigned-residents/{user}', [ResidentOnboardingController::class, 'destroyUnassignedResident']);
 
             Route::get('/governance/recovery-tickets', [AccountRecoveryController::class, 'pendingTickets']);
             Route::post('/governance/recovery-tickets/{targetUser}', [AccountRecoveryController::class, 'issueTicketForUser']);
@@ -350,8 +356,6 @@ Route::prefix('v1')->group(function () {
                 Route::post('/transactions/{transactionId}/dispute', [UnitWalletController::class, 'disputeTransaction']);
                 Route::get('/{unitCode}', [UnitWalletController::class, 'showWallet']);
             });
-
-            Route::patch('/governance/units/{unit_code}', [GovernanceController::class, 'updateUnitOccupancy']);
         });
     });
 
