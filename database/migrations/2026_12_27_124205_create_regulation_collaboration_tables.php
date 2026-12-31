@@ -106,7 +106,10 @@ return new class extends Migration {
             $table->timestamp('acknowledged_at');
             $table->timestamps();
 
-            $table->unique(['regulation_version_id', 'user_id', 'ack_type']);
+            $table->unique(
+                ['regulation_version_id', 'user_id', 'ack_type'],
+                'reg_ack_ver_user_type_uniq'
+            );
         });
 
         Schema::create('regulation_audit_logs', function (Blueprint $table) {
@@ -122,11 +125,17 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::dropIfExists('regulation_audit_logs');
-        Schema::dropIfExists('regulation_acknowledgements');
-        Schema::dropIfExists('regulation_amendment_votes');
-        Schema::dropIfExists('regulation_amendments');
-        Schema::dropIfExists('regulation_comments');
-        Schema::dropIfExists('regulation_discussions');
+        Schema::disableForeignKeyConstraints();
+        foreach ([
+            'regulation_audit_logs',
+            'regulation_acknowledgements',
+            'regulation_amendment_votes',
+            'regulation_amendments',
+            'regulation_comments',
+            'regulation_discussions',
+        ] as $table) {
+            Schema::dropIfExists($table);
+        }
+        Schema::enableForeignKeyConstraints();
     }
 };
