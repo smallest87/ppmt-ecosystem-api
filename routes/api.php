@@ -269,6 +269,11 @@ Route::prefix('v1')->group(function () {
             Route::patch('/governance/role-definitions/{definition}/core', [GovernanceController::class, 'toggleRoleDefinitionCore']);
             Route::patch('/governance/unit-memberships/{membership}/primary-contact', [GovernanceController::class, 'setPrimaryContact']);
 
+            Route::delete('/governance/memberships/{membership}', [GovernanceController::class, 'destroyMembership']);
+            Route::get('/governance/unassigned-residents', [GovernanceController::class, 'unassignedResidents']);
+            Route::post('/governance/unassigned-residents/{user}/assign-unit', [GovernanceController::class, 'assignUnassignedResidentUnit']);
+            Route::delete('/governance/unassigned-residents/{user}', [GovernanceController::class, 'destroyUnassignedResident']);
+
             Route::get('/governance/recovery-tickets', [AccountRecoveryController::class, 'pendingTickets']);
             Route::post('/governance/recovery-tickets/{targetUser}', [AccountRecoveryController::class, 'issueTicketForUser']);
             Route::post('/governance/impersonate/{targetUser}', [AccountRecoveryController::class, 'startImpersonation']);
@@ -343,6 +348,9 @@ Route::prefix('v1')->group(function () {
                 Route::post('/transactions/{transactionId}/dispute', [UnitWalletController::class, 'disputeTransaction']);
                 Route::get('/{unitCode}', [UnitWalletController::class, 'showWallet']);
             });
+
+            Route::patch('/governance/units/{unit_code}', [GovernanceController::class, 'updateUnitOccupancy']);
+            Route::patch('/governance/memberships/{membership}', [GovernanceController::class, 'updateResidentMembership']);
         });
     });
 

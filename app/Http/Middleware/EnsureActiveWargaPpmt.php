@@ -23,6 +23,13 @@ class EnsureActiveWargaPpmt
 
         $user->loadMissing('profile');
 
+        // Izinkan pengurus/admin aktif mengakses endpoint tata kelola buku induk
+        // meskipun akunnya belum/tidak lagi terikat ke keanggotaan kavling.
+        $isGovernanceRoute = $request->is('api/v1/governance/*');
+        if ($isGovernanceRoute && method_exists($user, 'hasAdminAccess') && $user->hasAdminAccess()) {
+            return $next($request);
+        }
+
         if (! $user->profile?->is_verified) {
             return $this->deny(
                 $request,

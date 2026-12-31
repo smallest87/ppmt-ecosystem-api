@@ -49,7 +49,7 @@
             </div>
         </div>
 
-        <!-- Navigasi Halaman Kependudukan (Muncul jika Gubernur / Pengurus Pusat) -->
+        <!-- Navigasi Halaman Kependudukan -->
         <div x-show="user?.is_global_governor" class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
             <a href="/pengurus/kependudukan"
                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition">
@@ -61,7 +61,7 @@
             </a>
         </div>
 
-        <!-- RINGKASAN KPI TIPIS (KLIK UNTUK FILTER CEPAT) -->
+        <!-- RINGKASAN KPI TIPIS -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <button type="button"
                     @click="registryQuickFilter = 'all'"
@@ -105,12 +105,8 @@
             </button>
         </div>
 
-        <!-- ================================================================= -->
-        <!-- TABEL COMPACT BUKU INDUK KAVLING                                  -->
-        <!-- ================================================================= -->
+        <!-- TABEL COMPACT BUKU INDUK KAVLING -->
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-
-            <!-- Bilah Header & Filter Kompak -->
             <div class="p-4 sm:px-5 border-b border-slate-200 bg-slate-50/70 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
                     <h2 class="text-base sm:text-lg font-bold text-slate-900">Buku Induk Kavling</h2>
@@ -161,13 +157,12 @@
                 </div>
             </div>
 
-            <!-- State Kosong -->
             <div x-show="filteredRegistryUnits.length === 0"
                  class="p-10 text-center text-sm text-slate-500">
                 Tidak ada kavling yang sesuai dengan filter.
             </div>
 
-            <!-- MODE DESKTOP (md ke atas): Tabel Compact -->
+            <!-- DESKTOP -->
             <div x-show="filteredRegistryUnits.length > 0" class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -182,7 +177,6 @@
                         <template x-for="u in filteredRegistryUnits" :key="'row-' + u.id">
                             <tr class="hover:bg-slate-50/80 transition align-middle"
                                 :class="drawerUnit?.id === u.id ? 'bg-emerald-50/40' : ''">
-                                <!-- Kolom 1: Kavling (warna sesuai blok peta / abu-abu jika tak berpenghuni) -->
                                 <td class="py-3 px-4 whitespace-nowrap">
                                     <div class="flex items-center gap-2">
                                         <span class="px-2 py-0.5 rounded-md font-mono font-extrabold text-xs"
@@ -195,40 +189,31 @@
                                     <div class="text-[11px] font-semibold text-slate-500 mt-1"
                                          x-text="'Blok ' + (u.block || '-')"></div>
                                 </td>
-
-                                <!-- Kolom 2: Ikon Orang + Jumlah -->
                                 <td class="py-3 px-3 whitespace-nowrap">
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold"
-                                          :title="(u.members?.length || 0) + ' orang terdata'">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
                                         <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                             <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2-8 4.5V20h16v-1.5c0-2.5-3.58-4.5-8-4.5Z"/>
                                         </svg>
                                         <span x-text="u.members?.length || 0"></span>
                                     </span>
                                 </td>
-
-                                <!-- Kolom 3: Nama Penghuni & Pemilik -->
                                 <td class="py-3 px-4">
                                     <div x-show="!u.members || u.members.length === 0"
                                          class="text-xs italic text-slate-400 py-0.5">
                                         Belum ada warga terdata pada kavling ini.
                                     </div>
-
                                     <div x-show="u.members && u.members.length > 0" class="flex flex-wrap gap-1.5">
                                         <template x-for="m in u.members" :key="'chip-' + m.membership_id">
                                             <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900"
-                                                  x-text="m.name">
-                                            </span>
+                                                  x-text="m.name"></span>
                                         </template>
                                     </div>
                                 </td>
-
-                                <!-- Kolom 4: Aksi -->
                                 <td class="py-3 px-4 text-right whitespace-nowrap">
                                     <button type="button"
                                             @click="openDrawer(u)"
                                             class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer">
-                                        <span x-text="user?.can_manage_voter_registry ? 'Detail / Edit' : 'Detail'"></span>
+                                        Detail
                                     </button>
                                 </td>
                             </tr>
@@ -237,7 +222,7 @@
                 </table>
             </div>
 
-            <!-- MODE MOBILE (< md): Kartu Kompak Bertumpuk -->
+            <!-- MOBILE -->
             <div x-show="filteredRegistryUnits.length > 0" class="md:hidden divide-y divide-slate-200">
                 <template x-for="u in filteredRegistryUnits" :key="'card-' + u.id">
                     <div class="p-4 space-y-2.5 bg-white">
@@ -253,25 +238,84 @@
                                     <span x-text="u.members?.length || 0"></span>
                                 </span>
                             </div>
-
                             <button type="button"
                                     @click="openDrawer(u)"
                                     class="px-3 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold shrink-0 cursor-pointer">
-                                <span x-text="user?.can_manage_voter_registry ? 'Detail / Edit' : 'Detail'"></span>
+                                Detail
                             </button>
                         </div>
-
-                        <div x-show="!u.members || u.members.length === 0"
-                             class="text-xs italic text-slate-400">
+                        <div x-show="!u.members || u.members.length === 0" class="text-xs italic text-slate-400">
                             Belum ada warga terdata.
                         </div>
-
                         <div x-show="u.members && u.members.length > 0" class="flex flex-wrap gap-1.5">
                             <template x-for="m in u.members" :key="'mchip-' + m.membership_id">
                                 <span class="inline-flex items-center px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900"
-                                      x-text="m.name">
-                                </span>
+                                      x-text="m.name"></span>
                             </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </section>
+
+        <!-- SECTION WARGA TANPA KAVLING -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-4 sm:px-5 border-b border-slate-200 bg-amber-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Warga Tanpa Kavling</h2>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300"
+                          x-text="unassignedResidents.length + ' akun'"></span>
+                    <span class="text-xs text-slate-500">Akun tanpa keanggotaan unit tidak memiliki akses fitur warga PPMT.</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <input type="text"
+                           x-model="unassignedSearch"
+                           @input.debounce.300ms="loadUnassignedResidents()"
+                           placeholder="Cari nama / WA / username..."
+                           class="w-full sm:w-60 rounded-xl border-slate-300 text-xs sm:text-sm py-2 focus:border-emerald-600 focus:ring-emerald-600">
+                </div>
+            </div>
+
+            <div x-show="loadingUnassigned" class="p-8 text-center text-xs sm:text-sm text-slate-500">
+                Memuat daftar warga tanpa kavling...
+            </div>
+
+            <div x-show="!loadingUnassigned && unassignedResidents.length === 0"
+                 class="p-8 text-center text-xs sm:text-sm text-slate-500">
+                Tidak ada warga tanpa kavling saat ini.
+            </div>
+
+            <div x-show="!loadingUnassigned && unassignedResidents.length > 0" class="divide-y divide-slate-100">
+                <template x-for="r in unassignedResidents" :key="'unassigned-' + r.id">
+                    <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-sm font-extrabold text-slate-900" x-text="r.name"></span>
+                                <span x-show="r.has_governance_role"
+                                      class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-800"
+                                      x-text="(r.governance_roles || []).join(', ')"></span>
+                                <span :class="r.is_verified ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200'"
+                                      class="px-2 py-0.5 rounded-md border text-[11px] font-semibold"
+                                      x-text="r.is_verified ? 'Terverifikasi' : 'Belum Verifikasi'"></span>
+                            </div>
+                            <div class="text-xs font-mono text-slate-600"
+                                 x-text="(r.contact || '-') + ' • Terdaftar ' + (r.created_at || '-')"></div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button type="button"
+                                    @click="openAssignUnitModal(r)"
+                                    class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer">
+                                Tetapkan Kavling
+                            </button>
+                            <button x-show="user?.is_global_governor && !r.has_governance_role && r.id !== user?.id"
+                                    type="button"
+                                    :disabled="deletingUserId === r.id"
+                                    @click="deleteUnassignedResident(r)"
+                                    class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition cursor-pointer disabled:opacity-50">
+                                <span x-text="deletingUserId === r.id ? 'Menghapus...' : 'Hapus Akun'"></span>
+                            </button>
                         </div>
                     </div>
                 </template>
@@ -279,9 +323,7 @@
         </section>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MOBILE: BOTTOM SHEET (SWIPE-DOWN DI HANDLE) | DESKTOP: SLIDE-OVER     -->
-    <!-- ===================================================================== -->
+    <!-- DRAWER DETAIL -->
     <div x-show="drawerOpen && drawerUnit"
          x-cloak
          class="fixed inset-0 z-50 flex items-end md:items-stretch justify-center md:justify-end"
@@ -289,25 +331,17 @@
          aria-modal="true"
          @keydown.escape.window="closeDrawer()">
 
-        <!-- Backdrop -->
         <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] transition-opacity"
              @click="closeDrawer()"></div>
 
-        <!-- Panel -->
         <div x-show="drawerOpen && drawerUnit"
-             x-transition:enter="transform transition duration-200 ease-out"
-             x-transition:enter-start="translate-y-full md:translate-y-0 md:translate-x-full"
-             x-transition:enter-end="translate-y-0 md:translate-x-0"
-             x-transition:leave="transform transition duration-150 ease-in"
-             x-transition:leave-start="translate-y-0 md:translate-x-0"
-             x-transition:leave-end="translate-y-full md:translate-y-0 md:translate-x-full"
              :style="sheetDragOffset > 0 ? 'transform: translateY(' + sheetDragOffset + 'px);' : ''"
              class="relative z-10 w-full md:max-w-2xl bg-white rounded-t-3xl md:rounded-none max-h-[90dvh] md:max-h-none md:h-full shadow-2xl flex flex-col border-t md:border-t-0 md:border-l border-slate-200">
 
             <template x-if="drawerUnit">
                 <div class="flex flex-col h-full min-h-0">
 
-                    <!-- Drag Handle & Header -->
+                    <!-- Header Drawer -->
                     <div @touchstart.passive="onSheetTouchStart($event)"
                          @touchmove.passive="onSheetTouchMove($event)"
                          @touchend="onSheetTouchEnd()"
@@ -330,8 +364,7 @@
                                             'bg-slate-100 text-slate-600 border-slate-300': drawerUnit.occupancy_status === 'unclaimed'
                                           }"
                                           class="px-2.5 py-0.5 rounded-full text-xs font-bold border"
-                                          x-text="formatUnitStatusShort(drawerUnit.occupancy_status)">
-                                    </span>
+                                          x-text="formatUnitStatusShort(drawerUnit.occupancy_status)"></span>
                                     <span class="text-xs font-semibold text-slate-500"
                                           x-text="'Blok ' + (drawerUnit.block || '-') + ' • ' + (drawerUnit.zone || '-')"></span>
                                 </div>
@@ -342,358 +375,191 @@
                                 </p>
                             </div>
 
-                            <button type="button"
-                                    @click="closeDrawer()"
-                                    class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center shrink-0 cursor-pointer">
-                                ✕
-                            </button>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button"
+                                        @click="openKavlingModal(drawerUnit)"
+                                        class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer">
+                                    ✏️ Edit Kavling
+                                </button>
+                                <button type="button"
+                                        @click="closeDrawer()"
+                                        class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center cursor-pointer">
+                                    ✕
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Isi Panel -->
-                    <div class="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 pb-8 space-y-5">
-
+                    <!-- Isi Drawer -->
+                    <div class="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 pb-8 space-y-3.5">
                         <div x-show="!drawerUnit.members || drawerUnit.members.length === 0"
                              class="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-1.5">
                             <div class="text-sm font-bold text-slate-700">Kavling <span x-text="drawerUnit.code"></span> Belum Memiliki Data Warga</div>
                             <p class="text-xs text-slate-500">Belum ada pemilik atau penghuni yang tercatat pada unit ini.</p>
                         </div>
 
-                        <div x-show="drawerUnit.members && drawerUnit.members.length > 0" class="space-y-3.5">
-                            <template x-for="m in drawerUnit.members" :key="'detail-m-' + m.membership_id">
-                                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/40 space-y-3">
-                                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                                        <div class="space-y-0.5">
-                                            <div class="flex flex-wrap items-center gap-2">
-                                                <span class="text-sm sm:text-base font-extrabold text-slate-900" x-text="m.name"></span>
-                                                <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-xs font-semibold text-slate-700"
-                                                      x-text="m.sub_role_label"></span>
-                                                <span x-show="m.is_primary_contact"
-                                                      class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[11px] font-bold">
-                                                    Kontak Utama / Suara
-                                                </span>
-                                                <span x-show="!m.is_approved"
-                                                      class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">
-                                                    Pending Verifikasi
-                                                </span>
-                                            </div>
-                                            <div class="text-xs font-mono text-slate-600" x-text="m.contact || 'Kontak tidak tersedia'"></div>
+                        <template x-for="m in (drawerUnit.members || [])" :key="'detail-m-' + m.membership_id">
+                            <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-3 shadow-2xs">
+                                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                                    <div class="space-y-1 min-w-0">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <span class="text-sm sm:text-base font-extrabold text-slate-900" x-text="m.name"></span>
+                                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700"
+                                                  x-text="m.sub_role_label"></span>
                                         </div>
-
-                                        <div x-show="m.is_owner" class="flex flex-wrap items-center gap-1.5 shrink-0">
-                                            <span x-show="m.ownership_verification_status === 'verified_shm'"
-                                                  class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold"
-                                                  x-text="'SHM ✓ (' + m.endorsement_count + ')'">
-                                            </span>
-                                            <span x-show="m.ownership_verification_status !== 'verified_shm'"
-                                                  class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
-                                                SHM Belum Disahkan
-                                            </span>
-
-                                            <button x-show="m.can_verify_ownership && !m.is_endorsed_by_me"
-                                                    type="button"
-                                                    @click="verifyUnitOwnership(drawerUnit.code, m, 'approve_shm')"
-                                                    class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer">
-                                                Sahkan SHM
-                                            </button>
-                                            <button x-show="m.can_verify_ownership && m.is_endorsed_by_me"
-                                                    type="button"
-                                                    @click="verifyUnitOwnership(drawerUnit.code, m, 'revoke_shm')"
-                                                    class="px-3 py-1 rounded-lg border border-slate-300 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold transition cursor-pointer">
-                                                Cabut SHM
-                                            </button>
-                                        </div>
+                                        <div class="text-xs font-mono text-slate-600" x-text="m.contact || 'Kontak tidak tersedia'"></div>
                                     </div>
 
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-200/80">
-                                        <div>
-                                            <span class="text-slate-400">Masa Sewa:</span>
-                                            <strong class="ml-1" :class="m.valid_until ? 'text-sky-700' : 'text-slate-500'"
-                                                    x-text="m.valid_until ? ('s/d ' + m.valid_until) : '—'"></strong>
-                                        </div>
-                                        <div>
-                                            <span class="text-slate-400">NIB / SHM:</span>
-                                            <strong class="ml-1 font-mono text-slate-900"
-                                                    x-text="m.has_nib_shm ? (m.can_see_raw_nib ? m.nib_shm_plain : m.nib_shm_masked) : '—'"></strong>
-                                        </div>
-                                        <div x-show="m.endorsed_by_sentence" class="sm:col-span-2 text-emerald-700 font-medium">
-                                            <span x-text="m.endorsed_by_sentence"></span>
-                                        </div>
-                                    </div>
-
-                                    <div class="flex flex-wrap items-center gap-2 pt-0.5">
-                                        <template x-if="user?.can_manage_voter_registry">
-                                            <div class="contents">
-                                                <a x-show="buildVoterVerificationWaUrl(drawerUnit, m)"
-                                                   :href="buildVoterVerificationWaUrl(drawerUnit, m)"
-                                                   target="_blank"
-                                                   rel="noopener noreferrer"
-                                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition">
-                                                    <span>💬 WA Verifikasi Pendataan</span>
-                                                    <span aria-hidden="true">↗</span>
-                                                </a>
-                                                <span x-show="!buildVoterVerificationWaUrl(drawerUnit, m)"
-                                                      class="inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-xs font-semibold">
-                                                    💬 Nomor WA Belum Tersedia
-                                                </span>
-                                            </div>
-                                        </template>
+                                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                        <button type="button"
+                                                @click="openResidentModal(drawerUnit, m)"
+                                                class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-emerald-800 text-white text-[11px] font-bold transition cursor-pointer">
+                                            ✏️ Edit Resident
+                                        </button>
 
                                         <button type="button"
-                                                @click="issuePasswordRecoveryTicket(m)"
-                                                class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer">
-                                            🔑 Terbitkan Kode Reset Sandi
+                                                :disabled="removingMembershipId === m.membership_id"
+                                                @click="removeResidentFromUnit(drawerUnit, m)"
+                                                class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-bold transition cursor-pointer disabled:opacity-50">
+                                            <span x-text="removingMembershipId === m.membership_id ? 'Mengeluarkan...' : 'Keluarkan'"></span>
                                         </button>
-                                        <button x-show="user?.is_pure_system_admin && m.user_id !== user?.id"
-                                                type="button"
-                                                @click="startAuditedImpersonation(m)"
-                                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition cursor-pointer">
-                                            🛡️ Bantu Akses (15 Menit)
-                                        </button>
+
+                                        <template x-if="m.is_owner">
+                                            <div class="flex items-center gap-1.5">
+                                                <span :class="m.ownership_verification_status === 'verified_shm'
+                                                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                                        : 'bg-amber-50 text-amber-800 border-amber-200'"
+                                                      class="px-2.5 py-1 rounded-lg border text-[11px] font-bold"
+                                                      x-text="m.ownership_verification_status === 'verified_shm'
+                                                        ? ('SHM ✓ (' + m.endorsement_count + ')')
+                                                        : 'SHM Belum Disahkan'"></span>
+                                                <button x-show="m.can_verify_ownership && !m.is_endorsed_by_me"
+                                                        type="button"
+                                                        @click="verifyUnitOwnership(drawerUnit.code, m, 'approve_shm')"
+                                                        class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold cursor-pointer">
+                                                    Sahkan SHM
+                                                </button>
+                                                <button x-show="m.can_verify_ownership && m.is_endorsed_by_me"
+                                                        type="button"
+                                                        @click="verifyUnitOwnership(drawerUnit.code, m, 'revoke_shm')"
+                                                        class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-rose-50 text-rose-600 text-[11px] font-semibold cursor-pointer">
+                                                    Cabut SHM
+                                                </button>
+                                            </div>
+                                        </template>
                                     </div>
                                 </div>
-                            </template>
-                        </div>
 
-                        <!-- SECTION KHUSUS: PENDATAAN PEMILIH (TIM FORMATUR) -->
-                        <section x-show="user?.can_manage_voter_registry && voterEditForm"
-                                 class="rounded-2xl border-2 border-emerald-300 bg-emerald-50/50 p-4 sm:p-5 space-y-4">
-                            <div class="border-b border-emerald-200 pb-3">
-                                <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-900 text-emerald-100 text-[10px] font-bold uppercase tracking-wider">
-                                    ◆ Mandat Tim Formatur • Pendataan Pemilih
+                                <div x-show="m.endorsed_by_sentence"
+                                     class="text-xs text-emerald-800 font-medium bg-emerald-50/70 px-3 py-2 rounded-xl border border-emerald-200/80">
+                                    <span x-text="m.endorsed_by_sentence"></span>
                                 </div>
-                                <h3 class="text-sm sm:text-base font-extrabold text-emerald-950 mt-1">
-                                    Penyesuaian Data Pemilih &amp; Status Kavling <span x-text="drawerUnit.code"></span>
-                                </h3>
-                                <p class="text-xs text-emerald-800">
-                                    Perbarui status hunian kavling, koreksi nama/kontak warga, peran kepemilikan/penghuni, serta penanda perwakilan suara (kontak utama).
-                                </p>
+
+                                <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+                                    <button type="button"
+                                            @click="issuePasswordRecoveryTicket(m)"
+                                            class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition cursor-pointer">
+                                        🔑 Terbitkan Kode Reset Sandi
+                                    </button>
+                                    <button x-show="user?.is_pure_system_admin && m.user_id !== user?.id"
+                                            type="button"
+                                            @click="startAuditedImpersonation(m)"
+                                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition cursor-pointer">
+                                        🛡️ Bantu Akses (15 Menit)
+                                    </button>
+                                </div>
                             </div>
-
-                            <form @submit.prevent="saveVoterRegistryUnit()" class="space-y-4">
-                                <div class="flex items-center justify-between gap-2 pt-1">
-                                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-950">
-                                        Daftar Warga Kavling (<span x-text="voterEditForm.members.length + voterEditForm.newMembers.length"></span>)
-                                    </span>
-                                    <button type="button"
-                                            @click="addNewVoterRow()"
-                                            class="px-3 py-1.5 rounded-xl bg-emerald-900 hover:bg-emerald-950 text-white text-xs font-bold transition cursor-pointer">
-                                        + Tambah Warga Baru
-                                    </button>
-                                </div>
-
-                                <div x-show="voterEditForm.members.length === 0 && voterEditForm.newMembers.length === 0"
-                                     class="p-4 rounded-xl bg-white border border-emerald-200 text-xs text-slate-500 text-center">
-                                    Belum ada warga tercatat pada kavling ini. Klik <strong>+ Tambah Warga Baru</strong> untuk mencatat penghuni/pemilik.
-                                </div>
-
-                                <div x-show="voterEditForm.members.length > 0" class="space-y-3">
-                                    <template x-for="(em, eIdx) in voterEditForm.members" :key="'vf-' + em.membership_id">
-                                        <div class="p-3.5 rounded-xl bg-white border border-emerald-200 space-y-3 shadow-2xs">
-                                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                                                <span class="text-xs font-extrabold text-slate-700"
-                                                      x-text="'Warga #' + (eIdx + 1)"></span>
-
-                                                <div class="flex flex-wrap items-center gap-3 text-xs">
-                                                    <label class="inline-flex items-center gap-1.5 font-bold text-emerald-900 cursor-pointer">
-                                                        <input type="checkbox"
-                                                               x-model="em.is_primary_contact"
-                                                               @change="if (em.is_primary_contact) setSinglePrimaryVoter('existing', eIdx)"
-                                                               class="rounded text-emerald-700 focus:ring-emerald-600">
-                                                        <span>Pemegang Suara</span>
-                                                    </label>
-
-                                                    <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
-                                                        <input type="checkbox"
-                                                               x-model="em.is_approved"
-                                                               class="rounded text-emerald-700 focus:ring-emerald-600">
-                                                        <span>Terverifikasi DPT</span>
-                                                    </label>
-                                                </div>
-                                            </div>
-
-                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                                <div>
-                                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Lengkap Warga *</label>
-                                                    <input type="text"
-                                                           x-model="em.name"
-                                                           required
-                                                           class="w-full rounded-xl border-slate-300 text-xs sm:text-sm">
-                                                </div>
-                                                <div>
-                                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor WhatsApp / Kontak</label>
-                                                    <input type="tel"
-                                                           x-model="em.phone"
-                                                           placeholder="0812xxxxxxxx"
-                                                           class="w-full rounded-xl border-slate-300 text-xs sm:text-sm font-mono">
-                                                </div>
-                                            </div>
-
-                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2">
-                                                    <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
-                                                        <input type="checkbox" x-model="em.is_owner" class="rounded text-amber-600">
-                                                        <span>Status Pemilik Kavling</span>
-                                                    </label>
-                                                    <select x-show="em.is_owner"
-                                                            x-model="em.owner_role"
-                                                            class="w-full rounded-lg border-slate-300 text-xs">
-                                                        <option value="primary_owner">Pemilik Utama</option>
-                                                        <option value="co_owner">Pemilik Bersama</option>
-                                                    </select>
-                                                </div>
-
-                                                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2">
-                                                    <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
-                                                        <input type="checkbox" x-model="em.is_occupant" class="rounded text-emerald-600">
-                                                        <span>Menghuni Kavling</span>
-                                                    </label>
-                                                    <select x-show="em.is_occupant"
-                                                            x-model="em.resident_role"
-                                                            class="w-full rounded-lg border-slate-300 text-xs">
-                                                        <option value="primary_resident">Penghuni Utama</option>
-                                                        <option value="family_member">Anggota Keluarga</option>
-                                                        <option value="co_resident">Penghuni Bersama</option>
-                                                        <option value="tenant" x-show="!em.is_owner">Penyewa / Kontrak</option>
-                                                        <option value="caretaker" x-show="!em.is_owner">Penjaga Rumah</option>
-                                                    </select>
-                                                    <div x-show="em.is_occupant && em.resident_role === 'tenant'">
-                                                        <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Masa Sewa s/d</label>
-                                                        <input type="date"
-                                                               x-model="em.valid_until"
-                                                               class="w-full rounded-lg border-slate-300 text-xs">
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </template>
-                                </div>
-
-                                <div x-show="voterEditForm.newMembers.length > 0" class="space-y-3">
-                                    <template x-for="(nm, nIdx) in voterEditForm.newMembers" :key="nm.tempKey">
-                                        <div class="p-3.5 rounded-xl bg-white border-2 border-dashed border-emerald-400 space-y-3">
-                                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-100 pb-2">
-                                                <div class="flex items-center gap-2">
-                                                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-extrabold uppercase">
-                                                        Baru
-                                                    </span>
-                                                    <span class="text-xs font-extrabold text-slate-800"
-                                                          x-text="'Calon Warga #' + (nIdx + 1)"></span>
-                                                </div>
-
-                                                <div class="flex flex-wrap items-center gap-3 text-xs">
-                                                    <label class="inline-flex items-center gap-1.5 font-bold text-emerald-900 cursor-pointer">
-                                                        <input type="checkbox"
-                                                               x-model="nm.is_primary_contact"
-                                                               @change="if (nm.is_primary_contact) setSinglePrimaryVoter('new', nIdx)"
-                                                               class="rounded text-emerald-700 focus:ring-emerald-600">
-                                                        <span>Pemegang Suara</span>
-                                                    </label>
-
-                                                    <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
-                                                        <input type="checkbox"
-                                                               x-model="nm.is_approved"
-                                                               class="rounded text-emerald-700 focus:ring-emerald-600">
-                                                        <span>Terverifikasi DPT</span>
-                                                    </label>
-
-                                                    <button type="button"
-                                                            @click="removeNewVoterRow(nIdx)"
-                                                            class="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold cursor-pointer">
-                                                        Hapus
-                                                    </button>
-                                                </div>
-                                            </div>
-
-                                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                                <div>
-                                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Lengkap *</label>
-                                                    <input type="text"
-                                                           x-model="nm.name"
-                                                           required
-                                                           placeholder="Nama lengkap warga"
-                                                           class="w-full rounded-xl border-slate-300 text-xs sm:text-sm">
-                                                </div>
-                                                <div>
-                                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor WhatsApp</label>
-                                                    <input type="tel"
-                                                           x-model="nm.phone"
-                                                           placeholder="0812xxxxxxxx"
-                                                           class="w-full rounded-xl border-slate-300 text-xs sm:text-sm font-mono">
-                                                </div>
-                                                <div>
-                                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Username <span class="text-slate-400 font-normal">(opsional)</span></label>
-                                                    <input type="text"
-                                                           x-model="nm.username"
-                                                           @input="nm.username = (nm.username || '').toLowerCase().replace(/[^a-z0-9._]/g, '')"
-                                                           placeholder="warga.a01"
-                                                           class="w-full rounded-xl border-slate-300 text-xs sm:text-sm font-mono lowercase">
-                                                </div>
-                                            </div>
-
-                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2">
-                                                    <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
-                                                        <input type="checkbox" x-model="nm.is_owner" class="rounded text-amber-600">
-                                                        <span>Status Pemilik Kavling</span>
-                                                    </label>
-                                                    <select x-show="nm.is_owner"
-                                                            x-model="nm.owner_role"
-                                                            class="w-full rounded-lg border-slate-300 text-xs">
-                                                        <option value="primary_owner">Pemilik Utama</option>
-                                                        <option value="co_owner">Pemilik Bersama</option>
-                                                    </select>
-                                                </div>
-
-                                                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2">
-                                                    <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
-                                                        <input type="checkbox" x-model="nm.is_occupant" class="rounded text-emerald-600">
-                                                        <span>Menghuni Kavling</span>
-                                                    </label>
-                                                    <select x-show="nm.is_occupant"
-                                                            x-model="nm.resident_role"
-                                                            class="w-full rounded-lg border-slate-300 text-xs">
-                                                        <option value="primary_resident">Penghuni Utama</option>
-                                                        <option value="family_member">Anggota Keluarga</option>
-                                                        <option value="co_resident">Penghuni Bersama</option>
-                                                        <option value="tenant" x-show="!nm.is_owner">Penyewa / Kontrak</option>
-                                                        <option value="caretaker" x-show="!nm.is_owner">Penjaga Rumah</option>
-                                                    </select>
-                                                    <div x-show="nm.is_occupant && nm.resident_role === 'tenant'">
-                                                        <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Masa Sewa s/d</label>
-                                                        <input type="date"
-                                                               x-model="nm.valid_until"
-                                                               class="w-full rounded-lg border-slate-300 text-xs">
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <p class="text-[11px] text-slate-500">
-                                                Akun baru dibuat dengan sandi awal <code class="font-mono bg-slate-100 px-1 rounded">ppmt12345</code> dan akan diarahkan klaim akun saat login pertama kali.
-                                            </p>
-                                        </div>
-                                    </template>
-                                </div>
-
-                                <div class="flex items-center justify-end gap-2 pt-1">
-                                    <button type="button"
-                                            @click="buildVoterEditForm(drawerUnit)"
-                                            class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer">
-                                        Reset Perubahan
-                                    </button>
-                                    <button type="submit"
-                                            :disabled="savingVoterRegistry"
-                                            class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
-                                        <span x-text="savingVoterRegistry ? 'Menyimpan...' : 'Simpan Data Pemilih Kavling'"></span>
-                                    </button>
-                                </div>
-                            </form>
-                        </section>
+                        </template>
                     </div>
                 </div>
             </template>
         </div>
     </div>
+
+    <!-- MODAL TETAPKAN KAVLING (WARGA TANPA KAVLING) -->
+    <div x-show="assignUnitModalOpen && assignUnitForm"
+         x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center p-4"
+         role="dialog"
+         aria-modal="true"
+         @keydown.escape.window="closeAssignUnitModal()">
+        <div class="fixed inset-0 bg-slate-900/60" @click="closeAssignUnitModal()"></div>
+        <div class="relative z-10 w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">Tetapkan Kavling</h3>
+                    <p class="text-xs text-slate-500" x-text="'Warga: ' + (assignUnitForm?.user_name || '')"></p>
+                </div>
+                <button type="button" @click="closeAssignUnitModal()" class="text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="p-5 space-y-4 text-sm">
+                <div x-show="assignUnitError" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium" x-text="assignUnitError"></div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kavling Tujuan (Rumah / Ruko)</label>
+                    <select x-model="assignUnitForm.unit_code"
+                            class="w-full rounded-xl border-slate-300 text-sm focus:border-emerald-600 focus:ring-emerald-600">
+                        <option value="">-- Pilih Kavling --</option>
+                        <template x-for="u in assignableUnits" :key="'assign-u-' + u.id">
+                            <option :value="u.code" x-text="u.code + ' (Blok ' + (u.block || '-') + ' • ' + (u.unit_type || '-') + ')'"></option>
+                        </template>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3 rounded-xl border border-slate-200 space-y-2">
+                        <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                            <input type="checkbox" x-model="assignUnitForm.is_owner" class="rounded border-slate-300 text-emerald-700">
+                            <span>Pemilik Kavling</span>
+                        </label>
+                        <select x-show="assignUnitForm.is_owner"
+                                x-model="assignUnitForm.owner_role"
+                                class="w-full rounded-lg border-slate-300 text-xs">
+                            <option value="primary_owner">Pemilik Utama</option>
+                            <option value="co_owner">Pemilik Bersama</option>
+                        </select>
+                    </div>
+
+                    <div class="p-3 rounded-xl border border-slate-200 space-y-2">
+                        <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                            <input type="checkbox" x-model="assignUnitForm.is_occupant" class="rounded border-slate-300 text-emerald-700">
+                            <span>Penghuni Kavling</span>
+                        </label>
+                        <select x-show="assignUnitForm.is_occupant"
+                                x-model="assignUnitForm.resident_role"
+                                class="w-full rounded-lg border-slate-300 text-xs">
+                            <option value="primary_resident">Penghuni Utama</option>
+                            <option value="family_member">Anggota Keluarga</option>
+                            <option value="co_resident">Penghuni Bersama</option>
+                            <option value="tenant">Penyewa / Kontrak</option>
+                            <option value="caretaker">Penjaga Rumah</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                    <input type="checkbox" x-model="assignUnitForm.is_primary_contact" class="rounded border-slate-300 text-emerald-700">
+                    <span>Jadikan wakil / kontak utama kavling tujuan</span>
+                </label>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end gap-2">
+                <button type="button" @click="closeAssignUnitModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer">
+                    Batal
+                </button>
+                <button type="button"
+                        :disabled="savingAssignUnit"
+                        @click="saveAssignUnitModal()"
+                        class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer disabled:opacity-50">
+                    <span x-text="savingAssignUnit ? 'Menyimpan...' : 'Simpan Kavling'"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @include('pengurus.kependudukan.modal-edit-kavling')
+    @include('pengurus.kependudukan.modal-edit-resident')
 </div>
 
 @push('scripts')
@@ -707,8 +573,33 @@ function ppmtRegistryGovernancePanel() {
         drawerUnit: null,
         sheetTouchStartY: 0,
         sheetDragOffset: 0,
-        voterEditForm: null,
-        savingVoterRegistry: false,
+
+        // Modal Edit Kavling
+        kavlingModalOpen: false,
+        kavlingForm: null,
+        kavlingCandidates: [],
+        occupantTagQuery: '',
+        occupantTagError: '',
+        kavlingError: '',
+        savingKavling: false,
+
+        // Modal Edit Resident
+        residentModalOpen: false,
+        residentForm: null,
+        residentError: '',
+        savingResident: false,
+        removingMembershipId: null,
+
+        // Warga Tanpa Kavling
+        unassignedResidents: [],
+        unassignedSearch: '',
+        loadingUnassigned: false,
+        deletingUserId: null,
+        assignUnitModalOpen: false,
+        assignUnitForm: null,
+        assignUnitError: '',
+        savingAssignUnit: false,
+
         toastMessage: '',
         toastType: 'success',
         recoveryTickets: [],
@@ -719,6 +610,10 @@ function ppmtRegistryGovernancePanel() {
         registryFilterZone: '',
         registryFilterStatus: '',
         registryQuickFilter: 'all',
+
+        get assignableUnits() {
+            return (this.registryUnits || []).filter(u => u.unit_type !== 'fasum');
+        },
 
         isUnitUnoccupied(unit) {
             if (!unit) return true;
@@ -771,12 +666,7 @@ function ppmtRegistryGovernancePanel() {
                 if (count === 0) emptyUnits++;
             });
 
-            return {
-                totalUnits: units.length,
-                totalMembers,
-                multiMemberUnits,
-                emptyUnits
-            };
+            return { totalUnits: units.length, totalMembers, multiMemberUnits, emptyUnits };
         },
 
         get filteredRegistryUnits() {
@@ -805,27 +695,28 @@ function ppmtRegistryGovernancePanel() {
                     const orderA = blockOrder[a.block] ?? 99;
                     const orderB = blockOrder[b.block] ?? 99;
                     if (orderA !== orderB) return orderA - orderB;
-
-                    return (a.code || '').localeCompare(b.code || '', 'id', {
-                        numeric: true,
-                        sensitivity: 'base'
-                    });
+                    return (a.code || '').localeCompare(b.code || '', 'id', { numeric: true, sensitivity: 'base' });
                 });
+        },
+
+        syncBodyScrollLock() {
+            const anyOpen = this.drawerOpen || this.kavlingModalOpen || this.residentModalOpen || this.assignUnitModalOpen;
+            if (anyOpen) document.body.classList.add('overflow-hidden');
+            else document.body.classList.remove('overflow-hidden');
         },
 
         openDrawer(unit) {
             if (!unit) return;
             this.drawerUnit = unit;
             this.sheetDragOffset = 0;
-            this.buildVoterEditForm(unit);
             this.drawerOpen = true;
-            document.body.classList.add('overflow-hidden');
+            this.syncBodyScrollLock();
         },
 
         closeDrawer() {
             this.drawerOpen = false;
             this.sheetDragOffset = 0;
-            document.body.classList.remove('overflow-hidden');
+            this.syncBodyScrollLock();
         },
 
         onSheetTouchStart(event) {
@@ -849,226 +740,117 @@ function ppmtRegistryGovernancePanel() {
                 this.sheetDragOffset = 0;
                 return;
             }
-            if (this.sheetDragOffset > 120) {
-                this.closeDrawer();
-            } else {
-                this.sheetDragOffset = 0;
-            }
+            if (this.sheetDragOffset > 120) this.closeDrawer();
+            else this.sheetDragOffset = 0;
         },
 
         syncDrawerUnit() {
             if (!this.drawerUnit) return;
             const updated = this.registryUnits.find(u => u.id === this.drawerUnit.id);
-            if (updated) {
-                this.drawerUnit = updated;
-                this.buildVoterEditForm(updated);
-            } else {
+            if (updated) this.drawerUnit = updated;
+            else {
                 this.closeDrawer();
                 this.drawerUnit = null;
-                this.voterEditForm = null;
             }
         },
 
-        normalizeWhatsappNumber(rawPhone) {
-            const digits = String(rawPhone || '').replace(/\D/g, '');
-            if (!digits) return '';
-            if (digits.startsWith('0')) return '62' + digits.slice(1);
-            if (digits.startsWith('8')) return '62' + digits;
-            return digits;
-        },
+        // --- MODAL EDIT KAVLING ---
+        openKavlingModal(unit) {
+            if (!unit) return;
+            const members = Array.isArray(unit.members) ? unit.members : [];
+            const currentOwner = members.find(m => Boolean(m.is_owner));
 
-        buildVoterVerificationWaUrl(unit, member) {
-            if (!unit || !member) return '';
+            this.kavlingCandidates = members.map(m => ({
+                membership_id: Number(m.membership_id),
+                name: m.raw_name || m.name || '-',
+                contact: m.contact || m.raw_phone || ''
+            }));
 
-            const rawPhone = (member.raw_phone || member.contact || '').trim();
-            const waNumber = this.normalizeWhatsappNumber(rawPhone);
-            if (!waNumber) return '';
-
-            const targetName = (member.raw_name || member.name || '-').trim();
-            const displayPhone = rawPhone || ('+' + waNumber);
-            const unitCode = (unit.code || '-').trim();
-            const unitMembers = Array.isArray(unit.members) ? unit.members : [];
-
-            const occupantList = unitMembers
-                .filter(item => Boolean(item.is_occupant))
-                .map(item => (item.raw_name || item.name || '').trim())
-                .filter(Boolean);
-
-            const fallbackResidentList = unitMembers
-                .map(item => (item.raw_name || item.name || '').trim())
-                .filter(Boolean);
-
-            const sameUnitResidentsText = (occupantList.length > 0 ? occupantList : fallbackResidentList).join(', ') || targetName;
-
-            const otherMembers = unitMembers.filter(item => {
-                if (member.membership_id && item.membership_id) return item.membership_id !== member.membership_id;
-                if (member.user_id && item.user_id) return item.user_id !== member.user_id;
-                return item !== member;
-            });
-
-            const ccLines = otherMembers.map(item => {
-                const n = (item.raw_name || item.name || '-').trim();
-                const p = (item.raw_phone || item.contact || 'Nomor belum terdata').trim();
-                return `- ${n} (${p})`;
-            });
-            const ccSection = ccLines.length > 0 ? ccLines.join('\n') : '-';
-
-            const u = this.user || {};
-            const senderName = (u.display_name || u.name || 'Pengurus').trim();
-
-            const memberships = Array.isArray(u.memberships) ? u.memberships : [];
-            const primaryMembership =
-                memberships.find(item => Boolean(item?.is_primary_contact)) ||
-                memberships[0] ||
-                null;
-
-            const senderUnit = String(
-                primaryMembership?.unit?.code ||
-                primaryMembership?.unit?.unit_code ||
-                primaryMembership?.unit_code ||
-                '-'
-            ).trim();
-
-            const rawRoles = Array.isArray(u.governance_roles) ? u.governance_roles : [];
-            const roleLabels = rawRoles
-                .map(r => (typeof r === 'string' ? r.trim() : (r?.display_label || r?.label || r?.role_code || '').trim()))
-                .filter(Boolean);
-
-            const senderRolesText = roleLabels.length > 0
-                ? roleLabels.join(', ')
-                : (u.global_role || 'Tim Formatur');
-
-            const message = [
-                '_Assalamualaikum warahmatullahi wabarakatuh, salam sejahtera._',
-                '',
-                'Saya:',
-                `- Nama: *${senderName}*`,
-                `- Blok: *${senderUnit}*`,
-                `- Selaku: *${senderRolesText}*`,
-                'yang menjalankan tugas bagian pendataan sesuai penunjukan forum pada *Sabtu, 5 Desember 2026 malam*, izin menghubungi Bapak/Ibu/Saudara melalui nomor yang tercatat di *Grup Warga buatan Bapak Supriyanto Adi / Pak Pri (B-16) selaku Ketua Tim Formatur*.',
-                '',
-                'Pendataan ini dilakukan jelang Pemilihan (bakal wilayah) *RT.5B RW.02 (Perumahan Pesona Mandiri Turen)*, Desa Jeru, Kecamatan Turen. Jadwal pemungutan suara akan diinformasikan melalui undangan resmi pada *Desember 2026*.',
-                '',
-                'Data yang perlu dikonfirmasi dari nomor ini:',
-                `*- Nomor ini: ${displayPhone}*`,
-                `*- Nama Pemilik Nomor: ${targetName}*`,
-                `*- Kavling Pemilik Nomor: ${unitCode}*`,
-                `*- Penghuni lain di kavling yang sama: ${sameUnitResidentsText}*`,
-                '',
-                'Mohon balas *TELAH SESUAI* jika data sudah benar, atau cantumkan koreksi jika ada bagian yang perlu diperbarui. Jika data *TELAH SESUAI*, mohon informasikan pula _*nama yang ditunjuk*_ untuk _*mewakili satu suara kavling*_.',
-                '',
-                'Apabila diperlukan diskusi lebih lanjut, kami siap melakukan pertemuan atau kunjungan ke kavling terkait agar data lebih akurat. Terima kasih.',
-                '',
-                'Tembusan:',
-                ccSection
-            ].join('\n');
-
-            return `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
-        },
-
-        buildVoterEditForm(unit) {
-            if (!unit) {
-                this.voterEditForm = null;
-                return;
-            }
-            const hasExistingMembers = Array.isArray(unit.members) && unit.members.length > 0;
-            this.voterEditForm = {
-                unit_code: unit.code,
+            this.kavlingForm = {
+                code: unit.code,
+                unit_type: unit.unit_type || '',
                 occupancy_status: unit.occupancy_status || 'unclaimed',
-                members: (unit.members || []).map(m => ({
-                    membership_id: m.membership_id,
-                    name: m.raw_name || m.name || '',
-                    phone: m.raw_phone || '',
-                    is_owner: Boolean(m.is_owner),
-                    owner_role: m.owner_role || 'primary_owner',
-                    is_occupant: Boolean(m.is_occupant),
-                    resident_role: m.resident_role || 'primary_resident',
-                    is_primary_contact: Boolean(m.is_primary_contact),
-                    is_approved: Boolean(m.is_approved),
-                    valid_until: m.valid_until_iso || ''
-                })),
-                newMembers: []
+                owner_membership_id: currentOwner ? String(currentOwner.membership_id) : '',
+                occupant_membership_ids: members
+                    .filter(m => Boolean(m.is_occupant))
+                    .map(m => Number(m.membership_id))
             };
 
-            if (!hasExistingMembers && unit.occupancy_status === 'unclaimed') {
-                this.voterEditForm.occupancy_status = 'occupied';
+            this.occupantTagQuery = '';
+            this.occupantTagError = '';
+            this.kavlingError = '';
+            this.kavlingModalOpen = true;
+            this.syncBodyScrollLock();
+        },
+
+        closeKavlingModal() {
+            this.kavlingModalOpen = false;
+            this.kavlingError = '';
+            this.occupantTagError = '';
+            this.syncBodyScrollLock();
+        },
+
+        getCandidateName(membershipId) {
+            const found = this.kavlingCandidates.find(c => Number(c.membership_id) === Number(membershipId));
+            return found ? found.name : ('ID #' + membershipId);
+        },
+
+        get filteredOccupantCandidates() {
+            const q = (this.occupantTagQuery || '').trim().toLowerCase();
+            if (!q) return [];
+            return this.kavlingCandidates.filter(c => {
+                const alreadyAdded = this.kavlingForm?.occupant_membership_ids?.includes(Number(c.membership_id));
+                if (alreadyAdded) return false;
+                return c.name.toLowerCase().includes(q) || (c.contact || '').toLowerCase().includes(q);
+            });
+        },
+
+        addOccupantTag(membershipId) {
+            if (!this.kavlingForm) return;
+            const id = Number(membershipId);
+            const exists = this.kavlingCandidates.some(c => Number(c.membership_id) === id);
+            if (!exists) {
+                this.occupantTagError = 'Warga tidak terdaftar di database. Wajib ditolak.';
+                return;
             }
-        },
-
-        addNewVoterRow() {
-            if (!this.voterEditForm) return;
-            const noPrimaryYet =
-                !this.voterEditForm.members.some(m => m.is_primary_contact) &&
-                !this.voterEditForm.newMembers.some(m => m.is_primary_contact);
-
-            this.voterEditForm.newMembers.push({
-                tempKey: 'new-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-                name: '',
-                phone: '',
-                username: '',
-                is_owner: true,
-                owner_role: 'primary_owner',
-                is_occupant: true,
-                resident_role: 'primary_resident',
-                is_primary_contact: noPrimaryYet,
-                is_approved: true,
-                valid_until: ''
-            });
-
-            if (this.voterEditForm.occupancy_status === 'unclaimed') {
-                this.voterEditForm.occupancy_status = 'occupied';
+            if (!this.kavlingForm.occupant_membership_ids.includes(id)) {
+                this.kavlingForm.occupant_membership_ids.push(id);
             }
+            this.occupantTagQuery = '';
+            this.occupantTagError = '';
         },
 
-        removeNewVoterRow(idx) {
-            if (!this.voterEditForm) return;
-            this.voterEditForm.newMembers.splice(idx, 1);
+        commitOccupantTagQuery() {
+            const q = (this.occupantTagQuery || '').trim().toLowerCase();
+            if (!q) return;
+            const exact = this.kavlingCandidates.find(c => c.name.toLowerCase() === q);
+            if (!exact) {
+                this.occupantTagError = 'Nama tidak terdaftar di database. Pilih dari daftar warga terdaftar atau batalkan.';
+                return;
+            }
+            this.addOccupantTag(exact.membership_id);
         },
 
-        setSinglePrimaryVoter(group, selectedIdx) {
-            if (!this.voterEditForm) return;
-            this.voterEditForm.members.forEach((m, idx) => {
-                m.is_primary_contact = (group === 'existing' && idx === selectedIdx);
-            });
-            this.voterEditForm.newMembers.forEach((m, idx) => {
-                m.is_primary_contact = (group === 'new' && idx === selectedIdx);
-            });
+        removeOccupantTag(membershipId) {
+            if (!this.kavlingForm) return;
+            this.kavlingForm.occupant_membership_ids = this.kavlingForm.occupant_membership_ids
+                .filter(id => Number(id) !== Number(membershipId));
         },
 
-        async saveVoterRegistryUnit() {
-            if (!this.voterEditForm || !this.drawerUnit) return;
-            this.savingVoterRegistry = true;
+        async saveKavlingModal() {
+            if (!this.kavlingForm) return;
+            this.savingKavling = true;
+            this.kavlingError = '';
 
             try {
                 const payload = {
-                    occupancy_status: this.voterEditForm.occupancy_status,
-                    members: this.voterEditForm.members.map(m => ({
-                        membership_id: m.membership_id,
-                        name: (m.name || '').trim(),
-                        phone: (m.phone || '').trim() || null,
-                        is_owner: Boolean(m.is_owner),
-                        owner_role: m.is_owner ? m.owner_role : null,
-                        is_occupant: Boolean(m.is_occupant),
-                        resident_role: m.is_occupant ? m.resident_role : null,
-                        is_primary_contact: Boolean(m.is_primary_contact),
-                        is_approved: Boolean(m.is_approved),
-                        valid_until: m.is_occupant && m.valid_until ? m.valid_until : null
-                    })),
-                    new_members: (this.voterEditForm.newMembers || []).map(m => ({
-                        name: (m.name || '').trim(),
-                        phone: (m.phone || '').trim() || null,
-                        username: (m.username || '').trim().toLowerCase() || null,
-                        is_owner: Boolean(m.is_owner),
-                        owner_role: m.is_owner ? m.owner_role : null,
-                        is_occupant: Boolean(m.is_occupant),
-                        resident_role: m.is_occupant ? m.resident_role : null,
-                        is_primary_contact: Boolean(m.is_primary_contact),
-                        is_approved: Boolean(m.is_approved),
-                        valid_until: m.is_occupant && m.valid_until ? m.valid_until : null
-                    }))
+                    unit_type: this.kavlingForm.unit_type || null,
+                    occupancy_status: this.kavlingForm.occupancy_status,
+                    owner_membership_id: this.kavlingForm.owner_membership_id ? Number(this.kavlingForm.owner_membership_id) : null,
+                    occupant_membership_ids: this.kavlingForm.occupant_membership_ids.map(id => Number(id))
                 };
 
-                const res = await fetch(`/api/v1/governance/voter-registry/${encodeURIComponent(this.drawerUnit.code)}`, {
+                const res = await fetch(`/api/v1/governance/units/${encodeURIComponent(this.kavlingForm.code)}`, {
                     method: 'PATCH',
                     headers: this.headers(),
                     body: JSON.stringify(payload)
@@ -1077,14 +859,213 @@ function ppmtRegistryGovernancePanel() {
 
                 if (res.ok) {
                     this.toastType = 'success';
-                    this.toastMessage = json.message;
+                    this.toastMessage = json.message || 'Data kavling berhasil diperbarui.';
+                    this.closeKavlingModal();
                     await this.loadOccupancyRegistry();
                 } else {
-                    this.toastType = 'error';
-                    this.toastMessage = json.message || 'Gagal menyimpan data pendataan pemilih.';
+                    this.kavlingError = json.message || 'Gagal menyimpan data kavling.';
                 }
             } finally {
-                this.savingVoterRegistry = false;
+                this.savingKavling = false;
+            }
+        },
+
+        // --- MODAL EDIT RESIDENT ---
+        openResidentModal(unit, member) {
+            if (!unit || !member) return;
+            this.residentForm = {
+                unit_code: unit.code,
+                membership_id: member.membership_id,
+                name: member.raw_name || member.name || '',
+                phone: member.raw_phone || '',
+                is_owner: Boolean(member.is_owner),
+                owner_role: member.owner_role || 'primary_owner',
+                is_occupant: Boolean(member.is_occupant),
+                resident_role: member.resident_role || 'primary_resident'
+            };
+            this.residentError = '';
+            this.residentModalOpen = true;
+            this.syncBodyScrollLock();
+        },
+
+        closeResidentModal() {
+            this.residentModalOpen = false;
+            this.residentError = '';
+            this.syncBodyScrollLock();
+        },
+
+        async saveResidentModal() {
+            if (!this.residentForm) return;
+            this.savingResident = true;
+            this.residentError = '';
+
+            try {
+                const payload = {
+                    name: (this.residentForm.name || '').trim(),
+                    phone: (this.residentForm.phone || '').trim() || null,
+                    is_owner: Boolean(this.residentForm.is_owner),
+                    owner_role: this.residentForm.is_owner ? this.residentForm.owner_role : null,
+                    is_occupant: Boolean(this.residentForm.is_occupant),
+                    resident_role: this.residentForm.is_occupant ? this.residentForm.resident_role : null
+                };
+
+                const res = await fetch(`/api/v1/governance/memberships/${encodeURIComponent(this.residentForm.membership_id)}`, {
+                    method: 'PATCH',
+                    headers: this.headers(),
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+
+                if (res.ok) {
+                    this.toastType = 'success';
+                    this.toastMessage = json.message || 'Data resident berhasil diperbarui.';
+                    this.closeResidentModal();
+                    await this.loadOccupancyRegistry();
+                } else {
+                    this.residentError = json.message || 'Gagal menyimpan data resident.';
+                }
+            } finally {
+                this.savingResident = false;
+            }
+        },
+
+        async removeResidentFromUnit(unit, member) {
+            if (!unit || !member) return;
+
+            const warningText =
+                `Keluarkan ${member.name} dari Kavling ${unit.code}?\n\n` +
+                `Tindakan ini akan menghapus keanggotaan di kavling ini (termasuk SHM/penjamin terkait jika ada). ` +
+                `Jika ini kavling terakhirnya, akun akan masuk ke "Warga Tanpa Kavling" dan akses PPMT-nya dicabut.`;
+
+            if (!confirm(warningText)) return;
+
+            this.removingMembershipId = member.membership_id;
+            try {
+                const res = await fetch(`/api/v1/governance/memberships/${encodeURIComponent(member.membership_id)}`, {
+                    method: 'DELETE',
+                    headers: this.headers()
+                });
+                const json = await res.json();
+
+                if (res.ok) {
+                    this.toastType = 'success';
+                    this.toastMessage = json.message || 'Warga berhasil dikeluarkan dari kavling.';
+                    await Promise.all([this.loadOccupancyRegistry(), this.loadUnassignedResidents()]);
+                } else {
+                    this.toastType = 'error';
+                    this.toastMessage = json.message || 'Gagal mengeluarkan warga dari kavling.';
+                }
+            } finally {
+                this.removingMembershipId = null;
+            }
+        },
+
+        // --- WARGA TANPA KAVLING ---
+        async loadUnassignedResidents() {
+            this.loadingUnassigned = true;
+            try {
+                const params = new URLSearchParams();
+                if ((this.unassignedSearch || '').trim()) {
+                    params.set('q', this.unassignedSearch.trim());
+                }
+                const query = params.toString() ? `?${params.toString()}` : '';
+                const res = await fetch(`/api/v1/governance/unassigned-residents${query}`, {
+                    headers: this.headers()
+                });
+                if (res.ok) {
+                    const json = await res.json();
+                    this.unassignedResidents = json.data || [];
+                }
+            } finally {
+                this.loadingUnassigned = false;
+            }
+        },
+
+        openAssignUnitModal(resident) {
+            const firstUnit = this.assignableUnits[0]?.code || '';
+            this.assignUnitForm = {
+                user_id: resident.id,
+                user_name: resident.name,
+                unit_code: firstUnit,
+                is_owner: false,
+                owner_role: 'primary_owner',
+                is_occupant: true,
+                resident_role: 'primary_resident',
+                is_primary_contact: false,
+            };
+            this.assignUnitError = '';
+            this.assignUnitModalOpen = true;
+            this.syncBodyScrollLock();
+        },
+
+        closeAssignUnitModal() {
+            this.assignUnitModalOpen = false;
+            this.assignUnitError = '';
+            this.syncBodyScrollLock();
+        },
+
+        async saveAssignUnitModal() {
+            if (!this.assignUnitForm) return;
+            this.savingAssignUnit = true;
+            this.assignUnitError = '';
+
+            try {
+                const payload = {
+                    unit_code: this.assignUnitForm.unit_code,
+                    is_owner: Boolean(this.assignUnitForm.is_owner),
+                    owner_role: this.assignUnitForm.is_owner ? this.assignUnitForm.owner_role : null,
+                    is_occupant: Boolean(this.assignUnitForm.is_occupant),
+                    resident_role: this.assignUnitForm.is_occupant ? this.assignUnitForm.resident_role : null,
+                    is_primary_contact: Boolean(this.assignUnitForm.is_primary_contact),
+                    is_approved: true,
+                };
+
+                const res = await fetch(`/api/v1/governance/unassigned-residents/${encodeURIComponent(this.assignUnitForm.user_id)}/assign-unit`, {
+                    method: 'POST',
+                    headers: this.headers(),
+                    body: JSON.stringify(payload),
+                });
+                const json = await res.json();
+
+                if (res.ok) {
+                    this.toastType = 'success';
+                    this.toastMessage = json.message || 'Kavling berhasil ditetapkan.';
+                    this.closeAssignUnitModal();
+                    await Promise.all([this.loadOccupancyRegistry(), this.loadUnassignedResidents()]);
+                } else {
+                    this.assignUnitError = json.message || 'Gagal menetapkan kavling.';
+                }
+            } finally {
+                this.savingAssignUnit = false;
+            }
+        },
+
+        async deleteUnassignedResident(resident) {
+            if (!resident) return;
+            const ok = confirm(
+                `Hapus permanen akun "${resident.name}" (${resident.contact || '-'})?\n\n` +
+                `Akun ini tidak memiliki kavling maupun jabatan pengurus aktif.`
+            );
+            if (!ok) return;
+
+            this.deletingUserId = resident.id;
+            try {
+                const res = await fetch(`/api/v1/governance/unassigned-residents/${encodeURIComponent(resident.id)}`, {
+                    method: 'DELETE',
+                    headers: this.headers(),
+                });
+                const json = await res.json();
+
+                if (res.ok) {
+                    this.toastType = 'success';
+                    this.toastMessage = json.message || 'Akun berhasil dihapus.';
+                    await this.loadUnassignedResidents();
+                } else {
+                    this.toastType = 'error';
+                    this.toastMessage = json.message || 'Gagal menghapus akun.';
+                }
+            } finally {
+                this.deletingUserId = null;
             }
         },
 
@@ -1098,20 +1079,17 @@ function ppmtRegistryGovernancePanel() {
                 document.body.classList.remove('overflow-hidden');
             }, { once: true });
 
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.has('prefill_phone') || urlParams.has('prefill_name') || urlParams.has('prefill_unit')) {
-                const targetUrl = '/pengurus/kependudukan/pendaftaran-jabatan?' + urlParams.toString() + '#assisted-register';
-                window.location.replace(targetUrl);
-                return;
-            }
-
             await this.loadMe();
             if (!this.user?.has_admin_access) {
                 window.location.href = '/dashboard';
                 return;
             }
 
-            await Promise.all([this.loadOccupancyRegistry(), this.loadRecoveryTickets()]);
+            await Promise.all([
+                this.loadOccupancyRegistry(),
+                this.loadRecoveryTickets(),
+                this.loadUnassignedResidents(),
+            ]);
         },
 
         headers() {
@@ -1166,9 +1144,7 @@ function ppmtRegistryGovernancePanel() {
         },
 
         async issuePasswordRecoveryTicket(member) {
-            if (!confirm(`Terbitkan kode pemulihan sandi 6-digit (berlaku 15 menit) untuk ${member.name}?`)) {
-                return;
-            }
+            if (!confirm(`Terbitkan kode pemulihan sandi 6-digit (berlaku 15 menit) untuk ${member.name}?`)) return;
             const res = await fetch(`/api/v1/governance/recovery-tickets/${member.user_id}`, {
                 method: 'POST',
                 headers: this.headers()
@@ -1218,7 +1194,6 @@ function ppmtRegistryGovernancePanel() {
 
         async verifyUnitOwnership(unitCode, member, action) {
             let nibInput = '';
-
             if (action === 'approve_shm') {
                 if (member.can_see_raw_nib) {
                     const entered = prompt(
@@ -1227,24 +1202,17 @@ function ppmtRegistryGovernancePanel() {
                     );
                     if (entered === null) return;
                     nibInput = entered.trim();
-                } else {
-                    if (!confirm(`Sahkan bukti kepemilikan NIB SHM untuk ${member.name} pada Kavling ${unitCode} atas nama jabatan Anda?`)) {
-                        return;
-                    }
-                }
-            } else {
-                if (!confirm(`Cabut pengesahan Anda atas klaim kepemilikan ${member.name} pada Kavling ${unitCode}?`)) {
+                } else if (!confirm(`Sahkan bukti kepemilikan NIB SHM untuk ${member.name} pada Kavling ${unitCode} atas nama jabatan Anda?`)) {
                     return;
                 }
+            } else if (!confirm(`Cabut pengesahan Anda atas klaim kepemilikan ${member.name} pada Kavling ${unitCode}?`)) {
+                return;
             }
 
             const res = await fetch(`/api/v1/verifications/ownership/${member.membership_id}`, {
                 method: 'POST',
                 headers: this.headers(),
-                body: JSON.stringify({
-                    action: action,
-                    nib_shm: nibInput || null
-                })
+                body: JSON.stringify({ action: action, nib_shm: nibInput || null })
             });
             const json = await res.json();
             if (res.ok) {

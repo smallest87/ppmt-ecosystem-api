@@ -1245,4 +1245,615 @@ class GovernanceController extends Controller
             ],
         ]);
     }
+
+    public function updateUnitOccupancy(Request $request, string $unit_code): JsonResponse
+    {
+        $actor = $request->user();
+
+        if ($this->isImpersonationToken($actor->currentAccessToken())) {
+            return response()->json([
+                'message' => 'Perubahan data kavling dilarang dilakukan menggunakan sesi pinjam akun.',
+            ], 403);
+        }
+
+        if (! $actor->canViewOccupancyRegistry()) {
+            return response()->json([
+                'message' => 'Akses ditolak. Hanya pengurus aktif yang dapat mengubah data kavling.',
+            ], 403);
+        }
+
+        $unit = Unit::where('code', $unit_code)->firstOrFail();
+
+        if (! $actor->canVouchUnit($unit) && ! $actor->hasCentralOccupancyAccess()) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki cakupan wilayah untuk mengubah kavling ini.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'unit_type' => ['required', Rule::in(['rumah', 'ruko', 'fasum'])],
+            'occupancy_status' => ['required', Rule::in(['unclaimed', 'pending', 'occupied', 'rented'])],
+            'owner_membership_id' => ['nullable', 'integer'],
+            'occupant_membership_ids' => ['present', 'array'],
+            'occupant_membership_ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $validMembershipIds = UnitMembership::where('unit_id', $unit->id)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        $occupantIds = collect($validated['occupant_membership_ids'])
+            ->map(fn ($id) => (int) $id)
+            ->values();
+
+        $invalidOccupants = $occupantIds->diff($validMembershipIds);
+        if ($invalidOccupants->isNotEmpty()) {
+            return response()->json([
+                'message' => 'Terdapat tag penghuni yang tidak terdaftar pada kavling ini. Daftarkan warga terlebih dahulu.',
+            ], 422);
+        }
+
+        $ownerId = $validated['owner_membership_id'] !== null ? (int) $validated['owner_membership_id'] : null;
+        if ($ownerId !== null && ! in_array($ownerId, $validMembershipIds, true)) {
+            return response()->json([
+                'message' => 'Pemilik yang dipilih tidak terdaftar pada kavling ini.',
+            ], 422);
+        }
+
+        $before = [
+            'unit_type' => $unit->unit_type,
+            'occupancy_status' => $unit->occupancy_status,
+            'owner_membership_id' => UnitMembership::where('unit_id', $unit->id)->where('is_owner', true)->value('id'),
+            'occupant_membership_ids' => UnitMembership::where('unit_id', $unit->id)->where('is_occupant', true)->pluck('id')->all(),
+        ];
+
+        DB::transaction(function () use ($unit, $validated, $ownerId, $occupantIds) {
+            $unit->update([
+                'unit_type' => $validated['unit_type'],
+                'occupancy_status' => $validated['occupancy_status'],
+            ]);
+
+            $memberships = UnitMembership::where('unit_id', $unit->id)->get();
+            foreach ($memberships as $m) {
+                $isOwner = $ownerId !== null && (int) $m->id === $ownerId;
+                $isOccupant = $occupantIds->contains((int) $m->id);
+
+                $updateData = [
+                    'is_owner' => $isOwner,
+                    'is_occupant' => $isOccupant,
+                    'entity_type' => $isOwner ? 'owner' : 'resident',
+                ];
+
+                if ($isOwner && ! $m->owner_role) {
+                    $updateData['owner_role'] = 'primary_owner';
+                }
+                if (! $isOwner) {
+                    $updateData['owner_role'] = null;
+                }
+                if ($isOccupant && ! $m->resident_role) {
+                    $updateData['resident_role'] = 'primary_resident';
+                }
+                if (! $isOccupant) {
+                    $updateData['resident_role'] = null;
+                }
+
+                $m->update($updateData);
+            }
+        });
+
+        ActivityLogger::record(
+            domain: 'kependudukan',
+            action: 'unit.update_occupancy',
+            summary: "Memperbarui kavling {$unit->code} (tipe: {$validated['unit_type']}, status: {$validated['occupancy_status']})",
+            subject: $unit,
+            actor: $actor,
+            roleSnapshot: $this->roleSnapshot($actor),
+            before: $before,
+            after: [
+                'unit_type' => $validated['unit_type'],
+                'occupancy_status' => $validated['occupancy_status'],
+                'owner_membership_id' => $ownerId,
+                'occupant_membership_ids' => $occupantIds->all(),
+            ],
+        );
+
+        return response()->json([
+            'message' => "Data Kavling {$unit->code} berhasil diperbarui.",
+        ]);
+    }
+
+    public function updateResidentMembership(Request $request, UnitMembership $membership): JsonResponse
+    {
+        $actor = $request->user();
+
+        if ($this->isImpersonationToken($actor->currentAccessToken())) {
+            return response()->json([
+                'message' => 'Perubahan data warga dilarang dilakukan menggunakan sesi pinjam akun.',
+            ], 403);
+        }
+
+        if (! $actor->canViewOccupancyRegistry()) {
+            return response()->json([
+                'message' => 'Akses ditolak. Hanya pengurus aktif yang dapat mengubah data warga.',
+            ], 403);
+        }
+
+        $membership->loadMissing(['unit', 'user.profile']);
+        $unit = $membership->unit;
+
+        if (! $unit || (! $actor->canVouchUnit($unit) && ! $actor->hasCentralOccupancyAccess())) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki cakupan wilayah untuk mengubah warga ini.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+]{8,20}$/'],
+            'is_owner' => ['required', 'boolean'],
+            'owner_role' => ['nullable', Rule::in(['primary_owner', 'co_owner'])],
+            'is_occupant' => ['required', 'boolean'],
+            'resident_role' => ['nullable', Rule::in([
+                'primary_resident', 'family_member', 'co_resident', 'tenant', 'caretaker',
+            ])],
+        ], [
+            'phone.regex' => 'Nomor WhatsApp harus berupa angka 8–20 digit.',
+        ]);
+
+        if (! $validated['is_owner'] && ! $validated['is_occupant']) {
+            return response()->json([
+                'message' => 'Warga minimal harus berstatus Pemilik atau Penghuni kavling.',
+            ], 422);
+        }
+
+        $cleanPhone = isset($validated['phone']) && trim((string) $validated['phone']) !== ''
+            ? trim((string) $validated['phone'])
+            : null;
+
+        if ($cleanPhone !== null) {
+            $duplicate = ResidentProfile::where('phone', $cleanPhone)
+                ->where('user_id', '!=', $membership->user_id)
+                ->exists();
+
+            if ($duplicate) {
+                return response()->json([
+                    'message' => "Nomor WhatsApp {$cleanPhone} sudah terdaftar pada warga lain.",
+                ], 422);
+            }
+        }
+
+        $before = [
+            'name' => $membership->user?->name,
+            'phone' => $membership->user?->profile?->phone,
+            'is_owner' => (bool) $membership->is_owner,
+            'owner_role' => $membership->owner_role,
+            'is_occupant' => (bool) $membership->is_occupant,
+            'resident_role' => $membership->resident_role,
+        ];
+
+        $isOwner = (bool) $validated['is_owner'];
+        $isOccupant = (bool) $validated['is_occupant'];
+        $ownerRole = $isOwner ? ($validated['owner_role'] ?: 'primary_owner') : null;
+        $residentRole = $isOccupant ? ($validated['resident_role'] ?: 'primary_resident') : null;
+
+        DB::transaction(function () use ($membership, $validated, $cleanPhone, $isOwner, $ownerRole, $isOccupant, $residentRole) {
+            $membership->user?->update([
+                'name' => trim($validated['name']),
+            ]);
+
+            if ($membership->user?->profile) {
+                $membership->user->profile->update([
+                    'phone' => $cleanPhone,
+                ]);
+            }
+
+            $membership->update([
+                'is_owner' => $isOwner,
+                'owner_role' => $ownerRole,
+                'is_occupant' => $isOccupant,
+                'resident_role' => $residentRole,
+                'entity_type' => $isOwner ? 'owner' : 'resident',
+                'sub_role' => $isOwner ? $ownerRole : $residentRole,
+            ]);
+        });
+
+        ActivityLogger::record(
+            domain: 'kependudukan',
+            action: 'resident.update_membership',
+            summary: "Memperbarui data warga {$validated['name']} pada Kavling {$unit->code}",
+            subject: $membership,
+            actor: $actor,
+            roleSnapshot: $this->roleSnapshot($actor),
+            before: $before,
+            after: [
+                'name' => trim($validated['name']),
+                'phone' => $cleanPhone,
+                'is_owner' => $isOwner,
+                'owner_role' => $ownerRole,
+                'is_occupant' => $isOccupant,
+                'resident_role' => $residentRole,
+            ],
+        );
+
+        return response()->json([
+            'message' => "Data warga {$validated['name']} berhasil diperbarui.",
+        ]);
+    }
+
+    public function destroyMembership(Request $request, UnitMembership $membership): JsonResponse
+    {
+        $actor = $request->user();
+
+        if ($this->isImpersonationToken($actor->currentAccessToken())) {
+            return response()->json([
+                'message' => 'Penghapusan keanggotaan kavling dilarang dilakukan menggunakan sesi pinjam akun.',
+            ], 403);
+        }
+
+        if (! $actor->canViewOccupancyRegistry()) {
+            return response()->json([
+                'message' => 'Akses ditolak. Hanya pengurus aktif yang dapat mengeluarkan warga dari kavling.',
+            ], 403);
+        }
+
+        $membership->loadMissing(['unit', 'user']);
+        $unit = $membership->unit;
+        $targetUser = $membership->user;
+
+        if (! $unit || (! $actor->canVouchUnit($unit) && ! $actor->hasCentralOccupancyAccess())) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki cakupan wilayah untuk mengeluarkan warga dari kavling ini.',
+            ], 403);
+        }
+
+        $before = [
+            'membership_id' => $membership->id,
+            'unit_id' => $unit->id,
+            'unit_code' => $unit->code,
+            'user_id' => $membership->user_id,
+            'user_name' => $targetUser?->name,
+            'entity_type' => $membership->entity_type,
+            'sub_role' => $membership->sub_role,
+            'is_owner' => (bool) $membership->is_owner,
+            'owner_role' => $membership->owner_role,
+            'is_occupant' => (bool) $membership->is_occupant,
+            'resident_role' => $membership->resident_role,
+            'is_primary_contact' => (bool) $membership->is_primary_contact,
+            'ownership_verification_status' => $membership->ownership_verification_status,
+            'has_nib_shm' => ! empty($membership->nib_shm_encrypted),
+            'unit_occupancy_status' => $unit->occupancy_status,
+        ];
+
+        $wasPrimary = (bool) $membership->is_primary_contact;
+        $remainingMembershipsCount = 0;
+        $revokedTokensCount = 0;
+
+        DB::transaction(function () use (
+            $membership,
+            $unit,
+            $wasPrimary,
+            &$remainingMembershipsCount,
+            &$revokedTokensCount
+        ) {
+            $userId = $membership->user_id;
+
+            $membership->delete();
+
+            if ($wasPrimary) {
+                $replacement = UnitMembership::where('unit_id', $unit->id)
+                    ->orderByDesc('is_approved')
+                    ->orderByDesc('is_owner')
+                    ->orderByDesc('is_occupant')
+                    ->orderBy('id')
+                    ->first();
+
+                if ($replacement) {
+                    $replacement->update(['is_primary_contact' => true]);
+                }
+            }
+
+            $remainingActiveOccupants = UnitMembership::where('unit_id', $unit->id)
+                ->where('is_occupant', true)
+                ->count();
+
+            if ($remainingActiveOccupants === 0 && in_array($unit->occupancy_status, ['occupied', 'rented'], true)) {
+                $unit->update(['occupancy_status' => 'unclaimed']);
+            }
+
+            $remainingMembershipsCount = UnitMembership::where('user_id', $userId)->count();
+
+            if ($remainingMembershipsCount === 0 && $membership->user) {
+                $revokedTokensCount = $membership->user->tokens()->count();
+                $membership->user->tokens()->delete();
+            }
+        });
+
+        ActivityLogger::record(
+            domain: 'kependudukan',
+            action: 'unit_membership.destroy',
+            summary: "Mengeluarkan " . ($targetUser?->name ?? "user #{$membership->user_id}") . " dari Kavling {$unit->code}",
+            subject: $unit,
+            actor: $actor,
+            roleSnapshot: $this->roleSnapshot($actor),
+            before: $before,
+            after: [
+                'deleted_membership_id' => $membership->id,
+                'remaining_user_memberships' => $remainingMembershipsCount,
+                'unit_occupancy_status' => $unit->fresh()->occupancy_status,
+                'revoked_tokens_count' => $revokedTokensCount,
+            ],
+        );
+
+        return response()->json([
+            'message' => ($targetUser?->name ?? 'Warga') . " telah dikeluarkan dari Kavling {$unit->code}.",
+            'data' => [
+                'user_id' => $membership->user_id,
+                'unit_code' => $unit->code,
+                'remaining_memberships' => $remainingMembershipsCount,
+                'is_unassigned_user' => $remainingMembershipsCount === 0,
+            ],
+        ]);
+    }
+
+    public function unassignedResidents(Request $request): JsonResponse
+    {
+        $actor = $request->user();
+
+        if (! $actor->canViewOccupancyRegistry()) {
+            return response()->json([
+                'message' => 'Akses ditolak. Hanya pengurus aktif yang dapat melihat daftar warga tanpa kavling.',
+            ], 403);
+        }
+
+        $q = trim((string) $request->query('q', ''));
+
+        $users = User::query()
+            ->whereDoesntHave('unitMemberships')
+            ->with([
+                'profile:id,user_id,phone,is_verified,claimed_at',
+                'governanceRoles' => fn ($query) => $query->where(function ($sub) {
+                    $sub->whereNull('is_active')->orWhere('is_active', true);
+                }),
+            ])
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('name', 'like', "%{$q}%")
+                        ->orWhere('username', 'like', "%{$q}%")
+                        ->orWhereHas('profile', fn ($p) => $p->where('phone', 'like', "%{$q}%"));
+                });
+            })
+            ->orderBy('name')
+            ->get()
+            ->map(function (User $u) {
+                $roles = $u->governanceRoles->pluck('display_label')->filter()->values()->all();
+
+                return [
+                    'id' => $u->id,
+                    'name' => $u->name,
+                    'username' => $u->username,
+                    'phone' => $u->profile?->phone ?? '',
+                    'contact' => $u->profile?->phone ?: ($u->username ? '@' . $u->username : '-'),
+                    'is_verified' => (bool) $u->profile?->is_verified,
+                    'is_claimed' => $u->profile?->claimed_at !== null,
+                    'has_governance_role' => count($roles) > 0,
+                    'governance_roles' => $roles,
+                    'created_at' => $u->created_at?->format('d M Y'),
+                ];
+            })
+            ->values();
+
+        return response()->json([
+            'data' => $users,
+        ]);
+    }
+
+    public function assignUnassignedResidentUnit(Request $request, User $user): JsonResponse
+    {
+        $actor = $request->user();
+
+        if ($this->isImpersonationToken($actor->currentAccessToken())) {
+            return response()->json([
+                'message' => 'Penetapan kavling dilarang dilakukan menggunakan sesi pinjam akun.',
+            ], 403);
+        }
+
+        if (! $actor->canViewOccupancyRegistry()) {
+            return response()->json([
+                'message' => 'Akses ditolak. Hanya pengurus aktif yang dapat menetapkan kavling.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'unit_code' => ['required', 'string', 'exists:units,code'],
+            'is_owner' => ['required', 'boolean'],
+            'owner_role' => ['nullable', Rule::in(['primary_owner', 'co_owner'])],
+            'is_occupant' => ['required', 'boolean'],
+            'resident_role' => ['nullable', Rule::in([
+                'primary_resident', 'family_member', 'co_resident', 'tenant', 'caretaker',
+            ])],
+            'is_primary_contact' => ['sometimes', 'boolean'],
+            'is_approved' => ['sometimes', 'boolean'],
+        ]);
+
+        if (! $validated['is_owner'] && ! $validated['is_occupant']) {
+            return response()->json([
+                'message' => 'Pilih minimal satu peran: Pemilik Kavling atau Penghuni Kavling.',
+            ], 422);
+        }
+
+        $unit = Unit::where('code', $validated['unit_code'])->firstOrFail();
+
+        if ($unit->unit_type === 'fasum') {
+            return response()->json([
+                'message' => 'Unit fasilitas umum tidak dapat ditetapkan sebagai hunian warga.',
+            ], 422);
+        }
+
+        if (! $actor->canVouchUnit($unit) && ! $actor->hasCentralOccupancyAccess()) {
+            return response()->json([
+                'message' => 'Anda tidak memiliki cakupan wilayah untuk menetapkan kavling ini.',
+            ], 403);
+        }
+
+        $isOwner = (bool) $validated['is_owner'];
+        $isOccupant = (bool) $validated['is_occupant'];
+        $ownerRole = $isOwner ? ($validated['owner_role'] ?? 'primary_owner') : null;
+        $residentRole = $isOccupant ? ($validated['resident_role'] ?? 'primary_resident') : null;
+        $isApproved = array_key_exists('is_approved', $validated) ? (bool) $validated['is_approved'] : true;
+
+        $membership = DB::transaction(function () use (
+            $user,
+            $unit,
+            $actor,
+            $validated,
+            $isOwner,
+            $ownerRole,
+            $isOccupant,
+            $residentRole,
+            $isApproved
+        ) {
+            $hasExistingPrimary = UnitMembership::where('unit_id', $unit->id)
+                ->where('is_primary_contact', true)
+                ->exists();
+
+            $setPrimary = array_key_exists('is_primary_contact', $validated)
+                ? (bool) $validated['is_primary_contact']
+                : ! $hasExistingPrimary;
+
+            if ($setPrimary) {
+                UnitMembership::where('unit_id', $unit->id)->update(['is_primary_contact' => false]);
+            }
+
+            $membership = UnitMembership::updateOrCreate(
+                [
+                    'unit_id' => $unit->id,
+                    'user_id' => $user->id,
+                    'entity_type' => $isOwner ? 'owner' : 'resident',
+                ],
+                [
+                    'sub_role' => $isOwner ? $ownerRole : $residentRole,
+                    'is_owner' => $isOwner,
+                    'owner_role' => $ownerRole,
+                    'is_occupant' => $isOccupant,
+                    'resident_role' => $residentRole,
+                    'ownership_verification_status' => $isOwner ? 'unverified_claim' : 'none',
+                    'is_primary_contact' => $setPrimary,
+                    'is_approved' => $isApproved,
+                ]
+            );
+
+            VerificationVoucher::firstOrCreate(
+                [
+                    'target_user_id' => $user->id,
+                    'unit_id' => $unit->id,
+                ],
+                [
+                    'voucher_user_id' => $actor->id,
+                    'method' => 'in_person_vouch',
+                ]
+            );
+
+            if ($isOccupant && in_array($unit->occupancy_status, ['unclaimed', 'pending'], true)) {
+                $unit->update([
+                    'occupancy_status' => $residentRole === 'tenant' ? 'rented' : 'occupied',
+                ]);
+            }
+
+            return $membership;
+        });
+
+        ActivityLogger::record(
+            domain: 'kependudukan',
+            action: 'unassigned_resident.assign_unit',
+            summary: "Menetapkan warga {$user->name} ke Kavling {$unit->code}",
+            subject: $membership,
+            actor: $actor,
+            roleSnapshot: $this->roleSnapshot($actor),
+            before: ['unit_memberships_count' => 0],
+            after: [
+                'membership_id' => $membership->id,
+                'unit_code' => $unit->code,
+                'is_owner' => $isOwner,
+                'is_occupant' => $isOccupant,
+                'is_primary_contact' => (bool) $membership->is_primary_contact,
+            ],
+        );
+
+        return response()->json([
+            'message' => "Warga {$user->name} berhasil ditetapkan ke Kavling {$unit->code}.",
+        ]);
+    }
+
+    public function destroyUnassignedResident(Request $request, User $user): JsonResponse
+    {
+        $actor = $request->user();
+
+        if ($this->isImpersonationToken($actor->currentAccessToken())) {
+            return response()->json([
+                'message' => 'Penghapusan akun dilarang dilakukan menggunakan sesi pinjam akun.',
+            ], 403);
+        }
+
+        if (! $actor->isGlobalGovernor()) {
+            return response()->json([
+                'message' => 'Akses ditolak. Hanya pengurus pusat/admin yang dapat menghapus akun warga tanpa kavling.',
+            ], 403);
+        }
+
+        if ((int) $user->id === (int) $actor->id) {
+            return response()->json([
+                'message' => 'Anda tidak dapat menghapus akun Anda sendiri.',
+            ], 422);
+        }
+
+        $membershipCount = UnitMembership::where('user_id', $user->id)->count();
+        if ($membershipCount > 0) {
+            return response()->json([
+                'message' => "Akun {$user->name} masih memiliki {$membershipCount} keanggotaan kavling. Keluarkan dari kavling terlebih dahulu.",
+            ], 422);
+        }
+
+        $hasActiveGovernanceRole = UserGovernanceRole::where('user_id', $user->id)
+            ->where(function ($q) {
+                $q->whereNull('is_active')->orWhere('is_active', true);
+            })
+            ->exists();
+
+        if ($hasActiveGovernanceRole) {
+            return response()->json([
+                'message' => "Akun {$user->name} masih memegang jabatan pengurus aktif. Cabut jabatan terlebih dahulu sebelum menghapus akun.",
+            ], 422);
+        }
+
+        $user->loadMissing('profile');
+
+        $before = [
+            'user_id' => $user->id,
+            'name' => $user->name,
+            'username' => $user->username,
+            'phone' => $user->profile?->phone,
+            'is_verified' => (bool) $user->profile?->is_verified,
+        ];
+
+        DB::transaction(function () use ($user) {
+            $user->tokens()->delete();
+            $user->delete();
+        });
+
+        ActivityLogger::record(
+            domain: 'kependudukan',
+            action: 'unassigned_resident.delete_account',
+            summary: "Menghapus akun warga tanpa kavling: {$before['name']} (#{$before['user_id']})",
+            subject: $actor,
+            actor: $actor,
+            roleSnapshot: $this->roleSnapshot($actor),
+            before: $before,
+            after: ['deleted' => true],
+        );
+
+        return response()->json([
+            'message' => "Akun {$before['name']} berhasil dihapus.",
+        ]);
+    }
 }
