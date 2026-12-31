@@ -269,6 +269,7 @@ Route::prefix('v1')->group(function () {
             Route::patch('/governance/role-definitions/{definition}/core', [GovernanceController::class, 'toggleRoleDefinitionCore']);
             Route::patch('/governance/unit-memberships/{membership}/primary-contact', [GovernanceController::class, 'setPrimaryContact']);
 
+            Route::patch('/governance/memberships/{membership}', [GovernanceController::class, 'updateResidentMembership']);
             Route::delete('/governance/memberships/{membership}', [GovernanceController::class, 'destroyMembership']);
             Route::get('/governance/unassigned-residents', [GovernanceController::class, 'unassignedResidents']);
             Route::post('/governance/unassigned-residents/{user}/assign-unit', [GovernanceController::class, 'assignUnassignedResidentUnit']);
@@ -350,7 +351,6 @@ Route::prefix('v1')->group(function () {
             });
 
             Route::patch('/governance/units/{unit_code}', [GovernanceController::class, 'updateUnitOccupancy']);
-            Route::patch('/governance/memberships/{membership}', [GovernanceController::class, 'updateResidentMembership']);
         });
     });
 

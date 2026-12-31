@@ -204,8 +204,15 @@
                                     </div>
                                     <div x-show="u.members && u.members.length > 0" class="flex flex-wrap gap-1.5">
                                         <template x-for="m in u.members" :key="'chip-' + m.membership_id">
-                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900"
-                                                  x-text="m.name"></span>
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900">
+                                                <span x-text="m.name"></span>
+                                                <template x-if="genderBadge(m)">
+                                                    <span :class="genderBadge(m).classes"
+                                                          :title="genderBadge(m).label"
+                                                          :aria-label="genderBadge(m).label"
+                                                          x-text="genderBadge(m).symbol"></span>
+                                                </template>
+                                            </span>
                                         </template>
                                     </div>
                                 </td>
@@ -249,8 +256,15 @@
                         </div>
                         <div x-show="u.members && u.members.length > 0" class="flex flex-wrap gap-1.5">
                             <template x-for="m in u.members" :key="'mchip-' + m.membership_id">
-                                <span class="inline-flex items-center px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900"
-                                      x-text="m.name"></span>
+                                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900">
+                                    <span x-text="m.name"></span>
+                                    <template x-if="genderBadge(m)">
+                                        <span :class="genderBadge(m).classes"
+                                              :title="genderBadge(m).label"
+                                              :aria-label="genderBadge(m).label"
+                                              x-text="genderBadge(m).symbol"></span>
+                                    </template>
+                                </span>
                             </template>
                         </div>
                     </div>
@@ -403,7 +417,15 @@
                                 <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
                                     <div class="space-y-1 min-w-0">
                                         <div class="flex flex-wrap items-center gap-1.5">
-                                            <span class="text-sm sm:text-base font-extrabold text-slate-900" x-text="m.name"></span>
+                                            <span class="inline-flex items-center gap-1 text-sm sm:text-base font-extrabold text-slate-900">
+                                                <span x-text="m.name"></span>
+                                                <template x-if="genderBadge(m)">
+                                                    <span :class="genderBadge(m).classes"
+                                                          :title="genderBadge(m).label"
+                                                          :aria-label="genderBadge(m).label"
+                                                          x-text="genderBadge(m).symbol"></span>
+                                                </template>
+                                            </span>
                                             <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700"
                                                   x-text="m.sub_role_label"></span>
                                         </div>
@@ -613,6 +635,25 @@ function ppmtRegistryGovernancePanel() {
 
         get assignableUnits() {
             return (this.registryUnits || []).filter(u => u.unit_type !== 'fasum');
+        },
+
+        genderBadge(member) {
+            const g = member?.gender ?? member?.raw_gender ?? null;
+            if (g === 'male') {
+                return {
+                    symbol: '♂',
+                    label: 'Laki-laki',
+                    classes: 'text-sky-700 font-extrabold leading-none',
+                };
+            }
+            if (g === 'female') {
+                return {
+                    symbol: '♀',
+                    label: 'Perempuan',
+                    classes: 'text-rose-600 font-extrabold leading-none',
+                };
+            }
+            return null;
         },
 
         isUnitUnoccupied(unit) {
@@ -873,11 +914,13 @@ function ppmtRegistryGovernancePanel() {
         // --- MODAL EDIT RESIDENT ---
         openResidentModal(unit, member) {
             if (!unit || !member) return;
+            const rawGender = member.gender ?? member.raw_gender ?? null;
             this.residentForm = {
                 unit_code: unit.code,
                 membership_id: member.membership_id,
                 name: member.raw_name || member.name || '',
                 phone: member.raw_phone || '',
+                gender: (rawGender === 'male' || rawGender === 'female') ? rawGender : null,
                 is_owner: Boolean(member.is_owner),
                 owner_role: member.owner_role || 'primary_owner',
                 is_occupant: Boolean(member.is_occupant),
@@ -903,6 +946,7 @@ function ppmtRegistryGovernancePanel() {
                 const payload = {
                     name: (this.residentForm.name || '').trim(),
                     phone: (this.residentForm.phone || '').trim() || null,
+                    gender: this.residentForm.gender || null,
                     is_owner: Boolean(this.residentForm.is_owner),
                     owner_role: this.residentForm.is_owner ? this.residentForm.owner_role : null,
                     is_occupant: Boolean(this.residentForm.is_occupant),

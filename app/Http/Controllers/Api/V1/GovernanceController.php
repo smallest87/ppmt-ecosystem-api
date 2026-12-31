@@ -153,7 +153,7 @@ class GovernanceController extends Controller
             ->with([
                 'memberships' => fn ($q) => $q->orderByDesc('is_approved')->orderByDesc('is_primary_contact'),
                 'memberships.user:id,name,username',
-                'memberships.user.profile:id,user_id,display_name,phone,is_verified',
+                'memberships.user.profile:id,user_id,gender,display_name,phone,is_verified',
                 'memberships.ownershipVerifications.verifier:id,name',
             ])
             ->orderBy('sort_order')
@@ -215,6 +215,7 @@ class GovernanceController extends Controller
                         ? "{$fullName} ({$displayName})"
                         : $fullName,
                     'raw_name' => $fullName,
+                    'gender' => $m->user?->profile?->gender,
                     'raw_phone' => $m->user?->profile?->phone ?? '',
                     'contact' => $m->user?->profile?->phone ?: ($m->user?->username ? '@' . $m->user->username : '-'),
                     'is_owner' => $isOwner,
@@ -1391,6 +1392,7 @@ class GovernanceController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+]{8,20}$/'],
+            'gender' => ['nullable', Rule::in(['male', 'female'])],
             'is_owner' => ['required', 'boolean'],
             'owner_role' => ['nullable', Rule::in(['primary_owner', 'co_owner'])],
             'is_occupant' => ['required', 'boolean'],
@@ -1411,6 +1413,8 @@ class GovernanceController extends Controller
             ? trim((string) $validated['phone'])
             : null;
 
+        $cleanGender = $validated['gender'] ?? null;
+
         if ($cleanPhone !== null) {
             $duplicate = ResidentProfile::where('phone', $cleanPhone)
                 ->where('user_id', '!=', $membership->user_id)
@@ -1426,6 +1430,7 @@ class GovernanceController extends Controller
         $before = [
             'name' => $membership->user?->name,
             'phone' => $membership->user?->profile?->phone,
+            'gender' => $membership->user?->profile?->gender,
             'is_owner' => (bool) $membership->is_owner,
             'owner_role' => $membership->owner_role,
             'is_occupant' => (bool) $membership->is_occupant,
@@ -1437,7 +1442,7 @@ class GovernanceController extends Controller
         $ownerRole = $isOwner ? ($validated['owner_role'] ?: 'primary_owner') : null;
         $residentRole = $isOccupant ? ($validated['resident_role'] ?: 'primary_resident') : null;
 
-        DB::transaction(function () use ($membership, $validated, $cleanPhone, $isOwner, $ownerRole, $isOccupant, $residentRole) {
+        DB::transaction(function () use ($membership, $validated, $cleanPhone, $cleanGender, $isOwner, $ownerRole, $isOccupant, $residentRole) {
             $membership->user?->update([
                 'name' => trim($validated['name']),
             ]);
@@ -1445,6 +1450,7 @@ class GovernanceController extends Controller
             if ($membership->user?->profile) {
                 $membership->user->profile->update([
                     'phone' => $cleanPhone,
+                    'gender' => $cleanGender,
                 ]);
             }
 
@@ -1469,6 +1475,7 @@ class GovernanceController extends Controller
             after: [
                 'name' => trim($validated['name']),
                 'phone' => $cleanPhone,
+                'gender' => $cleanGender,
                 'is_owner' => $isOwner,
                 'owner_role' => $ownerRole,
                 'is_occupant' => $isOccupant,

@@ -48,6 +48,29 @@
                 </div>
             </div>
 
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin</label>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                        <input type="radio"
+                               name="resident_gender"
+                               value="male"
+                               x-model="residentForm.gender"
+                               class="text-emerald-700 focus:ring-emerald-600">
+                        <span>Laki-laki</span>
+                    </label>
+
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                        <input type="radio"
+                               name="resident_gender"
+                               value="female"
+                               x-model="residentForm.gender"
+                               class="text-emerald-700 focus:ring-emerald-600">
+                        <span>Perempuan</span>
+                    </label>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                     <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
