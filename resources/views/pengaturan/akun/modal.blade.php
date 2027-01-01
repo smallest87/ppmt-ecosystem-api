@@ -70,6 +70,20 @@
                 </div>
             </template>
 
+            <template x-if="activeModal === 'birth_date'">
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#F3EFE6]">Tanggal Lahir</label>
+                    <input type="date"
+                           x-model="modalForm.birth_date"
+                           :max="todayIso()"
+                           class="w-full rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#F3EFE6] border-rumah-pebble/35 dark:border-[#433D35] text-sm font-mono focus:border-rumah-sage focus:ring-rumah-sage"
+                           autofocus>
+                    <p class="text-[11px] text-rumah-pebble dark:text-[#B5ADA0] leading-relaxed">
+                        Digunakan untuk rekap demografi kelompok usia warga (agregat) dan tidak boleh melebihi hari ini. Kosongkan jika ingin menghapus.
+                    </p>
+                </div>
+            </template>
+
             <template x-if="activeModal === 'username'">
                 <div class="space-y-2">
                     <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#F3EFE6]">Username (ID Masuk Alternatif)</label>

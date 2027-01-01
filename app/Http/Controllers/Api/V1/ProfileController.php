@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ResidentDirectoryResource;
 use App\Models\UnitMembership;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -48,6 +49,9 @@ class ProfileController extends Controller
         if ($request->has('username')) {
             $mergeData['username'] = $request->filled('username') ? strtolower(trim((string) $request->input('username'))) : null;
         }
+        if ($request->has('birth_date')) {
+            $mergeData['birth_date'] = $request->filled('birth_date') ? trim((string) $request->input('birth_date')) : null;
+        }
         if (! empty($mergeData)) {
             $request->merge($mergeData);
         }
@@ -79,6 +83,7 @@ class ProfileController extends Controller
                 'regex:/^(?=.*[a-z])[a-z0-9._]{3,40}$/',
                 Rule::unique('users', 'username')->ignore($user->id),
             ],
+            'birth_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'current_password' => ['nullable', 'required_with:new_password', 'string'],
             'new_password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'nik' => ['nullable', 'digits:16'],
@@ -95,6 +100,8 @@ class ProfileController extends Controller
             'phone.unique' => 'Nomor WhatsApp ini sudah digunakan akun warga lain.',
             'username.regex' => 'Username minimal 3 karakter, wajib mengandung huruf, dan hanya boleh huruf kecil, angka, titik (.), atau garis bawah (_).',
             'username.unique' => 'Username ini sudah digunakan warga lain, silakan pilih yang berbeda.',
+            'birth_date.date_format' => 'Format tanggal lahir harus YYYY-MM-DD.',
+            'birth_date.before_or_equal' => 'Tanggal lahir tidak boleh melebihi hari ini.',
         ]);
 
         if (! empty($validated['new_password'])) {
@@ -134,6 +141,9 @@ class ProfileController extends Controller
         if (array_key_exists('display_name', $validated)) {
             $updates['display_name'] = $validated['display_name'] ?: null;
         }
+        if (array_key_exists('birth_date', $validated)) {
+            $updates['birth_date'] = $validated['birth_date'] ?: null;
+        }
         if (isset($validated['nik'])) {
             $updates['nik_encrypted'] = $validated['nik'];
         }
@@ -157,6 +167,10 @@ class ProfileController extends Controller
         $profile->update($updates);
         $profile->refresh();
 
+        $birthDateFormatted = $profile->birth_date instanceof CarbonInterface
+            ? $profile->birth_date->format('Y-m-d')
+            : ($profile->birth_date ? substr((string) $profile->birth_date, 0, 10) : null);
+
         return response()->json([
             'message' => 'Profil dan pengaturan privasi berhasil diperbarui.',
             'data' => [
@@ -164,6 +178,7 @@ class ProfileController extends Controller
                 'display_name' => $profile->display_name,
                 'phone' => $profile->phone,
                 'username' => $user->username,
+                'birth_date' => $birthDateFormatted,
                 'reputation_badge' => $profile->reputation_badge,
                 'privacy_settings' => $profile->privacy_settings,
                 'has_identity_docs' => ! empty($profile->nik_encrypted) && ! empty($profile->kk_encrypted),

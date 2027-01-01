@@ -17,6 +17,7 @@ function ppmtAccountSettings() {
             username: '',
             phone: '',
             show_phone: false,
+            birth_date: '',
             current_password: '',
             new_password: '',
             new_password_confirmation: '',
@@ -40,6 +41,23 @@ function ppmtAccountSettings() {
             };
         },
 
+        todayIso() {
+            const now = new Date();
+            const offsetMs = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
+        },
+
+        formatBirthDate(value) {
+            if (!value) return '';
+            const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!match) return String(value);
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const day = Number(match[3]);
+            const month = months[Number(match[2]) - 1] || match[2];
+            const year = match[1];
+            return `${day} ${month} ${year}`;
+        },
+
         formatSecurityAction(action) {
             const labels = {
                 'password_recovery_requested': 'Permintaan Reset Sandi',
@@ -57,6 +75,7 @@ function ppmtAccountSettings() {
                 'name': 'Nama Lengkap Resmi & Privasi',
                 'username': 'Atur Username Login Alternatif',
                 'phone': 'Nomor WhatsApp & Privasi',
+                'birth_date': 'Tanggal Lahir',
                 'password': 'Ubah Kata Sandi Akun',
                 'nik': 'Perbarui NIK (Terenkripsi AES-256)',
                 'kk': 'Perbarui Nomor KK (Terenkripsi AES-256)'
@@ -73,6 +92,7 @@ function ppmtAccountSettings() {
                 username: this.user?.username || '',
                 phone: this.user?.phone || '',
                 show_phone: Boolean(this.user?.privacy_settings?.show_phone),
+                birth_date: this.user?.birth_date ? String(this.user.birth_date).slice(0, 10) : '',
                 current_password: '',
                 new_password: '',
                 new_password_confirmation: '',
@@ -95,7 +115,8 @@ function ppmtAccountSettings() {
                     name: this.user.name,
                     display_name: this.user.display_name,
                     phone: this.user.phone || null,
-                    username: this.user.username || null
+                    username: this.user.username || null,
+                    birth_date: this.user.birth_date || null
                 };
 
                 if (this.activeModal === 'display_name') {
@@ -112,6 +133,8 @@ function ppmtAccountSettings() {
                     payload.privacy_settings = {
                         show_phone: Boolean(this.modalForm.show_phone)
                     };
+                } else if (this.activeModal === 'birth_date') {
+                    payload.birth_date = this.modalForm.birth_date || null;
                 } else if (this.activeModal === 'password') {
                     payload.current_password = this.modalForm.current_password;
                     payload.new_password = this.modalForm.new_password;

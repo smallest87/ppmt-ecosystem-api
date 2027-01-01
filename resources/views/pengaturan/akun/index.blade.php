@@ -72,6 +72,14 @@
                         x-text="user?.phone || 'Belum diatur'"></span>
                 </button>
 
+                <button type="button" @click="openModal('birth_date')"
+                        class="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-rumah-sand/45 dark:hover:bg-[#26231F] transition cursor-pointer group">
+                    <span class="text-xs sm:text-sm font-medium text-rumah-pebble dark:text-[#B5ADA0] shrink-0">Tanggal Lahir</span>
+                    <span class="text-xs sm:text-sm font-bold font-mono text-right"
+                        :class="user?.birth_date ? 'text-rumah-charcoal dark:text-[#F3EFE6] group-hover:text-rumah-sage dark:group-hover:text-[#B3CA8E]' : 'text-rumah-pebble/80 dark:text-[#8E867A] font-sans font-semibold'"
+                        x-text="formatBirthDate(user?.birth_date) || 'Belum diatur'"></span>
+                </button>
+
                 <button type="button"
                         @click="!user?.is_impersonated && openModal('password')"
                         :disabled="user?.is_impersonated"
