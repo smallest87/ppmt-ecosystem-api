@@ -52,6 +52,9 @@ class ProfileController extends Controller
         if ($request->has('birth_date')) {
             $mergeData['birth_date'] = $request->filled('birth_date') ? trim((string) $request->input('birth_date')) : null;
         }
+        if ($request->has('gender')) {
+            $mergeData['gender'] = $request->filled('gender') ? strtolower(trim((string) $request->input('gender'))) : null;
+        }
         if (! empty($mergeData)) {
             $request->merge($mergeData);
         }
@@ -84,6 +87,7 @@ class ProfileController extends Controller
                 Rule::unique('users', 'username')->ignore($user->id),
             ],
             'birth_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'gender' => ['nullable', Rule::in(['male', 'female'])],
             'current_password' => ['nullable', 'required_with:new_password', 'string'],
             'new_password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'nik' => ['nullable', 'digits:16'],
@@ -102,6 +106,7 @@ class ProfileController extends Controller
             'username.unique' => 'Username ini sudah digunakan warga lain, silakan pilih yang berbeda.',
             'birth_date.date_format' => 'Format tanggal lahir harus YYYY-MM-DD.',
             'birth_date.before_or_equal' => 'Tanggal lahir tidak boleh melebihi hari ini.',
+            'gender.in' => 'Pilihan jenis kelamin harus Laki-laki atau Perempuan.',
         ]);
 
         if (! empty($validated['new_password'])) {
@@ -144,6 +149,9 @@ class ProfileController extends Controller
         if (array_key_exists('birth_date', $validated)) {
             $updates['birth_date'] = $validated['birth_date'] ?: null;
         }
+        if (array_key_exists('gender', $validated)) {
+            $updates['gender'] = $validated['gender'] ?: null;
+        }
         if (isset($validated['nik'])) {
             $updates['nik_encrypted'] = $validated['nik'];
         }
@@ -179,6 +187,7 @@ class ProfileController extends Controller
                 'phone' => $profile->phone,
                 'username' => $user->username,
                 'birth_date' => $birthDateFormatted,
+                'gender' => $profile->gender,
                 'reputation_badge' => $profile->reputation_badge,
                 'privacy_settings' => $profile->privacy_settings,
                 'has_identity_docs' => ! empty($profile->nik_encrypted) && ! empty($profile->kk_encrypted),

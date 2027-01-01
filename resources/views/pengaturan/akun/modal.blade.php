@@ -84,6 +84,22 @@
                 </div>
             </template>
 
+            <template x-if="activeModal === 'gender'">
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#F3EFE6]">Jenis Kelamin</label>
+                    <select x-model="modalForm.gender"
+                            class="w-full rounded-xl bg-rumah-white dark:bg-[#26231F] text-rumah-charcoal dark:text-[#F3EFE6] border-rumah-pebble/35 dark:border-[#433D35] text-sm focus:border-rumah-sage focus:ring-rumah-sage"
+                            autofocus>
+                        <option value="">Belum diatur</option>
+                        <option value="male">Laki-laki</option>
+                        <option value="female">Perempuan</option>
+                    </select>
+                    <p class="text-[11px] text-rumah-pebble dark:text-[#B5ADA0] leading-relaxed">
+                        Digunakan untuk rekap demografi warga (agregat). Pilih "Belum diatur" untuk mengosongkan nilai.
+                    </p>
+                </div>
+            </template>
+
             <template x-if="activeModal === 'username'">
                 <div class="space-y-2">
                     <label class="block text-xs font-semibold text-rumah-charcoal dark:text-[#F3EFE6]">Username (ID Masuk Alternatif)</label>

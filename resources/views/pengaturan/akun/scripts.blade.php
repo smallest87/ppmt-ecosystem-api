@@ -18,6 +18,7 @@ function ppmtAccountSettings() {
             phone: '',
             show_phone: false,
             birth_date: '',
+            gender: '',
             current_password: '',
             new_password: '',
             new_password_confirmation: '',
@@ -58,6 +59,12 @@ function ppmtAccountSettings() {
             return `${day} ${month} ${year}`;
         },
 
+        formatGender(value) {
+            if (value === 'male') return 'Laki-laki';
+            if (value === 'female') return 'Perempuan';
+            return '';
+        },
+
         formatSecurityAction(action) {
             const labels = {
                 'password_recovery_requested': 'Permintaan Reset Sandi',
@@ -76,6 +83,7 @@ function ppmtAccountSettings() {
                 'username': 'Atur Username Login Alternatif',
                 'phone': 'Nomor WhatsApp & Privasi',
                 'birth_date': 'Tanggal Lahir',
+                'gender': 'Jenis Kelamin',
                 'password': 'Ubah Kata Sandi Akun',
                 'nik': 'Perbarui NIK (Terenkripsi AES-256)',
                 'kk': 'Perbarui Nomor KK (Terenkripsi AES-256)'
@@ -93,6 +101,7 @@ function ppmtAccountSettings() {
                 phone: this.user?.phone || '',
                 show_phone: Boolean(this.user?.privacy_settings?.show_phone),
                 birth_date: this.user?.birth_date ? String(this.user.birth_date).slice(0, 10) : '',
+                gender: this.user?.gender || '',
                 current_password: '',
                 new_password: '',
                 new_password_confirmation: '',
@@ -116,7 +125,8 @@ function ppmtAccountSettings() {
                     display_name: this.user.display_name,
                     phone: this.user.phone || null,
                     username: this.user.username || null,
-                    birth_date: this.user.birth_date || null
+                    birth_date: this.user.birth_date || null,
+                    gender: this.user.gender || null
                 };
 
                 if (this.activeModal === 'display_name') {
@@ -135,6 +145,8 @@ function ppmtAccountSettings() {
                     };
                 } else if (this.activeModal === 'birth_date') {
                     payload.birth_date = this.modalForm.birth_date || null;
+                } else if (this.activeModal === 'gender') {
+                    payload.gender = this.modalForm.gender || null;
                 } else if (this.activeModal === 'password') {
                     payload.current_password = this.modalForm.current_password;
                     payload.new_password = this.modalForm.new_password;

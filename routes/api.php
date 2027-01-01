@@ -96,6 +96,7 @@ Route::prefix('v1')->group(function () {
                     'birth_date' => $user->profile?->birth_date instanceof \Carbon\CarbonInterface
                         ? $user->profile->birth_date->format('Y-m-d')
                         : ($user->profile?->birth_date ? substr((string) $user->profile->birth_date, 0, 10) : null),
+                    'gender' => $user->profile?->gender,
                     'global_role' => $user->profile?->global_role,
                     'is_verified' => $user->profile?->is_verified,
                     'requires_account_claim' => $user->requiresAccountClaim(),
