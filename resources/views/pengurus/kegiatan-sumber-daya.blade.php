@@ -1,8 +1,8 @@
-@extends('layouts.app')
+@extends('layouts.pengurus')
 
 @section('title', 'Kegiatan, Tim, Tugas & Kebutuhan Acara — Panel Pengurus PPMT')
-@section('subpage_title', 'Kegiatan & Kebutuhan Acara')
-@section('subpage_back_url', '/pengurus')
+@section('title', 'Kegiatan, Tim, Tugas & Kebutuhan Acara — Panel Pengurus PPMT')
+@section('page_heading', 'Buku Induk Kavling')
 
 @section('content')
 <div x-data="ppmtActivityResourcesPanel()" x-init="init()" class="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-5">

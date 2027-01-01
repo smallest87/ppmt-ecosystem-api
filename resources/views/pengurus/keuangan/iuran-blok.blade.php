@@ -1,8 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.pengurus')
 
 @section('title', 'Pemungutan Iuran & Wallet Blok — Panel Pengurus PPMT')
-@section('subpage_title', 'Iuran & Wallet Blok')
-@section('subpage_back_url', '/pengurus/keuangan')
+@section('page_heading', 'Pemungutan Iuran & Wallet Blok')
 
 @section('content')
 <div x-data="ppmtBlockDuesPage()"

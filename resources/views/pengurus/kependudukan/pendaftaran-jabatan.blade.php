@@ -1,13 +1,12 @@
-@extends('layouts.app')
+@extends('layouts.pengurus')
 
 @section('title', 'Pendaftaran Tetangga & Jabatan — Kependudukan PPMT')
-@section('subpage_title', 'Pendaftaran Tetangga & Jabatan')
-@section('subpage_back_url', '/pengurus/kependudukan')
+@section('page_heading', 'Pendaftaran Tetangga & Jabatan')
 
 @section('content')
-<div x-data="ppmtGovernanceAssignmentPanel()" x-init="init()" class="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-5">
+<div x-data="ppmtGovernanceAssignmentPanel()" x-init="init()" class="max-w-7xl mx-auto space-y-5">
 
-    <div x-show="loading" class="bg-white rounded-2xl p-12 text-center text-sm text-slate-500 border border-slate-200">
+    <div x-show="loading" class="bg-white dark:bg-[#1D1B18] rounded-2xl p-12 text-center text-sm text-slate-500 border border-slate-200 dark:border-[#38332C]">
         Memuat data pendaftaran &amp; jabatan...
     </div>
 
@@ -20,22 +19,6 @@
              class="p-4 rounded-xl border text-sm font-medium flex justify-between items-center shadow-sm">
             <span x-text="toastMessage"></span>
             <button type="button" @click="toastMessage = ''" class="text-sm opacity-70 hover:opacity-100 cursor-pointer">✕</button>
-        </div>
-
-        <!-- Navigasi Halaman Kependudukan -->
-        <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
-            <a href="/pengurus/kependudukan"
-               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
-                Buku Induk Kavling
-            </a>
-            <a href="/pengurus/kependudukan/pendaftaran-jabatan"
-               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition">
-                Pendaftaran Tetangga &amp; Jabatan
-            </a>
-            <a href="/pengurus/kependudukan/demografi"
-               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
-                Demografi
-            </a>
         </div>
 
         <!-- Antrean Pemulihan Sandi Aktif -->
@@ -156,10 +139,10 @@
             </section>
 
             <!-- Kolom Kanan: Struktur Jabatan & Hak Akses -->
-            <section class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
-                <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <section class="lg:col-span-7 bg-white dark:bg-[#1D1B18] rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-[#38332C] space-y-5">
+                <div class="border-b border-slate-100 dark:border-[#322E28] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Struktur Jabatan &amp; Hak Akses</h2>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-[#F3EFE6]">Struktur Jabatan &amp; Hak Akses</h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
                             Pemisahan peran transisi <strong>Tim Formatur</strong> dan kepengurusan definitif <strong>Paguyuban</strong>.
                         </p>
@@ -331,35 +314,17 @@ function ppmtGovernanceAssignmentPanel() {
         },
 
         get availableRoleOptions() {
-            if (Array.isArray(this.user?.assignable_role_options) && this.user.assignable_role_options.length > 0) {
-                return this.user.assignable_role_options;
-            }
+            if (Array.isArray(this.user?.assignable_role_options) && this.user.assignable_role_options.length > 0) return this.user.assignable_role_options;
             const allowed = Array.isArray(this.user?.assignable_governance_roles) ? this.user.assignable_governance_roles : [];
             return ALL_ROLE_OPTIONS.filter(opt => allowed.includes(opt.code));
         },
-        get formaturRoleOptions() {
-            return this.availableRoleOptions.filter(o => o.entity_type === 'formatur' || String(o.code).includes('formatur'));
-        },
-        get nonFormaturRoleOptions() {
-            return this.availableRoleOptions.filter(o => o.entity_type !== 'formatur' && !String(o.code).includes('formatur'));
-        },
-        get formaturGovernanceList() {
-            return this.governanceList.filter(g => g.entity_type === 'formatur' || String(g.role_code).includes('formatur'));
-        },
-        get paguyubanGovernanceList() {
-            return this.governanceList.filter(g => g.entity_type !== 'formatur' && !String(g.role_code).includes('formatur'));
-        },
+        get formaturRoleOptions() { return this.availableRoleOptions.filter(o => o.entity_type === 'formatur' || String(o.code).includes('formatur')); },
+        get nonFormaturRoleOptions() { return this.availableRoleOptions.filter(o => o.entity_type !== 'formatur' && !String(o.code).includes('formatur')); },
+        get formaturGovernanceList() { return this.governanceList.filter(g => g.entity_type === 'formatur' || String(g.role_code).includes('formatur')); },
+        get paguyubanGovernanceList() { return this.governanceList.filter(g => g.entity_type !== 'formatur' && !String(g.role_code).includes('formatur')); },
 
-        headers() {
-            return {
-                'Authorization': 'Bearer ' + this.token,
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            };
-        },
-        formatUnitStatusShort(status) {
-            return ({ unclaimed: 'Belum Terdata', pending: 'Pending', occupied: 'Terdata', rented: 'Disewakan' })[status] || status;
-        },
+        headers() { return { 'Authorization': 'Bearer ' + this.token, 'Content-Type': 'application/json', 'Accept': 'application/json' }; },
+        formatUnitStatusShort(status) { return ({ unclaimed: 'Belum Terdata', pending: 'Pending', occupied: 'Terdata', rented: 'Disewakan' })[status] || status; },
 
         async init() {
             if (!this.token) { window.location.href = '/'; return; }
@@ -393,9 +358,7 @@ function ppmtGovernanceAssignmentPanel() {
             } catch (e) {
                 localStorage.removeItem('ppmt_token');
                 window.location.href = '/';
-            } finally {
-                this.loading = false;
-            }
+            } finally { this.loading = false; }
         },
         async loadRecoveryTickets() {
             const res = await fetch('/api/v1/governance/recovery-tickets', { headers: this.headers() });

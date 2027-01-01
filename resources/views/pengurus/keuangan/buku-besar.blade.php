@@ -1,8 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.pengurus')
 
 @section('title', 'Buku Besar — Panel Pengurus PPMT')
-@section('subpage_title', 'Buku Besar')
-@section('subpage_back_url', '/pengurus/keuangan')
+@section('page_heading', 'Buku Besar')
 
 @section('content')
 <div x-data="ppmtBudgetLedgerPage()" x-init="init()" class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6">

@@ -1,14 +1,13 @@
-@extends('layouts.app')
+@extends('layouts.pengurus')
 
 @section('title', 'Kependudukan & Buku Induk Kavling — Panel Pengurus PPMT')
-@section('subpage_title', 'Kependudukan & Buku Induk')
-@section('subpage_back_url', '/pengurus')
+@section('page_heading', 'Buku Induk Kavling')
 
 @section('content')
-<div x-data="ppmtRegistryGovernancePanel()" x-init="init()" class="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-5">
+<div x-data="ppmtRegistryGovernancePanel()" x-init="init()" class="max-w-7xl mx-auto space-y-5">
 
     <!-- Loading State -->
-    <div x-show="loading" class="bg-white rounded-2xl p-12 text-center text-sm text-slate-500 border border-slate-200">
+    <div x-show="loading" class="bg-white dark:bg-[#1D1B18] rounded-2xl p-12 text-center text-sm text-slate-500 border border-slate-200 dark:border-[#38332C]">
         Memuat buku induk kavling...
     </div>
 
@@ -49,74 +48,58 @@
             </div>
         </div>
 
-        <!-- Navigasi Halaman Kependudukan -->
-        <div x-show="user?.is_global_governor" class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
-            <a href="/pengurus/kependudukan"
-               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white transition">
-                Buku Induk Kavling (<span x-text="registryUnits.length"></span>)
-            </a>
-            <a href="/pengurus/kependudukan/pendaftaran-jabatan"
-               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
-                Pendaftaran Tetangga &amp; Jabatan
-            </a>
-            <a href="/pengurus/kependudukan/demografi"
-               class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
-                Demografi
-            </a>
-        </div>
-
         <!-- RINGKASAN KPI TIPIS -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <button type="button"
                     @click="registryQuickFilter = 'all'"
-                    :class="registryQuickFilter === 'all' ? 'border-slate-900 ring-1 ring-slate-900 bg-white' : 'border-slate-200 bg-white hover:border-slate-300'"
+                    :class="registryQuickFilter === 'all' ? 'border-slate-900 ring-1 ring-slate-900 bg-white dark:bg-[#1D1B18]' : 'border-slate-200 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] hover:border-slate-300'"
                     class="rounded-2xl border p-3.5 text-left transition cursor-pointer">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Kavling</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">Total Kavling</div>
                 <div class="mt-1 flex items-baseline gap-2">
-                    <span class="text-xl font-extrabold text-slate-900" x-text="registryStats.totalUnits"></span>
+                    <span class="text-xl font-extrabold text-slate-900 dark:text-[#F3EFE6]" x-text="registryStats.totalUnits"></span>
                     <span class="text-xs text-slate-500">unit</span>
                 </div>
             </button>
 
-            <div class="rounded-2xl border border-slate-200 bg-white p-3.5 text-left">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Warga Terdata</div>
+            <div class="rounded-2xl border border-slate-200 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] p-3.5 text-left">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">Warga Terdata</div>
                 <div class="mt-1 flex items-baseline gap-2">
-                    <span class="text-xl font-extrabold text-emerald-700" x-text="registryStats.totalMembers"></span>
+                    <span class="text-xl font-extrabold text-emerald-700 dark:text-emerald-400" x-text="registryStats.totalMembers"></span>
                     <span class="text-xs text-slate-500">orang</span>
                 </div>
             </div>
 
             <button type="button"
                     @click="registryQuickFilter = (registryQuickFilter === 'multi' ? 'all' : 'multi')"
-                    :class="registryQuickFilter === 'multi' ? 'border-indigo-600 ring-1 ring-indigo-600 bg-indigo-50/40' : 'border-slate-200 bg-white hover:border-indigo-300'"
+                    :class="registryQuickFilter === 'multi' ? 'border-indigo-600 ring-1 ring-indigo-600 bg-indigo-50/40' : 'border-slate-200 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] hover:border-indigo-300'"
                     class="rounded-2xl border p-3.5 text-left transition cursor-pointer">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Multi-Penghuni</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">Multi-Penghuni</div>
                 <div class="mt-1 flex items-baseline gap-2">
-                    <span class="text-xl font-extrabold text-indigo-700" x-text="registryStats.multiMemberUnits"></span>
+                    <span class="text-xl font-extrabold text-indigo-700 dark:text-indigo-400" x-text="registryStats.multiMemberUnits"></span>
                     <span class="text-xs text-slate-500">kavling (2+)</span>
                 </div>
             </button>
 
             <button type="button"
                     @click="registryQuickFilter = (registryQuickFilter === 'empty' ? 'all' : 'empty')"
-                    :class="registryQuickFilter === 'empty' ? 'border-amber-500 ring-1 ring-amber-500 bg-amber-50/50' : 'border-slate-200 bg-white hover:border-amber-300'"
+                    :class="registryQuickFilter === 'empty' ? 'border-amber-500 ring-1 ring-amber-500 bg-amber-50/50' : 'border-slate-200 dark:border-[#38332C] bg-white dark:bg-[#1D1B18] hover:border-amber-300'"
                     class="rounded-2xl border p-3.5 text-left transition cursor-pointer">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Belum Ada Warga</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">Belum Ada Warga</div>
                 <div class="mt-1 flex items-baseline gap-2">
-                    <span class="text-xl font-extrabold text-amber-700" x-text="registryStats.emptyUnits"></span>
+                    <span class="text-xl font-extrabold text-amber-700 dark:text-amber-400" x-text="registryStats.emptyUnits"></span>
                     <span class="text-xs text-slate-500">kavling</span>
                 </div>
             </button>
         </div>
 
         <!-- TABEL COMPACT BUKU INDUK KAVLING -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="p-4 sm:px-5 border-b border-slate-200 bg-slate-50/70 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <section class="bg-white dark:bg-[#1D1B18] rounded-2xl shadow-sm border border-slate-200 dark:border-[#38332C] overflow-hidden">
+            <div class="p-4 sm:px-5 border-b border-slate-200 dark:border-[#38332C] bg-slate-50/70 dark:bg-[#26231F] flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Buku Induk Kavling</h2>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-[#F3EFE6]">Buku Induk Kavling</h2>
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
                           x-text="filteredRegistryUnits.length + ' unit'"></span>
-                    <a href="/pengurus/peta-kavling"
+                    <a href="{{ route('pengurus.siteplan') }}"
                        class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
                         Peta ↗
                     </a>
@@ -170,16 +153,16 @@
             <div x-show="filteredRegistryUnits.length > 0" class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-slate-200 bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <tr class="border-b border-slate-200 dark:border-[#38332C] bg-slate-50/90 dark:bg-[#26231F] text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#B5ADA0]">
                             <th class="py-3 px-4 w-32">Kavling</th>
                             <th class="py-3 px-3 w-24">Jiwa</th>
                             <th class="py-3 px-4">Penghuni &amp; Pemilik</th>
                             <th class="py-3 px-4 w-32 text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 text-sm">
+                    <tbody class="divide-y divide-slate-100 dark:divide-[#322E28] text-sm">
                         <template x-for="u in filteredRegistryUnits" :key="'row-' + u.id">
-                            <tr class="hover:bg-slate-50/80 transition align-middle"
+                            <tr class="hover:bg-slate-50/80 dark:hover:bg-[#26231F]/60 transition align-middle"
                                 :class="drawerUnit?.id === u.id ? 'bg-emerald-50/40' : ''">
                                 <td class="py-3 px-4 whitespace-nowrap">
                                     <div class="flex items-center gap-2">
@@ -194,7 +177,7 @@
                                          x-text="'Blok ' + (u.block || '-')"></div>
                                 </td>
                                 <td class="py-3 px-3 whitespace-nowrap">
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#26231F] text-slate-700 dark:text-[#F3EFE6] text-xs font-bold">
                                         <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                             <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2-8 4.5V20h16v-1.5c0-2.5-3.58-4.5-8-4.5Z"/>
                                         </svg>
@@ -208,7 +191,7 @@
                                     </div>
                                     <div x-show="u.members && u.members.length > 0" class="flex flex-wrap gap-1.5">
                                         <template x-for="m in u.members" :key="'chip-' + m.membership_id">
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900">
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#26231F] border border-slate-200 dark:border-[#38332C] text-xs font-bold text-slate-900 dark:text-[#F3EFE6]">
                                                 <span x-text="m.name"></span>
                                                 <template x-if="genderBadge(m)">
                                                     <span :class="genderBadge(m).classes"
@@ -234,15 +217,15 @@
             </div>
 
             <!-- MOBILE -->
-            <div x-show="filteredRegistryUnits.length > 0" class="md:hidden divide-y divide-slate-200">
+            <div x-show="filteredRegistryUnits.length > 0" class="md:hidden divide-y divide-slate-200 dark:divide-[#38332C]">
                 <template x-for="u in filteredRegistryUnits" :key="'card-' + u.id">
-                    <div class="p-4 space-y-2.5 bg-white">
+                    <div class="p-4 space-y-2.5 bg-white dark:bg-[#1D1B18]">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
                                 <span class="px-2.5 py-0.5 rounded-md font-mono font-extrabold text-xs"
                                       :class="blockBadgeClass(u)"
                                       x-text="u.code"></span>
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-[#26231F] text-slate-700 dark:text-[#F3EFE6] text-[11px] font-bold">
                                     <svg class="w-3 h-3 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                         <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2-8 4.5V20h16v-1.5c0-2.5-3.58-4.5-8-4.5Z"/>
                                     </svg>
@@ -260,7 +243,7 @@
                         </div>
                         <div x-show="u.members && u.members.length > 0" class="flex flex-wrap gap-1.5">
                             <template x-for="m in u.members" :key="'mchip-' + m.membership_id">
-                                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900">
+                                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-50 dark:bg-[#26231F] border border-slate-200 dark:border-[#38332C] text-xs font-bold text-slate-900 dark:text-[#F3EFE6]">
                                     <span x-text="m.name"></span>
                                     <template x-if="genderBadge(m)">
                                         <span :class="genderBadge(m).classes"
@@ -277,10 +260,10 @@
         </section>
 
         <!-- SECTION WARGA TANPA KAVLING -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="p-4 sm:px-5 border-b border-slate-200 bg-amber-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <section class="bg-white dark:bg-[#1D1B18] rounded-2xl shadow-sm border border-slate-200 dark:border-[#38332C] overflow-hidden">
+            <div class="p-4 sm:px-5 border-b border-slate-200 dark:border-[#38332C] bg-amber-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Warga Tanpa Kavling</h2>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-[#F3EFE6]">Warga Tanpa Kavling</h2>
                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300"
                           x-text="unassignedResidents.length + ' akun'"></span>
                     <span class="text-xs text-slate-500">Akun tanpa keanggotaan unit tidak memiliki akses fitur warga PPMT.</span>
@@ -304,12 +287,12 @@
                 Tidak ada warga tanpa kavling saat ini.
             </div>
 
-            <div x-show="!loadingUnassigned && unassignedResidents.length > 0" class="divide-y divide-slate-100">
+            <div x-show="!loadingUnassigned && unassignedResidents.length > 0" class="divide-y divide-slate-100 dark:divide-[#322E28]">
                 <template x-for="r in unassignedResidents" :key="'unassigned-' + r.id">
                     <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition">
                         <div class="min-w-0 space-y-1">
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="text-sm font-extrabold text-slate-900" x-text="r.name"></span>
+                                <span class="text-sm font-extrabold text-slate-900 dark:text-[#F3EFE6]" x-text="r.name"></span>
                                 <span x-show="r.has_governance_role"
                                       class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-800"
                                       x-text="(r.governance_roles || []).join(', ')"></span>
@@ -317,7 +300,7 @@
                                       class="px-2 py-0.5 rounded-md border text-[11px] font-semibold"
                                       x-text="r.is_verified ? 'Terverifikasi' : 'Belum Verifikasi'"></span>
                             </div>
-                            <div class="text-xs font-mono text-slate-600"
+                            <div class="text-xs font-mono text-slate-600 dark:text-[#B5ADA0]"
                                  x-text="(r.contact || '-') + ' • Terdaftar ' + (r.created_at || '-')"></div>
                         </div>
 
@@ -341,10 +324,10 @@
         </section>
     </div>
 
-    <!-- DRAWER DETAIL -->
+    <!-- DRAWER DETAIL (z-[60] agar di atas sidebar/topbar pengurus) -->
     <div x-show="drawerOpen && drawerUnit"
          x-cloak
-         class="fixed inset-0 z-50 flex items-end md:items-stretch justify-center md:justify-end"
+         class="fixed inset-0 z-[60] flex items-end md:items-stretch justify-center md:justify-end"
          role="dialog"
          aria-modal="true"
          @keydown.escape.window="closeDrawer()">
@@ -510,7 +493,7 @@
     <!-- MODAL TETAPKAN KAVLING (WARGA TANPA KAVLING) -->
     <div x-show="assignUnitModalOpen && assignUnitForm"
          x-cloak
-         class="fixed inset-0 z-50 flex items-center justify-center p-4"
+         class="fixed inset-0 z-[60] flex items-center justify-center p-4"
          role="dialog"
          aria-modal="true"
          @keydown.escape.window="closeAssignUnitModal()">
@@ -605,7 +588,6 @@ function ppmtRegistryGovernancePanel() {
         sheetTouchStartY: 0,
         sheetDragOffset: 0,
 
-        // Modal Edit Kavling
         kavlingModalOpen: false,
         kavlingForm: null,
         kavlingCandidates: [],
@@ -614,14 +596,12 @@ function ppmtRegistryGovernancePanel() {
         kavlingError: '',
         savingKavling: false,
 
-        // Modal Edit Resident
         residentModalOpen: false,
         residentForm: null,
         residentError: '',
         savingResident: false,
         removingMembershipId: null,
 
-        // Warga Tanpa Kavling
         unassignedResidents: [],
         unassignedSearch: '',
         loadingUnassigned: false,
@@ -648,20 +628,8 @@ function ppmtRegistryGovernancePanel() {
 
         genderBadge(member) {
             const g = member?.gender ?? member?.raw_gender ?? null;
-            if (g === 'male') {
-                return {
-                    symbol: '♂',
-                    label: 'Laki-laki',
-                    classes: 'text-sky-700 font-extrabold leading-none',
-                };
-            }
-            if (g === 'female') {
-                return {
-                    symbol: '♀',
-                    label: 'Perempuan',
-                    classes: 'text-rose-600 font-extrabold leading-none',
-                };
-            }
+            if (g === 'male') return { symbol: '♂', label: 'Laki-laki', classes: 'text-sky-700 font-extrabold leading-none' };
+            if (g === 'female') return { symbol: '♀', label: 'Perempuan', classes: 'text-rose-600 font-extrabold leading-none' };
             return null;
         },
 
@@ -669,9 +637,7 @@ function ppmtRegistryGovernancePanel() {
             if (value === null || value === undefined || value === '') return null;
             if (typeof value === 'boolean') return value ? 1 : 0;
             const n = Number(value);
-            if (n === 1) return 1;
-            if (n === 0) return 0;
-            return null;
+            return (n === 1 || n === 0) ? n : null;
         },
 
         isUnitUnoccupied(unit) {
@@ -681,9 +647,7 @@ function ppmtRegistryGovernancePanel() {
         },
 
         blockBadgeClass(unit) {
-            if (this.isUnitUnoccupied(unit)) {
-                return 'bg-slate-200 text-slate-700 border border-slate-300';
-            }
+            if (this.isUnitUnoccupied(unit)) return 'bg-slate-200 text-slate-700 border border-slate-300';
             const map = {
                 'A': 'bg-[#F2A6B3] text-slate-950 border border-[#DF8B9A]',
                 'B': 'bg-[#9EA8E8] text-slate-950 border border-[#8490D8]',
@@ -714,24 +678,19 @@ function ppmtRegistryGovernancePanel() {
 
         get registryStats() {
             const units = this.registryUnits || [];
-            let totalMembers = 0;
-            let multiMemberUnits = 0;
-            let emptyUnits = 0;
-
+            let totalMembers = 0, multiMemberUnits = 0, emptyUnits = 0;
             units.forEach(u => {
                 const count = Array.isArray(u.members) ? u.members.length : 0;
                 totalMembers += count;
                 if (count >= 2) multiMemberUnits++;
                 if (count === 0) emptyUnits++;
             });
-
             return { totalUnits: units.length, totalMembers, multiMemberUnits, emptyUnits };
         },
 
         get filteredRegistryUnits() {
             const q = (this.registrySearch || '').trim().toLowerCase();
             const blockOrder = { 'R': 1, 'A': 2, 'B': 3, 'C': 4, 'D': 5 };
-
             return this.registryUnits
                 .filter(u => {
                     const memberCount = Array.isArray(u.members) ? u.members.length : 0;
@@ -743,8 +702,7 @@ function ppmtRegistryGovernancePanel() {
                     if (q) {
                         const matchCode = (u.code || '').toLowerCase().includes(q);
                         const matchMember = (u.members || []).some(m =>
-                            (m.name || '').toLowerCase().includes(q) ||
-                            (m.contact || '').toLowerCase().includes(q)
+                            (m.name || '').toLowerCase().includes(q) || (m.contact || '').toLowerCase().includes(q)
                         );
                         if (!matchCode && !matchMember) return false;
                     }
@@ -760,8 +718,7 @@ function ppmtRegistryGovernancePanel() {
 
         syncBodyScrollLock() {
             const anyOpen = this.drawerOpen || this.kavlingModalOpen || this.residentModalOpen || this.assignUnitModalOpen;
-            if (anyOpen) document.body.classList.add('overflow-hidden');
-            else document.body.classList.remove('overflow-hidden');
+            document.body.classList.toggle('overflow-hidden', anyOpen);
         },
 
         openDrawer(unit) {
@@ -795,10 +752,7 @@ function ppmtRegistryGovernancePanel() {
         },
 
         onSheetTouchEnd() {
-            if (window.innerWidth >= 768) {
-                this.sheetDragOffset = 0;
-                return;
-            }
+            if (window.innerWidth >= 768) { this.sheetDragOffset = 0; return; }
             if (this.sheetDragOffset > 120) this.closeDrawer();
             else this.sheetDragOffset = 0;
         },
@@ -807,24 +761,18 @@ function ppmtRegistryGovernancePanel() {
             if (!this.drawerUnit) return;
             const updated = this.registryUnits.find(u => u.id === this.drawerUnit.id);
             if (updated) this.drawerUnit = updated;
-            else {
-                this.closeDrawer();
-                this.drawerUnit = null;
-            }
+            else { this.closeDrawer(); this.drawerUnit = null; }
         },
 
-        // --- MODAL EDIT KAVLING ---
         openKavlingModal(unit) {
             if (!unit) return;
             const members = Array.isArray(unit.members) ? unit.members : [];
             const currentOwner = members.find(m => Boolean(m.is_owner));
-
             this.kavlingCandidates = members.map(m => ({
                 membership_id: Number(m.membership_id),
                 name: m.raw_name || m.name || '-',
                 contact: m.contact || m.raw_phone || ''
             }));
-
             this.kavlingForm = {
                 code: unit.code,
                 unit_type: unit.unit_type || '',
@@ -834,7 +782,6 @@ function ppmtRegistryGovernancePanel() {
                     .filter(m => this.normalizeOccupantFlag(m.is_occupant) === 1)
                     .map(m => Number(m.membership_id))
             };
-
             this.occupantTagQuery = '';
             this.occupantTagError = '';
             this.kavlingError = '';
@@ -867,14 +814,11 @@ function ppmtRegistryGovernancePanel() {
         addOccupantTag(membershipId) {
             if (!this.kavlingForm) return;
             const id = Number(membershipId);
-            const exists = this.kavlingCandidates.some(c => Number(c.membership_id) === id);
-            if (!exists) {
+            if (!this.kavlingCandidates.some(c => Number(c.membership_id) === id)) {
                 this.occupantTagError = 'Warga tidak terdaftar di database. Wajib ditolak.';
                 return;
             }
-            if (!this.kavlingForm.occupant_membership_ids.includes(id)) {
-                this.kavlingForm.occupant_membership_ids.push(id);
-            }
+            if (!this.kavlingForm.occupant_membership_ids.includes(id)) this.kavlingForm.occupant_membership_ids.push(id);
             this.occupantTagQuery = '';
             this.occupantTagError = '';
         },
@@ -883,24 +827,19 @@ function ppmtRegistryGovernancePanel() {
             const q = (this.occupantTagQuery || '').trim().toLowerCase();
             if (!q) return;
             const exact = this.kavlingCandidates.find(c => c.name.toLowerCase() === q);
-            if (!exact) {
-                this.occupantTagError = 'Nama tidak terdaftar di database. Pilih dari daftar warga terdaftar atau batalkan.';
-                return;
-            }
+            if (!exact) { this.occupantTagError = 'Nama tidak terdaftar di database.'; return; }
             this.addOccupantTag(exact.membership_id);
         },
 
         removeOccupantTag(membershipId) {
             if (!this.kavlingForm) return;
-            this.kavlingForm.occupant_membership_ids = this.kavlingForm.occupant_membership_ids
-                .filter(id => Number(id) !== Number(membershipId));
+            this.kavlingForm.occupant_membership_ids = this.kavlingForm.occupant_membership_ids.filter(id => Number(id) !== Number(membershipId));
         },
 
         async saveKavlingModal() {
             if (!this.kavlingForm) return;
             this.savingKavling = true;
             this.kavlingError = '';
-
             try {
                 const payload = {
                     unit_type: this.kavlingForm.unit_type || null,
@@ -908,14 +847,10 @@ function ppmtRegistryGovernancePanel() {
                     owner_membership_id: this.kavlingForm.owner_membership_id ? Number(this.kavlingForm.owner_membership_id) : null,
                     occupant_membership_ids: this.kavlingForm.occupant_membership_ids.map(id => Number(id))
                 };
-
                 const res = await fetch(`/api/v1/governance/units/${encodeURIComponent(this.kavlingForm.code)}`, {
-                    method: 'PATCH',
-                    headers: this.headers(),
-                    body: JSON.stringify(payload)
+                    method: 'PATCH', headers: this.headers(), body: JSON.stringify(payload)
                 });
                 const json = await res.json();
-
                 if (res.ok) {
                     this.toastType = 'success';
                     this.toastMessage = json.message || 'Data kavling berhasil diperbarui.';
@@ -924,27 +859,19 @@ function ppmtRegistryGovernancePanel() {
                 } else {
                     this.kavlingError = json.message || 'Gagal menyimpan data kavling.';
                 }
-            } finally {
-                this.savingKavling = false;
-            }
+            } finally { this.savingKavling = false; }
         },
 
-        // --- MODAL EDIT RESIDENT ---
         openResidentModal(unit, member) {
             if (!unit || !member) return;
             const rawGender = member.gender ?? member.raw_gender ?? null;
             const normalizedOccupant = this.normalizeOccupantFlag(member.is_occupant);
-
             this.residentForm = {
-                unit_code: unit.code,
-                membership_id: member.membership_id,
-                name: member.raw_name || member.name || '',
-                phone: member.raw_phone || '',
+                unit_code: unit.code, membership_id: member.membership_id,
+                name: member.raw_name || member.name || '', phone: member.raw_phone || '',
                 gender: (rawGender === 'male' || rawGender === 'female') ? rawGender : null,
-                birth_date: member.birth_date || null,
-                is_owner: Boolean(member.is_owner),
-                owner_role: member.owner_role || 'primary_owner',
-                is_occupant: normalizedOccupant,
+                birth_date: member.birth_date || null, is_owner: Boolean(member.is_owner),
+                owner_role: member.owner_role || 'primary_owner', is_occupant: normalizedOccupant,
                 resident_role: normalizedOccupant === 1 ? (member.resident_role || 'primary_resident') : null
             };
             this.residentError = '';
@@ -962,14 +889,12 @@ function ppmtRegistryGovernancePanel() {
             if (!this.residentForm) return;
             this.savingResident = true;
             this.residentError = '';
-
             const normalizedOccupant = this.normalizeOccupantFlag(this.residentForm.is_occupant);
             if (normalizedOccupant === null) {
                 this.residentError = 'Pilih status menghuni kavling (Menghuni atau Tidak Menghuni).';
                 this.savingResident = false;
                 return;
             }
-
             try {
                 const payload = {
                     name: (this.residentForm.name || '').trim(),
@@ -981,14 +906,10 @@ function ppmtRegistryGovernancePanel() {
                     is_occupant: normalizedOccupant,
                     resident_role: normalizedOccupant === 1 ? this.residentForm.resident_role : null
                 };
-
                 const res = await fetch(`/api/v1/governance/memberships/${encodeURIComponent(this.residentForm.membership_id)}`, {
-                    method: 'PATCH',
-                    headers: this.headers(),
-                    body: JSON.stringify(payload)
+                    method: 'PATCH', headers: this.headers(), body: JSON.stringify(payload)
                 });
                 const json = await res.json();
-
                 if (res.ok) {
                     this.toastType = 'success';
                     this.toastMessage = json.message || 'Data resident berhasil diperbarui.';
@@ -997,74 +918,47 @@ function ppmtRegistryGovernancePanel() {
                 } else {
                     this.residentError = json.message || 'Gagal menyimpan data resident.';
                 }
-            } finally {
-                this.savingResident = false;
-            }
+            } finally { this.savingResident = false; }
         },
 
         async removeResidentFromUnit(unit, member) {
             if (!unit || !member) return;
-
-            const warningText =
-                `Keluarkan ${member.name} dari Kavling ${unit.code}?\n\n` +
-                `Tindakan ini akan menghapus keanggotaan di kavling ini (termasuk SHM/penjamin terkait jika ada). ` +
-                `Jika ini kavling terakhirnya, akun akan masuk ke "Warga Tanpa Kavling" dan akses PPMT-nya dicabut.`;
-
-            if (!confirm(warningText)) return;
-
+            if (!confirm(`Keluarkan ${member.name} dari Kavling ${unit.code}?`)) return;
             this.removingMembershipId = member.membership_id;
             try {
                 const res = await fetch(`/api/v1/governance/memberships/${encodeURIComponent(member.membership_id)}`, {
-                    method: 'DELETE',
-                    headers: this.headers()
+                    method: 'DELETE', headers: this.headers()
                 });
                 const json = await res.json();
-
                 if (res.ok) {
                     this.toastType = 'success';
                     this.toastMessage = json.message || 'Warga berhasil dikeluarkan dari kavling.';
                     await Promise.all([this.loadOccupancyRegistry(), this.loadUnassignedResidents()]);
+                    window.dispatchEvent(new CustomEvent('ppmt-refresh-badges'));
                 } else {
                     this.toastType = 'error';
                     this.toastMessage = json.message || 'Gagal mengeluarkan warga dari kavling.';
                 }
-            } finally {
-                this.removingMembershipId = null;
-            }
+            } finally { this.removingMembershipId = null; }
         },
 
-        // --- WARGA TANPA KAVLING ---
         async loadUnassignedResidents() {
             this.loadingUnassigned = true;
             try {
                 const params = new URLSearchParams();
-                if ((this.unassignedSearch || '').trim()) {
-                    params.set('q', this.unassignedSearch.trim());
-                }
+                if ((this.unassignedSearch || '').trim()) params.set('q', this.unassignedSearch.trim());
                 const query = params.toString() ? `?${params.toString()}` : '';
-                const res = await fetch(`/api/v1/governance/unassigned-residents${query}`, {
-                    headers: this.headers()
-                });
-                if (res.ok) {
-                    const json = await res.json();
-                    this.unassignedResidents = json.data || [];
-                }
-            } finally {
-                this.loadingUnassigned = false;
-            }
+                const res = await fetch(`/api/v1/governance/unassigned-residents${query}`, { headers: this.headers() });
+                if (res.ok) this.unassignedResidents = (await res.json()).data || [];
+            } finally { this.loadingUnassigned = false; }
         },
 
         openAssignUnitModal(resident) {
-            const firstUnit = this.assignableUnits[0]?.code || '';
             this.assignUnitForm = {
-                user_id: resident.id,
-                user_name: resident.name,
-                unit_code: firstUnit,
-                is_owner: false,
-                owner_role: 'primary_owner',
-                is_occupant: 1,
-                resident_role: 'primary_resident',
-                is_primary_contact: false,
+                user_id: resident.id, user_name: resident.name,
+                unit_code: this.assignableUnits[0]?.code || '',
+                is_owner: false, owner_role: 'primary_owner',
+                is_occupant: 1, resident_role: 'primary_resident', is_primary_contact: false,
             };
             this.assignUnitError = '';
             this.assignUnitModalOpen = true;
@@ -1081,9 +975,7 @@ function ppmtRegistryGovernancePanel() {
             if (!this.assignUnitForm) return;
             this.savingAssignUnit = true;
             this.assignUnitError = '';
-
             const normalizedOccupant = this.normalizeOccupantFlag(this.assignUnitForm.is_occupant) ?? 0;
-
             try {
                 const payload = {
                     unit_code: this.assignUnitForm.unit_code,
@@ -1094,43 +986,31 @@ function ppmtRegistryGovernancePanel() {
                     is_primary_contact: Boolean(this.assignUnitForm.is_primary_contact),
                     is_approved: true,
                 };
-
                 const res = await fetch(`/api/v1/governance/unassigned-residents/${encodeURIComponent(this.assignUnitForm.user_id)}/assign-unit`, {
-                    method: 'POST',
-                    headers: this.headers(),
-                    body: JSON.stringify(payload),
+                    method: 'POST', headers: this.headers(), body: JSON.stringify(payload),
                 });
                 const json = await res.json();
-
                 if (res.ok) {
                     this.toastType = 'success';
                     this.toastMessage = json.message || 'Kavling berhasil ditetapkan.';
                     this.closeAssignUnitModal();
                     await Promise.all([this.loadOccupancyRegistry(), this.loadUnassignedResidents()]);
+                    window.dispatchEvent(new CustomEvent('ppmt-refresh-badges'));
                 } else {
                     this.assignUnitError = json.message || 'Gagal menetapkan kavling.';
                 }
-            } finally {
-                this.savingAssignUnit = false;
-            }
+            } finally { this.savingAssignUnit = false; }
         },
 
         async deleteUnassignedResident(resident) {
             if (!resident) return;
-            const ok = confirm(
-                `Hapus permanen akun "${resident.name}" (${resident.contact || '-'})?\n\n` +
-                `Akun ini tidak memiliki kavling maupun jabatan pengurus aktif.`
-            );
-            if (!ok) return;
-
+            if (!confirm(`Hapus permanen akun "${resident.name}" (${resident.contact || '-'})?`)) return;
             this.deletingUserId = resident.id;
             try {
                 const res = await fetch(`/api/v1/governance/unassigned-residents/${encodeURIComponent(resident.id)}`, {
-                    method: 'DELETE',
-                    headers: this.headers(),
+                    method: 'DELETE', headers: this.headers(),
                 });
                 const json = await res.json();
-
                 if (res.ok) {
                     this.toastType = 'success';
                     this.toastMessage = json.message || 'Akun berhasil dihapus.';
@@ -1139,71 +1019,40 @@ function ppmtRegistryGovernancePanel() {
                     this.toastType = 'error';
                     this.toastMessage = json.message || 'Gagal menghapus akun.';
                 }
-            } finally {
-                this.deletingUserId = null;
-            }
+            } finally { this.deletingUserId = null; }
         },
 
         async init() {
-            if (!this.token) {
-                window.location.href = '/';
-                return;
-            }
-
-            window.addEventListener('pagehide', () => {
-                document.body.classList.remove('overflow-hidden');
-            }, { once: true });
-
+            if (!this.token) { window.location.href = '/'; return; }
+            window.addEventListener('pagehide', () => { document.body.classList.remove('overflow-hidden'); }, { once: true });
             await this.loadMe();
-            if (!this.user?.has_admin_access) {
-                window.location.href = '/dashboard';
-                return;
-            }
-
-            await Promise.all([
-                this.loadOccupancyRegistry(),
-                this.loadRecoveryTickets(),
-                this.loadUnassignedResidents(),
-            ]);
+            if (!this.user?.has_admin_access) { window.location.href = '/dashboard'; return; }
+            await Promise.all([this.loadOccupancyRegistry(), this.loadRecoveryTickets(), this.loadUnassignedResidents()]);
         },
 
         headers() {
-            return {
-                'Authorization': 'Bearer ' + this.token,
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            };
+            return { 'Authorization': 'Bearer ' + this.token, 'Content-Type': 'application/json', 'Accept': 'application/json' };
         },
 
         formatUnitStatusShort(status) {
-            const labels = {
-                'unclaimed': 'Belum Terdata',
-                'pending': 'Pending',
-                'occupied': 'Terdata',
-                'rented': 'Disewakan'
-            };
-            return labels[status] || status;
+            return ({ unclaimed: 'Belum Terdata', pending: 'Pending', occupied: 'Terdata', rented: 'Disewakan' })[status] || status;
         },
 
         async loadMe() {
             try {
                 const res = await fetch('/api/v1/me', { headers: this.headers() });
                 if (!res.ok) throw new Error('Unauthorized');
-                const json = await res.json();
-                this.user = json.data;
+                this.user = (await res.json()).data;
             } catch (e) {
                 localStorage.removeItem('ppmt_token');
                 window.location.href = '/';
-            } finally {
-                this.loading = false;
-            }
+            } finally { this.loading = false; }
         },
 
         async loadOccupancyRegistry() {
             const res = await fetch('/api/v1/governance/occupancy-registry', { headers: this.headers() });
             if (res.ok) {
-                const json = await res.json();
-                const data = json.data || {};
+                const data = (await res.json()).data || {};
                 this.registryScopeIsCentral = Boolean(data.scope_is_central);
                 this.registryUnits = data.units || [];
                 this.syncDrawerUnit();
@@ -1212,18 +1061,12 @@ function ppmtRegistryGovernancePanel() {
 
         async loadRecoveryTickets() {
             const res = await fetch('/api/v1/governance/recovery-tickets', { headers: this.headers() });
-            if (res.ok) {
-                const json = await res.json();
-                this.recoveryTickets = json.data || [];
-            }
+            if (res.ok) this.recoveryTickets = (await res.json()).data || [];
         },
 
         async issuePasswordRecoveryTicket(member) {
             if (!confirm(`Terbitkan kode pemulihan sandi 6-digit (berlaku 15 menit) untuk ${member.name}?`)) return;
-            const res = await fetch(`/api/v1/governance/recovery-tickets/${member.user_id}`, {
-                method: 'POST',
-                headers: this.headers()
-            });
+            const res = await fetch(`/api/v1/governance/recovery-tickets/${member.user_id}`, { method: 'POST', headers: this.headers() });
             const json = await res.json();
             if (res.ok) {
                 this.toastType = 'success';
@@ -1236,21 +1079,13 @@ function ppmtRegistryGovernancePanel() {
         },
 
         async startAuditedImpersonation(member) {
-            const reason = prompt(
-                `Masukkan alasan teknis mengakses sementara akun ${member.name} (minimal 15 karakter — tercatat permanen di log keamanan warga):`
-            );
+            const reason = prompt(`Masukkan alasan teknis mengakses sementara akun ${member.name} (minimal 15 karakter):`);
             if (!reason || reason.trim().length < 15) {
-                if (reason !== null) {
-                    this.toastType = 'error';
-                    this.toastMessage = 'Alasan bantuan teknis wajib diisi minimal 15 karakter.';
-                }
+                if (reason !== null) { this.toastType = 'error'; this.toastMessage = 'Alasan bantuan teknis wajib diisi minimal 15 karakter.'; }
                 return;
             }
-
             const res = await fetch(`/api/v1/governance/impersonate/${member.user_id}`, {
-                method: 'POST',
-                headers: this.headers(),
-                body: JSON.stringify({ reason: reason.trim() })
+                method: 'POST', headers: this.headers(), body: JSON.stringify({ reason: reason.trim() })
             });
             const json = await res.json();
             if (res.ok && json.impersonation_token) {
@@ -1271,29 +1106,21 @@ function ppmtRegistryGovernancePanel() {
             let nibInput = '';
             if (action === 'approve_shm') {
                 if (member.can_see_raw_nib) {
-                    const entered = prompt(
-                        `Konfirmasi / masukkan Nomor NIB SHM untuk ${member.name} (Kavling ${unitCode}):`,
-                        member.nib_shm_plain || ''
-                    );
+                    const entered = prompt(`Konfirmasi / masukkan Nomor NIB SHM untuk ${member.name} (Kavling ${unitCode}):`, member.nib_shm_plain || '');
                     if (entered === null) return;
                     nibInput = entered.trim();
-                } else if (!confirm(`Sahkan bukti kepemilikan NIB SHM untuk ${member.name} pada Kavling ${unitCode} atas nama jabatan Anda?`)) {
-                    return;
-                }
-            } else if (!confirm(`Cabut pengesahan Anda atas klaim kepemilikan ${member.name} pada Kavling ${unitCode}?`)) {
-                return;
-            }
+                } else if (!confirm(`Sahkan bukti kepemilikan NIB SHM untuk ${member.name} pada Kavling ${unitCode}?`)) return;
+            } else if (!confirm(`Cabut pengesahan Anda atas klaim kepemilikan ${member.name} pada Kavling ${unitCode}?`)) return;
 
             const res = await fetch(`/api/v1/verifications/ownership/${member.membership_id}`, {
-                method: 'POST',
-                headers: this.headers(),
-                body: JSON.stringify({ action: action, nib_shm: nibInput || null })
+                method: 'POST', headers: this.headers(), body: JSON.stringify({ action: action, nib_shm: nibInput || null })
             });
             const json = await res.json();
             if (res.ok) {
                 this.toastType = 'success';
                 this.toastMessage = json.message;
                 await this.loadOccupancyRegistry();
+                window.dispatchEvent(new CustomEvent('ppmt-refresh-badges'));
             } else {
                 this.toastType = 'error';
                 this.toastMessage = json.message || 'Gagal memproses pengesahan NIB SHM.';

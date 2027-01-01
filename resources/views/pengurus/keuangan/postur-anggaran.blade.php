@@ -1,8 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.pengurus')
 
 @section('title', 'Postur Anggaran — Panel Pengurus PPMT')
-@section('subpage_title', 'Postur Anggaran')
-@section('subpage_back_url', '/pengurus/keuangan')
+@section('page_heading', 'Postur Anggaran')
 
 @section('content')
 <div x-data="ppmtBudgetPosturePage()"

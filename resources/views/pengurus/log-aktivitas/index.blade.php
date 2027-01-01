@@ -1,6 +1,8 @@
-@extends('layouts.app') {{-- sesuaikan layout /pengurus milikmu --}}
+@extends('layouts.pengurus')
 
 @section('title', 'Log Aktivitas — Pengurus RT.05B RW.02')
+@section('title', 'Log Aktivitas — Panel Pengurus PPMT')
+@section('page_heading', 'Buku Induk Kavling')
 
 @section('content')
 <div

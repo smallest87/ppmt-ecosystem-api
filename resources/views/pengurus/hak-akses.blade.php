@@ -1,8 +1,8 @@
-@extends('layouts.app')
+@extends('layouts.pengurus')
 
 @section('title', 'Role Management & Audit Hak Akses — Admin Sistem PPMT')
-@section('subpage_title', 'Role Management & Audit Hak Akses')
-@section('subpage_back_url', '/pengurus')
+@section('title', 'Role Management & Audit Hak Akses — Panel Pengurus PPMT')
+@section('page_heading', 'Buku Induk Kavling')
 
 @section('content')
 <div x-data="ppmtRoleAuditPanel()"

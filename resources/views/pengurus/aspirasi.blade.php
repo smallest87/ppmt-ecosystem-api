@@ -1,6 +1,8 @@
-@extends('layouts.app')
+@extends('layouts.pengurus')
 
 @section('title', 'Kurasi Aspirasi Warga — Panel Pengurus PPMT')
+@section('title', 'Kurasi Aspirasi Warga — Panel Pengurus PPMT')
+@section('page_heading', 'Buku Induk Kavling')
 
 @section('content')
 <div x-data="ppmtAspirasiAdmin()" x-init="init()" @keydown.escape.window="reviewModalAspiration = null" class="max-w-6xl mx-auto px-4 py-8 space-y-6">

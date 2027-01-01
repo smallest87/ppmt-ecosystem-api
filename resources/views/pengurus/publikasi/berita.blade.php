@@ -1,8 +1,8 @@
-@extends('layouts.app')
+@extends('layouts.pengurus')
 
 @section('title', 'Kelola Kabar & Berita Warga — Panel Pengurus PPMT')
-@section('subpage_title', 'Kabar & Berita Warga')
-@section('subpage_back_url', '/pengurus/publikasi')
+@section('title', 'Kelola Kabar & Berita Warga — Panel Pengurus PPMT')
+@section('page_heading', 'Buku Induk Kavling')
 
 @section('content')
 <div x-data="ppmtNewsManager()"
