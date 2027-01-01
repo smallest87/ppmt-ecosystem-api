@@ -99,6 +99,84 @@ trait HandlesGovernanceContext
         return 'lansia_60_plus';
     }
 
+    /**
+     * Interval umur 5-tahunan untuk piramida penduduk standar demografi.
+     */
+    protected function pyramid5YearKey(?int $ageYears): string
+    {
+        if ($ageYears === null) {
+            return 'unknown';
+        }
+        if ($ageYears >= 75) {
+            return '75_plus';
+        }
+
+        $lower = (int) (floor($ageYears / 5) * 5);
+        $upper = $lower + 4;
+
+        return $lower . '_' . $upper;
+    }
+
+    /**
+     * Bucket kelompok umur kesehatan (mengembalikan daftar key karena batita 0-2 masuk balita 0-4).
+     *
+     * @return array<int, string>
+     */
+    protected function healthGroupKeys(?int $ageYears): array
+    {
+        if ($ageYears === null) {
+            return ['unknown'];
+        }
+        if ($ageYears < 3) {
+            return ['batita_0_2', 'balita_0_4'];
+        }
+        if ($ageYears < 5) {
+            return ['balita_0_4'];
+        }
+        if ($ageYears < 12) {
+            return ['anak_5_11'];
+        }
+        if ($ageYears < 18) {
+            return ['remaja_12_17'];
+        }
+        if ($ageYears < 60) {
+            return ['dewasa_18_59'];
+        }
+
+        return ['lansia_60_plus'];
+    }
+
+    /**
+     * Kategori generasi standar BPS (Sensus Penduduk 2020) berdasarkan tahun lahir.
+     */
+    protected function bpsGenerationKey(mixed $birthDate): string
+    {
+        $formatted = $this->formatBirthDate($birthDate);
+        if (! $formatted) {
+            return 'unknown';
+        }
+
+        $year = (int) substr($formatted, 0, 4);
+
+        if ($year <= 1945) {
+            return 'pre_boomer';
+        }
+        if ($year <= 1964) {
+            return 'baby_boomer';
+        }
+        if ($year <= 1980) {
+            return 'gen_x';
+        }
+        if ($year <= 1996) {
+            return 'milenial';
+        }
+        if ($year <= 2012) {
+            return 'gen_z';
+        }
+
+        return 'post_gen_z';
+    }
+
     protected function roleSnapshot(User $user): ?string
     {
         if (method_exists($user, 'governanceRoles')) {

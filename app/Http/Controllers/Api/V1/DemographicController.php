@@ -89,6 +89,25 @@ class DemographicController extends Controller
             'unknown' => ['male' => 0, 'female' => 0, 'unknown' => 0],
         ];
 
+        $pyramidKeys = [
+            '0_4', '5_9', '10_14', '15_19', '20_24', '25_29', '30_34',
+            '35_39', '40_44', '45_49', '50_54', '55_59', '60_64', '65_69',
+            '70_74', '75_plus', 'unknown',
+        ];
+        $pyramid5Yr = array_fill_keys($pyramidKeys, ['male' => 0, 'female' => 0, 'unknown' => 0]);
+
+        $healthKeys = [
+            'batita_0_2', 'balita_0_4', 'anak_5_11', 'remaja_12_17',
+            'dewasa_18_59', 'lansia_60_plus', 'unknown',
+        ];
+        $healthGroups = array_fill_keys($healthKeys, ['male' => 0, 'female' => 0, 'unknown' => 0]);
+
+        $generationKeys = [
+            'pre_boomer', 'baby_boomer', 'gen_x', 'milenial',
+            'gen_z', 'post_gen_z', 'unknown',
+        ];
+        $generationsBps = array_fill_keys($generationKeys, ['male' => 0, 'female' => 0, 'unknown' => 0]);
+
         $uniqueUsers = [];
         $blockMap = [];
         $zoneMap = [];
@@ -150,13 +169,22 @@ class DemographicController extends Controller
             }
 
             foreach ($unit->memberships as $m) {
+                $uid = (int) $m->user_id;
+                if ($uid <= 0) {
+                    continue;
+                }
+
                 $isOwner = (bool) ($m->is_owner ?? ($m->entity_type === 'owner'));
                 $occFlag = $this->normalizeOccupantValue($m->is_occupant);
                 $profile = $m->user?->profile;
                 $gender = $profile?->gender;
                 $genderNorm = in_array($gender, ['male', 'female'], true) ? $gender : 'unknown';
                 $birthDateStr = $this->formatBirthDate($profile?->birth_date);
-                $ageBucket = $this->ageGroupKey($this->calculateAgeYears($birthDateStr));
+                $ageYears = $this->calculateAgeYears($birthDateStr);
+                $ageBucket = $this->ageGroupKey($ageYears);
+                $pyramidKey = $this->pyramid5YearKey($ageYears);
+                $healthBuckets = $this->healthGroupKeys($ageYears);
+                $genKey = $this->bpsGenerationKey($birthDateStr);
                 $resRole = $m->resident_role ?: 'primary_resident';
 
                 if ($occFlag === 1) {
@@ -216,7 +244,6 @@ class DemographicController extends Controller
                     $zoneMap[$zoneKey]['birth_date_missing_count']++;
                 }
 
-                $uid = (int) $m->user_id;
                 $blockMap[$blockKey]['unique_user_ids'][$uid] = true;
                 $zoneMap[$zoneKey]['unique_user_ids'][$uid] = true;
 
@@ -224,6 +251,9 @@ class DemographicController extends Controller
                     $uniqueUsers[$uid] = [
                         'gender' => $genderNorm,
                         'age_bucket' => $ageBucket,
+                        'pyramid_key' => $pyramidKey,
+                        'health_buckets' => $healthBuckets,
+                        'gen_key' => $genKey,
                         'is_verified' => (bool) $profile?->is_verified,
                         'is_claimed' => $profile?->claimed_at !== null,
                         'is_owner_any' => false,
@@ -254,9 +284,24 @@ class DemographicController extends Controller
         $unspecifiedOccupantUnique = 0;
 
         foreach ($uniqueUsers as $u) {
-            $genderUnique[$u['gender']]++;
+            $g = $u['gender'];
+            $genderUnique[$g]++;
             $ageGroups[$u['age_bucket']]++;
-            $ageGenderUnique[$u['age_bucket']][$u['gender']]++;
+            $ageGenderUnique[$u['age_bucket']][$g]++;
+
+            if (isset($pyramid5Yr[$u['pyramid_key']])) {
+                $pyramid5Yr[$u['pyramid_key']][$g]++;
+            }
+
+            foreach ($u['health_buckets'] as $hb) {
+                if (isset($healthGroups[$hb])) {
+                    $healthGroups[$hb][$g]++;
+                }
+            }
+
+            if (isset($generationsBps[$u['gen_key']])) {
+                $generationsBps[$u['gen_key']][$g]++;
+            }
 
             if ($u['is_verified']) {
                 $verifiedUnique++;
@@ -333,6 +378,9 @@ class DemographicController extends Controller
                 'gender_unique' => $genderUnique,
                 'age_groups_unique' => $ageGroups,
                 'age_gender_unique' => $ageGenderUnique,
+                'pyramid_5yr' => $pyramid5Yr,
+                'health_groups' => $healthGroups,
+                'generations_bps' => $generationsBps,
                 'occupant_flags' => $occupantFlagCounts,
                 'roles' => $roleCounts,
                 'ownership_verification' => $ownershipVerificationCounts,
