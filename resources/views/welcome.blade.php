@@ -28,10 +28,11 @@
                 <div class="pt-2 flex flex-wrap items-center gap-3">
                     <template x-if="!hasToken">
                         <div class="flex flex-wrap items-center gap-2.5">
-                            <button type="button" @click="openLoginModal()"
-                                    class="px-6 py-3.5 rounded-xl bg-rumah-amber hover:bg-rumah-amber/90 text-rumah-charcoal font-extrabold text-sm shadow-lg transition cursor-pointer">
-                                Masuk &rarr;
-                            </button>
+                            <a href="{{ route('login') }}"
+                               class="px-6 py-3.5 rounded-xl bg-rumah-amber hover:bg-rumah-amber/90 text-rumah-charcoal font-extrabold text-sm shadow-lg transition inline-flex items-center gap-1.5">
+                                <span>Masuk</span>
+                                <span>&rarr;</span>
+                            </a>
                             <a href="/register"
                                class="px-5 py-3.5 rounded-xl bg-rumah-sage hover:bg-rumah-sage/90 text-white font-bold text-sm shadow-sm transition">
                                 Daftar Warga Baru
@@ -444,10 +445,10 @@
                             Masuk ke portal untuk mengecek kesiapan hak suara pemilihan <strong>19 Desember 2026</strong>, mengakses peta kavling internal, direktori warga, dan Pasar Tetangga UMKM—atau ajukan pendaftaran jika Anda warga baru.
                         </p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <button type="button" @click="openLoginModal()"
-                                    class="w-full py-3 px-4 rounded-xl bg-rumah-amber hover:bg-rumah-amber/90 text-rumah-charcoal font-extrabold text-sm shadow transition cursor-pointer">
+                            <a href="{{ route('login') }}"
+                               class="w-full py-3 px-4 rounded-xl bg-rumah-amber hover:bg-rumah-amber/90 text-rumah-charcoal font-extrabold text-sm text-center shadow transition">
                                 Masuk
-                            </button>
+                            </a>
                             <a href="/register"
                                class="w-full py-3 px-4 rounded-xl bg-rumah-white dark:bg-[#1D1B18] hover:bg-rumah-sand/70 dark:hover:bg-[#2F2B26] text-rumah-charcoal dark:text-[#F3EFE6] border border-rumah-pebble/35 dark:border-[#433D35] font-bold text-sm text-center transition">
                                 Daftar Warga Baru
@@ -497,24 +498,20 @@ function ppmtPublicHome() {
                 return;
             }
 
-            if (params.get('login') === '1' && !this.hasToken) {
-                this.openLoginModal();
-            }
-        },
-
-        openLoginModal() {
-            if (this.hasToken) {
-                const intended = localStorage.getItem('ppmt_intended_url');
-                localStorage.removeItem('ppmt_intended_url');
-                if (intended && intended.startsWith('/') && !intended.startsWith('//')) {
-                    window.location.href = intended;
+            if (params.get('login') === '1') {
+                if (this.hasToken) {
+                    const intended = localStorage.getItem('ppmt_intended_url');
+                    localStorage.removeItem('ppmt_intended_url');
+                    if (intended && intended.startsWith('/') && !intended.startsWith('//')) {
+                        window.location.href = intended;
+                        return;
+                    }
+                    window.location.href = '/dashboard';
                     return;
                 }
-                window.location.href = '/dashboard';
-                return;
-            }
 
-            window.dispatchEvent(new CustomEvent('open-warga-modal', { detail: 'login' }));
+                window.location.href = @json(route('login'));
+            }
         }
     }
 }

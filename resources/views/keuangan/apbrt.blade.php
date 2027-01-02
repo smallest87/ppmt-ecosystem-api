@@ -157,13 +157,41 @@
 @push('scripts')
 <script>
 function keuanganWargaGate() {
+    const loginBaseUrl = @json(route('login'));
+
     return {
         loading: true,
         authorized: false,
+
+        getIntendedTarget() {
+            const raw = window.location.pathname + window.location.search;
+            if (!raw.startsWith('/') || raw.startsWith('//')) {
+                return '/keuangan/apbrt';
+            }
+            try {
+                const url = new URL(raw, window.location.origin);
+                url.searchParams.delete('login');
+                const qs = url.searchParams.toString();
+                return url.pathname + (qs ? '?' + qs : '');
+            } catch (e) {
+                return '/keuangan/apbrt';
+            }
+        },
+
+        redirectToLogin() {
+            const target = this.getIntendedTarget();
+            try {
+                localStorage.setItem('ppmt_intended_url', target);
+            } catch (e) {}
+
+            const sep = loginBaseUrl.includes('?') ? '&' : '?';
+            window.location.href = loginBaseUrl + sep + 't=' + encodeURIComponent(target);
+        },
+
         async init() {
             const token = localStorage.getItem('ppmt_token');
             if (!token) {
-                window.location.href = '/';
+                this.redirectToLogin();
                 return;
             }
             try {
@@ -184,7 +212,7 @@ function keuanganWargaGate() {
                 this.authorized = true;
             } catch (e) {
                 localStorage.removeItem('ppmt_token');
-                window.location.href = '/';
+                this.redirectToLogin();
             } finally {
                 this.loading = false;
             }

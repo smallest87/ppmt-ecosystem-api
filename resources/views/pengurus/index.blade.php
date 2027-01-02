@@ -278,6 +278,8 @@
 @push('scripts')
 <script>
 function ppmtAdminHub() {
+    const loginBaseUrl = @json(route('login'));
+
     return {
         token: localStorage.getItem('ppmt_token'),
         user: null,
@@ -294,6 +296,31 @@ function ppmtAdminHub() {
             { id: 3, title: 'Masa Sosialisasi & Penyampaian Visi', date_range: '22 – 26 Des 2026', notes: 'Publikasi profil & forum warga', locked: false },
             { id: 4, title: 'Hari-H Pemungutan & Rekapitulasi Suara', date_range: '27 Des 2026', notes: 'Pelaksanaan pemilihan & berita acara', locked: false }
         ],
+
+        getIntendedTarget() {
+            const raw = window.location.pathname + window.location.search;
+            if (!raw.startsWith('/') || raw.startsWith('//')) {
+                return '/pengurus';
+            }
+            try {
+                const url = new URL(raw, window.location.origin);
+                url.searchParams.delete('login');
+                const qs = url.searchParams.toString();
+                return url.pathname + (qs ? '?' + qs : '');
+            } catch (e) {
+                return '/pengurus';
+            }
+        },
+
+        redirectToLogin() {
+            const target = this.getIntendedTarget();
+            try {
+                localStorage.setItem('ppmt_intended_url', target);
+            } catch (e) {}
+
+            const sep = loginBaseUrl.includes('?') ? '&' : '?';
+            window.location.href = loginBaseUrl + sep + 't=' + encodeURIComponent(target);
+        },
 
         get isFormaturMember() {
             if (!this.user) return false;
@@ -319,7 +346,7 @@ function ppmtAdminHub() {
 
         async init() {
             if (!this.token) {
-                window.location.href = '/';
+                this.redirectToLogin();
                 return;
             }
             await this.loadMe();
@@ -353,7 +380,7 @@ function ppmtAdminHub() {
                 this.user = json.data;
             } catch (e) {
                 localStorage.removeItem('ppmt_token');
-                window.location.href = '/';
+                this.redirectToLogin();
             } finally {
                 this.loading = false;
             }

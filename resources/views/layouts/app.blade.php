@@ -153,11 +153,10 @@
                             <a href="#lingkungan" class="hidden md:inline-block px-3 py-1.5 rounded-lg text-rumah-sand hover:bg-white/10 transition">
                                 Profil Lingkungan
                             </a>
-                            <button type="button"
-                                    @click="window.dispatchEvent(new CustomEvent('open-warga-modal', { detail: 'login' }))"
-                                    class="px-4 py-2 rounded-xl bg-rumah-amber hover:bg-rumah-amber/90 text-rumah-charcoal text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
+                            <a href="{{ route('login') }}"
+                               class="px-4 py-2 rounded-xl bg-rumah-amber hover:bg-rumah-amber/90 text-rumah-charcoal text-xs sm:text-sm font-bold transition shadow-sm">
                                 Masuk
-                            </button>
+                            </a>
                         </nav>
                     </template>
 
