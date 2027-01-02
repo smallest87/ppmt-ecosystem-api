@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Unit;
-use App\Models\User;
 use App\Models\UnitInvite;
+use App\Models\User;
 use App\Models\VerificationVoucher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -190,6 +191,8 @@ class AuthClaimController extends Controller
             return $user;
         });
 
+        $this->syncWebSession($request, $user);
+
         $token = $user->createToken('ppmt-client')->plainTextToken;
 
         $pendingMsg = $guarantor
@@ -233,9 +236,11 @@ class AuthClaimController extends Controller
               ->orWhereHas('profile', fn ($p) => $p->where('phone', $identifier));
         })->first();
 
-        if (! $user || ! (preg_match('/^\$2[aby]\$/', (string) ($user->password)) === 1 && \Illuminate\Support\Facades\Hash::check($validated['password'], (string) ($user->password)))) {
+        if (! $user || ! (preg_match('/^\$2[aby]\$/', (string) ($user->password)) === 1 && Hash::check($validated['password'], (string) ($user->password)))) {
             return response()->json(['message' => 'Nomor WhatsApp / Username atau kata sandi salah.'], 401);
         }
+
+        $this->syncWebSession($request, $user);
 
         $token = $user->createToken('ppmt-client')->plainTextToken;
 
@@ -318,5 +323,15 @@ class AuthClaimController extends Controller
                 'requires_account_claim' => false,
             ],
         ]);
+    }
+
+    private function syncWebSession(Request $request, User $user): void
+    {
+        if (! $request->hasSession()) {
+            return;
+        }
+
+        Auth::guard('web')->login($user);
+        $request->session()->regenerate();
     }
 }

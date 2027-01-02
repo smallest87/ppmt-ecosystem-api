@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\KeuanganWargaController;
 use App\Http\Controllers\Api\V1\TimFormaturController;
 use App\Models\Election;
 use App\Models\Regulation;
@@ -19,6 +20,13 @@ Route::redirect('/peta-kavling', '/pengurus/peta-kavling', 301);
 
 // Redirect permanen rute lama /tata-tertib ke /warga/tata-tertib
 Route::redirect('/tata-tertib', '/warga/tata-tertib', 301);
+
+// Transparansi Keuangan Warga (Ringkasan, APBRT, Arus Kas)
+Route::prefix('keuangan')->name('keuangan.')->group(function () {
+    Route::get('/', [KeuanganWargaController::class, 'index'])->name('index');
+    Route::get('/apbrt', [KeuanganWargaController::class, 'apbrt'])->name('apbrt');
+    Route::get('/arus-kas', [KeuanganWargaController::class, 'arusKas'])->name('arus-kas');
+});
 
 // Surat Suara Digital Langsung via Link Ajaib (Tanpa Wajib Login)
 Route::get('/pemilihan/undangan/{token}', function (string $token) {
@@ -231,7 +239,7 @@ Route::get('/pemilihan/{election}/live-data', fn (Request $request, Election $el
 Route::prefix('warga')->name('warga.')->group(function () {
     Route::view('/pemilihan', 'warga.pemilihan')->name('pemilihan');
     Route::view('/', 'warga.index')->name('index');
-    Route::view('/keuangan', 'warga.keuangan')->name('keuangan');
+    Route::redirect('/keuangan', '/keuangan', 301);
     Route::view('/wallet-iuran', 'warga.wallet-iuran')->name('wallet-iuran');
 
     Route::prefix('tata-tertib')->name('tata-tertib.')->group(function () {

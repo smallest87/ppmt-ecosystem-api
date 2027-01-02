@@ -13,20 +13,23 @@ class EnsureActiveWargaPpmt
         $user = $request->user();
 
         if (! $user) {
-            return $this->deny(
-                $request,
-                'Akses ditolak. Silakan masuk terlebih dahulu.',
-                'UNAUTHENTICATED_WARGA_PPMT',
-                '/'
-            );
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json([
+                    'message' => 'Akses ditolak. Silakan masuk terlebih dahulu.',
+                    'code' => 'UNAUTHENTICATED_WARGA_PPMT',
+                ], 401);
+            }
+
+            return redirect()->route('home')
+                ->with('status_error', 'Akses ditolak. Silakan masuk terlebih dahulu.');
         }
 
         $user->loadMissing('profile');
 
         // Izinkan pengurus/admin aktif mengakses endpoint tata kelola buku induk
-        // meskipun akunnya belum/tidak lagi terikat ke keanggotaan kavling.
-        $isGovernanceRoute = $request->is('api/v1/governance/*');
-        if ($isGovernanceRoute && method_exists($user, 'hasAdminAccess') && $user->hasAdminAccess()) {
+        // dan halaman transparansi keuangan warga meskipun belum/tidak terikat kavling.
+        $isExemptAdminRoute = $request->is('api/v1/governance/*') || $request->is('keuangan*');
+        if ($isExemptAdminRoute && method_exists($user, 'hasAdminAccess') && $user->hasAdminAccess()) {
             return $next($request);
         }
 
@@ -35,7 +38,7 @@ class EnsureActiveWargaPpmt
                 $request,
                 'Akses ditolak. Akun Anda belum terverifikasi sebagai Warga PPMT.',
                 'UNVERIFIED_WARGA_PPMT',
-                '/dashboard'
+                route('dashboard')
             );
         }
 
@@ -54,7 +57,7 @@ class EnsureActiveWargaPpmt
                 $request,
                 'Keanggotaan unit atau masa sewa Anda telah berakhir.',
                 'MEMBERSHIP_EXPIRED',
-                '/dashboard'
+                route('dashboard')
             );
         }
 
